@@ -52,6 +52,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const muscleName = { quads: 'Quads', lats: 'Lats', abs: 'Abs' };
 const mName = (m) => muscleName[m] || m.charAt(0).toUpperCase() + m.slice(1);
 const today = new Date().toISOString().slice(0, 10);
+const drillFile = (sport, d) => `drill-${sport === 'general' ? 'any-sport' : sport}-${d.id}.html`;
 const trainUrl = (sport, d) => 'index.html?' + new URLSearchParams({ sport: sport === 'general' ? '' : SPORTS[sport].name, focus: d.name, workoutLength: '30' }).toString().replace(/^sport=&/, '');
 
 function replaceBetween(text, start, end, block, fallbackAnchor, where = 'before') {
@@ -79,7 +80,7 @@ function card(sport, d, open) {
     <p class="dc-cues"><b>Coach cues:</b> ${d.cues.map(esc).join(' · ')}</p>
     <div class="dc-vary"><p><b>Easier:</b> ${esc(d.easier)}</p><p><b>Harder:</b> ${esc(d.harder)}</p></div>
     <p class="dc-muscles"><b>Muscles worked:</b> ${d.muscles.map(mName).join(', ')}</p>
-    <a class="btn btn-primary dc-train" href="${esc(trainUrl(sport, d))}">Train this in a session</a>
+    <p class="dc-actions"><a class="btn btn-primary dc-train" href="${esc(trainUrl(sport, d))}">Train this in a session</a> <a class="dc-page" href="${drillFile(sport, d)}">Full drill page</a></p>
   </div>
 </details>`;
 }
@@ -94,7 +95,7 @@ function itemListLd(sport, drills, pageUrl) {
 ${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'ItemList', name: `Free ${SPORTS[sport].name.toLowerCase()} drills`,
     numberOfItems: drills.length,
-    itemListElement: drills.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.name, url: pageUrl + '#drill-' + d.id }))
+    itemListElement: drills.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.name, url: ORIGIN + drillFile(sport, d) }))
   }, null, 1)}
     </script>`;
 }
@@ -125,6 +126,141 @@ ${drills.map((d) => card(sport, d, false)).join('\n')}
   touched.add(meta.page);
 }
 
+// ------------------------------------------------------------------ 2b. one page per drill
+const V0 = (/styles\/style\.css\?v=([\w]+)/.exec(fs.readFileSync(path.join(site, 'index.html'), 'utf8')) || [])[1] || '1';
+const PHASE_WORDS = { warmup: 'as a warm-up at the start of a session', main: 'in the main part of a session', cooldown: 'as a cool-down at the end of a session' };
+const drillPages = [];
+for (const [sport, meta] of Object.entries(SPORTS)) {
+  for (const d of lib[sport]) {
+    const file = drillFile(sport, d), url = ORIGIN + file;
+    const sportWord = sport === 'general' ? 'any sport' : meta.name.toLowerCase();
+    const isGeneral = sport === 'general';
+    const title = `${d.name}: ${isGeneral ? 'Drill for Any Sport' : meta.name + ' Drill'}, Step by Step | CogniCoachAI`;
+    const desc = `How to do the ${d.name.toLowerCase()} (${d.focus.toLowerCase()}, ${d.min} min, ${d.level.toLowerCase()}): ${d.steps[0].replace(/\.$/, '')}. Steps, coach cues, and easier and harder versions. Free.`.slice(0, 300);
+    const level = d.level === 'All levels' ? 'for all levels' : 'at ' + d.level.toLowerCase() + ' level';
+    const kind = d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill';
+    const what = d.phase === 'warmup' ? 'gets your body ready to train' : d.phase === 'cooldown' ? 'brings your heart rate down and loosens you up' : 'works on ' + d.focus.toLowerCase();
+    const intro = `This ${isGeneral ? '' : sportWord + ' '}${kind} ${what}, ${level}. It takes about ${d.min} minutes${d.gear.toLowerCase() === 'none' ? ' and needs no equipment' : ''}. Use it ${PHASE_WORDS[d.phase]}.`;
+    const pool = lib[sport].filter((x) => x.id !== d.id);
+    const related = pool.filter((x) => x.focus === d.focus).concat(pool.filter((x) => x.focus !== d.focus && x.phase === 'main')).slice(0, 4);
+    const ld = { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'HowTo', '@id': url + '#howto', name: d.name, description: intro, totalTime: `PT${d.min}M`, url,
+        image: ORIGIN + (isGeneral ? 'og-drills.jpg' : 'og-' + sport + '.jpg'),
+        supply: d.gear.toLowerCase() === 'none' ? [] : d.gear.split(/,\s*/).map((g) => ({ '@type': 'HowToSupply', name: g })),
+        step: d.steps.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })) },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+        { '@type': 'ListItem', position: 2, name: isGeneral ? 'Drill library' : meta.name, item: ORIGIN + meta.page },
+        { '@type': 'ListItem', position: 3, name: d.name, item: url }] }
+    ] };
+    const og = ORIGIN + (isGeneral ? 'og-drills.jpg' : 'og-' + sport + '.jpg');
+    const html = `<!DOCTYPE html>
+<html lang="en" class="clean">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <!-- Built by tools/build-drills.mjs from tools/drills/*.mjs. Edit those, not this file. -->
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(desc)}">
+    <link rel="canonical" href="${url}">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#059bff">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="CogniCoachAI">
+    <meta property="og:url" content="${url}">
+    <meta property="og:title" content="${esc(title)}">
+    <meta property="og:description" content="${esc(desc)}">
+    <meta property="og:image" content="${og}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${esc(title)}">
+    <meta name="twitter:description" content="${esc(desc)}">
+    <meta name="twitter:image" content="${og}">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">
+${JSON.stringify(ld, null, 1)}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="styles/style.css?v=${V0}" rel="stylesheet">
+    <link href="styles/nav.css?v=${V0}" rel="stylesheet">
+    <link href="styles/sport.css?v=${V0}" rel="stylesheet">
+    <link href="styles/clean.css?v=${V0}" rel="stylesheet">
+</head>
+<body>
+    <site-nav></site-nav>
+
+    <div class="animated-bg">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+        <div class="pointer-glow"></div>
+        <div class="grid-pattern"></div>
+    </div>
+
+    <main class="container sport-page drill-page" id="main" tabindex="-1">
+        <nav class="sport-crumbs" aria-label="Breadcrumb"><a href="./">CogniCoachAI</a> <span aria-hidden="true">/</span> <a href="${meta.page}">${isGeneral ? 'Drill library' : esc(meta.name)}</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(d.name)}</span></nav>
+
+        <article class="card sport-hero dp-main">
+            <p class="sport-kicker">${isGeneral ? 'Drill for any sport' : esc(meta.name) + ' drill'} · ${esc(d.focus)}</p>
+            <h1>${esc(d.name)}</h1>
+            <p class="sport-lead">${esc(intro)}</p>
+            <ul class="dp-facts">
+                <li><b>${d.min} min</b><span>Time</span></li>
+                <li><b>${esc(d.level)}</b><span>Level</span></li>
+                <li><b>${esc(d.gear)}</b><span>Equipment</span></li>
+                <li><b>${esc(d.space)}</b><span>Space</span></li>
+            </ul>
+            <div class="dp-head-actions">
+                <a class="btn btn-primary" href="${esc(trainUrl(sport, d))}">Train this in a session</a>
+                <button type="button" class="btn-chip dp-read" data-read-drill hidden aria-pressed="false">Read it to me</button>
+            </div>
+
+            <h2 class="dp-h2">How to do it</h2>
+            <ol class="dc-steps dp-steps">${d.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+
+            <h2 class="dp-h2">Coach cues</h2>
+            <ul class="dp-cues">${d.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+
+            <h2 class="dp-h2">Make it easier or harder</h2>
+            <div class="dc-vary"><p><b>Easier:</b> ${esc(d.easier)}</p><p><b>Harder:</b> ${esc(d.harder)}</p></div>
+
+            <h2 class="dp-h2">Muscles worked</h2>
+            <ul class="dp-muscles">${d.muscles.map((m) => `<li>${mName(m)}</li>`).join('')}</ul>
+            <p class="sport-note">Drills are for healthy athletes. Stop if anything hurts and ask a coach or doctor.</p>
+        </article>
+
+        <section class="card sport-block" aria-labelledby="relTitle">
+            <h2 id="relTitle">More ${isGeneral ? '' : esc(meta.name.toLowerCase()) + ' '}drills</h2>
+            <ul class="hub-list">
+${related.map((x) => `                <li><a href="${drillFile(sport, x)}"><b>${esc(x.name)}</b><span>${esc(x.focus)} · ${x.min} min · ${esc(x.level)}</span></a></li>`).join('\n')}
+            </ul>
+            <p class="sport-sub">See ${isGeneral ? 'every drill in <a href="drills.html">the drill library</a>' : `all <a href="${meta.page}#drills">${esc(meta.name.toLowerCase())} drills</a> or <a href="drills.html">the drill library</a>`}, or let your AI coach <a href="index.html${isGeneral ? '' : '?sport=' + encodeURIComponent(meta.name)}">build a whole session</a>.</p>
+        </section>
+    </main>
+
+    <script src="scripts/icons.js?v=${V0}"></script>
+    <script src="scripts/nav.js?v=${V0}"></script>
+    <script src="scripts/drill-library.js?v=${V0}"></script>
+</body>
+</html>
+`;
+    fs.writeFileSync(path.join(site, file), html);
+    drillPages.push(file);
+  }
+}
+// remove pages of drills that no longer exist (only files this script built)
+for (const f of fs.readdirSync(site)) {
+  if (/^drill-[a-z0-9-]+\.html$/.test(f) && !drillPages.includes(f)) {
+    const old = fs.readFileSync(path.join(site, f), 'utf8');
+    if (old.includes('Built by tools/build-drills.mjs')) fs.unlinkSync(path.join(site, f));
+  }
+}
+
 // ------------------------------------------------------------------ 3. hub page
 const hubTitle = 'Free Sports Drills Library: Step-by-Step Drills for 10 Sports | CogniCoachAI';
 const hubDesc = 'Over 100 free sports drills with steps, coaching cues and easier and harder versions: basketball, soccer, tennis, football, baseball, volleyball, swimming, cricket, rugby, golf and any sport.';
@@ -143,7 +279,7 @@ ${drills.map((d) => card(sport, d, false)).join('\n')}
   return `        <section class="card sport-block hub-sport" data-sport="${sport}" aria-labelledby="hub-${sport}">
             <h2 id="hub-${sport}"><a href="${meta.page}#drills">${meta.name} drills</a></h2>
             <ul class="hub-list">
-${drills.map((d) => `                <li data-gear="${esc(d.gear)}" data-text="${esc((d.name + ' ' + d.focus + ' ' + d.gear + ' ' + d.muscles.join(' ')).toLowerCase())}"><a href="${meta.page}#drill-${d.id}"><b>${esc(d.name)}</b><span>${esc(d.focus)} · ${d.min} min · ${esc(d.level)}</span></a></li>`).join('\n')}
+${drills.map((d) => `                <li data-gear="${esc(d.gear)}" data-text="${esc((d.name + ' ' + d.focus + ' ' + d.gear + ' ' + d.muscles.join(' ')).toLowerCase())}"><a href="${drillFile(sport, d)}"><b>${esc(d.name)}</b><span>${esc(d.focus)} · ${d.min} min · ${esc(d.level)}</span></a></li>`).join('\n')}
             </ul>
         </section>`;
 }).join('\n');
@@ -195,5 +331,11 @@ for (const page of touched) {
   const loc = `<loc>${ORIGIN}${page}</loc>`;
   sm = sm.replace(new RegExp(loc.replace(/[.?]/g, '\\$&') + '\\s*<lastmod>[^<]*</lastmod>'), `${loc}\n    <lastmod>${today}</lastmod>`);
 }
+const block = drillPages.map((f) => `  <url>\n    <loc>${ORIGIN}${f}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.6</priority>\n  </url>`).join('\n');
+if (sm.includes('<!-- DRILL-PAGES:START -->')) {
+  sm = sm.replace(/<!-- DRILL-PAGES:START -->[\s\S]*?<!-- DRILL-PAGES:END -->/, '<!-- DRILL-PAGES:START -->\n' + block + '\n  <!-- DRILL-PAGES:END -->');
+} else {
+  sm = sm.replace('</urlset>', '  <!-- DRILL-PAGES:START -->\n' + block + '\n  <!-- DRILL-PAGES:END -->\n</urlset>');
+}
 fs.writeFileSync(smFile, sm);
-console.log(`built ${total} drills: data/drills.json, ${touched.size - 1} sport pages, drills.html, footer, sitemap`);
+console.log(`built ${total} drills: data/drills.json, ${touched.size - 1} sport pages, ${drillPages.length} drill pages, drills.html, footer, sitemap`);

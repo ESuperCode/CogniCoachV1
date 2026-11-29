@@ -76,5 +76,32 @@
             });
         }
     }
+    // drill page: "Read it to me" (the browser's own voice; hidden where there is none)
+    var readBtn = document.querySelector('[data-read-drill]');
+    if (readBtn && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        readBtn.hidden = false;
+        var synth = window.speechSynthesis;
+        var stopRead = function () {
+            synth.cancel();
+            readBtn.setAttribute('aria-pressed', 'false');
+            readBtn.textContent = 'Read it to me';
+        };
+        readBtn.addEventListener('click', function () {
+            if (readBtn.getAttribute('aria-pressed') === 'true') { stopRead(); return; }
+            var parts = [document.querySelector('h1').textContent + '.'];
+            $$('.dp-steps li').forEach(function (li, i) { parts.push('Step ' + (i + 1) + '. ' + li.textContent); });
+            var cues = $$('.dp-cues li').map(function (li) { return li.textContent; });
+            if (cues.length) { parts.push('Coach cues: ' + cues.join('. ') + '.'); }
+            synth.cancel();
+            var u = new SpeechSynthesisUtterance(parts.join(' '));
+            u.rate = 0.98;
+            u.onend = stopRead;
+            u.onerror = stopRead;
+            readBtn.setAttribute('aria-pressed', 'true');
+            readBtn.textContent = 'Stop reading';
+            synth.speak(u);
+        });
+        window.addEventListener('pagehide', function () { synth.cancel(); });
+    }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openFromHash); } else { openFromHash(); }
 })();
