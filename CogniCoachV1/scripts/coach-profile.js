@@ -14,7 +14,7 @@
     'use strict';
     if (window.CogniCoachProfile) { return; }
     var KEY = 'cognicoach-coach';
-    var MAX_ABOUT = 400, MAX_CTX = 440, MARK = ' || About the athlete: ';
+    var MAX_ABOUT = 400, MAX_CTX = 590, MARK = ' || About the athlete: ';
 
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function ic(n, s) { return window.CogniIcons ? window.CogniIcons.svg(n, { size: s || 18 }) : ''; }
@@ -40,10 +40,62 @@
     function same(a, b) { return String(a || '').toLowerCase() === String(b || '').toLowerCase(); }
     // ------------------------------------------------------------------ learning
     // Each insight: { id, sport ('' = every sport), text (shown to the athlete), ctx (sent to the AI, optional) }
+    // Everything else saved on the platform that a coach should know: the training program, test
+    // results, the next game (Your week) and the Competition Mode focus notes. These come first, so
+    // they are the last to be cut when the context gets long.
+    function platform(c) {
+        var out = [], DAY = 864e5;
+        try {
+            var P = window.CogniPrograms && window.CogniPrograms.progress ? window.CogniPrograms.progress() : null;
+            if (P && !P.finished && P.next) {
+                out.push({ id: 'program:' + P.id, sport: P.sport || '', text: 'You are on the ' + P.name + ': week ' + P.next.week + ' of ' + P.weeks + ', next session ' + P.next.title + '.',
+                    ctx: 'following the ' + P.name + ' (week ' + P.next.week + ' of ' + P.weeks + ', next: ' + P.next.title + ': ' + P.next.work.slice(0, 2).join(', ') + '), support it' });
+            }
+        } catch (e) {}
+        try {
+            var g = c.week && /^\d{4}-\d\d-\d\d$/.test(c.week.game || '') ? c.week.game.split('-') : null;
+            if (g) {
+                var gd = new Date(+g[0], +g[1] - 1, +g[2]).getTime(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+                var inDays = Math.round((gd - t0.getTime()) / DAY);
+                if (inDays >= 0 && inDays <= 14) {
+                    out.push({ id: 'game:' + c.week.game, sport: '', text: inDays === 0 ? 'You have a game today.' : 'Your next game is in ' + inDays + ' day' + (inDays === 1 ? '' : 's') + '.',
+                        ctx: inDays === 0 ? 'has a game today, keep it light and sharp' : 'has a game in ' + inDays + ' day' + (inDays === 1 ? '' : 's') + (inDays <= 2 ? ', keep the load low' : '') });
+                }
+            }
+        } catch (e) {}
+        try {
+            var T = window.CogniTests, ts = JSON.parse(localStorage.getItem('cognicoach-tests') || '{}') || {};
+            if (T && Array.isArray(ts.entries) && ts.entries.length) {
+                var seen = [];
+                ts.entries.slice().sort(function (x, y) { return new Date(y.at) - new Date(x.at); }).forEach(function (x) { if (seen.indexOf(x.test) < 0) { seen.push(x.test); } });
+                seen.slice(0, 3).forEach(function (id) {
+                    var sm = T.summary(id);
+                    if (!sm) { return; }
+                    var ch = sm.list.length > 1 && sm.delta ? ' (' + sm.deltaText + ' since ' + sm.firstText + ')' : '';
+                    out.push({ id: 'test:' + id, sport: '', text: 'Your ' + sm.test.name.toLowerCase() + ': ' + sm.text + ch + '.', ctx: sm.test.name.toLowerCase() + ' ' + sm.text + ch });
+                });
+            }
+        } catch (e) {}
+        // what the athlete asked the coach lately (scripts/ask-coach.js)
+        var asks = (Array.isArray(c.asks) ? c.asks : []).filter(function (a) { return a && a.q && Date.now() - a.t < 30 * DAY; }).slice(-3);
+        if (asks.length) {
+            out.push({ id: 'asks', sport: '', text: 'You recently asked: ' + asks.map(function (a) { return '\u201c' + a.q + '\u201d'; }).join(', '),
+                ctx: 'recently asked the coach: ' + asks.map(function (a) { return a.q.slice(0, 80); }).join('; ') });
+        }
+        try {
+            var cn = JSON.parse(localStorage.getItem('cognicoach-competition-notes') || '{}') || {};
+            Object.keys(cn).forEach(function (sp) {
+                var n = cn[sp] && Array.isArray(cn[sp].notes) ? cn[sp].notes.slice(0, 2) : [];
+                if (n.length) { out.push({ id: 'compnotes:' + sp, sport: sp, text: 'Competition Mode focus for ' + sp + ': ' + n.join('; '), ctx: 'competition focus: ' + n.join('; ').slice(0, 160) }); }
+            });
+        } catch (e) {}
+        return out;
+    }
+
     function insights(c) {
         c = c || load();
         if (!c.learn) { return []; }
-        var out = [], h = history();
+        var out = platform(c), h = history();
         var sports = {};
         h.forEach(function (r) { if (r.sport) { sports[r.sport] = (sports[r.sport] || 0) + 1; } });
 
@@ -288,7 +340,18 @@
     function words(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3 && w !== 'and'; }); }
     function matches(area, text) { var t = String(text || '').toLowerCase(); return words(area).some(function (w) { return t.indexOf(w.slice(0, 5)) >= 0; }); }
 
+    // Today's plan, plus (when a training program is fitted into workouts) the program session it includes.
     function planToday(sport) {
+        var p = planTodayBase(sport);
+        var b = p && !/recovery/i.test(p.tone) && window.CogniPrograms && window.CogniPrograms.blendFor ? window.CogniPrograms.blendFor(sport) : null;
+        if (b) {
+            p.minutes = Math.max(p.minutes, 30);
+            p.why = p.why + ' It includes ' + b.name + ' session ' + (b.step + 1) + ': ' + b.title + ' (' + b.work.slice(0, 2).join(', ') + ').';
+            p.programBlend = true;
+        }
+        return p;
+    }
+    function planTodayBase(sport) {
         if (!sport) { return null; }
         var c = load(), h = history(), DAY = 864e5;
         var areas = AREAS[String(sport).toLowerCase()] || GENERIC;

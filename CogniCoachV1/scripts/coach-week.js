@@ -49,7 +49,7 @@
         var cp = CP(), set = settings(), n = goal();
         // a training program sets how many days a week and what each one is (scripts/programs.js)
         var prog = window.CogniPrograms ? window.CogniPrograms.upcoming(sp, 7) : [], pi = 0;
-        if (prog.length) { var pp = window.CogniPrograms.progress(); if (pp && pp.perWeek) { n = pp.perWeek; } }
+        if (prog.length) { var pp = window.CogniPrograms.progress(); if (pp && pp.perWeek) { n = pp.blend ? Math.max(n, pp.perWeek) : pp.perWeek; } }
         var today = dayStart(Date.now());
         var h = cp && cp.history ? cp.history() : readJSON('cognicoach-history', []);
         var trainedOn = {};
@@ -95,11 +95,12 @@
             row.kind = 'train';
             if (d.i === 0 && first) {
                 row.focus = first.focus; row.minutes = first.minutes; row.tone = first.tone; row.why = first.why;
-                if (first.program) { pi = 1; }
-            } else if (pi < prog.length) {
+                if (first.program || first.programBlend) { pi = 1; }
+            } else if (pi < prog.length && !prog[pi].blend) {
                 var ps = prog[pi++];
                 row.focus = ps.focus; row.minutes = ps.minutes; row.tone = ps.tone; row.why = ps.title;
             } else {
+                if (pi < prog.length && prog[pi].blend) { row.prog = prog[pi++].title; }
                 var f = order[rot % order.length], guard = 0;
                 while (same(f, lastFocus) && guard++ < order.length) { rot++; f = order[rot % order.length]; }
                 rot++;
@@ -107,6 +108,7 @@
                 if (hardInRow >= 2) { row.minutes = Math.max(20, usual - 15); row.tone = 'Lighter'; }
                 if (gameIn >= 0 && d.i === gameIn - 2) { row.minutes = Math.min(row.minutes, 30); row.tone = 'Sharp'; row.why = 'Two days to the game: quality over quantity.'; }
             }
+            if (row.prog) { row.why = (row.why ? row.why + ' ' : '') + 'Includes program: ' + row.prog + '.'; }
             hardInRow = row.tone === 'Build' ? hardInRow + 1 : 0;
             lastFocus = row.focus;
             return row;

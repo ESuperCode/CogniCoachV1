@@ -52,12 +52,18 @@
         return null;
     }
     function applies(s, sport) { return !s.def.sport || same(s.def.sport, sport); }
+    // 'blend' (the default): the next program session rides inside whatever workout the athlete does,
+    // so it needs no extra time. 'own': each program session is a workout of its own.
+    function isBlend(s) { return s.mode !== 'own'; }
     function startUrl(s, n) {
         var q = new URLSearchParams();
         if (s.def.sport) { q.set('sport', s.def.sport); }
-        q.set('focus', n.focus);
-        q.set('workoutLength', String(n.minutes));
-        return 'index.html?' + q.toString();
+        if (!isBlend(s)) {
+            q.set('focus', n.focus);
+            q.set('workoutLength', String(n.minutes));
+        }
+        var qs = q.toString();
+        return 'index.html' + (qs ? '?' + qs : '');
     }
     function timerUrl(t) { return 'timer.html?work=' + t.work + '&rest=' + t.rest + '&rounds=' + t.rounds; }
     function asPlan(s, n) {
@@ -65,7 +71,7 @@
         return {
             focus: n.focus, minutes: n.minutes, tone: 'Week ' + n.week + ' of ' + weeks(s.def),
             why: s.def.name + ', session ' + (n.step + 1) + ' of ' + total + ': ' + n.title + '. Key work: ' + n.work.slice(0, 3).join('; ') + '.',
-            program: true, step: n.step, title: n.title
+            program: true, step: n.step, title: n.title, blend: isBlend(s), name: s.def.name, week: n.week, weeks: weeks(s.def), work: n.work, minutes2: n.minutes
         };
     }
 
@@ -73,7 +79,14 @@
     // the next session as a plan for today, or null (no program, other sport, or finished)
     function today(sport) {
         var s = load();
-        if (!s || !applies(s, sport)) { return null; }
+        if (!s || !applies(s, sport) || isBlend(s)) { return null; }
+        var n = nextOf(s);
+        return n ? asPlan(s, n) : null;
+    }
+    // blend mode: the program session that today's workout will include, or null
+    function blendFor(sport) {
+        var s = load();
+        if (!s || !applies(s, sport) || !isBlend(s)) { return null; }
         var n = nextOf(s);
         return n ? asPlan(s, n) : null;
     }
@@ -88,16 +101,34 @@
         var s = load();
         if (!s || !setup || !applies(s, setup.sport)) { return null; }
         var n = nextOf(s);
-        if (!n || !same(setup.focus, n.focus)) { return null; }
-        return { id: s.id, step: n.step, week: n.week, weeks: weeks(s.def), title: n.title, work: n.work };
+        if (!n) { return null; }
+        if (isBlend(s)) {
+            // any workout carries it, except a recovery or game-day activation session
+            if (/recover|mobility|activation|cool/i.test(setup.focus || '')) { return null; }
+        } else if (!same(setup.focus, n.focus)) { return null; }
+        return { id: s.id, step: n.step, week: n.week, weeks: weeks(s.def), title: n.title, work: n.work, blend: isBlend(s), name: s.def.name };
+    }
+    // blend mode: about half the main drills (at least one) each take one piece of the session's key
+    // work, early in the main part while the athlete is fresh. Called by script.js when a session starts.
+    function planDrills(drills, prog) {
+        if (!prog || !prog.blend || !Array.isArray(drills)) { return; }
+        var main = [];
+        drills.forEach(function (d, i) { if (!/warm|cool|recover|stretch/i.test(d.sectionName || '')) { main.push(i); } });
+        if (!main.length) { drills.forEach(function (d, i) { if (!/cool/i.test(d.sectionName || '') && i > 0) { main.push(i); } }); }
+        var k = Math.max(1, Math.min(prog.work.length, Math.ceil(main.length / 2)));
+        main.slice(0, k).forEach(function (i, j) { drills[i].programWork = prog.work[j % prog.work.length]; });
     }
     // the session's key work rides along with every drill request (in the focus field the backend reads)
-    function applyRequest(req, prog) {
+    function applyRequest(req, prog, drill) {
         if (!req || !prog || !prog.work || !prog.work.length) { return req; }
+        if (prog.blend && !(drill && drill.programWork)) { return req; }
         var copy = {};
         Object.keys(req).forEach(function (k) { copy[k] = req[k]; });
-        copy.focus = (req.focus || 'General') + ' (program session "' + prog.title + '", week ' + prog.week + ' of ' + prog.weeks +
-            '; build this drill around one of: ' + prog.work.join('; ') + ')';
+        copy.focus = prog.blend
+            ? (req.focus || 'General') + ' (this drill is part of their ' + (prog.name || 'training program') + ', session "' + prog.title + '", week ' + prog.week + ' of ' + prog.weeks +
+              ': make this drill "' + drill.programWork + '", fitted to their sport)'
+            : (req.focus || 'General') + ' (program session "' + prog.title + '", week ' + prog.week + ' of ' + prog.weeks +
+              '; build this drill around one of: ' + prog.work.join('; ') + ')';
         return copy;
     }
     // a finished program session (called by script.js when the session is logged)
@@ -109,18 +140,24 @@
         if (!nextOf(s)) { s.finishedAt = s.lastAt; }
         save(s);
     }
-    function enroll(def) {
+    function enroll(def, mode) {
         if (!def || !def.id || !Array.isArray(def.phases)) { return null; }
-        var s = { id: def.id, def: def, startedAt: new Date().toISOString(), done: [] };
+        var s = { id: def.id, def: def, mode: mode === 'own' ? 'own' : 'blend', startedAt: new Date().toISOString(), done: [] };
         save(s);
         return s;
+    }
+    function setMode(mode) {
+        var s = load();
+        if (!s) { return; }
+        s.mode = mode === 'own' ? 'own' : 'blend';
+        save(s);
     }
     function leave() { save(null); }
     function progress() {
         var s = load();
         if (!s) { return null; }
         var list = sessions(s.def), n = nextOf(s);
-        return { id: s.id, name: s.def.name, page: s.def.page, sport: s.def.sport, perWeek: s.def.perWeek, tests: s.def.tests || [], list: list, done: s.done.length, total: list.length, weeks: weeks(s.def), next: n, finished: !n, url: n ? startUrl(s, n) : '' };
+        return { id: s.id, name: s.def.name, page: s.def.page, sport: s.def.sport, perWeek: s.def.perWeek, blend: isBlend(s), tests: s.def.tests || [], list: list, done: s.done.length, total: list.length, weeks: weeks(s.def), next: n, finished: !n, url: n ? startUrl(s, n) : '' };
     }
 
     // ------------------------------------------------------------------ recap line
@@ -144,6 +181,12 @@
     }
 
     // ------------------------------------------------------------------ Dashboard card
+    function modeHtml(p) {
+        return '<p class="pgc-mode">' + (p.blend
+            ? 'Built into your workouts: every workout you do includes the next program session, so it takes no extra time.'
+            : 'Separate sessions: each program session is a workout of its own.') +
+            ' <button type="button" class="pgc-switch" data-program-mode="' + (p.blend ? 'own' : 'blend') + '">' + (p.blend ? 'Do it as separate sessions instead' : 'Fit it into my workouts instead') + '</button></p>';
+    }
     // the program's tests (scripts/benchmarks.js): first result, latest, change
     function testsHtml(p) {
         var T = window.CogniTests;
@@ -177,9 +220,10 @@
                 (p.finished
                     ? '<p class="pgc-done">You finished every session. Great work. Pick your next program and keep going.</p>' +
                       '<div class="pgc-actions"><a class="btn btn-primary" href="programs.html">Choose a new program</a><button type="button" class="btn-chip" data-program-leave>Clear</button></div>'
-                    : '<div class="pgc-next"><span class="pgc-nk">Next session</span><b>' + esc(n.title) + ' · ' + n.minutes + ' min</b>' +
+                    : '<div class="pgc-next"><span class="pgc-nk">' + (p.blend ? 'In your next workout' : 'Next session') + '</span><b>' + esc(n.title) + (p.blend ? '' : ' · ' + n.minutes + ' min') + '</b>' +
                       '<ul class="pgc-work">' + n.work.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' +
-                      '<div class="pgc-actions"><a class="btn btn-primary" href="' + esc(p.url) + '">Start next session</a>' +
+                      modeHtml(p) +
+                      '<div class="pgc-actions"><a class="btn btn-primary" href="' + esc(p.url) + '">' + (p.blend ? 'Start a workout' : 'Start next session') + '</a>' +
                       (n.timer ? '<a class="btn-chip" href="' + timerUrl(n.timer) + '">Interval timer ' + n.timer.work + '/' + n.timer.rest + '</a>' : '') +
                       '<button type="button" class="btn-chip" data-program-leave>Leave program</button></div>');
             host.setAttribute('aria-labelledby', 'pgcTitle');
@@ -214,13 +258,17 @@
             var p = progress();
             btn.hidden = true;
             go.hidden = false;
-            go.textContent = p.finished ? 'See your dashboard' : p.done ? 'Start session ' + (p.done + 1) : 'Start session 1';
+            var ch = box.querySelector('.pg-fit');
+            if (ch) { ch.hidden = true; }
+            go.textContent = p.finished ? 'See your dashboard' : p.blend ? 'Start a workout' : p.done ? 'Start session ' + (p.done + 1) : 'Start session 1';
             go.href = p.finished ? 'dashboard.html' : p.url;
-            status.innerHTML = p.finished ? 'You finished this program. Well done.' : 'You are on this program: ' + p.done + ' of ' + p.total + ' sessions done. Your coach plans each session from it on Train and Dashboard.';
+            status.innerHTML = p.finished ? 'You finished this program. Well done.' : 'You are on this program: ' + p.done + ' of ' + p.total + ' sessions done. ' + modeHtml(p).replace(/^<p class="pgc-mode">|<\/p>$/g, '');
             box.classList.add('pg-on');
         } else {
             btn.hidden = false;
             go.hidden = true;
+            var choice = box.querySelector('.pg-fit');
+            if (choice) { choice.hidden = false; }
             status.textContent = s ? 'You are on the ' + s.def.name + ' now. Starting this one replaces it.' : 'Free, no account needed. Your coach plans every session from it and adjusts to how you feel.';
             box.classList.remove('pg-on');
         }
@@ -241,8 +289,14 @@
         document.querySelectorAll('[data-program-box]').forEach(renderPage);
     }
     document.addEventListener('click', function (e) {
-        var t = e.target.closest && e.target.closest('[data-program-enroll], [data-program-leave]');
+        var t = e.target.closest && e.target.closest('[data-program-enroll], [data-program-leave], [data-program-mode]');
         if (!t) { return; }
+        if (t.hasAttribute('data-program-mode')) {
+            setMode(t.getAttribute('data-program-mode'));
+            var sw = document.querySelector('[data-program-mode]');
+            if (sw) { sw.focus(); }
+            return;
+        }
         if (t.hasAttribute('data-program-leave')) {
             var cur = load();
             if (cur && !cur.finishedAt && !window.confirm('Leave the ' + cur.def.name + '? Your progress in it will be cleared.')) { return; }
@@ -255,7 +309,8 @@
         var cur2 = load();
         if (!def) { return; }
         if (cur2 && cur2.id !== def.id && !cur2.finishedAt && cur2.done.length && !window.confirm('Switch from the ' + cur2.def.name + ' to the ' + def.name + '? Your progress in the ' + cur2.def.name + ' will be cleared.')) { return; }
-        enroll(def);
+        var fit = document.querySelector('input[name="pgFit"]:checked');
+        enroll(def, fit ? fit.value : 'blend');
         var go = document.querySelector('[data-program-go]');
         if (go) { go.focus(); }
     });
@@ -264,5 +319,5 @@
     document.addEventListener('cognicoach:tests', function () { document.querySelectorAll('[data-program-card]').forEach(renderCard); });
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paint); } else { paint(); }
 
-    window.CogniPrograms = { today: today, upcoming: upcoming, matchSetup: matchSetup, applyRequest: applyRequest, complete: complete, enroll: enroll, leave: leave, progress: progress, recapHtml: recapHtml, sessions: sessions, paint: paint };
+    window.CogniPrograms = { blendFor: blendFor, planDrills: planDrills, setMode: setMode, today: today, upcoming: upcoming, matchSetup: matchSetup, applyRequest: applyRequest, complete: complete, enroll: enroll, leave: leave, progress: progress, recapHtml: recapHtml, sessions: sessions, paint: paint };
 })();

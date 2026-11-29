@@ -32,6 +32,23 @@ export function buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today }) {
   }
   if (problems) process.exit(1);
 
+  // "Ask your coach" (scripts/ask-coach.js): the box, and the pages an answer may point to
+  const ASK_SCRIPTS = ['benchmarks.js', 'programs.js', 'coach-profile.js', 'ask-coach.js'];
+  const askOptions = guides.map((x) => ({ id: 'g-' + x.id, title: x.short, url: guideFile(x) }))
+    .concat(programs.map((p) => ({ id: 'p-' + p.id, title: p.name, url: progFile(p.id) })));
+  const askData = `\n    <script type="application/json" id="askOptions">${JSON.stringify(askOptions).replace(/</g, '\\u003c')}</script>`;
+  const askBox = (heading, examples) => `
+        <section class="card sport-block ask-card" aria-labelledby="askTitle" data-ask-coach>
+            <h2 id="askTitle">${esc(heading)}</h2>
+            <p class="sport-sub">Ask anything about training, practising at home, game day, rest or food. Your coach answers in seconds, using what it knows about you.</p>
+            <form class="ask-form" novalidate>
+                <label class="a11y-sr-only" for="askQ">Your question</label>
+                <textarea id="askQ" rows="2" maxlength="500" placeholder="e.g. What should I do today if my legs are sore?"></textarea>
+                <div class="ask-row"><div class="ask-ex" role="group" aria-label="Example questions">${examples.concat(['What should I eat before a game?', 'How do I train at home with no equipment?', 'How can I sleep better before games?']).slice(0, 3).map((q) => `<button type="button" class="ask-chip" data-ask-example>${esc(q)}</button>`).join('')}</div>
+                <button type="submit" class="btn btn-primary ask-go">Ask</button></div>
+            </form>
+            <div class="ask-out" aria-live="polite"></div>
+        </section>`;
   const files = [];
   for (const g of guides) {
     const file = guideFile(g), url = ORIGIN + file;
@@ -41,7 +58,8 @@ export function buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today }) {
 ${(s.p || []).map((t) => `            <p>${md(t)}</p>`).join('\n')}${s.list ? `\n            <ul class="guide-list">${s.list.map((t) => `<li>${md(t)}</li>`).join('')}</ul>` : ''}${s.steps ? `\n            <ol class="guide-list">${s.steps.map((t) => `<li>${md(t)}</li>`).join('')}</ol>` : ''}`).join('\n');
     const drills = (g.drills || []).map((ref) => { const [sp, id] = ref.split(':'); const d = lib[sp].find((x) => x.id === id); return `                <li><a href="${drillFile(sp, d)}"><b>${esc(d.name)}</b><span>${esc(d.focus)} · ${d.min} min · ${esc(d.level)}</span></a></li>`; });
     const progs = (g.programs || []).map(progOf).map((p) => `                <li><a href="${progFile(p.id)}"><b>${esc(p.name)}</b><span>${weeks(p)} weeks · ${p.perWeek} a week · ${esc(p.level)}</span></a></li>`);
-    const others = guides.filter((x) => x.id !== g.id);
+    // more guides: the same topic first, then the rest
+    const others = guides.filter((x) => x.id !== g.id && x.category === g.category).concat(guides.filter((x) => x.id !== g.id && x.category !== g.category)).slice(0, 6);
     const ld = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', '@id': url + '#article', headline: g.title, description: g.desc, url, mainEntityOfPage: url, inLanguage: 'en',
         datePublished: g.published || PUBLISHED, dateModified: today, wordCount: words, image: ORIGIN + 'og-guides.jpg',
@@ -65,11 +83,7 @@ ${body}
             <p class="sport-note">This guide is general advice for healthy athletes. Stop if anything hurts and ask a coach or doctor.</p>
         </article>
 
-        <section class="card sport-block guide-cta" aria-labelledby="ctaTitle">
-            <h2 id="ctaTitle">Let your coach plan it</h2>
-            <p class="sport-sub">Tell CogniCoachAI your sport, your goal and how long you have. It plans every drill, reads them out, adjusts to how you feel, and it is free.</p>
-            <a class="btn btn-primary" href="index.html">Start a free session</a>
-        </section>
+${askBox('Ask your coach about ' + g.short.toLowerCase(), g.examples || [])}
 ${progs.length ? `
         <section class="card sport-block" aria-labelledby="planTitle">
             <h2 id="planTitle">Follow a plan</h2>
@@ -99,7 +113,7 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
             </ul>
         </section>
     </main>`;
-    fs.writeFileSync(path.join(site, file), shell({ file, title: `${g.title} | CogniCoachAI`, desc: g.desc, og: ORIGIN + 'og-guides.jpg', ld, main, scripts: [], ogType: 'article' }));
+    fs.writeFileSync(path.join(site, file), shell({ file, title: `${g.title} | CogniCoachAI`, desc: g.desc, og: ORIGIN + 'og-guides.jpg', ld, main: main + askData, scripts: ASK_SCRIPTS, ogType: 'article' }));
     files.push(file);
   }
   for (const f of fs.readdirSync(site)) {
@@ -107,8 +121,10 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
   }
 
   // ---------------------------------------------------------------- hub
-  const hubTitle = 'Training Guides for Athletes: Jump Higher, Get Faster, Warm Up and Recover | CogniCoachAI';
-  const hubDesc = 'Free, practical training guides for athletes in any sport: how to jump higher, get faster, warm up before a game, practise alone and recover after training.';
+  const CATS = ['Training', 'Game day', 'At home', 'Rest and recovery', 'Nutrition'];
+  const CAT_TITLES = { 'Training': 'Training', 'Game day': 'Game day and tryouts', 'At home': 'Training at home', 'Rest and recovery': 'Rest, sleep and recovery', 'Nutrition': 'Food and drink' };
+  const hubTitle = 'Training Guides for Athletes: Training, Home Workouts, Sleep, Nutrition and Game Day | CogniCoachAI';
+  const hubDesc = `${guides.length} free, practical guides for athletes in any sport: jump higher, get faster, home workouts, sleep and rest days, what to eat before and after games, hydration, nerves and tryouts. Ask your coach anything.`;
   const hubLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': ORIGIN + 'guides.html', url: ORIGIN + 'guides.html', name: hubTitle, description: hubDesc, inLanguage: 'en',
       isPartOf: { '@type': 'WebSite', '@id': 'https://cognicoachai.com/#website', name: 'CogniCoachAI', url: ORIGIN } },
@@ -123,17 +139,22 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
         <section class="card sport-hero">
             <p class="sport-kicker">Free · ${guides.length} guides</p>
             <h1>Training guides</h1>
-            <p class="sport-lead">Short, practical answers to the questions athletes ask most, with the drills and plans to put them into practice.</p>
+            <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day. Not here? Ask your coach below.</p>
         </section>
 
-        <section class="card sport-block" aria-labelledby="allTitle">
-            <h2 id="allTitle">All guides</h2>
+${askBox('Ask your coach', ['What should I do today if my legs are sore?', 'What should I eat after practice?', 'How do I get faster at home?'])}
+${CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => `
+        <section class="card sport-block" aria-labelledby="cat${i}">
+            <h2 id="cat${i}">${esc(CAT_TITLES[c] || c)}</h2>
             <ul class="hub-list pg-list">
-${guides.map((g) => `                <li><a href="${guideFile(g)}"><b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
+${guides.filter((g) => g.category === c).map((g) => `                <li><a href="${guideFile(g)}"><b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
             </ul>
-            <p class="sport-sub">Want a full plan? See the free <a href="programs.html">training programs</a>, the <a href="drills.html">drill library</a> or let <a href="index.html">your AI coach</a> plan today’s session.</p>
+        </section>`).join('\n')}
+        <section class="card sport-block" aria-labelledby="planTitle">
+            <h2 id="planTitle">Want a full plan?</h2>
+            <p class="sport-sub">See the free <a href="programs.html">training programs</a>, or let <a href="index.html">your AI coach</a> plan today’s session.</p>
         </section>
     </main>`;
-  fs.writeFileSync(path.join(site, 'guides.html'), shell({ file: 'guides.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-guides.jpg', ld: hubLd, main: hubMain, scripts: [] }));
+  fs.writeFileSync(path.join(site, 'guides.html'), shell({ file: 'guides.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-guides.jpg', ld: hubLd, main: hubMain + askData, scripts: ASK_SCRIPTS }));
   return { files, count: guides.length };
 }

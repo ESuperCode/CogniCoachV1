@@ -631,3 +631,5 @@ table.sessions .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pgc-sugg a:hover { border-color: var(--primary-blue); }
 .pgc-sugg b { font-size: 0.92rem; color: var(--text-white, #172033); }
 .pgc-sugg span { font-size: 0.78rem; color: var(--text-gray); }
+.pgc-mode { margin: 0 0 12px; font-size: 0.86rem; line-height: 1.5; color: var(--text-gray); }
+.pgc-switch { display: inline; padding: 0; border: 0; background: none; color: #1559a8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

@@ -182,3 +182,29 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .guide-list { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 8px; font-size: 1rem; line-height: 1.65; color: var(--text-white, #172033); }
 .guide-main p.sport-note { margin-top: 18px; font-size: 0.86rem; color: var(--text-gray); }
 .guide-cta .btn { margin-top: 4px; }
+.pg-fit { margin: 0 0 12px; padding: 0; border: 0; display: grid; gap: 8px; }
+.pg-fit[hidden] { display: none; }
+.pg-fit legend { margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-gray); }
+.pg-fit label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line, #dbe7f3); background: #fff; cursor: pointer; font-size: 0.88rem; line-height: 1.45; color: var(--text-gray); }
+.pg-fit label:has(input:checked) { border-color: var(--primary-blue); background: #eef5ff; }
+.pg-fit input { margin-top: 3px; width: auto; flex: none; }
+.pg-fit b { display: block; color: var(--text-white, #172033); }
+.pg-status .pgc-switch, .pgc-switch { display: inline; padding: 0; border: 0; background: none; color: #1559a8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 0; }
+
+/* ---- Ask your coach (scripts/ask-coach.js) ---- */
+.ask-card { border: 1px solid rgba(26, 109, 204, 0.3); background: linear-gradient(135deg, #f2f8ff, #fff6ee); }
+.ask-form textarea { width: 100%; min-height: 64px; resize: vertical; padding: 12px 14px; border-radius: 12px; border: 1px solid #c9d8ea; background: #fff; font: inherit; font-size: 1rem; line-height: 1.5; color: #172033; }
+.ask-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.ask-ex { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 260px; }
+.ask-chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid #c9d8ea; background: #fff; color: #1559a8; font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; }
+.ask-chip:hover { border-color: var(--primary-blue); }
+.ask-go { min-height: 48px; min-width: 120px; }
+.ask-out { display: grid; gap: 12px; margin-top: 12px; }
+.ask-out:empty { display: none; }
+.ask-answer { padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid #dbe7f3; }
+.ask-q { margin: 0 0 8px; font-weight: 700; color: #172033; }
+.ask-a { margin: 0 0 8px; line-height: 1.65; color: #172033; }
+.ask-steps { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; line-height: 1.55; color: #172033; }
+.ask-link { margin: 0 0 6px; font-weight: 700; }
+.ask-note { margin: 0; font-size: 0.75rem; color: #56657b; }
+.ask-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff4e8; color: #7a3d00; font-size: 0.88rem; }

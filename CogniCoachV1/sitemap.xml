@@ -53,12 +53,6 @@
     <loc>https://cognicoachai.com/CogniCoachV1/golf-training.html</loc>
     <lastmod>2026-11-29</lastmod>
   </url>
-  <url>
-    <loc>https://cognicoachai.com/CogniCoachV1/drills.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
   <!-- DRILL-PAGES:START -->
   <url>
     <loc>https://cognicoachai.com/CogniCoachV1/drill-basketball-court-warm-up.html</loc>
@@ -1242,6 +1236,90 @@
   </url>
   <url>
     <loc>https://cognicoachai.com/CogniCoachV1/guide-recovery-after-training.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-home-workout-for-athletes.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-skill-practice-at-home.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-build-a-training-routine.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-sleep-for-athletes.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-rest-days.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-signs-of-overtraining.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-stretching-and-mobility.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-eat-before-a-game.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-eat-after-training.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-hydration-for-athletes.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-healthy-snacks-for-athletes.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-athletes-plate.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-pre-game-nerves.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-prepare-for-tryouts.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

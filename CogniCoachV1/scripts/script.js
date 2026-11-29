@@ -669,6 +669,11 @@ async function startSession() {
         generatedDrill: null
     }));
 
+    // blend mode: some main drills carry the program session's key work (scripts/programs.js)
+    if (appState.setup.program && window.CogniPrograms && window.CogniPrograms.planDrills) {
+        try { window.CogniPrograms.planDrills(appState.session.drills, appState.setup.program); } catch (e) {}
+    }
+
     appState.session.currentDrillIndex = 0;
     appState.session.startedAt = Date.now();   // XP boosts running when the session started still count
     appState.session.usedCoachMode = false;
@@ -707,7 +712,7 @@ function buildDrillRequest(drill) {
         try { req = window.CogniCoachAdapt.adjustRequest(request, drill); } catch (e) {}
     }
     if (appState.setup.program && window.CogniPrograms) {
-        try { req = window.CogniPrograms.applyRequest(req, appState.setup.program); } catch (e) {}
+        try { req = window.CogniPrograms.applyRequest(req, appState.setup.program, drill); } catch (e) {}
     }
     // Your coach (scripts/coach-profile.js): the athlete's own description and what the coach has
     // learned from their training ride along in the focus field the backend already uses.

@@ -1,7 +1,7 @@
 // Builds the drill library from tools/drills/*.mjs:
 //   1. CogniCoachV1/data/drills.json          the app's offline fallback (scripts/drill-fallback.js) and the hub search
 //   2. each sport guide page                   a "Free <sport> drills" section + ItemList structured data (between markers)
-//   3. CogniCoachV1/drills.html                the searchable drill library hub (whole file)
+//   3. CogniCoachV1/drills.html                a redirect to programs.html (the old drill library address)
 //   4. a site footer on every page             links to the library, every sport guide, About and Contact (between markers)
 //   5. CogniCoachV1/../sitemap? no: CogniCoachV1/sitemap.xml gets drills.html and today's lastmod for the pages it touched
 // Run from the repo root:  node tools/build-drills.mjs     (re-run after editing any drill)
@@ -37,7 +37,7 @@ const SPORTS = {
   hockey: { name: 'Hockey', page: 'hockey-training.html' },
   lacrosse: { name: 'Lacrosse', page: 'lacrosse-drills.html' },
   softball: { name: 'Softball', page: 'softball-practice.html' },
-  general: { name: 'Any sport', page: 'drills.html' }
+  general: { name: 'Any sport', page: 'programs.html' }
 };
 // parts add drills to a sport (concatenated), so new parts never replace earlier ones
 const lib = {};
@@ -138,7 +138,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
             <div class="drill-list">
 ${drills.map((d) => card(sport, d, false)).join('\n')}
             </div>
-            <p class="sport-sub">More sports and drills for any sport: <a href="drills.html">the full drill library</a>.</p>
+            <p class="sport-sub">Want more? Read the free <a href="guides.html">training guides</a>, or let <a href="index.html">your AI coach</a> build a whole session.</p>
 ${progLinks(sport)}        </section>`;
   html = html.replace(/(<title>[^<]*?)\b\d+ Free /, `$1${drills.length} Free `)
     .replace(/(content="[^"]*?)\b\d+ free ([a-z]+ )?drills/g, (m, a, b) => `${a}${drills.length} free ${b || ''}drills`)
@@ -179,7 +179,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
         step: d.steps.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
-        { '@type': 'ListItem', position: 2, name: isGeneral ? 'Drill library' : meta.name, item: ORIGIN + meta.page },
+        { '@type': 'ListItem', position: 2, name: isGeneral ? 'Training programs' : meta.name, item: ORIGIN + meta.page },
         { '@type': 'ListItem', position: 3, name: d.name, item: url }] }
     ] };
     const og = ORIGIN + (isGeneral ? 'og-drills.jpg' : 'og-' + sport + '.jpg');
@@ -231,7 +231,7 @@ ${JSON.stringify(ld, null, 1)}
     </div>
 
     <main class="container sport-page drill-page" id="main" tabindex="-1">
-        <nav class="sport-crumbs" aria-label="Breadcrumb"><a href="./">CogniCoachAI</a> <span aria-hidden="true">/</span> <a href="${meta.page}">${isGeneral ? 'Drill library' : esc(meta.name)}</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(d.name)}</span></nav>
+        <nav class="sport-crumbs" aria-label="Breadcrumb"><a href="./">CogniCoachAI</a> <span aria-hidden="true">/</span> <a href="${meta.page}">${isGeneral ? 'Training programs' : esc(meta.name)}</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(d.name)}</span></nav>
 
         <article class="card sport-hero dp-main">
             <p class="sport-kicker">${isGeneral ? 'Drill for any sport' : esc(meta.name) + ' drill'} · ${esc(d.focus)}</p>
@@ -267,7 +267,7 @@ ${JSON.stringify(ld, null, 1)}
             <ul class="hub-list">
 ${related.map((x) => `                <li><a href="${drillFile(sport, x)}"><b>${esc(x.name)}</b><span>${esc(x.focus)} · ${x.min} min · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
-            <p class="sport-sub">See ${isGeneral ? 'every drill in <a href="drills.html">the drill library</a>' : `all <a href="${meta.page}#drills">${esc(meta.name.toLowerCase())} drills</a> or <a href="drills.html">the drill library</a>`}, or let your AI coach <a href="index.html${isGeneral ? '' : '?sport=' + encodeURIComponent(meta.name)}">build a whole session</a>.</p>
+            <p class="sport-sub">See ${isGeneral ? 'the free <a href="programs.html">training programs</a> that use it' : `all <a href="${meta.page}#drills">${esc(meta.name.toLowerCase())} drills</a> or the <a href="guides.html">training guides</a>`}, or let your AI coach <a href="index.html${isGeneral ? '' : '?sport=' + encodeURIComponent(meta.name)}">build a whole session</a>.</p>
         </section>
     </main>
 
@@ -289,54 +289,33 @@ for (const f of fs.readdirSync(site)) {
   }
 }
 
-// ------------------------------------------------------------------ 3. hub page
+// ------------------------------------------------------------------ 3. the old drill library address
+// drills.html is no longer a page: it forwards to Training programs, so old links and bookmarks still work.
 const sportNames = Object.entries(SPORTS).filter(([s]) => s !== 'general').map(([, m]) => m.name.toLowerCase());
-const hubTitle = `Free Sports Drills Library: Step-by-Step Drills for ${sportNames.length} Sports | CogniCoachAI`;
-const hubDesc = `Over ${Math.floor(Object.values(lib).reduce((a, d) => a + d.length, 0) / 10) * 10} free sports drills with steps, coaching cues and easier and harder versions: ${sportNames.join(', ')} and any sport.`;
 const total = Object.values(lib).reduce((a, d) => a + d.length, 0);
-const hubSports = Object.entries(SPORTS).map(([sport, meta]) => {
-  const drills = lib[sport];
-  if (sport === 'general') {
-    return `        <section class="card sport-block hub-sport" data-sport="${sport}" aria-labelledby="hub-${sport}">
-            <h2 id="hub-${sport}">Drills for any sport</h2>
-            <p class="sport-sub">Speed, strength, endurance and skill drills that work for every athlete.</p>
-            <div class="drill-list">
-${drills.map((d) => card(sport, d, false)).join('\n')}
-            </div>
-        </section>`;
-  }
-  return `        <section class="card sport-block hub-sport" data-sport="${sport}" aria-labelledby="hub-${sport}">
-            <h2 id="hub-${sport}"><a href="${meta.page}#drills">${meta.name} drills</a></h2>
-            <ul class="hub-list">
-${drills.map((d) => `                <li data-gear="${esc(d.gear)}" data-text="${esc((d.name + ' ' + d.focus + ' ' + d.gear + ' ' + d.muscles.join(' ')).toLowerCase())}"><a href="${drillFile(sport, d)}"><b>${esc(d.name)}</b><span>${esc(d.focus)} · ${d.min} min · ${esc(d.level)}</span></a></li>`).join('\n')}
-            </ul>
-        </section>`;
-}).join('\n');
-const sportChips = ['<button type="button" class="adapt-chip" data-sport-filter="" aria-pressed="true">All sports</button>']
-  .concat(Object.entries(SPORTS).map(([s, m]) => `<button type="button" class="adapt-chip" data-sport-filter="${s}" aria-pressed="false">${esc(m.name)}</button>`)).join('');
-const hubLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    { '@type': 'CollectionPage', '@id': ORIGIN + 'drills.html', url: ORIGIN + 'drills.html', name: hubTitle, description: hubDesc, inLanguage: 'en',
-      isPartOf: { '@type': 'WebSite', '@id': 'https://cognicoachai.com/#website', name: 'CogniCoachAI', url: ORIGIN } },
-    { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
-      { '@type': 'ListItem', position: 2, name: 'Drill library', item: ORIGIN + 'drills.html' }] }
-  ]
-};
-const hubTemplate = fs.readFileSync(path.join(here, 'drills-hub.template.html'), 'utf8');
-const V = (/styles\/style\.css\?v=([\w]+)/.exec(fs.readFileSync(path.join(site, 'index.html'), 'utf8')) || [])[1] || '1';
-const hub = hubTemplate
-  .replaceAll('{{NSPORTS}}', String(sportNames.length)).replaceAll('{{TITLE}}', esc(hubTitle)).replaceAll('{{DESC}}', esc(hubDesc)).replaceAll('{{TOTAL}}', String(total)).replaceAll('{{V}}', V)
-  .replace('{{LD}}', JSON.stringify(hubLd, null, 1)).replace('{{CHIPS}}', sportChips).replace('{{SPORTS}}', hubSports);
-fs.writeFileSync(path.join(site, 'drills.html'), hub);
-touched.add('drills.html');
+const V = V1;
+fs.writeFileSync(path.join(site, 'drills.html'), `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Built by tools/build-drills.mjs: the drill library moved into the sport guides and programs. -->
+    <title>Training programs | CogniCoachAI</title>
+    <meta name="robots" content="noindex,follow">
+    <link rel="canonical" href="${ORIGIN}programs.html">
+    <meta http-equiv="refresh" content="0; url=programs.html">
+    <script>location.replace('programs.html' + location.hash);</script>
+</head>
+<body>
+    <p>This page moved to <a href="programs.html">Training programs</a>.</p>
+</body>
+</html>
+`);
 
 // the home page's link to the library says how many drills there are
 {
   const ix = path.join(site, 'index.html');
   const h = fs.readFileSync(ix, 'utf8');
-  fs.writeFileSync(ix, h.replace(/Browse \d+ free drills/, `Browse ${total} free drills`));
+  fs.writeFileSync(ix, h.replace(/\(\d+ free drills in all\)/, `(${total} free drills in all)`));
 }
 
 // ------------------------------------------------------------------ 3b. training programs
@@ -351,7 +330,7 @@ const footer = `    <footer class="site-footer">
             <div class="sf-brand"><b>CogniCoachAI</b><p>A free AI sports coach: it plans every drill so you can focus on training.</p>
                 <div class="sf-install" data-install-wrap hidden><button type="button" class="btn-chip" data-install-app hidden>Install the app</button><p data-install-ios hidden>Add it to your home screen: tap Share, then Add to Home Screen.</p></div></div>
             <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul>${Object.entries(SPORTS).filter(([s]) => s !== 'general').map(([, m]) => `<li><a href="${m.page}">${m.name}</a></li>`).join('')}</ul></nav>
-            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="drills.html">Drill library</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
         </div>
         <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>`;
@@ -380,9 +359,7 @@ if (!sm.includes(ORIGIN + 'guides.html')) {
 if (!sm.includes(ORIGIN + 'programs.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}programs.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
 }
-if (!sm.includes(ORIGIN + 'drills.html')) {
-  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}drills.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
-}
+sm = sm.replace(new RegExp(`\\s*<url>\\s*<loc>${ORIGIN.replace(/[.]/g, '\\.')}drills\\.html</loc>[\\s\\S]*?</url>`), '');   // the old library address
 for (const page of touched) {
   const loc = `<loc>${ORIGIN}${page}</loc>`;
   sm = sm.replace(new RegExp(loc.replace(/[.?]/g, '\\$&') + '\\s*<lastmod>[^<]*</lastmod>'), `${loc}\n    <lastmod>${today}</lastmod>`);
@@ -406,4 +383,4 @@ if (sm.includes('<!-- GUIDE-PAGES:START -->')) {
   sm = sm.replace('</urlset>', '  <!-- GUIDE-PAGES:START -->\n' + gblock + '\n  <!-- GUIDE-PAGES:END -->\n</urlset>');
 }
 fs.writeFileSync(smFile, sm);
-console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, drills.html, ${prog.count} programs, ${guideBuild.count} guides, footer, sitemap`);
+console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, ${prog.count} programs, ${guideBuild.count} guides, footer, sitemap`);

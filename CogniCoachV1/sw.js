@@ -5,10 +5,10 @@
 //   Google Fonts               stale-while-revalidate
 //   never cached               AI and account services, the bot check, the pose model (assets/pose), POSTs
 // Bump VERSION to drop every saved copy.
-const VERSION = 'cc-2026-11-29c';
+const VERSION = 'cc-2026-11-29d';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
-const SHELL = ['./', 'index.html', 'drills.html', 'timer.html', 'data/drills.json', 'logo-192.png', 'logo-48.webp', 'logo-192.webp', 'manifest.webmanifest'];
+const SHELL = ['./', 'index.html', 'programs.html', 'guides.html', 'timer.html', 'data/drills.json', 'logo-192.png', 'logo-48.webp', 'logo-192.webp', 'manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(PAGES).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

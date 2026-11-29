@@ -37,7 +37,6 @@ const NAV_LINKS = [
     { href: 'index.html', label: 'CogniCoach', brand: true },
     { href: 'dashboard.html', label: 'Dashboard' },
     { href: 'arena.html', label: 'Arena' },
-    { href: 'drills.html', label: 'Drills' },
     { href: 'programs.html', label: 'Programs' },
     { href: 'guides.html', label: 'Guides' },
     { href: 'competition.html', label: 'Competition Mode' },
@@ -94,8 +93,8 @@ class SiteNav extends HTMLElement {
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
-        if (/^(drill-|programs?[.-]|guides?[.-])/.test(path)) path = 'drills.html';   // drill, program and guide pages live under Drills
-        const tabs = [['index.html', 'Train'], ['drills.html', 'Drills'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
+        if (/^(drill-|program-)/.test(path)) path = 'programs.html';   // drill and program pages live under Programs
+        const tabs = [['index.html', 'Train'], ['programs.html', 'Programs'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
         navEl.setAttribute('aria-label', 'Sections');
@@ -114,7 +113,7 @@ class SiteNav extends HTMLElement {
         let path = window.location.pathname.split('/').pop();
         if (!path) path = 'index.html';
         // a drill page or a program page counts as its hub
-        if (/^drill-/.test(path)) path = 'drills.html';
+        if (/^drill-/.test(path)) path = 'programs.html';
         if (/^program-/.test(path)) path = 'programs.html';
         if (/^guide-/.test(path)) path = 'guides.html';
         this.querySelectorAll('.site-nav-link').forEach(link => {
@@ -166,7 +165,7 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129p';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129q';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

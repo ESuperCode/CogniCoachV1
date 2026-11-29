@@ -4,9 +4,12 @@
 //   links     inline [text](href) in paragraphs and list items
 //   drills    library drills 'sport:id' shown as "Drills for this" (checked at build time)
 //   programs  program ids shown as "Follow a plan"
-export default [
+//   category  Training | Game day | At home | Rest and recovery | Nutrition (groups on guides.html)
+import more from './guides2.mjs';
+
+const guides = [
   {
-    id: 'how-to-jump-higher', title: 'How to Jump Higher: A Simple Plan That Works for Any Sport',
+    id: 'how-to-jump-higher', category: 'Training', title: 'How to Jump Higher: A Simple Plan That Works for Any Sport',
     short: 'How to jump higher', desc: 'How to jump higher with no gym: why landing comes first, the strength and plyometric drills that build spring, how often to train, and a free 6-week vertical jump program.',
     lead: 'A higher jump comes from three things: legs strong enough to produce force, the ability to produce it fast, and good technique on take-off. You can train all three with your body weight, a wall and a step.',
     sections: [
@@ -25,7 +28,7 @@ export default [
     programs: ['vertical-jump', 'football-combine']
   },
   {
-    id: 'how-to-get-faster', title: 'How to Get Faster: Sprint Speed Training for Athletes',
+    id: 'how-to-get-faster', category: 'Training', title: 'How to Get Faster: Sprint Speed Training for Athletes',
     short: 'How to get faster', desc: 'How to run faster for sport: sprint technique, acceleration and top-speed drills, the strength that makes you quicker, how to rest between sprints, and a free 6-week speed program.',
     lead: 'Speed is a skill as much as a gift. Most athletes can get noticeably faster by sprinting with better technique, training acceleration properly, and resting enough between reps to run every one fast.',
     sections: [
@@ -44,7 +47,7 @@ export default [
     programs: ['speed-and-agility', 'football-combine']
   },
   {
-    id: 'warm-up-before-a-game', title: 'How to Warm Up Before a Game: A 15-Minute Routine for Any Sport',
+    id: 'warm-up-before-a-game', category: 'Game day', title: 'How to Warm Up Before a Game: A 15-Minute Routine for Any Sport',
     short: 'How to warm up before a game', desc: 'A 15-minute pre-game warm-up for any sport: raise your temperature, mobilise, activate, then sharpen with fast sport-specific reps. What to avoid and how to time it before kick-off or tip-off.',
     lead: 'A good warm-up makes you faster from the first play and lowers your risk of injury. It should leave you warm, loose and sharp, not tired. Fifteen minutes is enough for most sports.',
     sections: [
@@ -60,7 +63,7 @@ export default [
     programs: ['in-season-maintenance']
   },
   {
-    id: 'how-to-practice-alone', title: 'How to Practise Your Sport Alone: Get Better Without a Team',
+    id: 'how-to-practice-alone', category: 'At home', title: 'How to Practise Your Sport Alone: Get Better Without a Team',
     short: 'How to practise alone', desc: 'How to practise any sport on your own: set one goal per session, use walls, cones and a timer, count your reps, and build a plan you can stick to. Free drills and an AI coach for solo training.',
     lead: 'Most of the improvement that separates good athletes from great ones happens on their own: the extra shots, the wall ball, the footwork nobody sees. Practising alone works when every session has a purpose.',
     sections: [
@@ -77,7 +80,7 @@ export default [
     programs: ['beginner-foundations', 'lacrosse-wall-ball']
   },
   {
-    id: 'recovery-after-training', title: 'How to Recover After Training: Sleep, Food, Cool-Downs and Rest Days',
+    id: 'recovery-after-training', category: 'Rest and recovery', title: 'How to Recover After Training: Sleep, Food, Cool-Downs and Rest Days',
     short: 'How to recover after training', desc: 'How athletes recover faster: a proper cool-down, food and water after training, sleep, easy days and rest days, and the signs you need a lighter session. Simple and free.',
     lead: 'Training breaks you down; recovery is when you get better. The basics matter far more than gadgets: cool down, eat and drink, sleep, and plan easy days.',
     sections: [
@@ -94,3 +97,5 @@ export default [
     programs: ['in-season-maintenance']
   }
 ];
+
+export default guides.concat(more);

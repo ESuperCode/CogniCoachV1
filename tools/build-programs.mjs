@@ -125,6 +125,11 @@ ${days}
                 <li><b>${minutesRange(p)}</b><span>Each session</span></li>
                 <li><b>${esc(p.level)}</b><span>Level</span></li>
             </ul>
+            <fieldset class="pg-fit">
+                <legend>How should it fit in?</legend>
+                <label><input type="radio" name="pgFit" value="blend" checked> <span><b>Inside my usual workouts</b> No extra time: every workout you do includes the next program session.</span></label>
+                <label><input type="radio" name="pgFit" value="own"> <span><b>As its own sessions</b> ${p.perWeek} program workouts a week, ${minutesRange(p)} each.</span></label>
+            </fieldset>
             <div class="pg-start">
                 <button type="button" class="btn btn-primary" data-program-enroll>Start this program</button>
                 <a class="btn btn-primary" data-program-go href="index.html" hidden>Start session 1</a>
@@ -137,7 +142,7 @@ ${days}
         <section class="card sport-block" aria-labelledby="howTitle">
             <h2 id="howTitle">How it works</h2>
             <ol class="pg-phases">${phaseList}</ol>
-            <p class="sport-sub">Start it here and your coach follows it: Train shows the next session, every drill is built around its key work, and the session adapts to how you feel that day. Or follow it on your own with the drill links below.</p>
+            <p class="sport-sub">Start it here and your coach follows it. Fit it into your usual workouts and every workout includes the next program session, with its key work built into the drills, so you need no extra time. Or do each session as a workout of its own. Either way it adapts to how you feel that day, and you can follow it on your own with the drill links below.</p>
         </section>
 
 ${phaseHtml}
@@ -160,7 +165,7 @@ ${faq.map(([q, a]) => `                <details><summary>${esc(q)}</summary><p>$
             <ul class="hub-list">
 ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.name)}</b><span>${weeksOf(x)} weeks · ${x.perWeek} a week · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
-            <p class="sport-sub">${guides.filter((g) => (g.programs || []).includes(p.id)).map((g) => `Read the guide: <a href="guide-${g.id}.html">${esc(g.short.toLowerCase())}</a>. `).join('')}See <a href="programs.html">all training programs</a>, the <a href="drills.html">drill library</a> or the free <a href="timer.html">interval timer</a>.</p>
+            <p class="sport-sub">${guides.filter((g) => (g.programs || []).includes(p.id)).map((g) => `Read the guide: <a href="guide-${g.id}.html">${esc(g.short.toLowerCase())}</a>. `).join('')}See <a href="programs.html">all training programs</a>, the <a href="guides.html">training guides</a> or the free <a href="timer.html">interval timer</a>.</p>
         </section>
     </main>
     <script type="application/json" id="programData">${data}</script>`;
@@ -216,7 +221,7 @@ ${anyP.map(item).join('\n')}
             <ul class="hub-list pg-list">
 ${sportP.map(item).join('\n')}
             </ul>
-            <p class="sport-sub">Want something else? Tell <a href="index.html">your coach</a> your goal and it plans each session for you, or browse the <a href="drills.html">drill library</a>.</p>
+            <p class="sport-sub">Want something else? Tell <a href="index.html">your coach</a> your goal and it plans each session for you, or read the <a href="guides.html">training guides</a>.</p>
         </section>
     </main>`;
   fs.writeFileSync(path.join(site, 'programs.html'), shell({ file: 'programs.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-programs.jpg', ld: hubLd, main: hubMain, scripts: ['programs.js'] }));
