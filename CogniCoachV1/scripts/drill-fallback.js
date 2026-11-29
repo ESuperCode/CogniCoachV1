@@ -13,6 +13,8 @@
     if (window.CogniDrillFallback) { return; }
     var KEY = 'cognicoach-drill-library';
     var lib = null, loading = null, used = {};
+    var lastWarmup = '';
+    try { lastWarmup = localStorage.getItem(KEY + '-last-warmup') || ''; } catch (e) {}
 
     function stored() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
     function load() {
@@ -54,12 +56,14 @@
                     if (d.phase !== phase) { return; }
                     var text = (d.name + ' ' + d.focus).toLowerCase();
                     var score = -pi * 10 - (used[d.id] ? 100 : 0) + Math.random() * 0.5;
+                    if (opts.instant && d.id === lastWarmup) { score -= 4; }   // a different warm-up from last time
                     want.forEach(function (w) { if (text.indexOf(w.slice(0, 5)) >= 0) { score += 3; } });
                     if (score > bestScore) { bestScore = score; best = d; }
                 });
             });
             if (!best) { return null; }
             used[best.id] = true;
+            if (opts.instant) { lastWarmup = best.id; try { localStorage.setItem(KEY + '-last-warmup', best.id); } catch (e) {} }
             return {
                 name: best.name,
                 description: best.steps.join(' '),

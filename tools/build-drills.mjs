@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import part1 from './drills/part1.mjs';
 import part2 from './drills/part2.mjs';
 import part3 from './drills/part3.mjs';
+import part4 from './drills/part4.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, '..', 'CogniCoachV1');
@@ -29,7 +30,9 @@ const SPORTS = {
   golf: { name: 'Golf', page: 'golf-training.html' },
   general: { name: 'Any sport', page: 'drills.html' }
 };
-const lib = { ...part1, ...part2, ...part3 };
+// parts add drills to a sport (concatenated), so new parts never replace earlier ones
+const lib = {};
+for (const part of [part1, part2, part3, part4]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
 
 // ------------------------------------------------------------------ validate
 let problems = 0;
@@ -117,6 +120,9 @@ ${drills.map((d) => card(sport, d, false)).join('\n')}
             </div>
             <p class="sport-sub">More sports and drills for any sport: <a href="drills.html">the full drill library</a>.</p>
         </section>`;
+  html = html.replace(/(<title>[^<]*?)\b\d+ Free /, `$1${drills.length} Free `)
+    .replace(/(content="[^"]*?)\b\d+ free ([a-z]+ )?drills/g, (m, a, b) => `${a}${drills.length} free ${b || ''}drills`)
+    .replace(/(:[^<"]*?)\b\d+ Free (Drills|Training Drills|Speed|Hitting|Passing|Technique|Batting|Handling|Putting)/g, (m, a, b) => `${a}${drills.length} Free ${b}`);
   html = replaceBetween(html, '<!-- DRILLS:START -->', '<!-- DRILLS:END -->', section, '        <section class="card sport-block" aria-labelledby="faqTitle">');
   if (!html.includes('scripts/drill-library.js')) {
     html = html.replace(/(<script src="scripts\/nav\.js\?v=(\w+)"><\/script>)/, '$1\n    <script src="scripts/drill-library.js?v=$2"></script>');
@@ -302,6 +308,13 @@ const hub = hubTemplate
   .replace('{{LD}}', JSON.stringify(hubLd, null, 1)).replace('{{CHIPS}}', sportChips).replace('{{SPORTS}}', hubSports);
 fs.writeFileSync(path.join(site, 'drills.html'), hub);
 touched.add('drills.html');
+
+// the home page's link to the library says how many drills there are
+{
+  const ix = path.join(site, 'index.html');
+  const h = fs.readFileSync(ix, 'utf8');
+  fs.writeFileSync(ix, h.replace(/Browse \d+ free drills/, `Browse ${total} free drills`));
+}
 
 // ------------------------------------------------------------------ 4. footer on every page
 const footer = `    <footer class="site-footer">
