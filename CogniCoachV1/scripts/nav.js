@@ -39,6 +39,7 @@ const NAV_LINKS = [
     { href: 'arena.html', label: 'Arena' },
     { href: 'drills.html', label: 'Drills' },
     { href: 'programs.html', label: 'Programs' },
+    { href: 'guides.html', label: 'Guides' },
     { href: 'competition.html', label: 'Competition Mode' },
     { href: 'about.html', label: 'About Us' },
     { href: 'contact.html', label: 'Contact' }
@@ -93,7 +94,7 @@ class SiteNav extends HTMLElement {
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
-        if (/^(drill-|programs?[.-])/.test(path)) path = 'drills.html';   // drill and program pages live under Drills
+        if (/^(drill-|programs?[.-]|guides?[.-])/.test(path)) path = 'drills.html';   // drill, program and guide pages live under Drills
         const tabs = [['index.html', 'Train'], ['drills.html', 'Drills'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
@@ -115,6 +116,7 @@ class SiteNav extends HTMLElement {
         // a drill page or a program page counts as its hub
         if (/^drill-/.test(path)) path = 'drills.html';
         if (/^program-/.test(path)) path = 'programs.html';
+        if (/^guide-/.test(path)) path = 'guides.html';
         this.querySelectorAll('.site-nav-link').forEach(link => {
             if (link.getAttribute('href') === path) {
                 link.classList.add('active');
@@ -164,7 +166,7 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129o';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129p';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

@@ -173,3 +173,12 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .pg-drills + .pg-drills { margin-top: 4px; }
 .pg-hub-on { margin: -6px 0 4px; padding: 10px 14px; border-radius: 12px; background: rgba(26, 109, 204, 0.08); color: var(--text-white, #172033); }
 .pg-list .pg-hl { color: var(--text-white, #172033); font-size: 0.84rem; }
+
+/* ---- Training guides (guide-*.html, guides.html; built by tools/build-guides.mjs) ---- */
+.guide-main p { margin: 0 0 14px; font-size: 1rem; line-height: 1.75; color: var(--text-white, #172033); }
+.guide-main .sport-lead { color: var(--text-gray); }
+.guide-main p.guide-meta { margin: -8px 0 18px; font-size: 0.82rem; color: var(--text-gray); }
+.guide-main .dp-h2 { margin-top: 26px; }
+.guide-list { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 8px; font-size: 1rem; line-height: 1.65; color: var(--text-white, #172033); }
+.guide-main p.sport-note { margin-top: 18px; font-size: 0.86rem; color: var(--text-gray); }
+.guide-cta .btn { margin-top: 4px; }

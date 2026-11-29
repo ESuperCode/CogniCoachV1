@@ -15,6 +15,7 @@ import part4 from './drills/part4.mjs';
 import part5 from './drills/part5.mjs';
 import part6 from './drills/part6.mjs';
 import { buildSportPages } from './build-sport-pages.mjs';
+import { buildGuides } from './build-guides.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -341,6 +342,8 @@ touched.add('drills.html');
 // ------------------------------------------------------------------ 3b. training programs
 const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today });
 touched.add('programs.html');
+const guideBuild = buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today });
+touched.add('guides.html');
 
 // ------------------------------------------------------------------ 4. footer on every page
 const footer = `    <footer class="site-footer">
@@ -348,7 +351,7 @@ const footer = `    <footer class="site-footer">
             <div class="sf-brand"><b>CogniCoachAI</b><p>A free AI sports coach: it plans every drill so you can focus on training.</p>
                 <div class="sf-install" data-install-wrap hidden><button type="button" class="btn-chip" data-install-app hidden>Install the app</button><p data-install-ios hidden>Add it to your home screen: tap Share, then Add to Home Screen.</p></div></div>
             <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul>${Object.entries(SPORTS).filter(([s]) => s !== 'general').map(([, m]) => `<li><a href="${m.page}">${m.name}</a></li>`).join('')}</ul></nav>
-            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="drills.html">Drill library</a></li><li><a href="programs.html">Training programs</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="drills.html">Drill library</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
         </div>
         <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>`;
@@ -370,6 +373,9 @@ for (const m of Object.values(SPORTS)) {
 }
 if (!sm.includes(ORIGIN + 'timer.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}timer.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
+}
+if (!sm.includes(ORIGIN + 'guides.html')) {
+  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}guides.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
 }
 if (!sm.includes(ORIGIN + 'programs.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}programs.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
@@ -393,5 +399,11 @@ if (sm.includes('<!-- PROGRAM-PAGES:START -->')) {
 } else {
   sm = sm.replace('</urlset>', '  <!-- PROGRAM-PAGES:START -->\n' + pblock + '\n  <!-- PROGRAM-PAGES:END -->\n</urlset>');
 }
+const gblock = guideBuild.files.map((f) => `  <url>\n    <loc>${ORIGIN}${f}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`).join('\n');
+if (sm.includes('<!-- GUIDE-PAGES:START -->')) {
+  sm = sm.replace(/<!-- GUIDE-PAGES:START -->[\s\S]*?<!-- GUIDE-PAGES:END -->/, '<!-- GUIDE-PAGES:START -->\n' + gblock + '\n  <!-- GUIDE-PAGES:END -->');
+} else {
+  sm = sm.replace('</urlset>', '  <!-- GUIDE-PAGES:START -->\n' + gblock + '\n  <!-- GUIDE-PAGES:END -->\n</urlset>');
+}
 fs.writeFileSync(smFile, sm);
-console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, drills.html, ${prog.count} programs, footer, sitemap`);
+console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, drills.html, ${prog.count} programs, ${guideBuild.count} guides, footer, sitemap`);

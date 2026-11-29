@@ -8,7 +8,7 @@
 (function () {
     'use strict';
     var TABS = ['home', 'card', 'stats', 'history', 'settings'];
-    var ALIAS = { athleteCard: 'card', myStats: 'stats', sessions: 'history', badges: 'history', account: 'settings' };
+    var ALIAS = { athleteCard: 'card', myStats: 'stats', dashTests: 'stats', dashProgram: 'home', dashWeek: 'home', sessions: 'history', badges: 'history', account: 'settings' };
     var current = '';
 
     function $(s) { return document.querySelector(s); }

@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import programs from './programs.mjs';
+import { pageShell } from './page-shell.mjs';
+import guides from './guides.mjs';
 
 export { programs };
 
@@ -58,61 +60,7 @@ export function buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, to
   });
 
   // ---------------------------------------------------------------- shared page shell
-  const shell = ({ file, title, desc, og, ld, main, scripts, ogType = 'website' }) => `<!DOCTYPE html>
-<html lang="en" class="clean">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-    <!-- Built by tools/build-programs.mjs from tools/programs.mjs. Edit those, not this file. -->
-    <title>${esc(title)}</title>
-    <meta name="description" content="${esc(desc)}">
-    <link rel="canonical" href="${ORIGIN}${file}">
-    <meta name="robots" content="index,follow,max-image-preview:large">
-    <meta name="theme-color" content="#059bff">
-    <meta property="og:type" content="${ogType}">
-    <meta property="og:site_name" content="CogniCoachAI">
-    <meta property="og:url" content="${ORIGIN}${file}">
-    <meta property="og:title" content="${esc(title)}">
-    <meta property="og:description" content="${esc(desc)}">
-    <meta property="og:image" content="${og}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${esc(title)}">
-    <meta name="twitter:description" content="${esc(desc)}">
-    <meta name="twitter:image" content="${og}">
-    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
-    <link rel="apple-touch-icon" href="logo-192.png">
-    <link rel="manifest" href="manifest.webmanifest">
-    <script type="application/ld+json">
-${JSON.stringify(ld, null, 1)}
-    </script>
-    <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=${V}" rel="stylesheet">
-    <link href="styles/nav.css?v=${V}" rel="stylesheet">
-    <link href="styles/sport.css?v=${V}" rel="stylesheet">
-    <link href="styles/clean.css?v=${V}" rel="stylesheet">
-</head>
-<body>
-    <site-nav></site-nav>
-
-    <div class="animated-bg">
-        <div class="bg-orb orb-1"></div>
-        <div class="bg-orb orb-2"></div>
-        <div class="bg-orb orb-3"></div>
-        <div class="pointer-glow"></div>
-        <div class="grid-pattern"></div>
-    </div>
-
-${main}
-
-    <script src="scripts/icons.js?v=${V}"></script>
-    <script src="scripts/nav.js?v=${V}"></script>
-${scripts.map((s) => `    <script src="scripts/${s}?v=${V}"></script>`).join('\n')}
-</body>
-</html>
-`;
+  const shell = (o) => pageShell({ ORIGIN, V, esc, mark: 'Built by tools/build-programs.mjs from tools/programs.mjs. Edit those, not this file.', ...o });
 
   const GENERIC_FAQ = [
     ['What if I miss a session?', 'Nothing breaks. The program counts sessions, not days, so you simply do the next one when you can. Try to keep a rest day between hard sessions.'],
@@ -196,7 +144,7 @@ ${phaseHtml}
 ${(p.tests || []).length ? `
         <section class="card sport-block" aria-labelledby="testTitle">
             <h2 id="testTitle">Measure your progress</h2>
-            <p class="sport-sub">Test yourself before session 1 and again in the last week: ${p.tests.map((t) => `<b>${esc(TEST_NAMES[t].toLowerCase())}</b>`).join(' and ').replace(/ and (?=[^]*? and )/g, ', ')}. Log your results on your Dashboard (Stats, Your tests) and it shows how far you have come.</p>
+            <p class="sport-sub">Test yourself before session 1 and again in the last week: ${p.tests.map((t) => `<b>${esc(TEST_NAMES[t].toLowerCase())}</b>`).join(' and ').replace(/ and (?=[^]*? and )/g, ', ')}. Log your results in <a href="dashboard.html#dashTests">Your tests</a> on your Dashboard and it shows how far you have come.</p>
         </section>
 ` : ''}
         <section class="card sport-block" aria-labelledby="faqTitle">
@@ -212,7 +160,7 @@ ${faq.map(([q, a]) => `                <details><summary>${esc(q)}</summary><p>$
             <ul class="hub-list">
 ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.name)}</b><span>${weeksOf(x)} weeks · ${x.perWeek} a week · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
-            <p class="sport-sub">See <a href="programs.html">all training programs</a>, the <a href="drills.html">drill library</a> or the free <a href="timer.html">interval timer</a>.</p>
+            <p class="sport-sub">${guides.filter((g) => (g.programs || []).includes(p.id)).map((g) => `Read the guide: <a href="guide-${g.id}.html">${esc(g.short.toLowerCase())}</a>. `).join('')}See <a href="programs.html">all training programs</a>, the <a href="drills.html">drill library</a> or the free <a href="timer.html">interval timer</a>.</p>
         </section>
     </main>
     <script type="application/json" id="programData">${data}</script>`;

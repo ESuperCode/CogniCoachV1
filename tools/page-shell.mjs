@@ -1,0 +1,59 @@
+// The page around generated content pages (programs, guides): head with SEO tags and JSON-LD,
+// the site's styles, the nav and animated background, then `main` and the scripts.
+export function pageShell({ ORIGIN, V, esc, mark, file, title, desc, og, ld, main, scripts, ogType = 'website' }) {
+  return `<!DOCTYPE html>
+<html lang="en" class="clean">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <!-- ${mark} -->
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(desc)}">
+    <link rel="canonical" href="${ORIGIN}${file}">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#059bff">
+    <meta property="og:type" content="${ogType}">
+    <meta property="og:site_name" content="CogniCoachAI">
+    <meta property="og:url" content="${ORIGIN}${file}">
+    <meta property="og:title" content="${esc(title)}">
+    <meta property="og:description" content="${esc(desc)}">
+    <meta property="og:image" content="${og}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${esc(title)}">
+    <meta name="twitter:description" content="${esc(desc)}">
+    <meta name="twitter:image" content="${og}">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">
+${JSON.stringify(ld, null, 1)}
+    </script>
+    <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="styles/style.css?v=${V}" rel="stylesheet">
+    <link href="styles/nav.css?v=${V}" rel="stylesheet">
+    <link href="styles/sport.css?v=${V}" rel="stylesheet">
+    <link href="styles/clean.css?v=${V}" rel="stylesheet">
+</head>
+<body>
+    <site-nav></site-nav>
+
+    <div class="animated-bg">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+        <div class="pointer-glow"></div>
+        <div class="grid-pattern"></div>
+    </div>
+
+${main}
+
+    <script src="scripts/icons.js?v=${V}"></script>
+    <script src="scripts/nav.js?v=${V}"></script>
+${scripts.map((s) => `    <script src="scripts/${s}?v=${V}"></script>`).join('\n')}
+</body>
+</html>
+`;
+}
