@@ -13,7 +13,7 @@
 //   timer   optional interval-timer preset for the session { work, rest, rounds }
 export default [
   {
-    id: 'vertical-jump', tests: ['vertical-jump', 'broad-jump'], name: 'Vertical Jump Program', sport: 'any', fits: ['basketball', 'volleyball', 'football', 'rugby', 'soccer'], level: 'Intermediate', perWeek: 3,
+    id: 'vertical-jump', tests: ['vertical-jump', 'broad-jump'], name: 'Vertical Jump Program', sport: 'any', fits: ['basketball', 'volleyball', 'football', 'rugby', 'soccer', 'lacrosse'], level: 'Intermediate', perWeek: 3,
     headline: 'Jump higher in six weeks',
     summary: 'Learn to land, build the leg strength to jump on, then turn it into spring. Three sessions a week, about 35 to 40 minutes, no gym needed.',
     who: 'Basketball and volleyball players, high jumpers and anyone who wants more spring. You should be able to do 10 bodyweight squats with good form. Skip jump days when your legs are sore from games.',
@@ -58,7 +58,7 @@ export default [
     ]
   },
   {
-    id: 'speed-and-agility', tests: ['sprint-10m', 'pro-agility'], name: 'Speed and Agility Program', sport: 'any', fits: ['soccer', 'football', 'basketball', 'rugby', 'tennis', 'cricket', 'baseball'], level: 'All levels', perWeek: 3,
+    id: 'speed-and-agility', tests: ['sprint-10m', 'pro-agility'], name: 'Speed and Agility Program', sport: 'any', fits: ['soccer', 'football', 'basketball', 'rugby', 'tennis', 'cricket', 'baseball', 'running', 'hockey', 'lacrosse', 'softball'], level: 'All levels', perWeek: 3,
     headline: 'Get faster off the mark in six weeks',
     summary: 'Sprint technique first, then acceleration, then top speed and game-speed agility. Three sessions a week, 35 to 40 minutes.',
     who: 'Any athlete in a running sport: soccer, football, basketball, rugby, tennis, cricket. Works for beginners too; the coach scales every drill to your level.',

@@ -30,7 +30,8 @@
         { id: 'serve-in', name: 'First serves in (of 20)', kind: 'reps', unit: 'of 20', better: 'higher', group: 'Sport skills', how: '20 first serves at match pace, 10 to each side. Count the ones that land in.' }
     ];
     var SUGGEST = { basketball: ['vertical-jump', 'free-throws', 'lane-agility'], soccer: ['sprint-10m', 'juggling', 'pro-agility'], tennis: ['spider', 'serve-in', 'sprint-10m'],
-        football: ['dash-40yd', 'pro-agility', 'vertical-jump'], volleyball: ['vertical-jump', 'broad-jump', 'push-ups'], rugby: ['sprint-10m', 'pro-agility', 'push-ups'] };
+        football: ['dash-40yd', 'pro-agility', 'vertical-jump'], volleyball: ['vertical-jump', 'broad-jump', 'push-ups'], rugby: ['sprint-10m', 'pro-agility', 'push-ups'],
+        running: ['sprint-20m', 'mile', 'broad-jump'], hockey: ['broad-jump', 'sprint-10m', 'push-ups'], lacrosse: ['sprint-10m', 'pro-agility', 'push-ups'], softball: ['sprint-20m', 'broad-jump', 'push-ups'] };
     var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

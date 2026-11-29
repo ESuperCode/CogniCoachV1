@@ -30,7 +30,9 @@
             .catch(function () { lib = stored(); loading = null; if (!lib) { throw new Error('drill library unavailable'); } return lib; });
         return loading;
     }
-    var SPORT_ALIASES = { 'american football': 'football', 'gridiron': 'football', 'football (american)': 'football', 'swim': 'swimming' };
+    var SPORT_ALIASES = { 'american football': 'football', 'gridiron': 'football', 'football (american)': 'football', 'swim': 'swimming',
+        'ice hockey': 'hockey', 'track': 'running', 'track and field': 'running', 'cross country': 'running', 'sprinting': 'running', 'athletics': 'running',
+        'fastpitch': 'softball', 'fastpitch softball': 'softball', 'lax': 'lacrosse' };
     function sportKey(sport) {
         var s = String(sport || '').trim().toLowerCase();
         s = SPORT_ALIASES[s] || s;

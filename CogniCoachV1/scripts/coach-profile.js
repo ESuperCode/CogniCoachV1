@@ -277,8 +277,13 @@
         swimming: ['Technique', 'Endurance', 'Speed', 'Dryland strength'],
         cricket: ['Batting', 'Bowling', 'Fielding', 'Fitness'],
         rugby: ['Handling', 'Tackle technique', 'Speed and agility', 'Conditioning'],
-        golf: ['Full swing', 'Short game', 'Putting', 'Mobility and power']
+        golf: ['Full swing', 'Short game', 'Putting', 'Mobility and power'],
+        running: ['Speed', 'Running form', 'Endurance', 'Strength and mobility'],
+        hockey: ['Stickhandling', 'Shooting', 'Skating power', 'Conditioning'],
+        lacrosse: ['Stick skills', 'Shooting', 'Dodging and footwork', 'Conditioning'],
+        softball: ['Hitting', 'Throwing and pitching', 'Fielding', 'Speed']
     };
+    AREAS['ice hockey'] = AREAS.hockey; AREAS.track = AREAS['track and field'] = AREAS['cross country'] = AREAS.running;
     var GENERIC = ['Skill technique', 'Speed and agility', 'Strength and power', 'Endurance'];
     function words(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3 && w !== 'and'; }); }
     function matches(area, text) { var t = String(text || '').toLowerCase(); return words(area).some(function (w) { return t.indexOf(w.slice(0, 5)) >= 0; }); }

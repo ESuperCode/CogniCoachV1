@@ -27,7 +27,12 @@ const SPORT_LANDING_PAGES = {
     swimming: 'swimming-training.html',
     cricket: 'cricket-practice.html',
     rugby: 'rugby-training.html',
-    golf: 'golf-training.html'
+    golf: 'golf-training.html',
+    running: 'running-training.html',
+    hockey: 'hockey-training.html',
+    'ice hockey': 'hockey-training.html',
+    lacrosse: 'lacrosse-drills.html',
+    softball: 'softball-practice.html'
 };
 
 // -- Storage helpers --------------------------------------------------------

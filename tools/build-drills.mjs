@@ -13,6 +13,8 @@ import part2 from './drills/part2.mjs';
 import part3 from './drills/part3.mjs';
 import part4 from './drills/part4.mjs';
 import part5 from './drills/part5.mjs';
+import part6 from './drills/part6.mjs';
+import { buildSportPages } from './build-sport-pages.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -30,11 +32,15 @@ const SPORTS = {
   cricket: { name: 'Cricket', page: 'cricket-practice.html' },
   rugby: { name: 'Rugby', page: 'rugby-training.html' },
   golf: { name: 'Golf', page: 'golf-training.html' },
+  running: { name: 'Running', page: 'running-training.html' },
+  hockey: { name: 'Hockey', page: 'hockey-training.html' },
+  lacrosse: { name: 'Lacrosse', page: 'lacrosse-drills.html' },
+  softball: { name: 'Softball', page: 'softball-practice.html' },
   general: { name: 'Any sport', page: 'drills.html' }
 };
 // parts add drills to a sport (concatenated), so new parts never replace earlier ones
 const lib = {};
-for (const part of [part1, part2, part3, part4, part5]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
+for (const part of [part1, part2, part3, part4, part5, part6]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
 
 // ------------------------------------------------------------------ validate
 let problems = 0;
@@ -106,6 +112,11 @@ ${JSON.stringify({
 }
 
 // ------------------------------------------------------------------ 2. sport pages
+// pages for the sports in tools/sport-pages.mjs (written only when missing or built by it)
+const V1 = (/styles\/style\.css\?v=([\w]+)/.exec(fs.readFileSync(path.join(site, 'index.html'), 'utf8')) || [])[1] || '1';
+buildSportPages({ site, ORIGIN, esc, V: V1, count: (key) => lib[key].length });
+// "Other sports" on every sport page lists every other sport
+const sportMore = (sport) => Object.entries(SPORTS).filter(([s]) => s !== 'general' && s !== sport).map(([, m]) => `<li><a href="${m.page}">${esc(m.name)}</a></li>`).join('');
 // training programs that suit a sport: its own first, then any-sport programs that fit it
 function progLinks(sport) {
   const list = programs.filter((p) => p.sport === sport).concat(programs.filter((p) => p.sport === 'any' && fitsSport(p, sport))).slice(0, 4);
@@ -130,7 +141,10 @@ ${drills.map((d) => card(sport, d, false)).join('\n')}
 ${progLinks(sport)}        </section>`;
   html = html.replace(/(<title>[^<]*?)\b\d+ Free /, `$1${drills.length} Free `)
     .replace(/(content="[^"]*?)\b\d+ free ([a-z]+ )?drills/g, (m, a, b) => `${a}${drills.length} free ${b || ''}drills`)
-    .replace(/(:[^<"]*?)\b\d+ Free (Drills|Training Drills|Speed|Hitting|Passing|Technique|Batting|Handling|Putting)/g, (m, a, b) => `${a}${drills.length} Free ${b}`);
+    .replace(/(:[^<"]*?)\b\d+ Free (Drills|Training Drills|Speed|Hitting|Passing|Technique|Batting|Handling|Putting|Sprint|Stickhandling|Wall Ball)/g, (m, a, b) => `${a}${drills.length} Free ${b}`)
+    .replace(/("description": ")\d+ free /g, `$1${drills.length} free `)
+    .replace(/(<meta property="og:image:alt" content="[^"]*?)\b\d+ free drills/, `$1${drills.length} free drills`)
+    .replace(/(<nav class="card sport-block sport-more"[\s\S]*?<ul>)[\s\S]*?(<\/ul>)/, (m, a, b) => a + sportMore(sport) + b);
   html = replaceBetween(html, '<!-- DRILLS:START -->', '<!-- DRILLS:END -->', section, '        <section class="card sport-block" aria-labelledby="faqTitle">');
   if (!html.includes('scripts/drill-library.js')) {
     html = html.replace(/(<script src="scripts\/nav\.js\?v=(\w+)"><\/script>)/, '$1\n    <script src="scripts/drill-library.js?v=$2"></script>');
@@ -276,8 +290,9 @@ for (const f of fs.readdirSync(site)) {
 }
 
 // ------------------------------------------------------------------ 3. hub page
-const hubTitle = 'Free Sports Drills Library: Step-by-Step Drills for 10 Sports | CogniCoachAI';
-const hubDesc = 'Over 100 free sports drills with steps, coaching cues and easier and harder versions: basketball, soccer, tennis, football, baseball, volleyball, swimming, cricket, rugby, golf and any sport.';
+const sportNames = Object.entries(SPORTS).filter(([s]) => s !== 'general').map(([, m]) => m.name.toLowerCase());
+const hubTitle = `Free Sports Drills Library: Step-by-Step Drills for ${sportNames.length} Sports | CogniCoachAI`;
+const hubDesc = `Over ${Math.floor(Object.values(lib).reduce((a, d) => a + d.length, 0) / 10) * 10} free sports drills with steps, coaching cues and easier and harder versions: ${sportNames.join(', ')} and any sport.`;
 const total = Object.values(lib).reduce((a, d) => a + d.length, 0);
 const hubSports = Object.entries(SPORTS).map(([sport, meta]) => {
   const drills = lib[sport];
@@ -312,7 +327,7 @@ const hubLd = {
 const hubTemplate = fs.readFileSync(path.join(here, 'drills-hub.template.html'), 'utf8');
 const V = (/styles\/style\.css\?v=([\w]+)/.exec(fs.readFileSync(path.join(site, 'index.html'), 'utf8')) || [])[1] || '1';
 const hub = hubTemplate
-  .replaceAll('{{TITLE}}', esc(hubTitle)).replaceAll('{{DESC}}', esc(hubDesc)).replaceAll('{{TOTAL}}', String(total)).replaceAll('{{V}}', V)
+  .replaceAll('{{NSPORTS}}', String(sportNames.length)).replaceAll('{{TITLE}}', esc(hubTitle)).replaceAll('{{DESC}}', esc(hubDesc)).replaceAll('{{TOTAL}}', String(total)).replaceAll('{{V}}', V)
   .replace('{{LD}}', JSON.stringify(hubLd, null, 1)).replace('{{CHIPS}}', sportChips).replace('{{SPORTS}}', hubSports);
 fs.writeFileSync(path.join(site, 'drills.html'), hub);
 touched.add('drills.html');
@@ -349,6 +364,11 @@ for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
 // ------------------------------------------------------------------ 5. sitemap
 const smFile = path.join(site, 'sitemap.xml');
 let sm = fs.readFileSync(smFile, 'utf8');
+for (const m of Object.values(SPORTS)) {
+  if (!sm.includes(`<loc>${ORIGIN}${m.page}</loc>`)) {
+    sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}${m.page}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
+  }
+}
 if (!sm.includes(ORIGIN + 'timer.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}timer.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
 }
