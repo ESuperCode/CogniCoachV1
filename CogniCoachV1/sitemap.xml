@@ -792,6 +792,42 @@
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-pogo-jumps.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-broad-jump-stick.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-split-squats.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-a-skips.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-flying-sprints.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/drill-any-sport-glute-bridge-march.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
   <!-- DRILL-PAGES:END -->
   <url>
     <loc>https://cognicoachai.com/CogniCoachV1/timer.html</loc>
@@ -799,4 +835,60 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/programs.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- PROGRAM-PAGES:START -->
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-vertical-jump.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-speed-and-agility.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-preseason-conditioning.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-beginner-foundations.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-in-season-maintenance.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-basketball-offseason.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-soccer-preseason.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/program-tennis-footwork.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <!-- PROGRAM-PAGES:END -->
 </urlset>

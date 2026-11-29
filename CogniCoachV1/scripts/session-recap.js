@@ -180,6 +180,7 @@
             '</div>' +
             (hi.length ? '<ul class="rc-high">' + hi.join('') + '</ul>' : '') +
             '<div class="recap-advice"><span class="recap-advice-label">Coach’s note</span>' + esc(advice(rec)) + '</div>' +
+            (window.CogniPrograms ? window.CogniPrograms.recapHtml(rec) : '') +
             (window.CogniCoachProfile ? window.CogniCoachProfile.recapHtml() : '') +
             '<div class="recap-actions">' +
             '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start next session</button>' +

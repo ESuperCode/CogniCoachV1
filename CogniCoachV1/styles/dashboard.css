@@ -611,3 +611,23 @@ table.sessions .num { text-align: right; font-variant-numeric: tabular-nums; }
     .wk-row { grid-template-columns: 64px minmax(0, 1fr); }
     .wk-go { grid-column: 2; justify-self: start; }
 }
+
+/* ---- Your program card (scripts/programs.js) ---- */
+.pgc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pgc-head .card-title { margin: 0; }
+.pgc-view { font-size: 0.86rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+.pgc-name { margin: 6px 0 0; font-size: 0.95rem; color: var(--text-white, #172033); }
+.pgc-meta { margin: 4px 0 10px; font-size: 0.82rem; color: var(--text-gray); }
+.pgc-done { margin: 0 0 10px; font-size: 0.92rem; }
+.pgc-next { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--primary-blue); background: linear-gradient(135deg, #eaf3ff, #fff3e8); margin-bottom: 12px; }
+.pgc-nk { display: block; font: 700 0.7rem 'Orbitron', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-blue); margin-bottom: 4px; }
+.pgc-next b { display: block; font-size: 1rem; color: var(--text-white, #172033); margin-bottom: 6px; }
+.pgc-work { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.86rem; line-height: 1.45; color: var(--text-white, #172033); }
+.pgc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pgc-actions .btn { text-decoration: none; }
+.pgc-actions .btn-chip { min-height: 44px; text-decoration: none; display: inline-flex; align-items: center; }
+.pgc-sugg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px; }
+.pgc-sugg a { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line, #dbe7f3); background: #fff; text-decoration: none; }
+.pgc-sugg a:hover { border-color: var(--primary-blue); }
+.pgc-sugg b { font-size: 0.92rem; color: var(--text-white, #172033); }
+.pgc-sugg span { font-size: 0.78rem; color: var(--text-gray); }

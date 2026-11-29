@@ -47,6 +47,9 @@
         sp = sp || sport();
         if (!sp) { return null; }
         var cp = CP(), set = settings(), n = goal();
+        // a training program sets how many days a week and what each one is (scripts/programs.js)
+        var prog = window.CogniPrograms ? window.CogniPrograms.upcoming(sp, 7) : [], pi = 0;
+        if (prog.length) { var pp = window.CogniPrograms.progress(); if (pp && pp.perWeek) { n = pp.perWeek; } }
         var today = dayStart(Date.now());
         var h = cp && cp.history ? cp.history() : readJSON('cognicoach-history', []);
         var trainedOn = {};
@@ -92,6 +95,10 @@
             row.kind = 'train';
             if (d.i === 0 && first) {
                 row.focus = first.focus; row.minutes = first.minutes; row.tone = first.tone; row.why = first.why;
+                if (first.program) { pi = 1; }
+            } else if (pi < prog.length) {
+                var ps = prog[pi++];
+                row.focus = ps.focus; row.minutes = ps.minutes; row.tone = ps.tone; row.why = ps.title;
             } else {
                 var f = order[rot % order.length], guard = 0;
                 while (same(f, lastFocus) && guard++ < order.length) { rot++; f = order[rot % order.length]; }
@@ -104,7 +111,8 @@
             lastFocus = row.focus;
             return row;
         });
-        return { sport: sp, goal: n, days: out, settings: set, hasGame: gameIn >= 0 };
+        var pr = prog.length ? window.CogniPrograms.progress() : null;
+        return { sport: sp, goal: n, days: out, settings: set, hasGame: gameIn >= 0, program: pr ? pr.name : '' };
     }
 
     // ------------------------------------------------------------------ links and calendar
@@ -177,14 +185,14 @@
         host.innerHTML =
             '<div class="wk-head"><h2 class="card-title">Your week</h2>' +
             '<button type="button" class="btn-chip wk-change" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="wkSettings">' + (open ? 'Done' : 'Change') + '</button></div>' +
-            '<p class="wk-sub">Planned by your coach: ' + trainN + ' ' + esc(p.sport) + ' session' + (trainN === 1 ? '' : 's') + ' in the next 7 days' + (p.hasGame ? ', built around your game' : '') + '.</p>' +
+            '<p class="wk-sub">Planned by your coach: ' + trainN + ' ' + esc(p.sport) + ' session' + (trainN === 1 ? '' : 's') + ' in the next 7 days' + (p.program ? ' from your ' + esc(p.program) : '') + (p.hasGame ? ', built around your game' : '') + '.</p>' +
             '<div class="wk-settings" id="wkSettings"' + (open ? '' : ' hidden') + '>' +
             '<fieldset class="wk-days"><legend>Days you can train <span>(none picked: your coach spreads ' + p.goal + ' sessions out)</span></legend>' +
             [1, 2, 3, 4, 5, 6, 0].map(function (w) { return '<label class="wk-daypick"><input type="checkbox" value="' + w + '"' + (s.days.indexOf(w) >= 0 ? ' checked' : '') + '><span>' + WD[w] + '</span><span class="a11y-sr-only">' + WD_LONG[w] + '</span></label>'; }).join('') +
             '</fieldset>' +
             '<div class="wk-fields"><label>Usual time <input type="time" class="wk-time" value="' + esc(s.time) + '"></label>' +
             '<label>Next game <input type="date" class="wk-game" value="' + esc(s.game) + '" min="' + iso(Date.now()) + '"></label></div>' +
-            '<p class="wk-note">Sessions per week: ' + p.goal + ' (change it under This week).</p>' +
+            '<p class="wk-note">Sessions per week: ' + p.goal + (p.program ? ' (set by your program).' : ' (change it under This week).') + '</p>' +
             '</div>' +
             '<ol class="wk-list">' + p.days.map(function (d) { return rowHtml(p, d); }).join('') + '</ol>' +
             '<div class="wk-actions"><button type="button" class="btn btn-secondary wk-ics">' + ic('calendar', 18) + ' Add to calendar</button>' +
@@ -206,7 +214,8 @@
     function paint() { document.querySelectorAll('[data-coach-week]').forEach(render); }
     document.addEventListener('cognicoach:coach', function () { /* settings saved from here repaint themselves */ });
     window.addEventListener('cognicoach:synced', paint);
-    window.addEventListener('storage', function (e) { if (/cognicoach-(history|dashboard|coach|profile)/.test(e.key || '')) { paint(); } });
+    window.addEventListener('storage', function (e) { if (/cognicoach-(history|dashboard|coach|profile|program)/.test(e.key || '')) { paint(); } });
+    document.addEventListener('cognicoach:program', paint);   // joined or left a training program
     document.addEventListener('change', function (e) { if (e.target && e.target.id === 'weeklyGoalInput') { setTimeout(paint, 50); } });
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paint); } else { paint(); }
 

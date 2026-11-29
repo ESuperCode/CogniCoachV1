@@ -629,6 +629,12 @@ async function startSession() {
         ? getLevelFieldForApi(document.getElementById('level').value, appState.setup.sport)
         : (document.getElementById('level').value || 'intermediate');
     appState.setup.workoutLength = parseInt(document.getElementById('workoutLength').value);
+    // Training program (scripts/programs.js): starting the program's next session (its focus is in the
+    // focus field) makes this a program session; its key work goes with every drill request.
+    appState.setup.program = null;
+    if (window.CogniPrograms) {
+        try { appState.setup.program = window.CogniPrograms.matchSetup(appState.setup); } catch (e) {}
+    }
 
     // Validate
     if (appState.setup.timeline.length === 0) {
@@ -699,6 +705,9 @@ function buildDrillRequest(drill) {
     let req = request;
     if (window.CogniCoachAdapt) {
         try { req = window.CogniCoachAdapt.adjustRequest(request, drill); } catch (e) {}
+    }
+    if (appState.setup.program && window.CogniPrograms) {
+        try { req = window.CogniPrograms.applyRequest(req, appState.setup.program); } catch (e) {}
     }
     // Your coach (scripts/coach-profile.js): the athlete's own description and what the coach has
     // learned from their training ride along in the focus field the backend already uses.
@@ -1565,6 +1574,14 @@ function logSessionToHistory(completed) {
         try { Object.assign(record, window.CogniCoachAdapt.sessionSummary()); } catch (e) {}
     }
     if (appState.session.usedCoachMode) record.coachMode = true;
+    // A program session counts once it is finished, or nearly (at least 60% of its drills).
+    const prog = appState.setup.program;
+    if (prog && (completed || drillsCompleted / Math.max(1, drillsTotal) >= 0.6)) {
+        record.program = { id: prog.id, step: prog.step };
+        if (window.CogniPrograms) {
+            try { window.CogniPrograms.complete(prog); } catch (e) { console.warn('Program progress failed:', e); }
+        }
+    }
     // XP (with any active boost), coins, chests - scripts/economy.js; the recap shows them.
     window.__lastSessionReward = null;
     if (window.CogniEconomy) {

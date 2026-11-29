@@ -38,6 +38,7 @@ const NAV_LINKS = [
     { href: 'dashboard.html', label: 'Dashboard' },
     { href: 'arena.html', label: 'Arena' },
     { href: 'drills.html', label: 'Drills' },
+    { href: 'programs.html', label: 'Programs' },
     { href: 'competition.html', label: 'Competition Mode' },
     { href: 'about.html', label: 'About Us' },
     { href: 'contact.html', label: 'Contact' }
@@ -92,6 +93,7 @@ class SiteNav extends HTMLElement {
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
+        if (/^(drill-|programs?[.-])/.test(path)) path = 'drills.html';   // drill and program pages live under Drills
         const tabs = [['index.html', 'Train'], ['drills.html', 'Drills'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
@@ -110,6 +112,9 @@ class SiteNav extends HTMLElement {
     highlightCurrentPage() {
         let path = window.location.pathname.split('/').pop();
         if (!path) path = 'index.html';
+        // a drill page or a program page counts as its hub
+        if (/^drill-/.test(path)) path = 'drills.html';
+        if (/^program-/.test(path)) path = 'programs.html';
         this.querySelectorAll('.site-nav-link').forEach(link => {
             if (link.getAttribute('href') === path) {
                 link.classList.add('active');
@@ -159,7 +164,7 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129j';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129k';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

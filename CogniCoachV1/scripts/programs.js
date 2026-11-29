@@ -1,0 +1,245 @@
+// ==========================================================================
+// Training programs: a multi-week plan the coach follows.
+//   - enrol on a program page (program-<id>.html, built by tools/build-programs.mjs); the program
+//     is saved on this device with its sessions, so everything below works offline
+//   - progress counts finished sessions, not calendar days: miss a day and the next session waits
+//   - Your coach's plan for today (coach-profile.js planToday) and Your week (coach-week.js) use the
+//     program's next sessions; a session started with that focus is a program session
+//   - each drill request carries the session's key work, so the AI coach builds drills from it
+//   - the Dashboard shows a progress card ([data-program-card]); the recap says what is next
+// localStorage['cognicoach-program'] = { id, def, startedAt, done: [step, ...], finishedAt } or { left } after leaving.
+// Synced to the athlete's account like history (scripts/account.js).
+// ==========================================================================
+(function () {
+    'use strict';
+    var KEY = 'cognicoach-program';
+
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function same(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+    function load() {
+        try {
+            var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (!s || !s.def || !Array.isArray(s.def.phases)) { return null; }
+            s.done = Array.isArray(s.done) ? s.done : [];
+            return s;
+        } catch (e) { return null; }
+    }
+    function save(s) {
+        // leaving keeps a small marker instead of removing the key, so the change syncs to your other devices
+        try { localStorage.setItem(KEY, JSON.stringify(s || { left: new Date().toISOString() })); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent('cognicoach:program')); } catch (e) {}
+        paint();
+    }
+
+    // every session in order: week 1 day 1, week 1 day 2, ...
+    function sessions(def) {
+        var out = [], week = 0;
+        def.phases.forEach(function (ph) {
+            for (var w = 0; w < ph.weeks; w++) {
+                week++;
+                ph.days.forEach(function (d, di) {
+                    out.push({ step: out.length, week: week, day: di + 1, phase: ph.name, title: d.title, focus: d.focus, minutes: d.minutes, work: d.work || [], timer: d.timer || null });
+                });
+            }
+        });
+        return out;
+    }
+    function weeks(def) { return def.phases.reduce(function (a, p) { return a + p.weeks; }, 0); }
+    function nextOf(s) {
+        var list = sessions(s.def);
+        for (var i = 0; i < list.length; i++) { if (s.done.indexOf(i) < 0) { return list[i]; } }
+        return null;
+    }
+    function applies(s, sport) { return !s.def.sport || same(s.def.sport, sport); }
+    function startUrl(s, n) {
+        var q = new URLSearchParams();
+        if (s.def.sport) { q.set('sport', s.def.sport); }
+        q.set('focus', n.focus);
+        q.set('workoutLength', String(n.minutes));
+        return 'index.html?' + q.toString();
+    }
+    function timerUrl(t) { return 'timer.html?work=' + t.work + '&rest=' + t.rest + '&rounds=' + t.rounds; }
+    function asPlan(s, n) {
+        var total = sessions(s.def).length;
+        return {
+            focus: n.focus, minutes: n.minutes, tone: 'Week ' + n.week + ' of ' + weeks(s.def),
+            why: s.def.name + ', session ' + (n.step + 1) + ' of ' + total + ': ' + n.title + '. Key work: ' + n.work.slice(0, 3).join('; ') + '.',
+            program: true, step: n.step, title: n.title
+        };
+    }
+
+    // ------------------------------------------------------------------ API used by the coach
+    // the next session as a plan for today, or null (no program, other sport, or finished)
+    function today(sport) {
+        var s = load();
+        if (!s || !applies(s, sport)) { return null; }
+        var n = nextOf(s);
+        return n ? asPlan(s, n) : null;
+    }
+    // the next k sessions (for Your week)
+    function upcoming(sport, k) {
+        var s = load();
+        if (!s || !applies(s, sport)) { return []; }
+        return sessions(s.def).filter(function (x) { return s.done.indexOf(x.step) < 0; }).slice(0, k || 7).map(function (n) { return asPlan(s, n); });
+    }
+    // is this workout the program's next session? -> what script.js keeps on appState.setup.program
+    function matchSetup(setup) {
+        var s = load();
+        if (!s || !setup || !applies(s, setup.sport)) { return null; }
+        var n = nextOf(s);
+        if (!n || !same(setup.focus, n.focus)) { return null; }
+        return { id: s.id, step: n.step, week: n.week, weeks: weeks(s.def), title: n.title, work: n.work };
+    }
+    // the session's key work rides along with every drill request (in the focus field the backend reads)
+    function applyRequest(req, prog) {
+        if (!req || !prog || !prog.work || !prog.work.length) { return req; }
+        var copy = {};
+        Object.keys(req).forEach(function (k) { copy[k] = req[k]; });
+        copy.focus = (req.focus || 'General') + ' (program session "' + prog.title + '", week ' + prog.week + ' of ' + prog.weeks +
+            '; build this drill around one of: ' + prog.work.join('; ') + ')';
+        return copy;
+    }
+    // a finished program session (called by script.js when the session is logged)
+    function complete(prog) {
+        var s = load();
+        if (!s || !prog || prog.id !== s.id) { return; }
+        if (s.done.indexOf(prog.step) < 0) { s.done.push(prog.step); }
+        s.lastAt = new Date().toISOString();
+        if (!nextOf(s)) { s.finishedAt = s.lastAt; }
+        save(s);
+    }
+    function enroll(def) {
+        if (!def || !def.id || !Array.isArray(def.phases)) { return null; }
+        var s = { id: def.id, def: def, startedAt: new Date().toISOString(), done: [] };
+        save(s);
+        return s;
+    }
+    function leave() { save(null); }
+    function progress() {
+        var s = load();
+        if (!s) { return null; }
+        var list = sessions(s.def), n = nextOf(s);
+        return { id: s.id, name: s.def.name, page: s.def.page, sport: s.def.sport, perWeek: s.def.perWeek, done: s.done.length, total: list.length, weeks: weeks(s.def), next: n, finished: !n, url: n ? startUrl(s, n) : '' };
+    }
+
+    // ------------------------------------------------------------------ recap line
+    function recapHtml(rec) {
+        var p = progress();
+        if (!p || !rec || !rec.program || rec.program.id !== p.id) { return ''; }
+        var line = p.finished
+            ? 'Program complete: all ' + p.total + ' sessions done. Pick your next one on <a href="programs.html">Training programs</a>.'
+            : 'Session ' + p.done + ' of ' + p.total + ' done. Next: <b>' + esc(p.next.title) + '</b> (week ' + p.next.week + ').';
+        return '<div class="pg-recap"><span class="recap-advice-label">' + esc(p.name) + '</span>' + line + bar(p) + '</div>';
+    }
+    function bar(p) {
+        var pct = Math.round(100 * p.done / Math.max(1, p.total));
+        return '<div class="pg-bar" role="progressbar" aria-label="' + esc(p.name) + ' progress" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.done + '" aria-valuetext="' + p.done + ' of ' + p.total + ' sessions"><span style="width:' + pct + '%"></span></div>';
+    }
+
+    // ------------------------------------------------------------------ Dashboard card
+    var catalogue = null;
+    function loadCatalogue(cb) {
+        if (catalogue) { cb(catalogue); return; }
+        fetch('data/programs.json').then(function (r) { return r.json(); }).then(function (d) { catalogue = d.programs || []; cb(catalogue); }).catch(function () { cb([]); });
+    }
+    function mySport() { try { return (JSON.parse(localStorage.getItem('cognicoach-profile') || '{}') || {}).defaultSport || ''; } catch (e) { return ''; } }
+    function renderCard(host) {
+        var p = progress();
+        if (p) {
+            var n = p.next;
+            host.innerHTML =
+                '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Your program</h2><a class="pgc-view" href="' + esc(p.page) + '">View plan</a></div>' +
+                '<p class="pgc-name"><b>' + esc(p.name) + '</b> · ' + (p.finished ? 'complete' : 'week ' + n.week + ' of ' + p.weeks) + '</p>' +
+                bar(p) +
+                '<p class="pgc-meta">' + p.done + ' of ' + p.total + ' sessions done</p>' +
+                (p.finished
+                    ? '<p class="pgc-done">You finished every session. Great work. Pick your next program and keep going.</p>' +
+                      '<div class="pgc-actions"><a class="btn btn-primary" href="programs.html">Choose a new program</a><button type="button" class="btn-chip" data-program-leave>Clear</button></div>'
+                    : '<div class="pgc-next"><span class="pgc-nk">Next session</span><b>' + esc(n.title) + ' · ' + n.minutes + ' min</b>' +
+                      '<ul class="pgc-work">' + n.work.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' +
+                      '<div class="pgc-actions"><a class="btn btn-primary" href="' + esc(p.url) + '">Start next session</a>' +
+                      (n.timer ? '<a class="btn-chip" href="' + timerUrl(n.timer) + '">Interval timer ' + n.timer.work + '/' + n.timer.rest + '</a>' : '') +
+                      '<button type="button" class="btn-chip" data-program-leave>Leave program</button></div>');
+            host.setAttribute('aria-labelledby', 'pgcTitle');
+            return;
+        }
+        loadCatalogue(function (all) {
+            if (progress()) { return; }
+            var sp = mySport();
+            var mine = all.filter(function (x) { return x.sport && same(x.sport, sp); });
+            var pick = mine.concat(all.filter(function (x) { return !x.sport; })).slice(0, 3);
+            host.innerHTML =
+                '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Training programs</h2><a class="pgc-view" href="programs.html">See all</a></div>' +
+                '<p class="pgc-meta">Follow a 4 to 6 week plan and your coach builds every session from it.</p>' +
+                (pick.length ? '<ul class="pgc-sugg">' + pick.map(function (x) {
+                    return '<li><a href="' + esc(x.page) + '"><b>' + esc(x.name) + '</b><span>' + x.weeks + ' weeks · ' + x.perWeek + ' a week · ' + esc(x.level) + '</span></a></li>';
+                }).join('') + '</ul>' : '');
+            host.setAttribute('aria-labelledby', 'pgcTitle');
+        });
+    }
+
+    // ------------------------------------------------------------------ program page
+    function pageDef() {
+        var el = document.getElementById('programData');
+        if (!el) { return null; }
+        try { return JSON.parse(el.textContent); } catch (e) { return null; }
+    }
+    function renderPage(box) {
+        var def = pageDef();
+        if (!def) { return; }
+        var s = load(), status = box.querySelector('[data-program-status]'), btn = box.querySelector('[data-program-enroll]'), go = box.querySelector('[data-program-go]');
+        if (s && s.id === def.id) {
+            var p = progress();
+            btn.hidden = true;
+            go.hidden = false;
+            go.textContent = p.finished ? 'See your dashboard' : p.done ? 'Start session ' + (p.done + 1) : 'Start session 1';
+            go.href = p.finished ? 'dashboard.html' : p.url;
+            status.innerHTML = p.finished ? 'You finished this program. Well done.' : 'You are on this program: ' + p.done + ' of ' + p.total + ' sessions done. Your coach plans each session from it on Train and Dashboard.';
+            box.classList.add('pg-on');
+        } else {
+            btn.hidden = false;
+            go.hidden = true;
+            status.textContent = s ? 'You are on the ' + s.def.name + ' now. Starting this one replaces it.' : 'Free, no account needed. Your coach plans every session from it and adjusts to how you feel.';
+            box.classList.remove('pg-on');
+        }
+    }
+
+    // ------------------------------------------------------------------ wiring
+    function renderHub(el) {
+        var p = progress();
+        el.hidden = !p;
+        if (!p) { return; }
+        el.innerHTML = p.finished
+            ? 'You finished the <a href="' + esc(p.page) + '">' + esc(p.name) + '</a>. Pick your next one below.'
+            : 'You are on the <a href="' + esc(p.page) + '">' + esc(p.name) + '</a>: ' + p.done + ' of ' + p.total + ' sessions done. <a href="' + esc(p.url) + '">Start the next session</a>.';
+    }
+    function paint() {
+        document.querySelectorAll('[data-program-hub]').forEach(renderHub);
+        document.querySelectorAll('[data-program-card]').forEach(renderCard);
+        document.querySelectorAll('[data-program-box]').forEach(renderPage);
+    }
+    document.addEventListener('click', function (e) {
+        var t = e.target.closest && e.target.closest('[data-program-enroll], [data-program-leave]');
+        if (!t) { return; }
+        if (t.hasAttribute('data-program-leave')) {
+            var cur = load();
+            if (cur && !cur.finishedAt && !window.confirm('Leave the ' + cur.def.name + '? Your progress in it will be cleared.')) { return; }
+            leave();
+            var first = document.querySelector('[data-program-card] a, [data-program-card] button');
+            if (first) { first.focus(); }
+            return;
+        }
+        var def = pageDef();
+        var cur2 = load();
+        if (!def) { return; }
+        if (cur2 && cur2.id !== def.id && !cur2.finishedAt && cur2.done.length && !window.confirm('Switch from the ' + cur2.def.name + ' to the ' + def.name + '? Your progress in the ' + cur2.def.name + ' will be cleared.')) { return; }
+        enroll(def);
+        var go = document.querySelector('[data-program-go]');
+        if (go) { go.focus(); }
+    });
+    window.addEventListener('storage', function (e) { if (e.key === KEY) { paint(); } });
+    window.addEventListener('cognicoach:synced', paint);   // pulled from the account on another device
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paint); } else { paint(); }
+
+    window.CogniPrograms = { today: today, upcoming: upcoming, matchSetup: matchSetup, applyRequest: applyRequest, complete: complete, enroll: enroll, leave: leave, progress: progress, recapHtml: recapHtml, sessions: sessions, paint: paint };
+})();

@@ -1859,3 +1859,10 @@ html.clean .seo-section summary { display: flex; align-items: center; justify-co
 html.clean .seo-section summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 html.clean .seo-section[open] summary::after { transform: rotate(-135deg); }
 html.clean .seo-section[open] summary { margin-bottom: 12px; }
+
+/* ---- Training program progress (scripts/programs.js): recap line and bar ---- */
+.pg-bar { height: 8px; border-radius: 999px; background: rgba(26, 109, 204, 0.14); overflow: hidden; margin: 8px 0 2px; }
+.pg-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary-blue), #ff8a3d); }
+.pg-recap { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(26, 109, 204, 0.22); background: rgba(26, 109, 204, 0.06); text-align: left; font-size: 0.92rem; line-height: 1.5; }
+.pg-recap .recap-advice-label { display: block; margin-bottom: 2px; }
+html.a11y-reduce-motion .pg-bar span { transition: none; }

@@ -296,6 +296,15 @@
         var weekStart = new Date(); weekStart.setHours(0, 0, 0, 0); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
         var thisWeek = h.filter(function (r) { return new Date(r.date) >= weekStart; }).length;
 
+        // On a training program (scripts/programs.js): the program's next session, unless the last
+        // session was very hard yesterday or today; then recovery first and the program waits.
+        var prog = window.CogniPrograms && window.CogniPrograms.today ? window.CogniPrograms.today(sport) : null;
+        if (prog) {
+            if (lastHard && days !== null && days <= 1) {
+                return { focus: 'Recovery and mobility', minutes: Math.min(30, usual), tone: 'Recovery day', why: 'Your last session felt very hard (' + lastE.rpe + '/10), so a lighter one today. Your program picks up again next session.' };
+            }
+            return prog;
+        }
         if (!hs.length) {
             return { focus: areas[0], minutes: 30, tone: 'First session', why: 'A shorter all-round ' + sport + ' session to see where you are. Your coach plans from here.' };
         }
@@ -339,7 +348,8 @@
             var using = f && l && f.value === p.focus && Number(l.value) === p.minutes;
             hostEl.innerHTML = '<div class="qp-text"><span class="qp-k">Coach’s plan for today · ' + esc(p.tone) + '</span>' +
                 '<b>' + esc(p.focus) + ' · ' + p.minutes + ' min</b><span class="qp-why">' + esc(p.why) + '</span>' +
-                '<a class="qp-week" href="dashboard.html#home">See your whole week</a></div>' +
+                '<span class="qp-links"><a class="qp-week" href="dashboard.html#home">See your whole week</a>' +
+                (p.program ? '' : '<a class="qp-week" href="programs.html">Follow a program</a>') + '</span></div>' +
                 '<button type="button" class="btn-chip" data-plan-use aria-pressed="' + (using ? 'true' : 'false') + '">' + (using ? 'Using this plan' : 'Use this plan') + '</button>';
             hostEl._plan = p;
         });
@@ -487,6 +497,7 @@
     document.addEventListener('cognicoach:coach', function () { paintHosts(); paintPlan(); });
     ['focus', 'workoutLength'].forEach(function (id) { document.addEventListener('input', function (e) { if (e.target && e.target.id === id) { paintPlan(); } }); });
     window.addEventListener('cognicoach:synced', paintPlan);
+    document.addEventListener('cognicoach:program', paintPlan);
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(paintPlan, 300); }); } else { setTimeout(paintPlan, 300); }
     window.addEventListener('cognicoach:synced', paintHosts);
     document.addEventListener('cognicoach:session-end', function () { setTimeout(paintHosts, 100); });

@@ -530,6 +530,7 @@ h3.coach-label { margin-top: 18px; }
 .qs-mic.on { background: #d6334a; border-color: #d6334a; color: #fff; box-shadow: 0 0 0 4px rgba(214, 51, 74, 0.25); }
 .qs-focus-status { min-height: 0; margin: 6px 0 0; font-size: 0.82rem; color: var(--text-gray); }
 .qs-focus-status:empty { display: none; }
+.qp-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .qp-week { display: inline-flex; align-items: center; min-height: 32px; margin-top: 2px; font-size: 0.82rem; font-weight: 700; color: #1559a8; }
 
 /* ---- No jumping while Quick Start loads -------------------------------------------
