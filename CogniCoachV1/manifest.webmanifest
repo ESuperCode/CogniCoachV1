@@ -1,29 +1,23 @@
 {
-  "name": "CogniCoachAI",
-  "short_name": "CogniCoachAI",
-  "start_url": "./",
+  "id": "/CogniCoachV1/",
+  "name": "CogniCoachAI: Free AI Sports Coach",
+  "short_name": "CogniCoach",
+  "description": "Your free AI sports coach: it plans every drill for your sport, time and level so you can focus on training.",
+  "start_url": "./?source=app",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
+  "orientation": "any",
+  "background_color": "#f6f9ff",
   "theme_color": "#059bff",
-  "description": "AI sports training app for custom drills, workout plans, speed, agility, endurance, and muscle-focused athletic sessions.",
+  "categories": ["sports", "fitness", "health", "education"],
   "icons": [
-    {
-      "src": "logo-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "logo-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "logo.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Start training", "short_name": "Train", "url": "./?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] },
+    { "name": "Drill library", "short_name": "Drills", "url": "drills.html?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] },
+    { "name": "Dashboard", "short_name": "Dashboard", "url": "dashboard.html?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] }
   ]
 }
