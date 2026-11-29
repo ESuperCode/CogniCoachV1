@@ -215,4 +215,15 @@
     }
     window.CogniAppSimple = { repaint: function () { paintLength(); paintDetails(); paintFocus(); } };
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+
+    // "Change today's workout" (index.html #qsAdjust): one line saying what the workout is now
+    function paintAdjust() {
+        var el = $('qsAdjustSummary'), f = $('focus'), l = $('workoutLength'), loc = $('location');
+        if (!el || !f || !l) { return; }
+        var where = loc && loc.value.trim();
+        el.textContent = (f.value.trim() || 'All-round') + ' \u00b7 ' + l.value + ' min' + (where ? ' \u00b7 ' + where : '');
+    }
+    ['input', 'change', 'click'].forEach(function (t) { document.addEventListener(t, function () { setTimeout(paintAdjust, 0); }, true); });
+    document.addEventListener('DOMContentLoaded', function () { paintAdjust(); setTimeout(paintAdjust, 400); });
+    window.addEventListener('load', paintAdjust);
 })();

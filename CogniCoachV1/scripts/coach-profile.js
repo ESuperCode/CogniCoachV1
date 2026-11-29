@@ -405,6 +405,7 @@
         return { focus: pick.a, minutes: minutes, tone: tone, why: why.charAt(0).toUpperCase() + why.slice(1) };
     }
 
+    var planAutoApplied = false;
     function paintPlan() {
         document.querySelectorAll('[data-coach-plan]').forEach(function (hostEl) {
             var sport = '';
@@ -413,6 +414,14 @@
             if (!p) { hostEl.hidden = true; return; }
             hostEl.hidden = false;
             var f = document.getElementById('focus'), l = document.getElementById('workoutLength');
+            // The coach's plan is filled in by default (once per page load), unless the athlete came with
+            // their own focus or length in the link or has already typed one.
+            var qp = new URLSearchParams(location.search);
+            if (!planAutoApplied && f && l && !f.value.trim() && !qp.get('focus') && !qp.get('workoutLength')) {
+                planAutoApplied = true;
+                f.value = p.focus; f.dispatchEvent(new Event('input', { bubbles: true }));
+                l.value = String(Math.max(15, Math.min(180, p.minutes))); l.dispatchEvent(new Event('input', { bubbles: true }));
+            }
             var using = f && l && f.value === p.focus && Number(l.value) === p.minutes;
             hostEl.innerHTML = '<div class="qp-text"><span class="qp-k">Coach’s plan for today · ' + esc(p.tone) + '</span>' +
                 '<b>' + esc(p.focus) + ' · ' + p.minutes + ' min</b><span class="qp-why">' + esc(p.why) + '</span>' +

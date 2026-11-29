@@ -31,7 +31,37 @@
         if (localStorage.getItem('cognicoach-classic') === '1') document.documentElement.classList.remove('clean');
         else document.documentElement.classList.add('clean');
     } catch (e) { document.documentElement.classList.add('clean'); }
+    // The app shell (sidebar on computers, bottom tabs + More on phones) is the default;
+    // ?shell=0 switches back to the top bar for comparison (remembered), ?shell=1 returns.
+    try {
+        const q = new URLSearchParams(location.search).get('shell');
+        if (q === '0') localStorage.setItem('cognicoach-shell-off', '1');
+        if (q === '1') localStorage.removeItem('cognicoach-shell-off');
+        if (localStorage.getItem('cognicoach-shell-off') !== '1' && document.documentElement.classList.contains('clean')) document.documentElement.classList.add('shell');
+    } catch (e) { document.documentElement.classList.add('shell'); }
 })();
+
+// The app shell's sections. `match` = other pages that belong to the section.
+const SHELL_SECTIONS = [
+    { group: 'Train', items: [
+        { href: 'index.html', label: 'Today', icon: 'home', match: /^(index\.html)?$/ },
+        { href: 'programs.html', label: 'Programs', icon: 'calendar', match: /^(programs?[.-]|drill-)/ },
+        { href: 'guides.html', label: 'Guides and Ask', icon: 'message', match: /^guides?[.-]/ }
+    ] },
+    { group: 'You', items: [
+        { href: 'dashboard.html', label: 'Progress', icon: 'trend-up', match: /^dashboard/ },
+        { href: 'arena.html', label: 'Arena', icon: 'trophy', match: /^arena/ },
+        { href: 'competition.html', label: 'Game day', icon: 'flag', match: /^competition/ }
+    ] },
+    { group: 'Tools', items: [
+        { href: 'timer.html', label: 'Interval timer', icon: 'stopwatch', match: /^timer/ }
+    ] }
+];
+const SHELL_SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
+    ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
+    ['rugby-training.html', 'Rugby'], ['golf-training.html', 'Golf'], ['running-training.html', 'Running'], ['hockey-training.html', 'Hockey'],
+    ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball']];
+function shellIcon(name, size) { return window.CogniIcons ? window.CogniIcons.svg(name, { size: size || 20 }) : ''; }
 
 const NAV_LINKS = [
     { href: 'index.html', label: 'CogniCoach', brand: true },
@@ -48,6 +78,7 @@ class SiteNav extends HTMLElement {
     connectedCallback() {
         this.classList.add('site-nav');
         this.id = 'siteNav';
+        if (document.documentElement.classList.contains('shell')) { this.renderShell(); return; }
         const linkHtml = link => {
             const classes = 'site-nav-link' + (link.brand ? ' site-nav-brand' : '');
             const logo = link.brand
@@ -67,6 +98,108 @@ class SiteNav extends HTMLElement {
         loadSiteExtras();
         this.wireScrollBehavior();
         this.wireMenu();
+    }
+
+    // ------------------------------------------------------------------ the app shell
+    // Computers (> 900px): this element is a sidebar with every section, the search box, display settings
+    // and the account. Phones: a slim top bar (brand, search, settings, account) plus bottom tabs
+    // Today / Programs / Ask / Progress / More; More opens a sheet with everything else.
+    renderShell() {
+        const path = window.location.pathname.split('/').pop() || 'index.html';
+        const isSport = SHELL_SPORTS.some(([h]) => h === path);
+        const link = (it) => {
+            const on = it.match.test(path);
+            return `<a href="${it.href}" class="site-nav-link sn-item${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''}>${shellIcon(it.icon, 20)}<span class="site-nav-text">${it.label}</span></a>`;
+        };
+        this.classList.add('shell-nav');
+        this.innerHTML =
+            `<a href="index.html" class="site-nav-link site-nav-brand" aria-label="CogniCoach home"><img src="logo-48.webp" width="48" height="48" alt="" class="site-nav-logo" decoding="async" onerror="this.style.display='none'"><span class="site-nav-text">CogniCoach</span></a>` +
+            `<button type="button" class="sn-search" data-open-search aria-label="Search or ask your coach">${shellIcon('search', 18)}<span class="sn-search-text">Search or ask</span><kbd class="sn-kbd" aria-hidden="true">/</kbd></button>` +
+            `<div class="site-nav-links sn-groups" id="navLinks">` +
+            SHELL_SECTIONS.map((g) => `<div class="sn-group"><p class="sn-group-label">${g.group}</p>${g.items.map(link).join('')}</div>`).join('') +
+            `<details class="sn-group sn-sports"${isSport ? ' open' : ''}><summary class="sn-group-label sn-summary">Sports${shellIcon('chevron-down', 14)}</summary><div class="sn-sport-list">` +
+            SHELL_SPORTS.map(([h, l]) => `<a href="${h}" class="sn-sport${h === path ? ' active' : ''}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div></details>` +
+            `<div class="sn-group sn-small"><a href="about.html" class="sn-mini${path === 'about.html' ? ' active' : ''}">About</a><a href="contact.html" class="sn-mini${path === 'contact.html' ? ' active' : ''}">Contact</a></div>` +
+            `</div>` +
+            `<div class="nav-account" id="navAccount"></div>`;
+        this.addShellTabs(path);
+        loadSiteExtras();
+        this.wireScrollBehavior();
+        // "/" or Ctrl/Cmd+K opens search anywhere (not while typing)
+        document.addEventListener('keydown', (e) => {
+            const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+            if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) {
+                e.preventDefault();
+                openSearch(e.target);
+            }
+        });
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('[data-open-search]');
+            if (b) { e.preventDefault(); openSearch(b); }
+        });
+    }
+
+    addShellTabs(path) {
+        if (document.querySelector('.bottom-tabs')) return;
+        const on = (re) => re.test(path);
+        const tab = (href, label, icon, re) => `<a href="${href}"${on(re) ? ' aria-current="page"' : ''}>${shellIcon(icon, 22)}<span>${label}</span></a>`;
+        const navEl = document.createElement('nav');
+        navEl.className = 'bottom-tabs shell-tabs';
+        navEl.setAttribute('aria-label', 'Sections');
+        navEl.innerHTML =
+            tab('index.html', 'Today', 'home', /^(index\.html)?$/) +
+            tab('programs.html', 'Programs', 'calendar', /^(programs?[.-]|drill-)/) +
+            `<a href="guides.html?ask" class="st-ask"${on(/^guides?[.-]/) ? ' aria-current="page"' : ''}><span class="st-ask-dot">${shellIcon('message', 24)}</span><span>Ask</span></a>` +
+            tab('dashboard.html', 'Progress', 'trend-up', /^dashboard/) +
+            `<button type="button" class="st-more" id="navMoreBtn" aria-expanded="false" aria-controls="navMoreSheet">${shellIcon('grid', 22)}<span>More</span></button>`;
+        document.body.appendChild(navEl);
+        // the More sheet: everything that is not a tab
+        const sheet = document.createElement('div');
+        sheet.className = 'more-sheet';
+        sheet.id = 'navMoreSheet';
+        sheet.hidden = true;
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.setAttribute('aria-label', 'More');
+        const item = (href, label, icon) => `<a href="${href}" class="ms-item${path === href ? ' active' : ''}">${shellIcon(icon, 22)}<span>${label}</span></a>`;
+        sheet.innerHTML = `<div class="ms-panel"><div class="ms-head"><h2>More</h2><button type="button" class="ms-close" aria-label="Close">${shellIcon('close', 20)}</button></div>` +
+            `<button type="button" class="ms-search" data-open-search>${shellIcon('search', 18)}<span>Search or ask your coach</span></button>` +
+            `<div class="ms-grid">` + item('guides.html', 'Guides', 'idea') + item('arena.html', 'Arena', 'trophy') + item('competition.html', 'Game day', 'flag') +
+            item('timer.html', 'Interval timer', 'stopwatch') + item('dashboard.html#dashTests', 'Your tests', 'target') + item('dashboard.html#settings', 'Settings', 'sliders') + `</div>` +
+            `<p class="ms-label">Sports</p><div class="ms-sports">` + SHELL_SPORTS.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div>` +
+            `<p class="ms-foot"><a href="about.html">About</a><a href="contact.html">Contact</a></p></div>`;
+        document.body.appendChild(sheet);
+        const btn = navEl.querySelector('#navMoreBtn');
+        const close = (back) => {
+            sheet.hidden = true; btn.setAttribute('aria-expanded', 'false');
+            document.documentElement.classList.remove('more-open');
+            if (back) btn.focus();
+        };
+        const open = () => {
+            sheet.hidden = false; btn.setAttribute('aria-expanded', 'true');
+            document.documentElement.classList.add('more-open');
+            const f = sheet.querySelector('.ms-close'); if (f) f.focus();
+        };
+        btn.addEventListener('click', () => (sheet.hidden ? open() : close(true)));
+        sheet.addEventListener('click', (e) => {
+            if (e.target === sheet || e.target.closest('.ms-close')) close(true);
+            else if (e.target.closest('a, [data-open-search]')) close(false);
+        });
+        sheet.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); close(true); }
+            if (e.key === 'Tab') {
+                const f = Array.from(sheet.querySelectorAll('a, button')).filter((x) => x.offsetParent !== null);
+                if (!f.length) return;
+                if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+                else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+            }
+        });
+        const sv = document.getElementById('sessionView');
+        if (sv) {
+            const sync = () => document.documentElement.classList.toggle('in-session', sv.classList.contains('active'));
+            new MutationObserver(sync).observe(sv, { attributes: true, attributeFilter: ['class'] });
+            sync();
+        }
     }
 
     wireMenu() {
@@ -153,6 +286,19 @@ class SiteNav extends HTMLElement {
     }
 }
 
+// Search / ask (scripts/search.js): loaded on first use.
+function openSearch(from) {
+    if (window.CogniSearch) { window.CogniSearch.open(from); return; }
+    const v = 'v=20261129r';
+    if (!document.querySelector('link[href^="styles/search.css"]')) {
+        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
+    }
+    const s = document.createElement('script');
+    s.src = 'scripts/search.js?' + v;
+    s.onload = () => { if (window.CogniSearch) window.CogniSearch.open(from); };
+    document.head.appendChild(s);
+}
+
 // Site-wide extras that every page with the nav gets: accounts (sign-in + profile sync) and, on the
 // app page, the first-visit tour. Loaded from here so no page has to list them.
 function loadSiteExtras() {
@@ -165,7 +311,7 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129q';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129r';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

@@ -83,13 +83,13 @@
           text: 'Pause, scrub frame by frame, flip between right- and left-handed, and click the athlete then use the arrow keys to turn it.' },
         { demo: true, target: '#drillContent [data-tool="form"]', alt: '#formCheckBtn', title: 'Form check',
           text: 'Prop up your phone or laptop 2-3 m away and press Turn on camera. It counts your reps, calls out fixes as you go, tells you when you beat your personal best and gives you a coach note after the set. The video never leaves your device.' },
-        { target: 'site-nav a[href="dashboard.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'Your dashboard',
+        { target: 'site-nav a[href="dashboard.html"]', smallTarget: '.bottom-tabs a[href="dashboard.html"], #navMenuBtn', nav: true, title: 'Your dashboard',
           text: 'Your streak, Athlete Card, stats and past sessions. The first time you open it, a short tour shows you around.' },
-        { target: 'site-nav a[href="guides.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'Guides and Ask your coach',
+        { target: 'site-nav a[href="guides.html"]', smallTarget: '.bottom-tabs .st-ask, #navMenuBtn', nav: true, title: 'Guides and Ask your coach',
           text: 'Practical guides on training, practising at home, game day, sleep and nutrition. Got a question? Ask your coach on any guide and get a short answer made for you.' },
-        { target: 'site-nav a[href="programs.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'Training programs',
+        { target: 'site-nav a[href="programs.html"]', smallTarget: '.bottom-tabs a[href="programs.html"], #navMenuBtn', nav: true, title: 'Training programs',
           text: 'Free 4 to 6 week plans: vertical jump, speed, preseason and more. Fit one into your usual workouts and every workout includes the next program session, so it takes no extra time. Your Dashboard tracks your progress.' },
-        { target: 'site-nav a[href="arena.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'The Arena',
+        { target: 'site-nav a[href="arena.html"]', smallTarget: '#navMoreBtn, #navMenuBtn', nav: true, title: 'The Arena',
           text: 'Daily quests, the shop, weekly leagues and friends. Every session earns XP and Grit to spend there, and it has its own quick tour too.' },
         { target: '#navAccount', nav: true, title: 'Sync everywhere',
           text: 'With a free account your profile and training follow you to every device you sign in on.' },
@@ -109,7 +109,7 @@
           text: 'Optional. Low energy gets you easier drills, fired up gets harder ones.' },
         { target: '#quickStartBtn', title: 'Press Start',
           text: 'Your coach builds the session drill by drill. The first time, we will point out the tools on the drill screen.' },
-        { target: 'site-nav a[href="dashboard.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'After you train',
+        { target: 'site-nav a[href="dashboard.html"]', smallTarget: '.bottom-tabs a[href="dashboard.html"], #navMenuBtn', nav: true, title: 'After you train',
           text: 'Dashboard shows your progress. Arena has daily quests and rewards. Both are in the menu, and on a phone also in the tabs along the bottom.' },
         { kind: 'hero', id: 'finale', title: "You're all set",
           text: 'Pick your time, press Start, and your first drill is on its way.' }
@@ -218,6 +218,9 @@
     function steps() { return plan; }
 
     function computeSteps() {
+        // the Today page folds focus, time and place into "Change today's workout": open it so the tour can show them
+        var adj = document.getElementById('qsAdjust');
+        if (adj && page !== 'session' && (!page || page === 'app')) { adj.open = true; }
         // On small screens the nav links live in the Menu drop-down: point those steps at the Menu button.
         var small = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
         var source = page === 'session' ? SESSION_STEPS : page && page !== 'app' ? PAGE_TOURS[page].steps : (fullTour ? STEPS : SHORT_STEPS);

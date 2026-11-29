@@ -15,7 +15,7 @@ import part4 from './drills/part4.mjs';
 import part5 from './drills/part5.mjs';
 import part6 from './drills/part6.mjs';
 import { buildSportPages } from './build-sport-pages.mjs';
-import { buildGuides } from './build-guides.mjs';
+import { buildGuides, guides, guideFile } from './build-guides.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -323,6 +323,35 @@ const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today
 touched.add('programs.html');
 const guideBuild = buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today });
 touched.add('guides.html');
+
+// ------------------------------------------------------------------ 3c. search index (scripts/search.js)
+{
+  const items = [
+    ['Today: start a workout', 'index.html', 'Page', 'train home start session quick start workout'],
+    ['Training programs', 'programs.html', 'Page', 'plans program'],
+    ['Guides and Ask your coach', 'guides.html', 'Page', 'articles advice help question ask'],
+    ['Ask your coach a question', 'guides.html?ask', 'Ask', 'question chat help advice'],
+    ['Progress (Dashboard)', 'dashboard.html', 'Page', 'dashboard stats streak history progress'],
+    ['Your week', 'dashboard.html#dashWeek', 'Progress', 'schedule calendar plan days game date'],
+    ['Your program progress', 'dashboard.html#dashProgram', 'Progress', 'program'],
+    ['Your tests: jump, sprint, push-ups', 'dashboard.html#dashTests', 'Progress', 'benchmark test measure vertical sprint results log'],
+    ['Athlete Card', 'dashboard.html#card', 'Progress', 'card rating rank'],
+    ['Stats and charts', 'dashboard.html#stats', 'Progress', 'charts analysis'],
+    ['Session history and badges', 'dashboard.html#history', 'Progress', 'history past sessions badges'],
+    ['Settings and profile', 'dashboard.html#settings', 'Settings', 'profile account data age sport export delete'],
+    ['Arena: quests, shop, leagues, friends', 'arena.html', 'Page', 'arena quests shop league friends grit chests'],
+    ['Game day (Competition Mode)', 'competition.html', 'Page', 'competition game notes match chat'],
+    ['Interval timer: Tabata, HIIT, EMOM', 'timer.html', 'Tool', 'timer tabata hiit emom intervals stopwatch'],
+    ['About CogniCoachAI', 'about.html', 'Page', 'about'],
+    ['Contact', 'contact.html', 'Page', 'contact email feedback help'],
+    ['Replay the tour', 'index.html?tour=1', 'Help', 'tour help how to use'],
+  ].map(([t, u, k, s]) => ({ t, u, k, s }));
+  for (const p of programs) items.push({ t: p.name, u: programFile(p), k: 'Program', s: `${weeksOf(p)} weeks ${p.headline} ${p.sport === 'any' ? 'any sport' : SPORTS[p.sport].name}`.toLowerCase() });
+  for (const g of guides) items.push({ t: g.short.charAt(0).toUpperCase() + g.short.slice(1), u: guideFile(g), k: 'Guide', s: `${g.title} ${g.category || ''}`.toLowerCase() });
+  for (const [sport, meta] of Object.entries(SPORTS)) if (sport !== 'general') items.push({ t: meta.name + ' drills and training', u: meta.page, k: 'Sport', s: meta.name.toLowerCase() });
+  for (const [sport, drills] of Object.entries(lib)) for (const d of drills) items.push({ t: d.name, u: drillFile(sport, d), k: 'Drill · ' + SPORTS[sport].name, s: `${d.focus} ${d.gear}`.toLowerCase() });
+  fs.writeFileSync(path.join(site, 'data', 'search.json'), JSON.stringify(items) + '\n');
+}
 
 // ------------------------------------------------------------------ 4. footer on every page
 const footer = `    <footer class="site-footer">

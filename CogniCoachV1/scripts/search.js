@@ -1,0 +1,117 @@
+// ==========================================================================
+// Search or ask: one box that finds any page, program, guide, sport, drill or setting
+// (data/search.json, written by tools/build-drills.mjs), or sends the question to Ask your coach.
+// Opened by the search button in the nav, the More sheet, "/" or Ctrl/Cmd+K (scripts/nav.js).
+// Accessible combobox: arrow keys move, Enter opens, Escape closes and returns focus.
+// ==========================================================================
+(function () {
+    'use strict';
+    var data = null, box = null, input = null, list = null, back = null, results = [], active = 0;
+    var QUICK = [
+        { t: 'Today: start a workout', u: 'index.html', k: 'Page' },
+        { t: 'Training programs', u: 'programs.html', k: 'Page' },
+        { t: 'Ask your coach a question', u: 'guides.html?ask', k: 'Ask' },
+        { t: 'Your week', u: 'dashboard.html#dashWeek', k: 'Progress' },
+        { t: 'Your tests: jump, sprint, push-ups', u: 'dashboard.html#dashTests', k: 'Progress' },
+        { t: 'Game day (Competition Mode)', u: 'competition.html', k: 'Page' },
+        { t: 'Interval timer: Tabata, HIIT, EMOM', u: 'timer.html', k: 'Tool' },
+        { t: 'Guides', u: 'guides.html', k: 'Page' }
+    ];
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function ic(n, s) { return window.CogniIcons ? window.CogniIcons.svg(n, { size: s || 18 }) : ''; }
+    function load() {
+        if (data) { return Promise.resolve(data); }
+        return fetch('data/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; return d; }).catch(function () { data = QUICK; return data; });
+    }
+    function score(item, words, q) {
+        var t = item.t.toLowerCase(), s = (item.s || '') + ' ' + item.k.toLowerCase(), sc = 0;
+        for (var i = 0; i < words.length; i++) {
+            var w = words[i];
+            if (t.indexOf(w) === 0) { sc += 6; } else if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)) { sc += 4; } else if (t.indexOf(w) >= 0) { sc += 2; }
+            else if (s.indexOf(w) >= 0) { sc += 1; } else { return 0; }
+        }
+        if (t === q) { sc += 10; }
+        if (/^(Page|Ask|Progress|Tool|Settings)$/.test(item.k)) { sc += 1.5; }
+        if (/^(Program|Guide|Sport)$/.test(item.k)) { sc += 1; }
+        return sc;
+    }
+    function search(q) {
+        q = q.trim().toLowerCase();
+        if (!q) { return QUICK.slice(); }
+        var words = q.split(/\s+/).filter(Boolean);
+        var out = (data || []).map(function (it) { return { it: it, sc: score(it, words, q) }; }).filter(function (x) { return x.sc > 0; })
+            .sort(function (a, b) { return b.sc - a.sc; }).slice(0, 7).map(function (x) { return x.it; });
+        if (q.length >= 3) { out.push({ t: 'Ask your coach: “' + q + '”', u: 'guides.html?ask=' + encodeURIComponent(q), k: 'Ask', ask: true }); }
+        if (q.length >= 3 && !out.some(function (x) { return !x.ask; })) { out = out.filter(function (x) { return x.ask; }); }
+        return out;
+    }
+    function iconFor(k) { return /^Ask/.test(k) ? 'message' : /^Drill/.test(k) ? 'dumbbell' : k === 'Program' ? 'calendar' : k === 'Guide' ? 'idea' : k === 'Sport' ? 'runner' : k === 'Tool' ? 'stopwatch' : k === 'Progress' ? 'trend-up' : k === 'Settings' ? 'sliders' : 'chevron-right'; }
+    function paint() {
+        results = search(input.value);
+        active = Math.min(active, Math.max(0, results.length - 1));
+        list.innerHTML = results.length ? results.map(function (r, i) {
+            return '<li role="option" id="srch-' + i + '" class="srch-opt' + (r.ask ? ' srch-ask' : '') + '" aria-selected="' + (i === active ? 'true' : 'false') + '" data-i="' + i + '">' +
+                '<span class="srch-ic" aria-hidden="true">' + ic(iconFor(r.k), 18) + '</span><span class="srch-t">' + esc(r.t) + '</span><span class="srch-k">' + esc(r.k) + '</span></li>';
+        }).join('') : '<li class="srch-none" role="presentation">Nothing found. Try other words.</li>';
+        input.setAttribute('aria-activedescendant', results.length ? 'srch-' + active : '');
+        var a = list.querySelector('[aria-selected="true"]');
+        if (a && a.scrollIntoView) { a.scrollIntoView({ block: 'nearest' }); }
+        box.querySelector('.srch-hint').textContent = input.value.trim() ? results.length + ' result' + (results.length === 1 ? '' : 's') : 'Popular';
+    }
+    function go(i) {
+        var r = results[i];
+        if (!r) { return; }
+        close(false);
+        location.href = r.u;
+    }
+    function close(restore) {
+        if (!box) { return; }
+        box.hidden = true;
+        document.documentElement.classList.remove('srch-open');
+        if (restore !== false && back && back.focus) { try { back.focus(); } catch (e) {} }
+    }
+    function build() {
+        box = document.createElement('div');
+        box.className = 'srch';
+        box.hidden = true;
+        box.innerHTML =
+            '<div class="srch-panel" role="dialog" aria-modal="true" aria-labelledby="srchTitle">' +
+            '<h2 class="a11y-sr-only" id="srchTitle">Search or ask your coach</h2>' +
+            '<div class="srch-bar">' + ic('search', 20) +
+            '<input type="text" id="srchInput" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search anything, or ask your coach..." aria-label="Search or ask your coach">' +
+            '<button type="button" class="srch-x" aria-label="Close">' + ic('close', 18) + '</button></div>' +
+            '<p class="srch-hint" aria-live="polite"></p>' +
+            '<ul class="srch-list" id="srchList" role="listbox" aria-label="Results"></ul>' +
+            '<p class="srch-keys" aria-hidden="true"><kbd>Up</kbd><kbd>Down</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p></div>';
+        document.body.appendChild(box);
+        input = box.querySelector('input');
+        list = box.querySelector('.srch-list');
+        input.addEventListener('input', function () { active = 0; paint(); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); paint(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); paint(); }
+            else if (e.key === 'Enter') { e.preventDefault(); go(active); }
+            else if (e.key === 'Escape') { e.preventDefault(); close(); }
+            else if (e.key === 'Tab') { e.preventDefault(); box.querySelector('.srch-x').focus(); }
+        });
+        box.querySelector('.srch-x').addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
+            if (e.key === 'Escape') { e.preventDefault(); close(); }
+        });
+        list.addEventListener('click', function (e) { var o = e.target.closest('[data-i]'); if (o) { go(Number(o.getAttribute('data-i'))); } });
+        list.addEventListener('mousemove', function (e) { var o = e.target.closest('[data-i]'); if (o && Number(o.getAttribute('data-i')) !== active) { active = Number(o.getAttribute('data-i')); paint(); } });
+        box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.srch-x')) { close(); } });
+    }
+    function open(from) {
+        back = from && from.focus ? from : document.activeElement;
+        if (!box) { build(); }
+        box.hidden = false;
+        document.documentElement.classList.add('srch-open');
+        input.value = '';
+        active = 0;
+        paint();
+        input.focus();
+        load().then(function () { if (!box.hidden) { paint(); } });
+    }
+    window.CogniSearch = { open: open, close: close };
+})();

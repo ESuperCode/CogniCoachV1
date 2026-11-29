@@ -80,6 +80,17 @@
             submit();
         });
     }
-    function init() { document.querySelectorAll('[data-ask-coach]').forEach(wire); }
+    function init() {
+        document.querySelectorAll('[data-ask-coach]').forEach(wire);
+        // guides.html?ask (the Ask tab) focuses the box; ?ask=<question> (from search) asks it right away
+        if (params.has('ask')) {
+            var host = document.querySelector('[data-ask-coach]');
+            if (!host) { return; }
+            var ta = host.querySelector('textarea'), q = (params.get('ask') || '').trim().slice(0, 500);
+            host.scrollIntoView({ block: 'start' });
+            ta.focus({ preventScroll: true });
+            if (q) { ta.value = q; host.querySelector('.ask-form').requestSubmit ? host.querySelector('.ask-form').requestSubmit() : host.querySelector('.ask-go').click(); }
+        }
+    }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

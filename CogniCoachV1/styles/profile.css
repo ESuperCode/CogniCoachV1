@@ -579,3 +579,16 @@ html:not(.cc-ready) #qsFocusChips:empty { min-height: 200px; }
     html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 126px; }
     html:not(.cc-ready) #qsFocusChips:empty { min-height: 44px; }
 }
+
+/* "Change today's workout" (index.html #qsAdjust): focus, time, place and what the coach knows fold away */
+.qs-adjust { margin: 4px 0 16px; border-radius: 14px; border: 1px solid #dbe7f3; background: #fff; }
+.qs-adjust-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 52px; padding: 10px 44px 10px 14px; cursor: pointer; list-style: none; position: relative; }
+.qs-adjust-sum::-webkit-details-marker { display: none; }
+.qs-adjust-sum::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border-right: 2px solid #1559a8; border-bottom: 2px solid #1559a8; transform: rotate(45deg); transition: transform 0.2s ease; }
+.qs-adjust[open] > .qs-adjust-sum::after { transform: rotate(-135deg); margin-top: -2px; }
+.qs-adjust-k { font-family: 'Orbitron', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1559a8; }
+.qs-adjust-v { font-size: 0.86rem; color: #4d5a6e; overflow-wrap: anywhere; }
+.qs-adjust-body { padding: 4px 14px 14px; border-top: 1px solid #eef3fa; }
+.qs-adjust-body > .qs-coach { margin-top: 12px; }
+html.a11y-reduce-motion .qs-adjust-sum::after { transition: none; }
+html .qs-plan .btn-chip[aria-pressed="true"] { background: var(--primary-blue); color: #fff; -webkit-text-fill-color: #fff; border-color: var(--primary-blue); }

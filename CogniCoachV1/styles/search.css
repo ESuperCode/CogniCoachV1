@@ -1,0 +1,26 @@
+/* Search or ask (scripts/search.js) */
+.srch { position: fixed; inset: 0; z-index: 3200; display: flex; align-items: flex-start; justify-content: center; padding: 10vh 14px 14px; background: rgba(5, 10, 20, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.srch[hidden] { display: none; }
+html.srch-open { overflow: hidden; }
+.srch-panel { width: min(640px, 100%); max-height: 78vh; display: flex; flex-direction: column; border-radius: 20px; background: #0f1522; color: #fff; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.srch-bar { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.srch-bar > svg { flex: none; color: #8fd0ff; }
+.srch-bar input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: none; background: transparent; color: #fff; font-family: 'Space Mono', monospace; font-size: 1rem; }
+.srch-bar input::placeholder { color: #9aabc2; }
+.srch-x { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; }
+.srch-hint { margin: 10px 16px 4px; font-family: 'Orbitron', sans-serif; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8fa3bd; }
+.srch-list { list-style: none; margin: 0; padding: 4px 8px 8px; overflow-y: auto; }
+.srch-opt { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.srch-opt[aria-selected="true"] { background: linear-gradient(90deg, rgba(5, 155, 255, 0.28), rgba(255, 138, 52, 0.18)); }
+.srch-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #8fd0ff; }
+.srch-ask .srch-ic { background: linear-gradient(135deg, #1a6dcc, #ff8a34); color: #fff; }
+.srch-t { flex: 1; min-width: 0; font-family: 'Space Mono', monospace; font-size: 0.9rem; overflow-wrap: anywhere; }
+.srch-k { flex: none; font-size: 0.72rem; color: #9aabc2; }
+.srch-none { padding: 16px 10px; color: #b8c6da; font-size: 0.9rem; }
+.srch-keys { margin: 0; padding: 8px 16px 12px; font-size: 0.72rem; color: #8fa3bd; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.srch-keys kbd { padding: 1px 6px; margin: 0 2px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.2); font: inherit; }
+@media (max-width: 600px) {
+    .srch { padding: 0; align-items: stretch; }
+    .srch-panel { max-height: none; height: 100%; border-radius: 0; }
+    .srch-keys { display: none; }
+}
