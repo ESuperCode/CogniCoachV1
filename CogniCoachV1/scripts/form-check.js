@@ -48,9 +48,25 @@
             p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
         });
     }
+    // The analysis code (scripts/form-engine.js) loads with the tracker, only when Form Check is used.
+    var engineP = null;
+    function loadEngine() {
+        if (window.CogniFormEngine) { return Promise.resolve(window.CogniFormEngine); }
+        if (engineP) { return engineP; }
+        engineP = new Promise(function (res, rej) {
+            var cur = document.querySelector('script[src*="scripts/form-check.js"]');
+            var v = cur && /\?v=([^&]+)/.exec(cur.getAttribute('src'));
+            var s = document.createElement('script');
+            s.src = new URL('scripts/form-engine.js' + (v ? '?v=' + v[1] : ''), document.baseURI).href;
+            s.onload = function () { window.CogniFormEngine ? res(window.CogniFormEngine) : rej(new Error('form engine missing')); };
+            s.onerror = function () { engineP = null; rej(new Error('form engine failed to load')); };
+            document.head.appendChild(s);
+        });
+        return engineP;
+    }
     function loadModel() {
         if (landmarkerP) { return landmarkerP; }
-        landmarkerP = timeout(import(BASE + 'vision_bundle.mjs').then(function (mp) {
+        landmarkerP = timeout(Promise.all([loadEngine(), import(BASE + 'vision_bundle.mjs')]).then(function (r) { return r[1]; }).then(function (mp) {
             return mp.FilesetResolver.forVisionTasks(BASE + 'wasm').then(function (files) {
                 function make(delegate) {
                     return mp.PoseLandmarker.createFromOptions(files, {

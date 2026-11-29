@@ -207,7 +207,11 @@
         paintDetails();
         paintFocus();
         setTimeout(function () { paintLength(); paintDetails(); paintFocus(); }, 400);   // after saved-state restore
-        window.addEventListener('load', paintFocus);
+        window.addEventListener('load', function () {
+            paintFocus();
+            // everything is filled in: the space kept for it while loading is no longer needed
+            setTimeout(function () { document.documentElement.classList.add('cc-ready'); }, 60);
+        });
     }
     window.CogniAppSimple = { repaint: function () { paintLength(); paintDetails(); paintFocus(); } };
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }

@@ -531,3 +531,50 @@ h3.coach-label { margin-top: 18px; }
 .qs-focus-status { min-height: 0; margin: 6px 0 0; font-size: 0.82rem; color: var(--text-gray); }
 .qs-focus-status:empty { display: none; }
 .qp-week { display: inline-flex; align-items: center; min-height: 32px; margin-top: 2px; font-size: 0.82rem; font-weight: 700; color: #1559a8; }
+
+/* ---- No jumping while Quick Start loads -------------------------------------------
+   Scripts fill these parts in after the page is drawn. Until then (:empty, and before html.cc-ready)
+   the space they will take is kept, using what the head script found on this device:
+   cc-sport / cc-nosport, cc-hist (has trained), cc-about (wrote About you). Heights measured. */
+html.cc-hist:not(.cc-ready) #econHud:empty { min-height: 82px; }
+html:not(.cc-ready) #readinessSlot:empty { min-height: 177px; }
+html.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 131px; }
+html.cc-nosport:not(.cc-ready) #sportSwitcher:empty { min-height: 444px; }
+html:not(.cc-ready) [data-coach-summary]:empty { min-height: 134px; }
+html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { display: block; min-height: 247px; }
+html.cc-sport.cc-hist:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 209px; }
+html:not(.cc-ready) #qsFocusChips:empty { min-height: 200px; }
+@media (min-width: 360px) {
+    html.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 103px; }
+    html.cc-nosport:not(.cc-ready) #sportSwitcher:empty { min-height: 320px; }
+    html.cc-about:not(.cc-ready) [data-coach-summary]:empty { min-height: 113px; }
+    html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 228px; }
+    html.cc-sport.cc-hist:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 192px; }
+}
+@media (min-width: 393px) {
+    html:not(.cc-ready) #readinessSlot:empty { min-height: 161px; }
+    html.cc-about:not(.cc-ready) [data-coach-summary]:empty { min-height: 89px; }
+    html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 211px; }
+    html.cc-nosport:not(.cc-ready) #qsFocusChips:empty { min-height: 148px; }
+}
+@media (min-width: 430px) {
+    html:not(.cc-ready) [data-coach-summary]:empty { min-height: 113px; }
+    html.cc-about:not(.cc-ready) [data-coach-summary]:empty { min-height: 89px; }
+    html.cc-sport.cc-hist:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 173px; }
+    html:not(.cc-ready) #qsFocusChips:empty { min-height: 148px; }
+}
+@media (min-width: 641px) { html.cc-hist:not(.cc-ready) #econHud:empty { min-height: 66px; } }
+@media (min-width: 768px) {
+    html:not(.cc-ready) #readinessSlot:empty { min-height: 109px; }
+    html.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 69px; }
+    html.cc-nosport:not(.cc-ready) #sportSwitcher:empty { min-height: 164px; }
+    html:not(.cc-ready) [data-coach-summary]:empty { min-height: 68px; }
+    html.cc-about:not(.cc-ready) [data-coach-summary]:empty { min-height: 61px; }
+    html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 145px; }
+    html.cc-sport.cc-hist:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 126px; }
+    html:not(.cc-ready) #qsFocusChips:empty { min-height: 96px; }
+}
+@media (min-width: 1100px) {
+    html.cc-sport:not(.cc-ready) [data-coach-plan][hidden]:empty { min-height: 126px; }
+    html:not(.cc-ready) #qsFocusChips:empty { min-height: 44px; }
+}

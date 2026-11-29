@@ -26,6 +26,9 @@
     <meta name="twitter:description" content="Pick your sport and time, and get a full training session drill by drill. Hands-free Coach Mode, 3D demos and drills that adapt to you.">
     <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
     <title>CogniCoachAI - Free AI Sports Coach and Drill Generator</title>
+    <!-- Before anything is drawn: what this device already knows (sport, history, About you), so the
+         stylesheet can keep room for the parts of Quick Start that scripts fill in (no jumping). -->
+    <script>(function(){try{var h=document.documentElement,p=JSON.parse(localStorage.getItem('cognicoach-profile')||'{}')||{},hi=JSON.parse(localStorage.getItem('cognicoach-history')||'[]')||[],c=JSON.parse(localStorage.getItem('cognicoach-coach')||'{}')||{};h.classList.add(p.defaultSport?'cc-sport':'cc-nosport');if(hi.length)h.classList.add('cc-hist');if(c.about&&String(c.about).trim())h.classList.add('cc-about');}catch(e){}})();</script>
     <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
     <link rel="apple-touch-icon" href="logo-192.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -137,16 +140,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link href="styles/style.css?v=20261129a" rel="stylesheet">
-    <link href="styles/nav.css?v=20261129a" rel="stylesheet">
-    <link href="styles/profile.css?v=20261129a" rel="stylesheet">
-    <link href="styles/motion-viewer.css?v=20261129a" rel="stylesheet">
-    <link href="styles/session-timeline.css?v=20261129a" rel="stylesheet">
-    <link href="styles/read-aloud.css?v=20261129a" rel="stylesheet">
-    <link href="styles/coach.css?v=20261129a" rel="stylesheet">
-    <link href="styles/economy.css?v=20261129a" rel="stylesheet">
-    <link href="styles/form-check.css?v=20261129a" rel="stylesheet">
-    <link href="styles/clean.css?v=20261129a" rel="stylesheet">
+    <link href="styles/style.css?v=20261129b" rel="stylesheet">
+    <link href="styles/nav.css?v=20261129b" rel="stylesheet">
+    <link href="styles/profile.css?v=20261129b" rel="stylesheet">
+    <link href="styles/motion-viewer.css?v=20261129b" rel="stylesheet">
+    <link href="styles/session-timeline.css?v=20261129b" rel="stylesheet">
+    <link href="styles/read-aloud.css?v=20261129b" rel="stylesheet">
+    <link href="styles/coach.css?v=20261129b" rel="stylesheet">
+    <link href="styles/economy.css?v=20261129b" rel="stylesheet">
+    <link href="styles/form-check.css?v=20261129b" rel="stylesheet">
+    <link href="styles/clean.css?v=20261129b" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -166,7 +169,7 @@
         <header>
             <div class="logo-container">
                 <div class="logo-placeholder">
-                    <img src="logo-192.png" width="192" height="192" alt="CogniCoachAI AI sports training app logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20px;" onerror="this.style.display='none'; this.parentElement.textContent='CC';">
+                    <img src="logo-192.webp" width="192" height="192" decoding="async" alt="CogniCoachAI AI sports training app logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 20px;" onerror="if(!this.dataset.png){this.dataset.png=1;this.src='logo-192.png';}else{this.style.display='none';this.parentElement.textContent='CC';}">
                 </div>
                 <h1>CogniCoachAI</h1>
             </div>
@@ -234,6 +237,9 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- "How do you feel today?" (scripts/coach-adapt.js fills this slot) -->
+                <div id="readinessSlot"></div>
 
                 <div class="text-center mt-4">
                     <button class="btn btn-primary" id="quickStartBtn">Start workout</button>
@@ -462,33 +468,32 @@
                 </div>
         </section>
     </main>    
-<script src="scripts/icons.js?v=20261129a"></script>    
-<script src="scripts/nav.js?v=20261129a"></script>
-<script src="scripts/profile.js?v=20261129a"></script>
-<script src="scripts/sport-normalize.js?v=20261129a"></script>
+<script src="scripts/icons.js?v=20261129b"></script>    
+<script src="scripts/nav.js?v=20261129b"></script>
+<script src="scripts/profile.js?v=20261129b"></script>
+<script src="scripts/sport-normalize.js?v=20261129b"></script>
 <!-- Invisible bot check for drill generation only — see scripts/script.js (getTurnstileToken) -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <div id="turnstileContainer" style="display:none;"></div>
 <!-- Separate invisible bot check for background Competition Mode note-taking — see scripts/competition.js -->
 <div id="competitionTurnstileContainer" style="display:none;"></div>
-<script src="scripts/competition.js?v=20261129a"></script>
-<script src="scripts/script.js?v=20261129a"></script>
-<script src="scripts/app-simple.js?v=20261129a"></script>
-<script src="scripts/motion-viewer.js?v=20261129a"></script>
-<script src="scripts/session-timeline.js?v=20261129a"></script>
-<script src="scripts/read-aloud.js?v=20261129a"></script>
-<script src="scripts/session-dock.js?v=20261129a"></script>
-<script src="scripts/coach-adapt.js?v=20261129a"></script>
-<script src="scripts/coach-mode.js?v=20261129a"></script>
-<script src="scripts/coach-profile.js?v=20261129a"></script>
-<script src="scripts/coach-cues.js?v=20261129a"></script>
-<script src="scripts/form-engine.js?v=20261129a"></script>
-<script src="scripts/form-check.js?v=20261129a"></script>
-<script src="scripts/athlete-stats.js?v=20261129a"></script>
-<script src="scripts/economy.js?v=20261129a"></script>
-<script src="scripts/economy-ui.js?v=20261129a"></script>
-<script src="scripts/social.js?v=20261129a"></script>
-<script src="scripts/session-recap.js?v=20261129a"></script>
-<script src="scripts/clean.js?v=20261129a"></script>
+<script src="scripts/competition.js?v=20261129b"></script>
+<script src="scripts/script.js?v=20261129b"></script>
+<script src="scripts/app-simple.js?v=20261129b"></script>
+<script src="scripts/motion-viewer.js?v=20261129b"></script>
+<script src="scripts/session-timeline.js?v=20261129b"></script>
+<script src="scripts/read-aloud.js?v=20261129b"></script>
+<script src="scripts/session-dock.js?v=20261129b"></script>
+<script src="scripts/coach-adapt.js?v=20261129b"></script>
+<script src="scripts/coach-mode.js?v=20261129b"></script>
+<script src="scripts/coach-profile.js?v=20261129b"></script>
+<script src="scripts/coach-cues.js?v=20261129b"></script>
+<script src="scripts/form-check.js?v=20261129b"></script>
+<script src="scripts/athlete-stats.js?v=20261129b"></script>
+<script src="scripts/economy.js?v=20261129b"></script>
+<script src="scripts/economy-ui.js?v=20261129b"></script>
+<script src="scripts/social.js?v=20261129b"></script>
+<script src="scripts/session-recap.js?v=20261129b"></script>
+<script src="scripts/clean.js?v=20261129b"></script>
 </body>
 </html>

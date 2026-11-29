@@ -96,8 +96,9 @@
                 return '<button type="button" class="adapt-chip" data-ready="' + r.id + '" aria-pressed="false">' +
                     '<span class="adapt-icon" aria-hidden="true">' + ic(r.icon) + '</span>' + r.label + '</button>';
             }).join('') + '</div><p class="readiness-tip" aria-live="polite"></p>';
-        var holder = startRow.closest('.text-center') || startRow.parentNode;
-        holder.parentNode.insertBefore(wrap, holder);
+        var slot = document.getElementById('readinessSlot');
+        if (slot) { slot.parentNode.replaceChild(wrap, slot); }
+        else { var holder = startRow.closest('.text-center') || startRow.parentNode; holder.parentNode.insertBefore(wrap, holder); }
         wrap.addEventListener('click', function (e) {
             var b = e.target.closest('[data-ready]');
             if (!b) { return; }
