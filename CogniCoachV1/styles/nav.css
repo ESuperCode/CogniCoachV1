@@ -173,21 +173,9 @@ html.in-session .site-footer, html.coach-on .site-footer { display: none; }
 html.shell .sn-search { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: 'Space Mono', monospace; color: #dbe6f5; }
 html.shell .sn-kbd { margin-left: auto; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25); font: inherit; font-size: 0.72rem; color: #b8c6da; }
 html.shell .sn-group-label { margin: 0 0 6px; padding: 0 12px; font-family: 'Orbitron', sans-serif; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8fa3bd; }
-html.shell .sn-title, html.shell .sn-back { display: none; }
+html.shell .sn-title, html.shell .sn-back, html.shell .sn-burger, .nav-drawer { display: none; }
 html.shell .sn-coach { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-family: 'Space Mono', monospace; font-weight: 700; color: #fff; }
 html.shell .sn-coach-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-orange)); color: #fff; flex: none; }
-
-/* page changes slide like an app (browsers with cross-page view transitions; not with reduced motion) */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
-}
-html.shell .site-nav.shell-nav { view-transition-name: cc-nav; }
-html.shell .bottom-tabs.shell-tabs { view-transition-name: cc-dock; }
-::view-transition-old(root) { animation: 160ms ease both cc-vt-out; }
-::view-transition-new(root) { animation: 220ms ease both cc-vt-in; }
-@keyframes cc-vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes cc-vt-in { from { opacity: 0; transform: translateY(10px); } }
-html.a11y-reduce-motion::view-transition-group(*), html.a11y-reduce-motion::view-transition-old(*), html.a11y-reduce-motion::view-transition-new(*) { animation: none !important; }
 
 @media (min-width: 901px) {
     html.shell body { padding-top: 0; padding-left: 248px; }
@@ -284,10 +272,63 @@ html.a11y-reduce-motion::view-transition-group(*), html.a11y-reduce-motion::view
     html.shell .shell-tabs .st-coach-dot svg { color: #fff; }
     html.shell .shell-tabs .st-coach .st-label { color: #fff; }
     html.shell .shell-tabs .st-coach:active .st-coach-dot { transform: scale(0.94); }
-    html.shell body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-    /* anything scrolled to or focused lands clear of the top bar and the dock */
-    html.shell { scroll-padding-top: 72px; scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    html.shell body { padding-bottom: env(safe-area-inset-bottom); }
+    /* anything scrolled to or focused lands clear of the top bar (and the timer dock in a session) */
+    html.shell { scroll-padding-top: 72px; }
     html.shell.in-session { scroll-padding-bottom: 80px; }
+    html.shell .bottom-tabs { display: none !important; }
+
+    /* ---- ☰ and the sidebar that slides in ---- */
+    html.shell .shell-nav .sn-burger {
+        display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px;
+        background: rgba(255,255,255,0.08); cursor: pointer;
+    }
+    html.shell .shell-nav .sn-burger:hover, html.shell .shell-nav .sn-burger[aria-expanded="true"] { background: rgba(5,155,255,0.25); }
+    html.shell .sn-burger-bars { display: grid; gap: 4px; width: 20px; }
+    html.shell .sn-burger-bars i { display: block; height: 2.5px; border-radius: 2px; background: #fff; }
+    html.shell .shell-nav .site-nav-brand { display: none; }
+    html.shell .shell-nav .sn-back { display: none !important; }
+    html.shell .shell-nav .sn-title { margin-left: 4px; }
+    html.shell.drawer-open { overflow: hidden; }
+    html.shell .nav-drawer { position: fixed; inset: 0; z-index: 3050; display: block; background: rgba(5,10,20,0); transition: background 0.22s ease; }
+    html.shell .nav-drawer[hidden] { display: none; }
+    html.shell .nav-drawer.in { background: rgba(5,10,20,0.58); }
+    html.shell .nd-panel {
+        position: absolute; top: 0; bottom: 0; left: 0; width: min(320px, 86vw); display: flex; flex-direction: column;
+        background: #0f1522; color: #e8eef8; border-right: 1px solid rgba(255,255,255,0.12); box-shadow: 20px 0 60px rgba(0,0,0,0.45);
+        transform: translateX(-100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    html.shell .nav-drawer.in .nd-panel { transform: translateX(0); }
+    html.shell.a11y-reduce-motion .nav-drawer, html.shell.a11y-reduce-motion .nd-panel { transition: none; }
+    html.shell .nd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    html.shell .nd-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; text-decoration: none; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1rem; }
+    html.shell .nd-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
+    html.shell .nd-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 10px 18px; }
+    html.shell .nd-note { margin: 0 4px 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,138,52,0.16); color: #ffd7b8; font-family: 'Space Mono', monospace; font-size: 0.78rem; line-height: 1.45; }
+    html.shell .nd-note[hidden] { display: none; }
+    html.shell .nd-quick { display: grid; gap: 8px; margin-bottom: 6px; }
+    html.shell .nd-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #dbe6f5; font-family: 'Space Mono', monospace; font-size: 0.86rem; font-weight: 700; text-align: left; cursor: pointer; }
+    html.shell .nd-btn svg { color: #8fd0ff; flex: none; }
+    html.shell .nd-coach { background: linear-gradient(90deg, rgba(5,155,255,0.24), rgba(255,138,52,0.18)); color: #fff; }
+    html.shell .nd-label { display: flex; align-items: center; justify-content: space-between; margin: 16px 6px 6px; font-family: 'Orbitron', sans-serif; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8fa3bd; list-style: none; cursor: default; }
+    html.shell .nd-sports summary { cursor: pointer; min-height: 40px; margin-bottom: 0; }
+    html.shell .nd-sports summary::-webkit-details-marker { display: none; }
+    html.shell .nd-sports[open] summary svg { transform: rotate(180deg); }
+    html.shell .nd-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border-radius: 14px; color: #fff; text-decoration: none; }
+    html.shell .nd-item:hover, html.shell .nd-item:active { background: rgba(255,255,255,0.06); }
+    html.shell .nd-item.active { background: linear-gradient(90deg, rgba(5,155,255,0.28), rgba(255,138,52,0.18)); }
+    html.shell .nd-ic { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: rgba(5,155,255,0.16); color: #8fd0ff; }
+    html.shell .nd-item.active .nd-ic { background: linear-gradient(135deg, var(--primary-blue), var(--secondary-orange)); color: #fff; }
+    html.shell .nd-txt { display: grid; gap: 1px; min-width: 0; }
+    html.shell .nd-t { font-family: 'Orbitron', sans-serif; font-size: 0.86rem; font-weight: 700; }
+    html.shell .nd-d { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #b8c6da; }
+    html.shell .nd-sport-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    html.shell .nd-sport-list a { display: flex; align-items: center; min-height: 42px; padding: 4px 10px; border-radius: 10px; color: #dbe6f5; text-decoration: none; font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+    html.shell .nd-sport-list a[aria-current="page"] { color: #ffb27a; }
+    html.shell .nd-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 16px 6px 0; }
+    html.shell .nd-foot a { display: inline-flex; align-items: center; min-height: 44px; color: #8fd0ff; font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+    html.shell .nav-drawer a:focus-visible, html.shell .nav-drawer button:focus-visible, html.shell .nav-drawer summary:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
     html.shell.sheet-open { overflow: hidden; }
     html.shell.kb-open .bottom-tabs { display: none; }
 

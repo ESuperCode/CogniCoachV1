@@ -144,10 +144,10 @@
         box.querySelector('.wi-left').textContent = fmt(ph.left);
         box.querySelector('.wi-round').textContent = 'Round ' + Math.min(ph.round, iv.rounds) + ' of ' + iv.rounds;
         setPhase(ph);
-        var dock = document.querySelector('.session-dock .sd-time');
+        var dock = document.querySelector('.session-dock');
         if (dock) {
             var tag = dock.querySelector('.sd-phase');
-            if (!tag) { tag = document.createElement('span'); tag.className = 'sd-phase'; dock.insertBefore(tag, dock.firstChild); }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'sd-phase'; tag.setAttribute('aria-hidden', 'true'); dock.insertBefore(tag, dock.firstChild); }
             tag.textContent = (ph.kind === 'work' ? 'Work ' : 'Rest ') + fmt(ph.left);
         }
         var cm = document.querySelector('.coach-mode');

@@ -17,7 +17,7 @@
 .wi-note { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-gray, #56657b); }
 html[data-wi="work"] .timer-progress-bar { background: linear-gradient(90deg, #1a6dcc, #4ea8ff); }
 html[data-wi="rest"] .timer-progress-bar { background: linear-gradient(90deg, #ff8a34, #ffb27a); }
-.session-dock .sd-phase { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb27a; }
+.session-dock .sd-phase { display: block; flex: none; align-self: center; padding: 0 2px; font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb27a; }
 html[data-wi="work"] .session-dock .sd-phase { color: #8fd0ff; }
 .coach-mode .wi-cm { margin-top: 6px; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; color: #ffb27a; }
 html[data-wi="work"] .coach-mode .wi-cm { color: #8fd0ff; }

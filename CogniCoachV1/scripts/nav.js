@@ -132,6 +132,7 @@ class SiteNav extends HTMLElement {
         this.classList.add('shell-nav');
         if (page.back) this.classList.add('has-back');
         this.innerHTML =
+            `<button type="button" class="sn-burger" id="navMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrawer"><span class="sn-burger-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>` +
             (page.back ? `<a href="${page.back[0]}" class="sn-back" data-back>${shellIcon('chevron-right', 22)}<span class="sn-back-text">${page.back[1]}</span></a>` : '') +
             `<a href="index.html" class="site-nav-link site-nav-brand" aria-label="CogniCoach home"><img src="logo-48.webp" width="48" height="48" alt="" class="site-nav-logo" decoding="async" onerror="this.style.display='none'"><span class="site-nav-text">CogniCoach</span></a>` +
             `<span class="sn-title" aria-hidden="true">${page.title}</span>` +
@@ -144,7 +145,7 @@ class SiteNav extends HTMLElement {
             `<div class="sn-group sn-small"><a href="about.html" class="sn-mini${path === 'about.html' ? ' active' : ''}">About</a><a href="contact.html" class="sn-mini${path === 'contact.html' ? ' active' : ''}">Contact</a></div>` +
             `</div>` +
             `<div class="nav-account" id="navAccount"></div>`;
-        this.addShellTabs(path);
+        this.addDrawer(path, isSport);
         loadSiteExtras();
         this.wireScrollBehavior();
         // drill pages: the back arrow goes to their sport (the breadcrumb's last link); a back arrow to the page
@@ -180,27 +181,82 @@ class SiteNav extends HTMLElement {
             const t = e.target.closest && e.target.closest('[data-open-search], [data-open-coach], [data-open-menu]');
             if (!t) return;
             e.preventDefault();
-            if (t.hasAttribute('data-open-search')) openSearch(t);
-            else if (t.hasAttribute('data-open-coach')) openShellUI('coach', t, t.getAttribute('data-ask') || '');
-            else openShellUI('menu', t);
+            // from inside the ☰ drawer (which closes), focus later returns to the ☰ button
+            const from = t.closest('#navDrawer') ? document.getElementById('navMenuBtn') : t;
+            if (t.hasAttribute('data-open-search')) openSearch(from);
+            else if (t.hasAttribute('data-open-coach')) openShellUI('coach', from, t.getAttribute('data-ask') || '');
+            else openShellUI('menu', from);
         });
     }
 
-    // Phones: the floating dock. Coach and Menu open panels over the page (scripts/app-shell.js).
-    addShellTabs(path) {
-        if (document.querySelector('.bottom-tabs')) return;
-        const on = (re) => re.test(path);
-        const tab = (href, label, icon, re) => `<a href="${href}"${on(re) ? ' aria-current="page"' : ''}><span class="st-ic">${shellIcon(icon, 22)}</span><span class="st-label">${label}</span></a>`;
-        const navEl = document.createElement('nav');
-        navEl.className = 'bottom-tabs shell-tabs';
-        navEl.setAttribute('aria-label', 'Sections');
-        navEl.innerHTML =
-            tab('index.html', 'Workout', 'play', /^(index\.html)?$/) +
-            tab('programs.html', 'Programs', 'calendar', /^(programs?[.-]|drill-)/) +
-            `<button type="button" class="st-coach" data-open-coach aria-haspopup="dialog"><span class="st-coach-dot">${shellIcon('message', 24)}</span><span class="st-label">Coach</span></button>` +
-            tab('dashboard.html', 'Dashboard', 'trend-up', /^dashboard/) +
-            `<button type="button" class="st-menu" id="navMenuOpen" data-open-menu aria-haspopup="dialog" aria-expanded="false"><span class="st-ic">${shellIcon('grid', 22)}</span><span class="st-label">Menu</span></button>`;
-        document.body.appendChild(navEl);
+    // Phones: the ☰ button slides the whole sidebar in from the left (reachable on every page, also
+    // during a workout - an unfinished workout is restored when you come back to it).
+    addDrawer(path, isSport) {
+        if (document.getElementById('navDrawer')) return;
+        const DESC = { 'index.html': 'Today\'s session, planned for you', 'programs.html': '4 to 6 week plans in your workouts', 'timer.html': 'Tabata, HIIT, EMOM',
+            'dashboard.html': 'Streak, week, tests and history', 'arena.html': 'Quests, leagues and the shop', 'competition.html': 'Notes and warm-up for game day',
+            'guides.html': 'Training, food, sleep, game day' };
+        const link = (it) => {
+            const on = it.match.test(path);
+            return `<a href="${it.href}" class="nd-item${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''}><span class="nd-ic" aria-hidden="true">${shellIcon(it.icon, 20)}</span><span class="nd-txt"><span class="nd-t">${it.label}</span><span class="nd-d">${DESC[it.href] || ''}</span></span></a>`;
+        };
+        const d = document.createElement('div');
+        d.className = 'nav-drawer';
+        d.id = 'navDrawer';
+        d.hidden = true;
+        d.innerHTML = `<div class="nd-panel" role="dialog" aria-modal="true" aria-labelledby="navDrawerTitle">` +
+            `<div class="nd-head"><a href="index.html" class="nd-brand"><img src="logo-48.webp" width="32" height="32" alt="" decoding="async"><span id="navDrawerTitle">CogniCoach</span></a>` +
+            `<button type="button" class="nd-x" aria-label="Close menu">${shellIcon('close', 20)}</button></div>` +
+            `<div class="nd-scroll">` +
+            `<p class="nd-note" hidden>Your workout is saved. Open Workout again to carry on where you left off.</p>` +
+            `<div class="nd-quick"><button type="button" class="nd-btn" data-open-search>${shellIcon('search', 18)}<span>Search</span></button>` +
+            `<button type="button" class="nd-btn nd-coach" data-open-coach>${shellIcon('message', 18)}<span>Ask your coach</span></button></div>` +
+            SHELL_SECTIONS.map((g) => `<p class="nd-label">${g.group}</p>${g.items.map(link).join('')}`).join('') +
+            `<details class="nd-sports"${isSport ? ' open' : ''}><summary class="nd-label">Sports ${shellIcon('chevron-down', 14)}</summary><div class="nd-sport-list">` +
+            SHELL_SPORTS.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div></details>` +
+            `<p class="nd-foot"><a href="dashboard.html#settings">Settings</a><a href="about.html">About</a><a href="contact.html">Contact</a></p>` +
+            `</div></div>`;
+        document.body.appendChild(d);
+        const btn = this.querySelector('#navMenuBtn');
+        const panel = d.querySelector('.nd-panel');
+        const reduce = () => document.documentElement.classList.contains('a11y-reduce-motion');
+        const open = () => {
+            const note = d.querySelector('.nd-note');
+            if (note) note.hidden = !document.documentElement.classList.contains('in-session');
+            d.hidden = false; btn.setAttribute('aria-expanded', 'true');
+            document.documentElement.classList.add('drawer-open');
+            requestAnimationFrame(() => d.classList.add('in'));
+            const cur = d.querySelector('.nd-item.active') || d.querySelector('.nd-x');
+            setTimeout(() => cur.focus({ preventScroll: false }), reduce() ? 0 : 60);
+        };
+        const close = (back) => {
+            if (d.hidden) return;
+            d.classList.remove('in'); btn.setAttribute('aria-expanded', 'false');
+            document.documentElement.classList.remove('drawer-open');
+            panel.style.transform = '';
+            setTimeout(() => { if (!d.classList.contains('in')) d.hidden = true; }, reduce() ? 0 : 230);
+            if (back) btn.focus();
+        };
+        btn.addEventListener('click', () => (d.hidden ? open() : close(true)));
+        d.addEventListener('click', (e) => {
+            if (e.target === d || e.target.closest('.nd-x')) close(true);
+            else if (e.target.closest('a[href], [data-open-search], [data-open-coach]')) close(false);
+        });
+        d.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+            if (e.key !== 'Tab') return;
+            const f = Array.from(d.querySelectorAll('a[href], button, summary')).filter((x) => x.offsetParent !== null);
+            if (!f.length) return;
+            if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        });
+        // swipe it back to the left to close
+        let x0 = null;
+        panel.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+        panel.addEventListener('touchmove', (e) => { if (x0 == null) return; const dx = Math.min(0, e.touches[0].clientX - x0); panel.style.transform = dx ? `translateX(${dx}px)` : ''; }, { passive: true });
+        panel.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : x0) - x0; x0 = null; panel.style.transform = ''; if (dx < -70) close(true); });
+        // a computer-sized window never shows it
+        window.addEventListener('resize', () => { if (window.innerWidth > 900) close(false); });
         const sv = document.getElementById('sessionView');
         if (sv) {
             const sync = () => document.documentElement.classList.toggle('in-session', sv.classList.contains('active'));
@@ -296,7 +352,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261130a';
+    const v = 'v=20261130b';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -310,7 +366,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261130a';
+    const v = 'v=20261130b';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -329,7 +385,7 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/pwa.js' }
     ];
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261130a';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261130b';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
