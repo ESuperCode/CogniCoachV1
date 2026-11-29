@@ -108,3 +108,6 @@ html.clean .qs-streak > svg { width: 52px; height: 52px; }
 html.clean .qs-freezes, html.clean .qs-mile, html.clean .qs-goal .ar-small { display: none; }
 /* the session is over: no leftover "generating" spinner above the recap */
 #sessionView:has(#sessionComplete:not(.hidden)) #loadingContainer { display: none; }
+.rc-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.rc-share-msg { margin: 8px auto 0; max-width: 560px; font-size: 0.85rem; color: var(--text-gray); overflow-wrap: anywhere; }
+.rc-share-msg:empty { display: none; }

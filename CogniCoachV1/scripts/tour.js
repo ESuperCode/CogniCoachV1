@@ -85,6 +85,8 @@
           text: 'Prop up your phone or laptop 2-3 m away and press Turn on camera. It counts your reps, calls out fixes as you go, tells you when you beat your personal best and gives you a coach note after the set. The video never leaves your device.' },
         { target: 'site-nav a[href="dashboard.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'Your dashboard',
           text: 'Your streak, Athlete Card, stats and past sessions. The first time you open it, a short tour shows you around.' },
+        { target: 'site-nav a[href="drills.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'Drill library',
+          text: 'Over 100 free drills for every sport, step by step, with coach cues. Search them, or tap Train this and your coach builds a session around one. If you ever lose signal mid-session, your coach carries on with drills from here.' },
         { target: 'site-nav a[href="arena.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'The Arena',
           text: 'Daily quests, the shop, weekly leagues and friends. Every session earns XP and Grit to spend there, and it has its own quick tour too.' },
         { target: '#navAccount', nav: true, title: 'Sync everywhere',

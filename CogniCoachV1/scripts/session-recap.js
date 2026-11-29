@@ -184,7 +184,20 @@
             '<div class="recap-actions">' +
             '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start next session</button>' +
             '<a class="btn btn-secondary" href="dashboard.html">See your progress</a>' +
-            '</div>';
+            '<button class="btn btn-secondary rc-share" type="button">' + icon('share', 18) + ' Share</button>' +
+            '</div><p class="rc-share-msg" aria-live="polite"></p>';
+        // Share the session (the phone's share sheet, or copy a link on a computer)
+        var sh = card.querySelector('.rc-share'), shMsg = card.querySelector('.rc-share-msg');
+        if (sh) {
+            sh.addEventListener('click', function () {
+                var url = 'https://cognicoachai.com/CogniCoachV1/';
+                var text = 'I just finished a ' + d.mins + '-minute ' + String(rec.sport || 'training').toLowerCase() + ' session (' + rec.drillsCompleted + '/' + rec.drillsTotal + ' drills' + (d.st > 1 ? ', ' + d.st + '-day streak' : '') + ') with CogniCoach, a free AI sports coach.';
+                if (navigator.share) { navigator.share({ title: 'CogniCoach', text: text, url: url }).catch(function () {}); return; }
+                var done = function () { shMsg.textContent = 'Copied. Paste it anywhere to share.'; };
+                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text + ' ' + url).then(done, function () { shMsg.textContent = text + ' ' + url; }); }
+                else { shMsg.textContent = text + ' ' + url; }
+            });
+        }
         // how hard: one tap saves it; the written note waits behind "Add a note"
         var form = card.querySelector('[data-coach-checkout]');
         if (form) {
