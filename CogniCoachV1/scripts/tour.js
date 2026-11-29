@@ -149,6 +149,8 @@
               text: 'Your overall rating and rank. Three sessions get you ranked, and climbing ranks unlocks new card frames.' },
             { tab: 'card', target: '#athleteCard .ac-pick', title: 'Make it yours',
               text: 'Choose the frame and title your friends see. Frames you buy in the shop show up here too.' },
+            { tab: 'stats', target: '#dashTests', title: 'Your tests',
+              text: 'Log a vertical jump, a sprint time, push-ups or your own test. Each one shows your latest result, how much you have improved since your first, and your best. Programs tell you which tests to do.' },
             { tab: 'stats', target: '#myStatsMount', group: ['#myStats .ms-head', '#myStats .ms-kpis'], title: 'Stats',
               text: 'Charts and a written analysis of your training. Pick a time range, drag the 3D charts to turn them, or press Table for the numbers.' },
             { tab: 'history', target: '#dashSessions', title: 'History',

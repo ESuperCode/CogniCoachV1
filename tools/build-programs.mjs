@@ -13,6 +13,9 @@ export function weeksOf(p) { return p.phases.reduce((a, ph) => a + ph.weeks, 0);
 export function fitsSport(p, sport) { return p.sport === sport || (p.sport === 'any' && (!p.fits || p.fits.includes(sport))); }
 
 export function buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today }) {
+  // the tests a program measures come from scripts/benchmarks.js (id -> name)
+  const TEST_NAMES = {};
+  for (const m of fs.readFileSync(path.join(site, 'scripts', 'benchmarks.js'), 'utf8').matchAll(/\{ id: '([a-z0-9-]+)', name: '([^']+)'/g)) TEST_NAMES[m[1]] = m[2];
   // ---------------------------------------------------------------- validate
   let problems = 0;
   const bad = (m) => { console.error('program: ' + m); problems++; };
@@ -22,6 +25,7 @@ export function buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, to
     ids.add(p.id);
     if (p.sport !== 'any' && !SPORTS[p.sport]) bad(`${p.id}: unknown sport ${p.sport}`);
     for (const k of ['name', 'headline', 'summary', 'who', 'gear', 'level']) if (!p[k]) bad(`${p.id}: missing ${k}`);
+    for (const t of p.tests || []) if (!TEST_NAMES[t]) bad(`${p.id}: unknown test ${t}`);
     for (const ph of p.phases) {
       if (ph.days.length !== p.perWeek) bad(`${p.id} / ${ph.name}: ${ph.days.length} days, perWeek is ${p.perWeek}`);
       for (const d of ph.days) {
@@ -45,7 +49,7 @@ export function buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, to
   const weekSpan = (start, n) => (n === 1 ? `Week ${start}` : `Weeks ${start} to ${start + n - 1}`);
   // what the app saves when you enrol (no page-only text)
   const appDef = (p) => ({
-    id: p.id, name: p.name, sport: sportName(p), perWeek: p.perWeek, page: programFile(p),
+    id: p.id, name: p.name, sport: sportName(p), perWeek: p.perWeek, page: programFile(p), tests: p.tests || [],
     phases: p.phases.map((ph) => ({ name: ph.name, weeks: ph.weeks, days: ph.days.map((d) => {
       const o = { title: d.title, focus: d.focus, minutes: d.minutes, work: d.work };
       if (d.timer) o.timer = d.timer;
@@ -190,7 +194,12 @@ ${days}
         </section>
 
 ${phaseHtml}
-
+${(p.tests || []).length ? `
+        <section class="card sport-block" aria-labelledby="testTitle">
+            <h2 id="testTitle">Measure your progress</h2>
+            <p class="sport-sub">Test yourself before session 1 and again in the last week: ${p.tests.map((t) => `<b>${esc(TEST_NAMES[t].toLowerCase())}</b>`).join(' and ').replace(/ and (?=[^]*? and )/g, ', ')}. Log your results on your Dashboard (Stats, Your tests) and it shows how far you have come.</p>
+        </section>
+` : ''}
         <section class="card sport-block" aria-labelledby="faqTitle">
             <h2 id="faqTitle">Questions</h2>
             <div class="sport-faq">

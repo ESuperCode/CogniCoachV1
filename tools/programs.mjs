@@ -6,13 +6,14 @@
 // finished sessions, not calendar days, so a missed day never breaks the plan.
 //   sport   'any' or a key of SPORTS in build-drills.mjs
 //   fits    for 'any' programs: the sport pages that link to it (default: all)
+//   tests   ids from scripts/benchmarks.js to measure at the start and the end
 //   focus   what goes in the Quick Start focus field (the AI coach builds drills for it)
 //   work    the key work, shown on the page and sent to the AI coach with every drill request
 //   drills  library drills 'sport:id' that fit the session (linked on the page; checked at build time)
 //   timer   optional interval-timer preset for the session { work, rest, rounds }
 export default [
   {
-    id: 'vertical-jump', name: 'Vertical Jump Program', sport: 'any', fits: ['basketball', 'volleyball', 'football', 'rugby', 'soccer'], level: 'Intermediate', perWeek: 3,
+    id: 'vertical-jump', tests: ['vertical-jump', 'broad-jump'], name: 'Vertical Jump Program', sport: 'any', fits: ['basketball', 'volleyball', 'football', 'rugby', 'soccer'], level: 'Intermediate', perWeek: 3,
     headline: 'Jump higher in six weeks',
     summary: 'Learn to land, build the leg strength to jump on, then turn it into spring. Three sessions a week, about 35 to 40 minutes, no gym needed.',
     who: 'Basketball and volleyball players, high jumpers and anyone who wants more spring. You should be able to do 10 bodyweight squats with good form. Skip jump days when your legs are sore from games.',
@@ -57,7 +58,7 @@ export default [
     ]
   },
   {
-    id: 'speed-and-agility', name: 'Speed and Agility Program', sport: 'any', fits: ['soccer', 'football', 'basketball', 'rugby', 'tennis', 'cricket', 'baseball'], level: 'All levels', perWeek: 3,
+    id: 'speed-and-agility', tests: ['sprint-10m', 'pro-agility'], name: 'Speed and Agility Program', sport: 'any', fits: ['soccer', 'football', 'basketball', 'rugby', 'tennis', 'cricket', 'baseball'], level: 'All levels', perWeek: 3,
     headline: 'Get faster off the mark in six weeks',
     summary: 'Sprint technique first, then acceleration, then top speed and game-speed agility. Three sessions a week, 35 to 40 minutes.',
     who: 'Any athlete in a running sport: soccer, football, basketball, rugby, tennis, cricket. Works for beginners too; the coach scales every drill to your level.',
@@ -102,7 +103,7 @@ export default [
     ]
   },
   {
-    id: 'preseason-conditioning', name: 'Preseason Conditioning Program', sport: 'any', level: 'All levels', perWeek: 3,
+    id: 'preseason-conditioning', tests: ['mile', 'push-ups'], name: 'Preseason Conditioning Program', sport: 'any', level: 'All levels', perWeek: 3,
     headline: 'Be fit on day one of the season',
     summary: 'Four weeks to build your engine: aerobic base first, then game-speed intervals and strength circuits. Three sessions a week.',
     who: 'Anyone a month out from a season or tryouts. Start it after a break, not straight after a hard season.',
@@ -137,7 +138,7 @@ export default [
     ]
   },
   {
-    id: 'beginner-foundations', name: 'Beginner Athlete Program', sport: 'any', level: 'Beginner', perWeek: 3,
+    id: 'beginner-foundations', tests: ['push-ups', 'plank'], name: 'Beginner Athlete Program', sport: 'any', level: 'Beginner', perWeek: 3,
     headline: 'Your first four weeks of real training',
     summary: 'Short, simple sessions that teach the basic movements every sport uses: squat, hinge, land, change direction and practise skills with purpose.',
     who: 'New athletes, younger athletes and anyone coming back after a long break. Sessions are 25 to 30 minutes.',
@@ -170,7 +171,7 @@ export default [
     ]
   },
   {
-    id: 'in-season-maintenance', name: 'In-Season Maintenance Program', sport: 'any', level: 'All levels', perWeek: 2,
+    id: 'in-season-maintenance', tests: ['sprint-10m', 'vertical-jump'], name: 'In-Season Maintenance Program', sport: 'any', level: 'All levels', perWeek: 2,
     headline: 'Stay strong and fast all season',
     summary: 'Two short sessions a week that keep the strength and speed you built, without leaving you tired for games.',
     who: 'Athletes in season who already have team practice and games. Do the sessions at least two days before a game.',
@@ -188,7 +189,7 @@ export default [
     ]
   },
   {
-    id: 'basketball-offseason', name: 'Basketball Off-Season Program', sport: 'basketball', level: 'Intermediate', perWeek: 4,
+    id: 'basketball-offseason', tests: ['five-spot', 'free-throws', 'lane-agility'], name: 'Basketball Off-Season Program', sport: 'basketball', level: 'Intermediate', perWeek: 4,
     headline: 'Six weeks to a better game',
     summary: 'Shooting, ball handling, athleticism and scoring moves, four sessions a week. Build form first, then game speed, then compete against your own numbers.',
     who: 'Players with a hoop and a ball who want to come back next season better. About 40 minutes a session.',
@@ -242,7 +243,7 @@ export default [
     ]
   },
   {
-    id: 'soccer-preseason', name: 'Soccer Preseason Program', sport: 'soccer', level: 'All levels', perWeek: 3,
+    id: 'soccer-preseason', tests: ['sprint-20m', 'juggling'], name: 'Soccer Preseason Program', sport: 'soccer', level: 'All levels', perWeek: 3,
     headline: 'Match fit with a sharp first touch in four weeks',
     summary: 'Fitness, ball mastery and finishing, three sessions a week. Come to the first training of the season fit and on the ball.',
     who: 'Soccer players a month before the season or tryouts. You need a ball, a few cones and a wall.',
@@ -275,7 +276,7 @@ export default [
     ]
   },
   {
-    id: 'tennis-footwork', name: 'Tennis Footwork Program', sport: 'tennis', level: 'All levels', perWeek: 3,
+    id: 'tennis-footwork', tests: ['spider', 'sprint-10m'], name: 'Tennis Footwork Program', sport: 'tennis', level: 'All levels', perWeek: 3,
     headline: 'Get to more balls in four weeks',
     summary: 'Split step, recovery, court speed and footwork with the ball. Three sessions a week, 30 to 40 minutes.',
     who: 'Tennis players who feel late to the ball or off balance when they hit. Works with or without a partner.',

@@ -15,6 +15,7 @@
     var KEY = 'cognicoach-program';
 
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function ic(n, z) { return window.CogniIcons ? window.CogniIcons.svg(n, { size: z || 16 }) : ''; }
     function same(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
     function load() {
         try {
@@ -119,7 +120,7 @@
         var s = load();
         if (!s) { return null; }
         var list = sessions(s.def), n = nextOf(s);
-        return { id: s.id, name: s.def.name, page: s.def.page, sport: s.def.sport, perWeek: s.def.perWeek, done: s.done.length, total: list.length, weeks: weeks(s.def), next: n, finished: !n, url: n ? startUrl(s, n) : '' };
+        return { id: s.id, name: s.def.name, page: s.def.page, sport: s.def.sport, perWeek: s.def.perWeek, tests: s.def.tests || [], list: list, done: s.done.length, total: list.length, weeks: weeks(s.def), next: n, finished: !n, url: n ? startUrl(s, n) : '' };
     }
 
     // ------------------------------------------------------------------ recap line
@@ -129,7 +130,13 @@
         var line = p.finished
             ? 'Program complete: all ' + p.total + ' sessions done. Pick your next one on <a href="programs.html">Training programs</a>.'
             : 'Session ' + p.done + ' of ' + p.total + ' done. Next: <b>' + esc(p.next.title) + '</b> (week ' + p.next.week + ').';
-        return '<div class="pg-recap"><span class="recap-advice-label">' + esc(p.name) + '</span>' + line + bar(p) + '</div>';
+        // the first session and test days: a nudge to log the program's tests
+        var ses = p.list[rec.program.step], log = '';
+        if (window.CogniTests && p.tests.length && ses && (ses.step === 0 || /test/i.test(ses.title) || p.finished)) {
+            log = '<p class="pg-recap-log">' + (ses.step === 0 ? 'Log your starting numbers now, so at the end you can see how far you have come.' : 'Test day: log your results.') +
+                ' <button type="button" class="btn-chip" data-test-log="' + esc(p.tests[0]) + '">' + ic('plus', 14) + ' Log a test result</button></p>';
+        }
+        return '<div class="pg-recap"><span class="recap-advice-label">' + esc(p.name) + '</span>' + line + bar(p) + log + '</div>';
     }
     function bar(p) {
         var pct = Math.round(100 * p.done / Math.max(1, p.total));
@@ -137,6 +144,21 @@
     }
 
     // ------------------------------------------------------------------ Dashboard card
+    // the program's tests (scripts/benchmarks.js): first result, latest, change
+    function testsHtml(p) {
+        var T = window.CogniTests;
+        if (!T || !p.tests.length) { return ''; }
+        var none = true;
+        var rows = p.tests.map(function (id) {
+            var t = T.def(id), sm = T.summary(id);
+            if (!t) { return ''; }
+            if (sm) { none = false; }
+            var txt = !sm ? 'Not tested yet' : sm.list.length < 2 ? esc(sm.text) + ' (start)' :
+                esc(sm.firstText) + ' ' + ic('arrow-right', 14) + ' ' + esc(sm.text) + ' <span class="' + (sm.improved ? 'tst-good' : sm.worse ? 'tst-bad' : '') + '">(' + esc(sm.deltaText) + ')</span>';
+            return '<li><span><b>' + esc(t.name) + '</b> ' + txt + '</span><button type="button" class="btn-chip" data-test-log="' + esc(id) + '" aria-label="Log a ' + esc(t.name) + ' result">Log</button></li>';
+        }).join('');
+        return '<p class="pgc-nk">' + (none && !p.done ? 'Before session 1: log your starting numbers' : 'Your tests') + '</p><ul class="pgc-tests">' + rows + '</ul>';
+    }
     var catalogue = null;
     function loadCatalogue(cb) {
         if (catalogue) { cb(catalogue); return; }
@@ -151,7 +173,7 @@
                 '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Your program</h2><a class="pgc-view" href="' + esc(p.page) + '">View plan</a></div>' +
                 '<p class="pgc-name"><b>' + esc(p.name) + '</b> · ' + (p.finished ? 'complete' : 'week ' + n.week + ' of ' + p.weeks) + '</p>' +
                 bar(p) +
-                '<p class="pgc-meta">' + p.done + ' of ' + p.total + ' sessions done</p>' +
+                '<p class="pgc-meta">' + p.done + ' of ' + p.total + ' sessions done</p>' + testsHtml(p) +
                 (p.finished
                     ? '<p class="pgc-done">You finished every session. Great work. Pick your next program and keep going.</p>' +
                       '<div class="pgc-actions"><a class="btn btn-primary" href="programs.html">Choose a new program</a><button type="button" class="btn-chip" data-program-leave>Clear</button></div>'
@@ -239,6 +261,7 @@
     });
     window.addEventListener('storage', function (e) { if (e.key === KEY) { paint(); } });
     window.addEventListener('cognicoach:synced', paint);   // pulled from the account on another device
+    document.addEventListener('cognicoach:tests', function () { document.querySelectorAll('[data-program-card]').forEach(renderCard); });
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paint); } else { paint(); }
 
     window.CogniPrograms = { today: today, upcoming: upcoming, matchSetup: matchSetup, applyRequest: applyRequest, complete: complete, enroll: enroll, leave: leave, progress: progress, recapHtml: recapHtml, sessions: sessions, paint: paint };

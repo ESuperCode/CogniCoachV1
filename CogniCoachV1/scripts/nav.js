@@ -164,7 +164,7 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129k';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129l';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

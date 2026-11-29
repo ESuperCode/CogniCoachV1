@@ -25,7 +25,7 @@
     var META_KEY = 'cognicoach-sync-meta';
     var SYNC_KEYS = { 'cognicoach-profile': 'profile', 'cognicoach-history': 'history', 'cognicoach-dashboard': 'dashboard',
         'cognicoach-competition-notes': 'competition', 'cognicoach-motion-saved': 'animations', 'cognicoach-wallet': 'wallet',
-        'cognicoach-coach': 'coach', 'cognicoach-program': 'program' };
+        'cognicoach-coach': 'coach', 'cognicoach-program': 'program', 'cognicoach-tests': 'tests' };
     var MAX_DOC_CHARS = 240000;   // the server accepts 256 KB per account
     var PUSH_DELAY = 2500;
     var PULL_EVERY = 60000;
@@ -73,6 +73,7 @@
             wallet: readJSON('cognicoach-wallet', null), walletAt: m.walletAt || 0,
             coach: readJSON('cognicoach-coach', null), coachAt: m.coachAt || 0,
             program: readJSON('cognicoach-program', null), programAt: m.programAt || 0,
+            tests: readJSON('cognicoach-tests', null), testsAt: m.testsAt || 0,
             competition: readJSON('cognicoach-competition-notes', {}),
             animations: readJSON('cognicoach-motion-saved', {})
         };
@@ -115,7 +116,8 @@
             if (field === 'profile' && !!x.onboarded !== !!y.onboarded) { return x.onboarded ? [x, tx] : [y, ty]; }
             return ty > tx ? [y, ty] : [x, tx];
         }
-        var p = pick('profile'), d = pick('dashboard'), wl = pick('wallet'), co = pick('coach'), pg = pick('program');
+        var p = pick('profile'), d = pick('dashboard'), wl = pick('wallet'), co = pick('coach'), pg = pick('program'), ts = pick('tests');
+        ts = [mergeTests(a.tests, b.tests, (b.testsAt || 0) > (a.testsAt || 0)), Math.max(a.testsAt || 0, b.testsAt || 0)];
         var seen = {}, hist = [];
         [].concat(Array.isArray(a.history) ? a.history : [], Array.isArray(b.history) ? b.history : []).forEach(function (r) {
             var k = historyKey(r);
@@ -125,9 +127,20 @@
         var anims = mergeMap(a.animations, b.animations, animTime);
         var ids = Object.keys(anims).sort(function (i, j) { return animTime(anims[j]) - animTime(anims[i]); });
         ids.slice(40).forEach(function (id) { delete anims[id]; });
-        return fitSize({ profile: p[0], profileAt: p[1], dashboard: d[0], dashboardAt: d[1], wallet: wl[0], walletAt: wl[1], coach: co[0], coachAt: co[1], program: pg[0], programAt: pg[1], history: hist,
+        return fitSize({ profile: p[0], profileAt: p[1], dashboard: d[0], dashboardAt: d[1], wallet: wl[0], walletAt: wl[1], coach: co[0], coachAt: co[1], program: pg[0], programAt: pg[1], tests: ts[0], testsAt: ts[1], history: hist,
             historyAt: Math.max(a.historyAt || 0, b.historyAt || 0),
             competition: mergeMap(a.competition, b.competition, noteTime), animations: anims });
+    }
+
+    // test results (scripts/benchmarks.js): every result from both sides, minus the ones removed on either
+    function mergeTests(x, y, yNewer) {
+        if (!x) { return y || null; }
+        if (!y) { return x; }
+        var removed = {}, seen = {}, entries = [], custom = [], cseen = {};
+        [].concat(x.removed || [], y.removed || []).forEach(function (id) { removed[id] = 1; });
+        [].concat(x.entries || [], y.entries || []).forEach(function (e) { if (e && e.id && !removed[e.id] && !seen[e.id]) { seen[e.id] = 1; entries.push(e); } });
+        [].concat(x.custom || [], y.custom || []).forEach(function (c) { if (c && c.id && !cseen[c.id]) { cseen[c.id] = 1; custom.push(c); } });
+        return { entries: entries, custom: custom, units: (yNewer ? y.units : x.units) || x.units || y.units || {}, removed: Object.keys(removed).slice(-300) };
     }
 
     function sameDoc(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
@@ -142,6 +155,7 @@
             if (doc.wallet) { writeRaw('cognicoach-wallet', JSON.stringify(doc.wallet)); }
             if (doc.coach) { writeRaw('cognicoach-coach', JSON.stringify(doc.coach)); }
             if (doc.program) { writeRaw('cognicoach-program', JSON.stringify(doc.program)); }
+            if (doc.tests) { writeRaw('cognicoach-tests', JSON.stringify(doc.tests)); }
             if (doc.competition && Object.keys(doc.competition).length) { writeRaw('cognicoach-competition-notes', JSON.stringify(doc.competition)); }
             if (doc.animations && Object.keys(doc.animations).length) { writeRaw('cognicoach-motion-saved', JSON.stringify(doc.animations)); }
             var m = meta();
@@ -151,6 +165,7 @@
             m.walletAt = doc.walletAt || m.walletAt || 0;
             m.coachAt = doc.coachAt || m.coachAt || 0;
             m.programAt = doc.programAt || m.programAt || 0;
+            m.testsAt = doc.testsAt || m.testsAt || 0;
             saveMeta(m);
         } finally { applying = false; }
         if (!sameDoc(before, localDoc())) {

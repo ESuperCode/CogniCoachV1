@@ -1866,3 +1866,48 @@ html.clean .seo-section[open] summary { margin-bottom: 12px; }
 .pg-recap { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(26, 109, 204, 0.22); background: rgba(26, 109, 204, 0.06); text-align: left; font-size: 0.92rem; line-height: 1.5; }
 .pg-recap .recap-advice-label { display: block; margin-bottom: 2px; }
 html.a11y-reduce-motion .pg-bar span { transition: none; }
+
+/* ---- Your tests (scripts/benchmarks.js): stat tiles, trend line, log dialog ---- */
+.tst-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tst-head .card-title { margin: 0; }
+.tst-head .btn-chip, .tst-sugg .btn-chip, .tst-log { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
+.tst-sub { margin: 6px 0 12px; font-size: 0.86rem; line-height: 1.5; color: #56657b; }
+.tst-sugg { display: flex; flex-wrap: wrap; gap: 8px; }
+.tst-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.tst-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #dbe7f3; background: #fff; }
+.tst-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tst-label { font-size: 0.86rem; font-weight: 700; color: #172033; overflow-wrap: anywhere; }
+.tst-log { padding: 4px 12px; font-size: 0.78rem; }
+.tst-value { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 700; color: #172033; line-height: 1.2; }
+.tst-delta, .tst-best { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; line-height: 1.4; color: #56657b; }
+.tst-delta svg, .tst-best svg { flex: none; }
+.tst-good { color: #1a7f37; font-weight: 700; }
+.tst-bad { color: #b42318; font-weight: 700; }
+.tst-spark { position: relative; margin-top: 4px; touch-action: pan-y; }
+.tst-spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tst-tip { position: absolute; z-index: 2; padding: 4px 8px; border-radius: 8px; background: #172033; color: #fff; font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
+.tst-all { margin-top: 4px; font-size: 0.82rem; }
+.tst-all summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: #1559a8; font-weight: 700; }
+.tst-all table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.tst-all th { text-align: left; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #56657b; padding: 4px 0; }
+.tst-all td { padding: 2px 0; border-top: 1px solid #eef3fa; color: #172033; }
+.tst-all td:last-child, .tst-all th:last-child { text-align: right; width: 44px; }
+.tst-del { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #56657b; cursor: pointer; }
+.tst-del:hover, .tst-del:focus-visible { background: #fde8e8; color: #b42318; }
+.tst-dialog select, .tst-dialog input[type="text"], .tst-dialog input[type="date"] { width: 100%; min-height: 44px; margin-bottom: 4px; font: inherit; font-size: 0.95rem; }
+.tst-dialog .coach-label { margin-top: 12px; }
+.tst-how { margin: 6px 0 0; }
+.tst-valrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tst-valrow input { flex: 1 1 140px; width: auto !important; }
+.tst-radios { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; border: 0; }
+.tst-radios label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.92rem; cursor: pointer; }
+.tst-radios input { width: auto; }
+.tst-err { min-height: 1.2em; margin: 4px 0 0; font-size: 0.82rem; color: #b42318; }
+.tst-dialog .coach-actions { margin-top: 16px; }
+.tst-done-msg { margin: 14px 0 6px; font-size: 1rem; line-height: 1.55; color: #172033; }
+.pgc-tests { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.pgc-tests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 0.88rem; color: #172033; }
+.pgc-tests .btn-chip { min-height: 40px; }
+.pg-recap-log { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 0.88rem; }
+.pg-recap-log .btn-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
+.pgc-tests li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
