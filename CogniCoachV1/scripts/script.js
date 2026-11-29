@@ -764,13 +764,19 @@ async function loadCurrentDrill() {
             prefetched = await pending.promise.catch(() => null);   // already on its way: wait for it
         }
         drillPrefetch.delete(index);
+        // The first drill is a warm-up: start it instantly from the coach's warm-up routines (the drill
+        // library) while the AI writes the rest of the session - no wait after pressing Start.
+        let instant = null;
+        if (!drill.generatedDrill && !prefetched && index === 0 && /warm/i.test(drill.sectionName || '') && window.CogniDrillFallback) {
+            try { instant = await window.CogniDrillFallback.pick(drillRequest, { instant: true }); } catch (e) { instant = null; }
+        }
         const drillData = drill.generatedDrill
             ? normalizeDrillData(
                 typeof drill.generatedDrill === 'string'
                     ? parseDrillResponse(drill.generatedDrill)
                     : drill.generatedDrill
             )
-            : prefetched || await getDrill(drillRequest);
+            : instant ? { ...normalizeDrillData(instant), instantWarmup: true } : prefetched || await getDrill(drillRequest);
 
         if (!drill.generatedDrill) {
             appState.session.drills[appState.session.currentDrillIndex].generatedDrill = drillData;
@@ -1083,6 +1089,7 @@ function normalizeDrillData(drillData) {
     if (textOnly(drillData?.harder)) extras.harder = textOnly(drillData.harder).slice(0, 200);
 
     if (drillData?.fromLibrary) extras.fromLibrary = true;   // scripts/drill-fallback.js
+    if (drillData?.instantWarmup) extras.instantWarmup = true;
     return {
         ...extras,
         name: drillData?.name || drillData?.Name || 'Drill',

@@ -40,8 +40,9 @@
     }
     function words(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3; }); }
 
-    function pick(request) {
+    function pick(request, opts) {
         request = request || {};
+        opts = opts || {};
         return load().then(function () {
             var key = sportKey(request.sport), phase = phaseOf(request.section);
             var focus = String(request.focus || '').split(' || ')[0];
@@ -67,12 +68,18 @@
                 easier: best.easier,
                 harder: best.harder,
                 'targeted muscles': best.muscles.slice(),
-                fromLibrary: true
+                fromLibrary: !opts.instant
             };
         });
     }
 
-    // fetch the library as soon as a session starts, while the connection is still there
+    // fetch the library early (it is small and cached), so the first warm-up can start instantly
+    if (document.getElementById('quickStartCard')) {
+        var early = function () { load().catch(function () {}); };
+        if ('requestIdleCallback' in window) { window.addEventListener('load', function () { requestIdleCallback(early, { timeout: 4000 }); }); }
+        else { window.addEventListener('load', function () { setTimeout(early, 1500); }); }
+    }
+    // and again when a session starts, while the connection is still there
     document.addEventListener('cognicoach:drill-loading', function () { load().catch(function () {}); });
     document.addEventListener('cognicoach:session-end', function () { used = {}; });
 
@@ -80,7 +87,13 @@
     document.addEventListener('cognicoach:drill-rendered', function (e) {
         var d = e.detail && e.detail.drill, focusEl = document.getElementById('drillFocus');
         var note = document.getElementById('drillSourceNote');
+        if (d && d.instantWarmup) {
+            if (!note && focusEl) { note = document.createElement('p'); note.id = 'drillSourceNote'; focusEl.insertAdjacentElement('afterend', note); }
+            if (note) { note.className = 'drill-source drill-source-instant'; note.textContent = 'Your warm-up routine, ready straight away. Your coach is writing the rest of your session while you warm up.'; }
+            return;
+        }
         if (!d || !d.fromLibrary) { if (note) { note.remove(); } return; }
+        if (note) { note.className = 'drill-source'; }
         if (!note && focusEl) {
             note = document.createElement('p');
             note.id = 'drillSourceNote';

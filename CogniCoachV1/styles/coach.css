@@ -416,3 +416,4 @@ html.a11y-reduce-motion .recap-coin { animation: none; }
 .cm-card .coach-cues { max-width: none; }
 /* a drill from the library because the AI coach could not be reached (scripts/drill-fallback.js) */
 .drill-source { margin: -4px 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff6ec; border: 1px solid rgba(255, 138, 52, 0.4); color: #6b3a10; font-size: 0.82rem; line-height: 1.45; text-align: left; }
+.drill-source-instant { background: #eef6ff; border-color: rgba(26, 109, 204, 0.3); color: #1c4a80; }
