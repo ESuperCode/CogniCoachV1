@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="clean">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <title>Free Interval Timer: Tabata, HIIT and EMOM Timer for Athletes | CogniCoachAI</title>
+    <meta name="description" content="A free interval timer for training: Tabata, HIIT 30/30 and 40/20, EMOM, sprint repeats or your own work, rest and rounds. Big display, beeps and voice cues, works offline.">
+    <link rel="canonical" href="https://cognicoachai.com/CogniCoachV1/timer.html">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#059bff">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CogniCoachAI">
+    <meta property="og:url" content="https://cognicoachai.com/CogniCoachV1/timer.html">
+    <meta property="og:title" content="Free Interval Timer: Tabata, HIIT and EMOM | CogniCoachAI">
+    <meta property="og:description" content="Tabata, HIIT, EMOM or your own intervals, with a big display, beeps and voice cues. Free, works offline.">
+    <meta property="og:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Interval Timer: Tabata, HIIT and EMOM | CogniCoachAI">
+    <meta name="twitter:description" content="Tabata, HIIT, EMOM or your own intervals, with a big display, beeps and voice cues. Free, works offline.">
+    <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://cognicoachai.com/CogniCoachV1/timer.html#app",
+      "name": "CogniCoachAI interval timer",
+      "url": "https://cognicoachai.com/CogniCoachV1/timer.html",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Web browser",
+      "description": "Free interval timer for Tabata, HIIT, EMOM and custom work, rest and rounds, with beeps and voice cues.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "CogniCoachAI", "item": "https://cognicoachai.com/CogniCoachV1/" },
+        { "@type": "ListItem", "position": 2, "name": "Interval timer", "item": "https://cognicoachai.com/CogniCoachV1/timer.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How does a Tabata timer work?", "acceptedAnswer": { "@type": "Answer", "text": "Tabata is 8 rounds of 20 seconds of all-out work and 10 seconds of rest, 4 minutes in total. Pick Tabata, press Start, and the timer counts you in, beeps at every switch and tells you when to work and rest." } },
+        { "@type": "Question", "name": "What is EMOM?", "acceptedAnswer": { "@type": "Answer", "text": "Every minute on the minute: at the start of each minute you do a set amount of work, and whatever is left of the minute is your rest. The EMOM preset beeps and calls the round at the top of every minute." } },
+        { "@type": "Question", "name": "Does the timer work offline and with the screen on?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Once you have opened it, it also works without a connection, and while it runs it keeps your screen awake on browsers that allow it." } }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="styles/style.css?v=20261129j" rel="stylesheet">
+    <link href="styles/nav.css?v=20261129j" rel="stylesheet">
+    <link href="styles/sport.css?v=20261129j" rel="stylesheet">
+    <link href="styles/clean.css?v=20261129j" rel="stylesheet">
+</head>
+<body>
+    <site-nav></site-nav>
+
+    <div class="animated-bg">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+        <div class="pointer-glow"></div>
+        <div class="grid-pattern"></div>
+    </div>
+
+    <main class="container sport-page timer-page" id="main" tabindex="-1">
+        <nav class="sport-crumbs" aria-label="Breadcrumb"><a href="./">CogniCoachAI</a> <span aria-hidden="true">/</span> <span aria-current="page">Interval timer</span></nav>
+
+        <section class="card sport-hero it-card" aria-labelledby="itTitle">
+            <p class="sport-kicker">Free training tool</p>
+            <h1 id="itTitle">Interval timer</h1>
+            <div class="it-presets" role="group" aria-label="Presets">
+                <button type="button" class="it-chip" data-preset="tabata" aria-pressed="false">Tabata 20/10</button>
+                <button type="button" class="it-chip" data-preset="hiit30" aria-pressed="false">HIIT 30/30</button>
+                <button type="button" class="it-chip" data-preset="hiit40" aria-pressed="false">HIIT 40/20</button>
+                <button type="button" class="it-chip" data-preset="emom" aria-pressed="false">EMOM 10</button>
+                <button type="button" class="it-chip" data-preset="sprints" aria-pressed="false">Sprints 15/45</button>
+            </div>
+
+            <div class="it-stage" data-phase="idle">
+                <svg class="it-ring" viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="it-ring-bg" cx="100" cy="100" r="88"></circle>
+                    <circle class="it-ring-fg" id="itRingFg" cx="100" cy="100" r="88" transform="rotate(-90 100 100)"></circle>
+                </svg>
+                <div class="it-center">
+                    <div class="it-phase" id="itPhase">Ready</div>
+                    <div class="it-clock" id="itClock" role="timer">00:20</div>
+                    <div class="it-round" id="itRound"></div>
+                </div>
+            </div>
+            <p class="it-next" id="itNext"></p>
+            <p class="a11y-sr-only" id="itLive" aria-live="polite"></p>
+
+            <div class="it-controls">
+                <button type="button" class="btn btn-primary it-start" id="itStart" aria-pressed="false">Start</button>
+                <button type="button" class="btn btn-secondary" id="itReset">Reset</button>
+            </div>
+
+            <details class="it-custom">
+                <summary>Your own intervals</summary>
+                <div class="it-fields">
+                    <label>Work (seconds) <input type="number" id="itWork" min="5" max="600" inputmode="numeric"></label>
+                    <label>Rest (seconds) <input type="number" id="itRest" min="0" max="600" inputmode="numeric"></label>
+                    <label>Rounds <input type="number" id="itRounds" min="1" max="50" inputmode="numeric"></label>
+                </div>
+                <div class="it-toggles">
+                    <label class="it-toggle"><input type="checkbox" id="itSound"> Beeps</label>
+                    <label class="it-toggle"><input type="checkbox" id="itVoice"> Voice cues</label>
+                </div>
+                <p class="sport-note">Rest 0 makes it every minute on the minute style: one round straight after another. Press Space to start or pause.</p>
+            </details>
+        </section>
+
+        <section class="card sport-block" aria-labelledby="itHowTitle">
+            <h2 id="itHowTitle">How to use it</h2>
+            <ul class="sport-focus">
+                <li><b>Tabata</b><span>8 rounds of 20 seconds all-out, 10 seconds rest. Four minutes, great for sprints, jump squats or bike efforts.</span></li>
+                <li><b>HIIT 30/30 and 40/20</b><span>Longer efforts for conditioning circuits: burpees, shuttle runs, mountain climbers.</span></li>
+                <li><b>EMOM</b><span>A set at the top of every minute (for example 8 push-ups), rest for whatever is left.</span></li>
+                <li><b>Sprint repeats</b><span>15-second sprints with 45 seconds to walk back and recover.</span></li>
+            </ul>
+            <p class="sport-sub">Want the drills planned too? <a href="index.html">Your AI coach builds a whole session</a>, or pick from the <a href="drills.html">free drill library</a>.</p>
+        </section>
+
+        <section class="card sport-block" aria-labelledby="faqTitle">
+            <h2 id="faqTitle">Questions</h2>
+            <div class="sport-faq">
+                <details><summary>How does a Tabata timer work?</summary><p>Tabata is 8 rounds of 20 seconds of all-out work and 10 seconds of rest, 4 minutes in total. Pick Tabata, press Start, and the timer counts you in, beeps at every switch and tells you when to work and rest.</p></details>
+                <details><summary>What is EMOM?</summary><p>Every minute on the minute: at the start of each minute you do a set amount of work, and whatever is left of the minute is your rest. The EMOM preset beeps and calls the round at the top of every minute.</p></details>
+                <details><summary>Does the timer work offline and with the screen on?</summary><p>Yes. Once you have opened it, it also works without a connection, and while it runs it keeps your screen awake on browsers that allow it.</p></details>
+            </div>
+        </section>
+    </main>
+<!-- FOOTER:START -->
+    <footer class="site-footer">
+        <div class="sf-inner">
+            <div class="sf-brand"><b>CogniCoachAI</b><p>A free AI sports coach: it plans every drill so you can focus on training.</p>
+                <div class="sf-install" data-install-wrap hidden><button type="button" class="btn-chip" data-install-app hidden>Install the app</button><p data-install-ios hidden>Add it to your home screen: tap Share, then Add to Home Screen.</p></div></div>
+            <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul><li><a href="basketball-drills.html">Basketball</a></li><li><a href="soccer-training.html">Soccer</a></li><li><a href="tennis-workout.html">Tennis</a></li><li><a href="football-drills.html">Football</a></li><li><a href="baseball-practice.html">Baseball</a></li><li><a href="volleyball-training.html">Volleyball</a></li><li><a href="swimming-training.html">Swimming</a></li><li><a href="cricket-practice.html">Cricket</a></li><li><a href="rugby-training.html">Rugby</a></li><li><a href="golf-training.html">Golf</a></li></ul></nav>
+            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="drills.html">Drill library</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+        </div>
+        <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
+    </footer>
+<!-- FOOTER:END -->
+
+
+    <script src="scripts/icons.js?v=20261129j"></script>
+    <script src="scripts/nav.js?v=20261129j"></script>
+    <script src="scripts/interval-timer.js?v=20261129j"></script>
+</body>
+</html>
