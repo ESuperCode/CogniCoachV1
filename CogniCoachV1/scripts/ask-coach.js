@@ -27,6 +27,8 @@
     }
 
     function wire(host) {
+        if (!host || host.getAttribute('data-wired')) { return; }
+        host.setAttribute('data-wired', '1');
         var form = host.querySelector('.ask-form'), ta = host.querySelector('textarea'), go = host.querySelector('.ask-go'), out = host.querySelector('.ask-out');
         var busy = false;
         function submit() {
@@ -93,4 +95,5 @@
         }
     }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+    window.CogniAsk = { wire: wire };
 })();

@@ -1,0 +1,27 @@
+/* The interval timer inside workouts (scripts/workout-intervals.js) */
+.wi { margin: 0 auto 22px; max-width: 520px; padding: 14px; border-radius: 18px; border: 1px solid var(--line, #d5dfeb); background: var(--surface-strong, #fff); text-align: left; }
+.wi[hidden] { display: none; }
+.wi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wi-k { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-gray, #56657b); }
+.wi-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(26, 109, 204, 0.08); }
+.wi-seg button { min-width: 52px; min-height: 40px; padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; color: #1559a8; font-family: 'Space Mono', monospace; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.wi-seg button[aria-pressed="true"] { background: linear-gradient(135deg, #1a6dcc, #a24f1c); color: #fff; }
+.wi-live { display: none; align-items: baseline; justify-content: center; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; transition: background 0.3s ease; }
+.wi.wi-on .wi-live { display: flex; }
+.wi-phase { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.wi-left { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.wi-round { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--text-gray, #56657b); }
+.wi[data-phase="work"] .wi-live { background: #e8f3ff; color: #0f4f99; }
+.wi[data-phase="rest"] .wi-live { background: #fff1e4; color: #8a3a06; }
+.wi[data-phase="idle"] .wi-live, .wi:not([data-phase]) .wi-live { background: rgba(26, 109, 204, 0.06); color: #0f4f99; }
+.wi-note { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-gray, #56657b); }
+html[data-wi="work"] .timer-progress-bar { background: linear-gradient(90deg, #1a6dcc, #4ea8ff); }
+html[data-wi="rest"] .timer-progress-bar { background: linear-gradient(90deg, #ff8a34, #ffb27a); }
+.session-dock .sd-phase { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb27a; }
+html[data-wi="work"] .session-dock .sd-phase { color: #8fd0ff; }
+.coach-mode .wi-cm { margin-top: 6px; font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; color: #ffb27a; }
+html[data-wi="work"] .coach-mode .wi-cm { color: #8fd0ff; }
+/* the choice on the Workout page */
+.qs-wi .qs-length-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs-wi-note { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-gray, #56657b); }
+html.a11y-reduce-motion .wi-live { transition: none; }

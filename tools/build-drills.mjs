@@ -184,7 +184,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
     ] };
     const og = ORIGIN + (isGeneral ? 'og-drills.jpg' : 'og-' + sport + '.jpg');
     const html = `<!DOCTYPE html>
-<html lang="en" class="clean">
+<html lang="en" class="clean shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
@@ -327,21 +327,21 @@ touched.add('guides.html');
 // ------------------------------------------------------------------ 3c. search index (scripts/search.js)
 {
   const items = [
-    ['Today: start a workout', 'index.html', 'Page', 'train home start session quick start workout'],
+    ['Workout: start today\'s session', 'index.html', 'Page', 'train home start session quick start workout today'],
     ['Training programs', 'programs.html', 'Page', 'plans program'],
-    ['Guides and Ask your coach', 'guides.html', 'Page', 'articles advice help question ask'],
-    ['Ask your coach a question', 'guides.html?ask', 'Ask', 'question chat help advice'],
-    ['Progress (Dashboard)', 'dashboard.html', 'Page', 'dashboard stats streak history progress'],
-    ['Your week', 'dashboard.html#dashWeek', 'Progress', 'schedule calendar plan days game date'],
-    ['Your program progress', 'dashboard.html#dashProgram', 'Progress', 'program'],
-    ['Your tests: jump, sprint, push-ups', 'dashboard.html#dashTests', 'Progress', 'benchmark test measure vertical sprint results log'],
-    ['Athlete Card', 'dashboard.html#card', 'Progress', 'card rating rank'],
-    ['Stats and charts', 'dashboard.html#stats', 'Progress', 'charts analysis'],
-    ['Session history and badges', 'dashboard.html#history', 'Progress', 'history past sessions badges'],
+    ['Guides', 'guides.html', 'Page', 'articles advice help question ask'],
+    ['Ask your coach a question', 'guides.html?ask', 'Ask', 'question chat help advice coach'],
+    ['Dashboard', 'dashboard.html', 'Page', 'dashboard stats streak history progress'],
+    ['Your week', 'dashboard.html#dashWeek', 'Dashboard', 'schedule calendar plan days game date'],
+    ['Your program progress', 'dashboard.html#dashProgram', 'Dashboard', 'program'],
+    ['Your tests: jump, sprint, push-ups', 'dashboard.html#dashTests', 'Dashboard', 'benchmark test measure vertical sprint results log'],
+    ['Athlete Card', 'dashboard.html#card', 'Dashboard', 'card rating rank'],
+    ['Stats and charts', 'dashboard.html#stats', 'Dashboard', 'charts analysis'],
+    ['Session history and badges', 'dashboard.html#history', 'Dashboard', 'history past sessions badges'],
     ['Settings and profile', 'dashboard.html#settings', 'Settings', 'profile account data age sport export delete'],
     ['Arena: quests, shop, leagues, friends', 'arena.html', 'Page', 'arena quests shop league friends grit chests'],
     ['Game day (Competition Mode)', 'competition.html', 'Page', 'competition game notes match chat'],
-    ['Interval timer: Tabata, HIIT, EMOM', 'timer.html', 'Tool', 'timer tabata hiit emom intervals stopwatch'],
+    ['Interval timer: Tabata, HIIT, EMOM', 'timer.html', 'Tool', 'timer tabata hiit emom intervals stopwatch workout'],
     ['About CogniCoachAI', 'about.html', 'Page', 'about'],
     ['Contact', 'contact.html', 'Page', 'contact email feedback help'],
     ['Replay the tour', 'index.html?tour=1', 'Help', 'tour help how to use'],

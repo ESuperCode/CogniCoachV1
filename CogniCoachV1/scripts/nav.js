@@ -37,30 +37,45 @@
         const q = new URLSearchParams(location.search).get('shell');
         if (q === '0') localStorage.setItem('cognicoach-shell-off', '1');
         if (q === '1') localStorage.removeItem('cognicoach-shell-off');
-        if (localStorage.getItem('cognicoach-shell-off') !== '1' && document.documentElement.classList.contains('clean')) document.documentElement.classList.add('shell');
+        // pages ship with class="clean shell" so the layout is right from the first paint; opting out removes it
+        const on = localStorage.getItem('cognicoach-shell-off') !== '1' && document.documentElement.classList.contains('clean');
+        document.documentElement.classList.toggle('shell', on);
     } catch (e) { document.documentElement.classList.add('shell'); }
 })();
 
 // The app shell's sections. `match` = other pages that belong to the section.
 const SHELL_SECTIONS = [
     { group: 'Train', items: [
-        { href: 'index.html', label: 'Today', icon: 'home', match: /^(index\.html)?$/ },
+        { href: 'index.html', label: 'Workout', icon: 'play', match: /^(index\.html)?$/ },
         { href: 'programs.html', label: 'Programs', icon: 'calendar', match: /^(programs?[.-]|drill-)/ },
-        { href: 'guides.html', label: 'Guides and Ask', icon: 'message', match: /^guides?[.-]/ }
+        { href: 'timer.html', label: 'Interval timer', icon: 'stopwatch', match: /^timer/ }
     ] },
     { group: 'You', items: [
-        { href: 'dashboard.html', label: 'Progress', icon: 'trend-up', match: /^dashboard/ },
+        { href: 'dashboard.html', label: 'Dashboard', icon: 'trend-up', match: /^dashboard/ },
         { href: 'arena.html', label: 'Arena', icon: 'trophy', match: /^arena/ },
         { href: 'competition.html', label: 'Game day', icon: 'flag', match: /^competition/ }
     ] },
-    { group: 'Tools', items: [
-        { href: 'timer.html', label: 'Interval timer', icon: 'stopwatch', match: /^timer/ }
+    { group: 'Learn', items: [
+        { href: 'guides.html', label: 'Guides', icon: 'idea', match: /^guides?[.-]/ }
     ] }
 ];
 const SHELL_SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
     ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
     ['rugby-training.html', 'Rugby'], ['golf-training.html', 'Golf'], ['running-training.html', 'Running'], ['hockey-training.html', 'Hockey'],
     ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball']];
+// Phones: the name in the top bar and where its back arrow goes (sub-pages only; drill pages
+// go back to their sport, read from the page's breadcrumb once it has loaded).
+function shellPage(path) {
+    const roots = { 'index.html': 'Workout', 'programs.html': 'Programs', 'guides.html': 'Guides', 'dashboard.html': 'Dashboard', 'arena.html': 'Arena',
+        'competition.html': 'Game day', 'timer.html': 'Interval timer', 'about.html': 'About', 'contact.html': 'Contact' };
+    if (roots[path]) return { title: roots[path] };
+    const sport = SHELL_SPORTS.find(([h]) => h === path);
+    if (sport) return { title: sport[1] };
+    if (/^program-/.test(path)) return { title: 'Program', back: ['programs.html', 'Programs'] };
+    if (/^guide-/.test(path)) return { title: 'Guide', back: ['guides.html', 'Guides'] };
+    if (/^drill-/.test(path)) return { title: 'Drill', back: ['programs.html', 'Back'] };
+    return { title: 'CogniCoach' };
+}
 function shellIcon(name, size) { return window.CogniIcons ? window.CogniIcons.svg(name, { size: size || 20 }) : ''; }
 
 const NAV_LINKS = [
@@ -101,20 +116,27 @@ class SiteNav extends HTMLElement {
     }
 
     // ------------------------------------------------------------------ the app shell
-    // Computers (> 900px): this element is a sidebar with every section, the search box, display settings
-    // and the account. Phones: a slim top bar (brand, search, settings, account) plus bottom tabs
-    // Today / Programs / Ask / Progress / More; More opens a sheet with everything else.
+    // Computers (> 900px): this element is a sidebar with every section, search, Ask your coach,
+    // display settings and the account. Phones: a top bar with the page's name (and a back arrow on
+    // sub-pages), search, settings and account, plus a floating dock: Workout / Programs / Coach /
+    // Dashboard / Menu. Coach opens Ask your coach over any page; Menu explains every part of the
+    // app (scripts/app-shell.js).
     renderShell() {
         const path = window.location.pathname.split('/').pop() || 'index.html';
         const isSport = SHELL_SPORTS.some(([h]) => h === path);
+        const page = shellPage(path);
         const link = (it) => {
             const on = it.match.test(path);
             return `<a href="${it.href}" class="site-nav-link sn-item${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''}>${shellIcon(it.icon, 20)}<span class="site-nav-text">${it.label}</span></a>`;
         };
         this.classList.add('shell-nav');
+        if (page.back) this.classList.add('has-back');
         this.innerHTML =
+            (page.back ? `<a href="${page.back[0]}" class="sn-back" data-back>${shellIcon('chevron-right', 22)}<span class="sn-back-text">${page.back[1]}</span></a>` : '') +
             `<a href="index.html" class="site-nav-link site-nav-brand" aria-label="CogniCoach home"><img src="logo-48.webp" width="48" height="48" alt="" class="site-nav-logo" decoding="async" onerror="this.style.display='none'"><span class="site-nav-text">CogniCoach</span></a>` +
-            `<button type="button" class="sn-search" data-open-search aria-label="Search or ask your coach">${shellIcon('search', 18)}<span class="sn-search-text">Search or ask</span><kbd class="sn-kbd" aria-hidden="true">/</kbd></button>` +
+            `<span class="sn-title" aria-hidden="true">${page.title}</span>` +
+            `<button type="button" class="sn-search" data-open-search aria-label="Search or ask your coach">${shellIcon('search', 18)}<span class="sn-search-text">Search</span><kbd class="sn-kbd" aria-hidden="true">/</kbd></button>` +
+            `<button type="button" class="sn-coach" data-open-coach><span class="sn-coach-dot" aria-hidden="true">${shellIcon('message', 16)}</span><span>Ask your coach</span></button>` +
             `<div class="site-nav-links sn-groups" id="navLinks">` +
             SHELL_SECTIONS.map((g) => `<div class="sn-group"><p class="sn-group-label">${g.group}</p>${g.items.map(link).join('')}</div>`).join('') +
             `<details class="sn-group sn-sports"${isSport ? ' open' : ''}><summary class="sn-group-label sn-summary">Sports${shellIcon('chevron-down', 14)}</summary><div class="sn-sport-list">` +
@@ -125,6 +147,27 @@ class SiteNav extends HTMLElement {
         this.addShellTabs(path);
         loadSiteExtras();
         this.wireScrollBehavior();
+        // drill pages: the back arrow goes to their sport (the breadcrumb's last link); a back arrow to the page
+        // you just came from goes back in history, so its scroll position is kept
+        const fixBack = () => {
+            const back = this.querySelector('[data-back]');
+            if (!back) return;
+            const crumbs = document.querySelectorAll('.sport-crumbs a');
+            const lastCrumb = crumbs[crumbs.length - 1];
+            if (/^drill-/.test(path) && lastCrumb && !/^(\.\/|index\.html)?$/.test(lastCrumb.getAttribute('href'))) {
+                back.setAttribute('href', lastCrumb.getAttribute('href'));
+                back.querySelector('.sn-back-text').textContent = lastCrumb.textContent.replace(/\s+(drills|training|practice|workout)$/i, '');
+            }
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixBack); else fixBack();
+        this.addEventListener('click', (e) => {
+            const back = e.target.closest && e.target.closest('[data-back]');
+            if (!back) return;
+            try {
+                const ref = document.referrer ? new URL(document.referrer) : null;
+                if (ref && ref.origin === location.origin && ref.pathname.split('/').pop() === back.getAttribute('href') && history.length > 1) { e.preventDefault(); history.back(); }
+            } catch (err) {}
+        });
         // "/" or Ctrl/Cmd+K opens search anywhere (not while typing)
         document.addEventListener('keydown', (e) => {
             const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
@@ -134,66 +177,30 @@ class SiteNav extends HTMLElement {
             }
         });
         document.addEventListener('click', (e) => {
-            const b = e.target.closest && e.target.closest('[data-open-search]');
-            if (b) { e.preventDefault(); openSearch(b); }
+            const t = e.target.closest && e.target.closest('[data-open-search], [data-open-coach], [data-open-menu]');
+            if (!t) return;
+            e.preventDefault();
+            if (t.hasAttribute('data-open-search')) openSearch(t);
+            else if (t.hasAttribute('data-open-coach')) openShellUI('coach', t, t.getAttribute('data-ask') || '');
+            else openShellUI('menu', t);
         });
     }
 
+    // Phones: the floating dock. Coach and Menu open panels over the page (scripts/app-shell.js).
     addShellTabs(path) {
         if (document.querySelector('.bottom-tabs')) return;
         const on = (re) => re.test(path);
-        const tab = (href, label, icon, re) => `<a href="${href}"${on(re) ? ' aria-current="page"' : ''}>${shellIcon(icon, 22)}<span>${label}</span></a>`;
+        const tab = (href, label, icon, re) => `<a href="${href}"${on(re) ? ' aria-current="page"' : ''}><span class="st-ic">${shellIcon(icon, 22)}</span><span class="st-label">${label}</span></a>`;
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs shell-tabs';
         navEl.setAttribute('aria-label', 'Sections');
         navEl.innerHTML =
-            tab('index.html', 'Today', 'home', /^(index\.html)?$/) +
+            tab('index.html', 'Workout', 'play', /^(index\.html)?$/) +
             tab('programs.html', 'Programs', 'calendar', /^(programs?[.-]|drill-)/) +
-            `<a href="guides.html?ask" class="st-ask"${on(/^guides?[.-]/) ? ' aria-current="page"' : ''}><span class="st-ask-dot">${shellIcon('message', 24)}</span><span>Ask</span></a>` +
-            tab('dashboard.html', 'Progress', 'trend-up', /^dashboard/) +
-            `<button type="button" class="st-more" id="navMoreBtn" aria-expanded="false" aria-controls="navMoreSheet">${shellIcon('grid', 22)}<span>More</span></button>`;
+            `<button type="button" class="st-coach" data-open-coach aria-haspopup="dialog"><span class="st-coach-dot">${shellIcon('message', 24)}</span><span class="st-label">Coach</span></button>` +
+            tab('dashboard.html', 'Dashboard', 'trend-up', /^dashboard/) +
+            `<button type="button" class="st-menu" id="navMenuOpen" data-open-menu aria-haspopup="dialog" aria-expanded="false"><span class="st-ic">${shellIcon('grid', 22)}</span><span class="st-label">Menu</span></button>`;
         document.body.appendChild(navEl);
-        // the More sheet: everything that is not a tab
-        const sheet = document.createElement('div');
-        sheet.className = 'more-sheet';
-        sheet.id = 'navMoreSheet';
-        sheet.hidden = true;
-        sheet.setAttribute('role', 'dialog');
-        sheet.setAttribute('aria-modal', 'true');
-        sheet.setAttribute('aria-label', 'More');
-        const item = (href, label, icon) => `<a href="${href}" class="ms-item${path === href ? ' active' : ''}">${shellIcon(icon, 22)}<span>${label}</span></a>`;
-        sheet.innerHTML = `<div class="ms-panel"><div class="ms-head"><h2>More</h2><button type="button" class="ms-close" aria-label="Close">${shellIcon('close', 20)}</button></div>` +
-            `<button type="button" class="ms-search" data-open-search>${shellIcon('search', 18)}<span>Search or ask your coach</span></button>` +
-            `<div class="ms-grid">` + item('guides.html', 'Guides', 'idea') + item('arena.html', 'Arena', 'trophy') + item('competition.html', 'Game day', 'flag') +
-            item('timer.html', 'Interval timer', 'stopwatch') + item('dashboard.html#dashTests', 'Your tests', 'target') + item('dashboard.html#settings', 'Settings', 'sliders') + `</div>` +
-            `<p class="ms-label">Sports</p><div class="ms-sports">` + SHELL_SPORTS.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div>` +
-            `<p class="ms-foot"><a href="about.html">About</a><a href="contact.html">Contact</a></p></div>`;
-        document.body.appendChild(sheet);
-        const btn = navEl.querySelector('#navMoreBtn');
-        const close = (back) => {
-            sheet.hidden = true; btn.setAttribute('aria-expanded', 'false');
-            document.documentElement.classList.remove('more-open');
-            if (back) btn.focus();
-        };
-        const open = () => {
-            sheet.hidden = false; btn.setAttribute('aria-expanded', 'true');
-            document.documentElement.classList.add('more-open');
-            const f = sheet.querySelector('.ms-close'); if (f) f.focus();
-        };
-        btn.addEventListener('click', () => (sheet.hidden ? open() : close(true)));
-        sheet.addEventListener('click', (e) => {
-            if (e.target === sheet || e.target.closest('.ms-close')) close(true);
-            else if (e.target.closest('a, [data-open-search]')) close(false);
-        });
-        sheet.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') { e.preventDefault(); close(true); }
-            if (e.key === 'Tab') {
-                const f = Array.from(sheet.querySelectorAll('a, button')).filter((x) => x.offsetParent !== null);
-                if (!f.length) return;
-                if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-                else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-            }
-        });
         const sv = document.getElementById('sessionView');
         if (sv) {
             const sync = () => document.documentElement.classList.toggle('in-session', sv.classList.contains('active'));
@@ -289,7 +296,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261129r';
+    const v = 'v=20261130a';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -297,6 +304,16 @@ function openSearch(from) {
     s.src = 'scripts/search.js?' + v;
     s.onload = () => { if (window.CogniSearch) window.CogniSearch.open(from); };
     document.head.appendChild(s);
+}
+
+// Menu and Ask your coach (scripts/app-shell.js): normally loaded with the extras below, or on first use.
+function openShellUI(what, from, question) {
+    const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
+    if (window.CogniShell) { go(); return; }
+    const v = 'v=20261130a';
+    let s = document.querySelector('script[src^="scripts/app-shell.js"]');
+    if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
+    s.addEventListener('load', go, { once: true });
 }
 
 // Site-wide extras that every page with the nav gets: accounts (sign-in + profile sync) and, on the
@@ -311,7 +328,8 @@ function loadSiteExtras() {
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' },
         { css: null, js: 'scripts/pwa.js' }
     ];
-    const v = 'v=20261129r';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
+    const v = 'v=20261130a';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

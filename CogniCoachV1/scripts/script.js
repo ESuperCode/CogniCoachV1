@@ -673,6 +673,10 @@ async function startSession() {
     if (appState.setup.program && window.CogniPrograms && window.CogniPrograms.planDrills) {
         try { window.CogniPrograms.planDrills(appState.session.drills, appState.setup.program); } catch (e) {}
     }
+    // conditioning drills (or every main drill, if chosen) run as work / rest intervals (scripts/workout-intervals.js)
+    if (window.CogniIntervals) {
+        try { window.CogniIntervals.planDrills(appState.session.drills, appState.setup); } catch (e) {}
+    }
 
     appState.session.currentDrillIndex = 0;
     appState.session.startedAt = Date.now();   // XP boosts running when the session started still count
@@ -713,6 +717,9 @@ function buildDrillRequest(drill) {
     }
     if (appState.setup.program && window.CogniPrograms) {
         try { req = window.CogniPrograms.applyRequest(req, appState.setup.program, drill); } catch (e) {}
+    }
+    if (window.CogniIntervals) {
+        try { req = window.CogniIntervals.applyRequest(req, drill); } catch (e) {}
     }
     // Your coach (scripts/coach-profile.js): the athlete's own description and what the coach has
     // learned from their training ride along in the focus field the backend already uses.
@@ -1579,6 +1586,9 @@ function logSessionToHistory(completed) {
         try { Object.assign(record, window.CogniCoachAdapt.sessionSummary()); } catch (e) {}
     }
     if (appState.session.usedCoachMode) record.coachMode = true;
+    if (window.CogniIntervals) {
+        try { Object.assign(record, window.CogniIntervals.sessionSummary()); } catch (e) {}
+    }
     // A program session counts once it is finished, or nearly (at least 60% of its drills).
     const prog = appState.setup.program;
     if (prog && (completed || drillsCompleted / Math.max(1, drillsTotal) >= 0.6)) {

@@ -2,7 +2,7 @@
 // the site's styles, the nav and animated background, then `main` and the scripts.
 export function pageShell({ ORIGIN, V, esc, mark, file, title, desc, og, ld, main, scripts, ogType = 'website' }) {
   return `<!DOCTYPE html>
-<html lang="en" class="clean">
+<html lang="en" class="clean shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">

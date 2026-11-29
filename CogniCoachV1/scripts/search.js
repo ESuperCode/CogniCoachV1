@@ -8,11 +8,11 @@
     'use strict';
     var data = null, box = null, input = null, list = null, back = null, results = [], active = 0;
     var QUICK = [
-        { t: 'Today: start a workout', u: 'index.html', k: 'Page' },
+        { t: 'Workout: start today\'s session', u: 'index.html', k: 'Page' },
         { t: 'Training programs', u: 'programs.html', k: 'Page' },
         { t: 'Ask your coach a question', u: 'guides.html?ask', k: 'Ask' },
-        { t: 'Your week', u: 'dashboard.html#dashWeek', k: 'Progress' },
-        { t: 'Your tests: jump, sprint, push-ups', u: 'dashboard.html#dashTests', k: 'Progress' },
+        { t: 'Your week', u: 'dashboard.html#dashWeek', k: 'Dashboard' },
+        { t: 'Your tests: jump, sprint, push-ups', u: 'dashboard.html#dashTests', k: 'Dashboard' },
         { t: 'Game day (Competition Mode)', u: 'competition.html', k: 'Page' },
         { t: 'Interval timer: Tabata, HIIT, EMOM', u: 'timer.html', k: 'Tool' },
         { t: 'Guides', u: 'guides.html', k: 'Page' }
@@ -31,7 +31,7 @@
             else if (s.indexOf(w) >= 0) { sc += 1; } else { return 0; }
         }
         if (t === q) { sc += 10; }
-        if (/^(Page|Ask|Progress|Tool|Settings)$/.test(item.k)) { sc += 1.5; }
+        if (/^(Page|Ask|Dashboard|Tool|Settings)$/.test(item.k)) { sc += 1.5; }
         if (/^(Program|Guide|Sport)$/.test(item.k)) { sc += 1; }
         return sc;
     }
@@ -41,11 +41,11 @@
         var words = q.split(/\s+/).filter(Boolean);
         var out = (data || []).map(function (it) { return { it: it, sc: score(it, words, q) }; }).filter(function (x) { return x.sc > 0; })
             .sort(function (a, b) { return b.sc - a.sc; }).slice(0, 7).map(function (x) { return x.it; });
-        if (q.length >= 3) { out.push({ t: 'Ask your coach: “' + q + '”', u: 'guides.html?ask=' + encodeURIComponent(q), k: 'Ask', ask: true }); }
+        if (q.length >= 3) { out.push({ t: 'Ask your coach: “' + q + '”', u: 'guides.html?ask=' + encodeURIComponent(q), k: 'Ask', ask: true, q: q }); }
         if (q.length >= 3 && !out.some(function (x) { return !x.ask; })) { out = out.filter(function (x) { return x.ask; }); }
         return out;
     }
-    function iconFor(k) { return /^Ask/.test(k) ? 'message' : /^Drill/.test(k) ? 'dumbbell' : k === 'Program' ? 'calendar' : k === 'Guide' ? 'idea' : k === 'Sport' ? 'runner' : k === 'Tool' ? 'stopwatch' : k === 'Progress' ? 'trend-up' : k === 'Settings' ? 'sliders' : 'chevron-right'; }
+    function iconFor(k) { return /^Ask/.test(k) ? 'message' : /^Drill/.test(k) ? 'dumbbell' : k === 'Program' ? 'calendar' : k === 'Guide' ? 'idea' : k === 'Sport' ? 'runner' : k === 'Tool' ? 'stopwatch' : (k === 'Dashboard' || k === 'Progress') ? 'trend-up' : k === 'Settings' ? 'sliders' : 'chevron-right'; }
     function paint() {
         results = search(input.value);
         active = Math.min(active, Math.max(0, results.length - 1));
@@ -62,6 +62,8 @@
         var r = results[i];
         if (!r) { return; }
         close(false);
+        // questions go to Ask your coach over this page (scripts/app-shell.js) instead of leaving it
+        if (r.k === 'Ask' && window.CogniShell) { window.CogniShell.open('coach', back, r.ask ? input.value.trim() : ''); return; }
         location.href = r.u;
     }
     function close(restore) {

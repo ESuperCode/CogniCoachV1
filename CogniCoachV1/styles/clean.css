@@ -124,7 +124,7 @@ html.shell main > header.app-header .tagline { display: none; }
     html.shell main > header.app-header { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     html.shell #econHud { margin-top: 4px; }
     /* Start stays in reach above the tabs while you look at the plan */
-    html.shell #quickStartCard .text-center.mt-4 { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 12px; padding: 8px 0 0; }
+    html.shell #quickStartCard .text-center.mt-4 { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 12px; padding: 8px 0 0; }
     html.shell #quickStartBtn { width: 100%; min-height: 56px; box-shadow: 0 12px 28px rgba(26, 109, 204, 0.35); }
 }
 @media (max-width: 900px) {
@@ -132,9 +132,17 @@ html.shell main > header.app-header .tagline { display: none; }
     html.shell .sport-switcher { margin-bottom: 14px; padding: 8px 8px 8px 14px; }
     html.shell .sport-switcher-row { flex-wrap: nowrap; gap: 8px; }
     html.shell .sport-switcher-label { font-size: 0.68rem; letter-spacing: 0.5px; flex: none; }
-    html.shell .sport-switcher-current { font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+    html.shell .sport-switcher-current { flex: 1 1 auto; font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.shell #sportSwitcherToggle { min-height: 40px; padding: 6px 14px; font-size: 0.72rem; }
     html.shell #sportSwitcherToggle { margin-left: auto; flex: none; }
-    html.shell.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 62px; }
+    html.shell.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 58px; }
     html.shell #quickStartCard .quick-start-sub { margin-bottom: 14px; }
 }
-@media (max-width: 360px) { html.shell.cc-sport:not(.cc-ready) #sportSwitcher:empty { min-height: 118px; } }
+@media (max-width: 380px) {
+    /* narrow phones: the sport name gets the room ("Training for" stays for screen readers) */
+    html.shell .sport-switcher-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+
+/* Dashboard and Arena fill in from their scripts: their content shows once it is filled in (the inline
+   script after the last one adds .page-ready), so nothing jumps while a slow connection loads them */
+html.gate:not(.page-ready) main > :not(.page-head):not(.page-tabs), html.gate:not(.page-ready) .site-footer { visibility: hidden; }

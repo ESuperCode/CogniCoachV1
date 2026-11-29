@@ -76,6 +76,11 @@
                 });
             }
         } catch (e) {}
+        // how they like the interval timer in workouts (timer.html, scripts/workout-intervals.js)
+        try {
+            var iv = JSON.parse(localStorage.getItem('cognicoach-interval-timer') || '{}') || {};
+            if (iv.wMode === 'all') { out.push({ id: 'intervals', sport: '', text: 'You like every drill as work and rest intervals' + (iv.wPattern && iv.wPattern !== 'fit' ? ' (' + iv.wPattern + ')' : '') + '.', ctx: 'likes interval-style drills' + (iv.wPattern && iv.wPattern !== 'fit' ? ' (' + iv.wPattern + ' s work/rest)' : '') }); }
+        } catch (e) {}
         // what the athlete asked the coach lately (scripts/ask-coach.js)
         var asks = (Array.isArray(c.asks) ? c.asks : []).filter(function (a) { return a && a.q && Date.now() - a.t < 30 * DAY; }).slice(-3);
         if (asks.length) {

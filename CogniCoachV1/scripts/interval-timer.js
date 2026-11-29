@@ -34,7 +34,26 @@
         c.rounds = Math.max(1, Math.min(50, parseInt(c.rounds, 10) || 1));
         return c;
     }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+    function save() {
+        // merge: the same key also holds how workouts use intervals (scripts/workout-intervals.js)
+        try { var s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; Object.keys(cfg).forEach(function (k) { s[k] = cfg[k]; }); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    }
+    function stored() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function setStored(k, v) { try { var s = stored(); s[k] = v; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    // "In your workouts": which drills run as intervals, and with which work / rest
+    function paintWorkout() {
+        var box = $('itWorkout');
+        if (!box) { return; }
+        var s = stored(), mode = ['auto', 'all', 'off'].indexOf(s.wMode) >= 0 ? s.wMode : 'auto', pat = s.wPattern || 'fit';
+        box.querySelectorAll('[data-wmode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-wmode') === mode ? 'true' : 'false'); });
+        var mine = cfg.work + '/' + cfg.rest;
+        $('itUseMine').textContent = 'Use ' + mine + ' in my workouts';
+        $('itUseMine').setAttribute('aria-pressed', pat === mine ? 'true' : 'false');
+        $('itUseFit').setAttribute('aria-pressed', pat === 'fit' ? 'true' : 'false');
+        $('itWorkoutNote').textContent = (mode === 'off' ? 'Drills run on one clock (you can still switch intervals on for any drill). ' :
+            mode === 'all' ? 'Every main drill runs as work and rest rounds. ' : 'Sprint, conditioning and circuit drills run as work and rest rounds. ') +
+            (pat === 'fit' ? 'Your coach picks 20/10, 30/15 or 40/20 to fit each drill.' : 'Each one uses ' + pat.replace('/', ' s work, ') + ' s rest.');
+    }
     function fmt(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
     function total() { return PREP + cfg.rounds * cfg.work + (cfg.rounds - 1) * cfg.rest; }
 
@@ -190,14 +209,26 @@
             if (!b) { return; }
             var p = PRESETS[b.getAttribute('data-preset')];
             cfg.work = p.work; cfg.rest = p.rest; cfg.rounds = p.rounds;
-            save(); paintInputs(); reset();
+            save(); paintInputs(); reset(); paintWorkout();
         });
         ['itWork', 'itRest', 'itRounds'].forEach(function (id) {
             $(id).addEventListener('change', function () {
                 cfg.work = $('itWork').value; cfg.rest = $('itRest').value; cfg.rounds = $('itRounds').value;
-                clamp(cfg); save(); paintInputs(); reset();
+                clamp(cfg); save(); paintInputs(); reset(); paintWorkout();
             });
         });
+        var wk = $('itWorkout');
+        if (wk) {
+            wk.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-wmode], #itUseMine, #itUseFit');
+                if (!b) { return; }
+                if (b.hasAttribute('data-wmode')) { setStored('wMode', b.getAttribute('data-wmode')); }
+                else if (b.id === 'itUseFit') { setStored('wPattern', 'fit'); }
+                else { setStored('wPattern', cfg.work + '/' + (cfg.rest || 0)); if (stored().wMode === 'off') { setStored('wMode', 'auto'); } }
+                paintWorkout();
+            });
+            paintWorkout();
+        }
         $('itSound').addEventListener('change', function () { cfg.sound = $('itSound').checked; save(); });
         $('itVoice').addEventListener('change', function () { cfg.voice = $('itVoice').checked; save(); });
         document.addEventListener('keydown', function (e) {
