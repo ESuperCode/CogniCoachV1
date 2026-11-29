@@ -37,6 +37,7 @@ const NAV_LINKS = [
     { href: 'index.html', label: 'CogniCoach', brand: true },
     { href: 'dashboard.html', label: 'Dashboard' },
     { href: 'arena.html', label: 'Arena' },
+    { href: 'drills.html', label: 'Drills' },
     { href: 'competition.html', label: 'Competition Mode' },
     { href: 'about.html', label: 'About Us' },
     { href: 'contact.html', label: 'Contact' }
@@ -91,7 +92,7 @@ class SiteNav extends HTMLElement {
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
-        const tabs = [['index.html', 'Train'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
+        const tabs = [['index.html', 'Train'], ['drills.html', 'Drills'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
         navEl.setAttribute('aria-label', 'Sections');
@@ -157,7 +158,7 @@ function loadSiteExtras() {
         { css: 'styles/depth.css', js: 'scripts/depth.js' },
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' }
     ];
-    const v = 'v=20261129b';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129c';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath + '?' + v, js = jsPath + '?' + v;
         if (!document.querySelector(`link[href="${css}"]`)) {

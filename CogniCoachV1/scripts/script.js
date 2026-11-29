@@ -960,10 +960,36 @@ async function requestDrillFromApi(drillRequest, turnstileToken) {
     return response;
 }
 
+// Any failure (no connection, the service is down, the bot check fails) falls back to a drill from
+// CogniCoach's own library (scripts/drill-fallback.js), so the session carries on.
+function withTimeLimit(promise, ms, what) {
+    let timer;
+    const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(what + ' took too long')), ms); });
+    return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
 async function getDrill(drillRequest) {
+    try {
+        // a hung bot check or request (weak signal) counts as a failure too, so the library can step in
+        return await withTimeLimit(getDrillFromApi(drillRequest), 45000, 'The drill request');
+    } catch (error) {
+        if (window.CogniDrillFallback) {
+            try {
+                const fallback = await window.CogniDrillFallback.pick(drillRequest);
+                if (fallback) {
+                    console.warn('Drill service unavailable - using a drill from the library:', error && error.message);
+                    return { ...normalizeDrillData(fallback), fromLibrary: true };
+                }
+            } catch (e) { /* no library either: report the original problem */ }
+        }
+        throw error;
+    }
+}
+
+async function getDrillFromApi(drillRequest) {
     let turnstileToken;
     try {
-        turnstileToken = await consumeToken();
+        turnstileToken = await withTimeLimit(consumeToken(), 15000, 'The bot check');
     } catch (error) {
         console.error("Turnstile check failed:", error);
         throw new Error("Bot check failed. Please refresh the page and try again.");
@@ -1056,6 +1082,7 @@ function normalizeDrillData(drillData) {
     if (textOnly(drillData?.easier)) extras.easier = textOnly(drillData.easier).slice(0, 200);
     if (textOnly(drillData?.harder)) extras.harder = textOnly(drillData.harder).slice(0, 200);
 
+    if (drillData?.fromLibrary) extras.fromLibrary = true;   // scripts/drill-fallback.js
     return {
         ...extras,
         name: drillData?.name || drillData?.Name || 'Drill',

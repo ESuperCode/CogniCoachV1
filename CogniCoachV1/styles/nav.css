@@ -145,3 +145,16 @@ body {
 @media (max-width: 900px) {
     .site-nav .site-nav-brand { font-size: 0.9rem; letter-spacing: 0.02em; }
 }
+
+/* ---- Site footer (built into every page by tools/build-drills.mjs) ------------------ */
+.site-footer { position: relative; z-index: 1; margin: 40px auto 0; padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line, #dbe7f3); background: rgba(255, 255, 255, 0.85); }
+.sf-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 2fr 1fr; gap: 24px; }
+.sf-brand b { font-family: 'Orbitron', sans-serif; color: var(--primary-blue); font-size: 1rem; }
+.sf-brand p { margin: 6px 0 0; font-size: 0.85rem; line-height: 1.55; color: var(--text-gray); }
+.sf-col h2 { margin: 0 0 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-gray); font-family: 'Space Mono', monospace; }
+.sf-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sf-col a { display: inline-flex; align-items: center; min-height: 32px; font-size: 0.88rem; color: var(--primary-blue); text-decoration: none; }
+.sf-col a:hover { text-decoration: underline; }
+.sf-small { max-width: 1100px; margin: 18px auto 0; font-size: 0.76rem; color: var(--text-gray); }
+@media (max-width: 760px) { .sf-inner { grid-template-columns: 1fr; gap: 16px; } .sf-col a { min-height: 40px; } }
+html.in-session .site-footer, html.coach-on .site-footer { display: none; }

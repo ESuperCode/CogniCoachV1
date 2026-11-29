@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="clean">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <!-- Built by tools/build-drills.mjs from tools/drills-hub.template.html. Edit those, not this file. -->
+    <title>{{TITLE}}</title>
+    <meta name="description" content="{{DESC}}">
+    <link rel="canonical" href="https://cognicoachai.com/CogniCoachV1/drills.html">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#059bff">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CogniCoachAI">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cognicoachai.com/CogniCoachV1/drills.html">
+    <meta property="og:title" content="{{TITLE}}">
+    <meta property="og:description" content="{{DESC}}">
+    <meta property="og:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CogniCoachAI logo with the line: Free AI sports coach">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{TITLE}}">
+    <meta name="twitter:description" content="{{DESC}}">
+    <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">
+{{LD}}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="styles/style.css?v={{V}}" rel="stylesheet">
+    <link href="styles/nav.css?v={{V}}" rel="stylesheet">
+    <link href="styles/sport.css?v={{V}}" rel="stylesheet">
+    <link href="styles/clean.css?v={{V}}" rel="stylesheet">
+</head>
+<body>
+    <site-nav></site-nav>
+
+    <div class="animated-bg">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+        <div class="pointer-glow"></div>
+        <div class="grid-pattern"></div>
+    </div>
+
+    <main class="container sport-page drill-hub" id="main" tabindex="-1">
+        <nav class="sport-crumbs" aria-label="Breadcrumb"><a href="./">CogniCoachAI</a> <span aria-hidden="true">/</span> <span aria-current="page">Drill library</span></nav>
+
+        <header class="card sport-hero">
+            <p class="sport-kicker">Free drill library</p>
+            <h1>Sports drills, step by step</h1>
+            <p class="sport-lead">{{TOTAL}} free drills for ten sports and for any sport, each with steps, coaching cues and an easier and harder version. Find one below, or let your AI coach build a whole session for you.</p>
+            <a class="btn btn-primary" href="index.html">Build my session</a>
+            <p class="sport-note">Free, and no account needed.</p>
+        </header>
+
+        <section class="card sport-block hub-find" aria-label="Find a drill">
+            <label class="hub-search-label" for="drillSearch">Find a drill</label>
+            <input type="search" id="drillSearch" placeholder="Try: shooting, agility, no equipment, glutes" autocomplete="off">
+            <div class="hub-chips" role="group" aria-label="Sport">{{CHIPS}}</div>
+            <p class="hub-count" id="drillCount" aria-live="polite"></p>
+        </section>
+
+{{SPORTS}}
+    </main>
+
+    <script src="scripts/icons.js?v={{V}}"></script>
+    <script src="scripts/nav.js?v={{V}}"></script>
+    <script src="scripts/drill-library.js?v={{V}}"></script>
+</body>
+</html>

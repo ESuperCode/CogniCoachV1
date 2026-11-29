@@ -11,7 +11,7 @@
 @media (max-width: 900px) {
     html.clean .bottom-tabs {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
-        display: grid; grid-template-columns: repeat(3, 1fr);
+        display: grid; grid-template-columns: repeat(4, 1fr);
         padding: 0 8px env(safe-area-inset-bottom);
         background: rgba(8, 8, 8, 0.82);
         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
