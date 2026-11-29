@@ -157,7 +157,7 @@ function loadSiteExtras() {
         { css: 'styles/depth.css', js: 'scripts/depth.js' },
         { css: 'styles/mobile.css', js: 'scripts/mobile.js' }
     ];
-    const v = 'v=20261127a';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261129a';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath + '?' + v, js = jsPath + '?' + v;
         if (!document.querySelector(`link[href="${css}"]`)) {

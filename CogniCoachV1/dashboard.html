@@ -12,14 +12,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link href="styles/style.css?v=20261127a" rel="stylesheet">
-    <link href="styles/nav.css?v=20261127a" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261127a" rel="stylesheet">
-    <link href="styles/profile.css?v=20261127a" rel="stylesheet">
-    <link href="styles/athlete-card.css?v=20261127a" rel="stylesheet">
-    <link href="styles/my-stats.css?v=20261127a" rel="stylesheet">
-    <link href="styles/economy.css?v=20261127a" rel="stylesheet">
-    <link href="styles/clean.css?v=20261127a" rel="stylesheet">
+    <link href="styles/style.css?v=20261129a" rel="stylesheet">
+    <link href="styles/nav.css?v=20261129a" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261129a" rel="stylesheet">
+    <link href="styles/profile.css?v=20261129a" rel="stylesheet">
+    <link href="styles/athlete-card.css?v=20261129a" rel="stylesheet">
+    <link href="styles/my-stats.css?v=20261129a" rel="stylesheet">
+    <link href="styles/economy.css?v=20261129a" rel="stylesheet">
+    <link href="styles/clean.css?v=20261129a" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -59,6 +59,8 @@
             <div class="dash-grid">
                 <div class="card dash-card dash-span-12 dash-welcome" id="dashWelcome"></div>
                 <div class="dash-span-12" id="smartActions"></div>
+                <!-- Your week: the coach plans the next 7 days (scripts/coach-week.js) -->
+                <div class="card dash-card dash-span-12 wk-card" id="dashWeek" data-coach-week></div>
                 <div class="card dash-card dash-span-12 dash-empty" id="dashEmptyState" style="display:none;">
                     No sessions logged yet. Complete a workout in the app and it'll show up here &mdash; streak, stats, and all.
                 </div>
@@ -202,19 +204,20 @@
         </section>
     </main>
 
-    <script src="scripts/icons.js?v=20261127a"></script>
+    <script src="scripts/icons.js?v=20261129a"></script>
 
-    <script src="scripts/nav.js?v=20261127a"></script>
-    <script src="scripts/dash-tabs.js?v=20261127a"></script>
-    <script src="scripts/profile.js?v=20261127a"></script>
-    <script src="scripts/dashboard.js?v=20261127a"></script>
-    <script src="scripts/dashboard-plus.js?v=20261127a"></script>
-    <script src="scripts/athlete-stats.js?v=20261127a"></script>
-    <script src="scripts/economy.js?v=20261127a"></script>
-    <script src="scripts/economy-ui.js?v=20261127a"></script>
-    <script src="scripts/social.js?v=20261127a"></script>
-    <script src="scripts/athlete-card.js?v=20261127a"></script>
-    <script src="scripts/my-stats.js?v=20261127a"></script>
-    <script src="scripts/coach-profile.js?v=20261127a"></script>
+    <script src="scripts/nav.js?v=20261129a"></script>
+    <script src="scripts/dash-tabs.js?v=20261129a"></script>
+    <script src="scripts/profile.js?v=20261129a"></script>
+    <script src="scripts/dashboard.js?v=20261129a"></script>
+    <script src="scripts/dashboard-plus.js?v=20261129a"></script>
+    <script src="scripts/athlete-stats.js?v=20261129a"></script>
+    <script src="scripts/economy.js?v=20261129a"></script>
+    <script src="scripts/economy-ui.js?v=20261129a"></script>
+    <script src="scripts/social.js?v=20261129a"></script>
+    <script src="scripts/athlete-card.js?v=20261129a"></script>
+    <script src="scripts/my-stats.js?v=20261129a"></script>
+    <script src="scripts/coach-profile.js?v=20261129a"></script>
+    <script src="scripts/coach-week.js?v=20261129a"></script>
 </body>
 </html>

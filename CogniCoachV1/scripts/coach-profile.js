@@ -193,7 +193,7 @@
         var c = load();
         if (!c.learn || !entry || !entry.pattern) { return; }
         c.form.push({ t: Date.now(), sport: String(entry.sport || ''), drill: String(entry.drill || '').slice(0, 80), pattern: String(entry.pattern),
-            view: entry.view || '', score: typeof entry.score === 'number' ? entry.score : null, reps: entry.reps || 0,
+            view: entry.view || '', score: typeof entry.score === 'number' ? entry.score : null, reps: entry.reps || 0, hold: entry.hold || 0,
             faults: Array.isArray(entry.faults) ? entry.faults.slice(0, 6).map(String) : [] });
         c.form = c.form.slice(-40);
         save(c);
@@ -338,7 +338,8 @@
             var f = document.getElementById('focus'), l = document.getElementById('workoutLength');
             var using = f && l && f.value === p.focus && Number(l.value) === p.minutes;
             hostEl.innerHTML = '<div class="qp-text"><span class="qp-k">Coach’s plan for today · ' + esc(p.tone) + '</span>' +
-                '<b>' + esc(p.focus) + ' · ' + p.minutes + ' min</b><span class="qp-why">' + esc(p.why) + '</span></div>' +
+                '<b>' + esc(p.focus) + ' · ' + p.minutes + ' min</b><span class="qp-why">' + esc(p.why) + '</span>' +
+                '<a class="qp-week" href="dashboard.html#home">See your whole week</a></div>' +
                 '<button type="button" class="btn-chip" data-plan-use aria-pressed="' + (using ? 'true' : 'false') + '">' + (using ? 'Using this plan' : 'Use this plan') + '</button>';
             hostEl._plan = p;
         });
@@ -492,5 +493,6 @@
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paintHosts); } else { paintHosts(); }
 
     window.CogniCoachProfile = { context: context, apply: apply, strip: strip, forChat: forChat, insights: insights,
-        recapHtml: recapHtml, open: open, planToday: planToday, load: load, recordForm: recordForm, MARK: MARK };
+        recapHtml: recapHtml, open: open, planToday: planToday, load: load, save: save, recordForm: recordForm, MARK: MARK,
+        areas: function (sport) { return (AREAS[String(sport || '').toLowerCase()] || GENERIC).slice(); }, history: history };
 })();

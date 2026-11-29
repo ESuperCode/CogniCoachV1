@@ -512,3 +512,22 @@ h3.coach-label { margin-top: 18px; }
 .coach-checkout textarea { width: 100%; font: inherit; font-size: 0.9rem; }
 .co-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 .co-done { font-size: 0.82rem; color: #17693a; }
+
+/* ---- What do you want to work on? (scripts/app-simple.js) ---------------------- */
+.qs-focus-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs-focus-chips .adapt-chip { font-size: 0.8rem; }
+.qs-focus-chips .qs-pick { border-color: rgba(255, 138, 52, 0.55); }
+.qs-focus-chips .qs-pick[aria-pressed="true"] { border-color: var(--primary-blue, #1a6dcc); }
+.qs-focus-own { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.qs-focus-own input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.qs-mic {
+    flex: none; width: 48px; height: 48px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line, #d5dfeb); background: #fff; color: var(--primary-blue, #1a6dcc); cursor: pointer;
+}
+.qs-mic[hidden] { display: none; }
+.qs-mic:hover { border-color: var(--primary-blue, #1a6dcc); }
+.qs-mic.on { background: #d6334a; border-color: #d6334a; color: #fff; box-shadow: 0 0 0 4px rgba(214, 51, 74, 0.25); }
+.qs-focus-status { min-height: 0; margin: 6px 0 0; font-size: 0.82rem; color: var(--text-gray); }
+.qs-focus-status:empty { display: none; }
+.qp-week { display: inline-flex; align-items: center; min-height: 32px; margin-top: 2px; font-size: 0.82rem; font-weight: 700; color: #1559a8; }

@@ -394,7 +394,7 @@
         if (!host) { return; }
         var s = session();
         if (!s) {
-            host.innerHTML = '<button type="button" class="nav-account-btn" data-act="open-signin" aria-label="Create account or sign in">' +
+            host.innerHTML = '<button type="button" class="nav-account-btn" data-act="open-signin" aria-label="Sign up or sign in">' +
                 '<span class="nav-account-icon" aria-hidden="true"></span><span class="nav-account-label">Sign up</span></button>';
         } else {
             host.innerHTML = '<button type="button" class="nav-account-btn signed-in" data-act="toggle-menu" aria-haspopup="true" aria-expanded="' + menuOpen + '">' +

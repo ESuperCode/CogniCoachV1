@@ -1,7 +1,8 @@
 // ==========================================================================
 // Simpler app page (index.html):
 //   - "How long?" as one-tap chips (20/30/45/60/90, Other opens the slider)
-//   - where / what-to-work-on folded into a one-line summary with an Edit toggle
+//   - "What do you want to work on?": one-tap chips (coach's pick + the sport's main areas), type or say your own
+//   - where folded into a one-line summary with an Edit toggle
 //   - the muscle list on the drill card folded behind an Edit toggle
 // The real fields (#workoutLength, #location, #focus, the muscle checkboxes) stay in the page,
 // so script.js, profile.js and the tour read and fill them exactly as before.
@@ -56,9 +57,8 @@
         var loc = ($('location') || {}).value || '', focus = ($('focus') || {}).value || '';
         loc = loc.trim(); focus = focus.trim();
         var where = loc && !/^any(where)?$/i.test(loc) ? loc : 'Anywhere';
-        var what = focus && !/^general$/i.test(focus) ? focus : 'All-round training';
         out.innerHTML = '';
-        [['Where', where], ['Working on', what]].forEach(function (pair, i) {
+        [['Where', where]].forEach(function (pair, i) {
             if (i) { out.appendChild(document.createTextNode(' · ')); }
             var s = document.createElement('span');
             s.className = 'qs-sum-k';
@@ -77,12 +77,101 @@
             panel.hidden = !open;
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             btn.textContent = open ? 'Done' : 'Edit';
-            if (open) { var l = $('location'); if (l) { l.focus(); } }
+            if (open) { var loc = $('location'); if (loc) { loc.focus(); } }
             paintDetails();
         });
-        ['location', 'focus'].forEach(function (id) {
-            var el = $(id);
-            if (el) { el.addEventListener('input', paintDetails); }
+        var l = $('location');
+        if (l) { l.addEventListener('input', paintDetails); }
+    }
+
+    // ------------------------------------------------------------------ what to work on
+    // One tap: the coach's pick (today's plan) or one of the sport's main areas; or type / say your own.
+    // Everything writes the real #focus field, which the drill request reads.
+    function sportNow() {
+        try { return window.__quickStartSportOverride || (typeof loadProfile === 'function' && loadProfile().defaultSport) || ''; } catch (e) { return ''; }
+    }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function same(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+    function paintFocus() {
+        var host = $('qsFocusChips'), f = $('focus');
+        if (!host || !f) { return; }
+        var sport = sportNow(), CP = window.CogniCoachProfile;
+        var plan = null, areas = [];
+        try { plan = CP && sport ? CP.planToday(sport) : null; areas = CP ? CP.areas(sport) : []; } catch (e) {}
+        var chips = [];
+        if (plan) { chips.push({ v: plan.focus, label: 'Coach’s pick: ' + plan.focus, pick: true }); }
+        areas.forEach(function (a) { if (!plan || !same(a, plan.focus)) { chips.push({ v: a, label: a }); } });
+        chips.push({ v: '', label: 'All-round' });
+        var cur = f.value.trim();
+        var key = sport + '|' + chips.map(function (c) { return c.v; }).join('|');
+        if (host._key !== key) {
+            host._key = key;
+            host.innerHTML = chips.map(function (c) {
+                return '<button type="button" class="adapt-chip' + (c.pick ? ' qs-pick' : '') + '" data-focus="' + esc(c.v) + '" aria-pressed="false">' + esc(c.label) + '</button>';
+            }).join('');
+        }
+        host.querySelectorAll('[data-focus]').forEach(function (b) {
+            var v = b.getAttribute('data-focus');
+            b.setAttribute('aria-pressed', (v ? same(v, cur) : (!cur || /^general$/i.test(cur))) ? 'true' : 'false');
+        });
+    }
+    function setFocus(v) {
+        var f = $('focus');
+        f.value = v;
+        f.dispatchEvent(new Event('input', { bubbles: true }));
+        paintFocus();
+    }
+    function wireFocus() {
+        var host = $('qsFocusChips'), f = $('focus');
+        if (!host || !f) { return; }
+        host.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-focus]');
+            if (b) { setFocus(b.getAttribute('data-focus')); }
+        });
+        f.addEventListener('input', paintFocus);
+        // the sport or the plan changed: new chips
+        document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-sport-pick], #sportSwitcherUse, [data-plan-use]')) { setTimeout(paintFocus, 80); }
+        });
+        document.addEventListener('cognicoach:coach', function () { setTimeout(paintFocus, 0); });
+        wireVoice(f);
+    }
+    // Say it: the browser's own speech recognition (free, nothing to install); hidden where there is none.
+    function wireVoice(f) {
+        var btn = $('qsFocusMic'), status = $('qsFocusStatus');
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!btn || !SR) { return; }
+        btn.hidden = false;
+        var rec = null;
+        function stop(msg) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.classList.remove('on');
+            if (status) { status.textContent = msg || ''; }
+            rec = null;
+        }
+        btn.addEventListener('click', function () {
+            if (rec) { try { rec.stop(); } catch (e) {} return; }
+            rec = new SR();
+            rec.lang = document.documentElement.lang || 'en-US';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            var heard = '';
+            rec.onresult = function (ev) { heard = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || ''; };
+            rec.onerror = function (ev) {
+                stop(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone blocked. Allow it in your browser, or type instead.' :
+                    ev.error === 'no-speech' ? 'I did not hear anything. Tap the mic and try again.' : 'Voice did not work this time. Type it instead.');
+            };
+            rec.onend = function () {
+                if (!rec) { return; }
+                heard = heard.replace(/[.!?]+$/, '').trim().slice(0, 80);
+                if (heard) { setFocus(heard.charAt(0).toUpperCase() + heard.slice(1)); stop('Got it: ' + heard + '.'); } else { stop(status && status.textContent ? status.textContent : ''); }
+            };
+            try {
+                rec.start();
+                btn.setAttribute('aria-pressed', 'true');
+                btn.classList.add('on');
+                if (status) { status.textContent = 'Listening… say what you want to work on.'; }
+            } catch (e) { stop('Voice did not work this time. Type it instead.'); }
         });
     }
 
@@ -102,7 +191,7 @@
     function wrap(name) {
         var orig = window[name];
         if (typeof orig !== 'function' || orig.__simple) { return; }
-        var w = function () { var r = orig.apply(this, arguments); paintLength(); paintDetails(); return r; };
+        var w = function () { var r = orig.apply(this, arguments); paintLength(); paintDetails(); paintFocus(); return r; };
         w.__simple = true;
         window[name] = w;
     }
@@ -112,11 +201,14 @@
         wireLength();
         wireDetails();
         wireMuscles();
+        wireFocus();
         ['updateSliderValue', 'prefillQuickStartFields', 'refreshQuickStartUI', 'returnToSetup'].forEach(wrap);
         paintLength();
         paintDetails();
-        setTimeout(function () { paintLength(); paintDetails(); }, 400);   // after saved-state restore
+        paintFocus();
+        setTimeout(function () { paintLength(); paintDetails(); paintFocus(); }, 400);   // after saved-state restore
+        window.addEventListener('load', paintFocus);
     }
-    window.CogniAppSimple = { repaint: function () { paintLength(); paintDetails(); } };
+    window.CogniAppSimple = { repaint: function () { paintLength(); paintDetails(); paintFocus(); } };
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

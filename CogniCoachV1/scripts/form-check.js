@@ -304,12 +304,14 @@
         report = engine.report();
         engine = null;
         stopCamera();
+        var enough = report.reps.length >= 1 || report.holdSeconds >= 3;
+        report.best = enough ? personalBest(report) : null;
         els.live.hidden = true;
         els.result.hidden = false;
         renderResult(report, report.fallback, 'rules');
         var heading = els.result.querySelector('h3');
         if (heading) { heading.focus(); }
-        var enough = report.reps.length >= 1 || report.holdSeconds >= 3;
+        if (report.best && report.best.pb && els.voice.checked) { cue({ id: 'good', text: 'New personal best!' }); }
         if (enough) {
             remember(report);
             askCoach(report);
@@ -322,6 +324,8 @@
         else { stats.push('<span><b>' + r.reps.length + '</b> rep' + (r.reps.length === 1 ? '' : 's') + '</span>'); }
         if (r.tempo) { stats.push('<span><b>' + r.tempo.rep + ' s</b> per rep</span>'); }
         stats.push('<span>' + esc(r.view) + ' view</span>');
+        var b = r.best;
+        if (b && !b.pb && b.prev > 0) { stats.push('<span>best <b>' + b.prev + (b.unit === 's held' ? ' s' : '') + '</b></span>'); }
         var faults = r.faults.slice(0, 3).map(function (f) {
             return '<li><b>' + esc(f.cue) + '</b><small>' + esc(f.what) + (f.count != null ? ' · ' + f.count + ' of ' + r.reps.length + ' reps' : ' · ' + Math.round(f.share * 100) + '% of the hold') + '</small></li>';
         }).join('');
@@ -329,6 +333,7 @@
             '<div class="fc-score-row">' +
             (r.score != null ? '<div class="fc-score" data-band="' + (r.score >= 85 ? 'high' : r.score >= 65 ? 'mid' : 'low') + '"><b>' + r.score + '</b><small>form</small></div>' : '') +
             '<div><h3 tabindex="-1">' + esc(fb.headline) + '</h3><p class="fc-stats">' + stats.join('') + '</p></div></div>' +
+            (b && b.pb ? '<p class="fc-pb" role="status">' + ic('trophy', 20) + ' <span><b>New personal best:</b> ' + b.value + ' ' + esc(b.unit) + ' (was ' + b.prev + ')</span></p>' : '') +
             '<div class="fc-coach" aria-live="polite">' +
             '<div class="fc-coach-label">' + ic('message', 16) + ' Coach says' + (source === 'rules' && (r.reps.length || r.holdSeconds >= 3) ? ' <span class="fc-thinking">writing a note...</span>' : '') + '</div>' +
             (fb.praise ? '<p>' + esc(fb.praise) + '</p>' : '') +
@@ -367,11 +372,20 @@
         }).then(function () { clearTimeout(timer); });
     }
     // Your coach remembers what the camera found (only the fault names, the score and the movement).
+    // Personal best for this drill (same drill name and movement): most reps, or the longest hold.
+    function personalBest(r) {
+        var CP = window.CogniCoachProfile;
+        if (!CP || !CP.load) { return null; }
+        var isHold = r.holdSeconds != null, value = isHold ? r.holdSeconds : r.reps.length;
+        var past = (CP.load().form || []).filter(function (f) { return f.pattern === r.pattern && String(f.drill || '').toLowerCase() === String(drill.name || '').toLowerCase(); });
+        var prev = past.reduce(function (m, f) { return Math.max(m, isHold ? (f.hold || 0) : (f.reps || 0)); }, 0);
+        return { value: value, prev: prev, unit: isHold ? 's held' : (value === 1 ? 'rep' : 'reps'), pb: prev > 0 && value > prev, first: !past.length };
+    }
     function remember(r) {
         if (!window.CogniCoachProfile || !window.CogniCoachProfile.recordForm) { return; }
         try {
             window.CogniCoachProfile.recordForm({ sport: drill.sport, drill: drill.name, pattern: r.pattern, view: r.view, score: r.score,
-                reps: r.reps.length, faults: r.faults.filter(function (f) { return f.count == null ? f.share >= 0.3 : f.count >= 2; }).map(function (f) { return f.id; }) });
+                reps: r.reps.length, hold: r.holdSeconds || 0, faults: r.faults.filter(function (f) { return f.count == null ? f.share >= 0.3 : f.count >= 2; }).map(function (f) { return f.id; }) });
         } catch (e) {}
     }
 

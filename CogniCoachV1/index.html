@@ -137,16 +137,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link href="styles/style.css?v=20261127a" rel="stylesheet">
-    <link href="styles/nav.css?v=20261127a" rel="stylesheet">
-    <link href="styles/profile.css?v=20261127a" rel="stylesheet">
-    <link href="styles/motion-viewer.css?v=20261127a" rel="stylesheet">
-    <link href="styles/session-timeline.css?v=20261127a" rel="stylesheet">
-    <link href="styles/read-aloud.css?v=20261127a" rel="stylesheet">
-    <link href="styles/coach.css?v=20261127a" rel="stylesheet">
-    <link href="styles/economy.css?v=20261127a" rel="stylesheet">
-    <link href="styles/form-check.css?v=20261127a" rel="stylesheet">
-    <link href="styles/clean.css?v=20261127a" rel="stylesheet">
+    <link href="styles/style.css?v=20261129a" rel="stylesheet">
+    <link href="styles/nav.css?v=20261129a" rel="stylesheet">
+    <link href="styles/profile.css?v=20261129a" rel="stylesheet">
+    <link href="styles/motion-viewer.css?v=20261129a" rel="stylesheet">
+    <link href="styles/session-timeline.css?v=20261129a" rel="stylesheet">
+    <link href="styles/read-aloud.css?v=20261129a" rel="stylesheet">
+    <link href="styles/coach.css?v=20261129a" rel="stylesheet">
+    <link href="styles/economy.css?v=20261129a" rel="stylesheet">
+    <link href="styles/form-check.css?v=20261129a" rel="stylesheet">
+    <link href="styles/clean.css?v=20261129a" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -193,6 +193,18 @@
                 <div class="qs-coach" data-coach-summary></div>
                 <div class="qs-plan" data-coach-plan hidden></div>
 
+                <!-- What to work on: the coach's pick, the sport's main areas, or your own words (scripts/app-simple.js) -->
+                <div class="form-group qs-focus" role="group" aria-labelledby="qsFocusLabel">
+                    <div class="qs-label" id="qsFocusLabel">What do you want to work on?</div>
+                    <div class="qs-focus-chips" id="qsFocusChips"></div>
+                    <div class="qs-focus-own">
+                        <label for="focus" class="a11y-sr-only">Or type what you want to work on</label>
+                        <input type="text" id="focus" maxlength="80" placeholder="Or type your own, e.g. left-hand layups" autocomplete="off">
+                        <button type="button" class="qs-mic" id="qsFocusMic" aria-pressed="false" hidden><i data-icon="mic" data-size="20"></i><span class="a11y-sr-only">Say what you want to work on</span></button>
+                    </div>
+                    <p class="qs-focus-status" id="qsFocusStatus" aria-live="polite"></p>
+                </div>
+
                 <div class="form-group qs-length" role="group" aria-labelledby="qsLengthLabel">
                     <div class="qs-label" id="qsLengthLabel">How long?</div>
                     <div class="qs-length-chips" id="qsLengthChips">
@@ -219,10 +231,6 @@
                         <div class="form-group">
                             <label for="location">Where are you practicing?</label>
                             <input type="text" id="location" placeholder="e.g., Gym, Park, Court">
-                        </div>
-                        <div class="form-group">
-                            <label for="focus">What do you want to work on?</label>
-                            <input type="text" id="focus" placeholder="e.g., Shooting, Speed, Ball Control">
                         </div>
                     </div>
                 </div>
@@ -454,33 +462,33 @@
                 </div>
         </section>
     </main>    
-<script src="scripts/icons.js?v=20261127a"></script>    
-<script src="scripts/nav.js?v=20261127a"></script>
-<script src="scripts/profile.js?v=20261127a"></script>
-<script src="scripts/sport-normalize.js?v=20261127a"></script>
+<script src="scripts/icons.js?v=20261129a"></script>    
+<script src="scripts/nav.js?v=20261129a"></script>
+<script src="scripts/profile.js?v=20261129a"></script>
+<script src="scripts/sport-normalize.js?v=20261129a"></script>
 <!-- Invisible bot check for drill generation only — see scripts/script.js (getTurnstileToken) -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <div id="turnstileContainer" style="display:none;"></div>
 <!-- Separate invisible bot check for background Competition Mode note-taking — see scripts/competition.js -->
 <div id="competitionTurnstileContainer" style="display:none;"></div>
-<script src="scripts/competition.js?v=20261127a"></script>
-<script src="scripts/script.js?v=20261127a"></script>
-<script src="scripts/app-simple.js?v=20261127a"></script>
-<script src="scripts/motion-viewer.js?v=20261127a"></script>
-<script src="scripts/session-timeline.js?v=20261127a"></script>
-<script src="scripts/read-aloud.js?v=20261127a"></script>
-<script src="scripts/session-dock.js?v=20261127a"></script>
-<script src="scripts/coach-adapt.js?v=20261127a"></script>
-<script src="scripts/coach-mode.js?v=20261127a"></script>
-<script src="scripts/coach-profile.js?v=20261127a"></script>
-<script src="scripts/coach-cues.js?v=20261127a"></script>
-<script src="scripts/form-engine.js?v=20261127a"></script>
-<script src="scripts/form-check.js?v=20261127a"></script>
-<script src="scripts/athlete-stats.js?v=20261127a"></script>
-<script src="scripts/economy.js?v=20261127a"></script>
-<script src="scripts/economy-ui.js?v=20261127a"></script>
-<script src="scripts/social.js?v=20261127a"></script>
-<script src="scripts/session-recap.js?v=20261127a"></script>
-<script src="scripts/clean.js?v=20261127a"></script>
+<script src="scripts/competition.js?v=20261129a"></script>
+<script src="scripts/script.js?v=20261129a"></script>
+<script src="scripts/app-simple.js?v=20261129a"></script>
+<script src="scripts/motion-viewer.js?v=20261129a"></script>
+<script src="scripts/session-timeline.js?v=20261129a"></script>
+<script src="scripts/read-aloud.js?v=20261129a"></script>
+<script src="scripts/session-dock.js?v=20261129a"></script>
+<script src="scripts/coach-adapt.js?v=20261129a"></script>
+<script src="scripts/coach-mode.js?v=20261129a"></script>
+<script src="scripts/coach-profile.js?v=20261129a"></script>
+<script src="scripts/coach-cues.js?v=20261129a"></script>
+<script src="scripts/form-engine.js?v=20261129a"></script>
+<script src="scripts/form-check.js?v=20261129a"></script>
+<script src="scripts/athlete-stats.js?v=20261129a"></script>
+<script src="scripts/economy.js?v=20261129a"></script>
+<script src="scripts/economy-ui.js?v=20261129a"></script>
+<script src="scripts/social.js?v=20261129a"></script>
+<script src="scripts/session-recap.js?v=20261129a"></script>
+<script src="scripts/clean.js?v=20261129a"></script>
 </body>
 </html>
