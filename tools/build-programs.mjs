@@ -234,7 +234,8 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
 
   // ---------------------------------------------------------------- hub
   const hubTitle = 'Free Training Programs for Athletes: Vertical Jump, Speed, Preseason and More | CogniCoachAI';
-  const hubDesc = `${programs.length} free 4 to 6 week training programs: vertical jump, speed and agility, preseason conditioning, beginner, in-season, basketball, soccer and tennis. Your AI coach builds every session from the plan.`;
+  const sportsWithPlans = [...new Set(programs.filter((x) => x.sport !== 'any').map((x) => SPORTS[x.sport].name.toLowerCase()))];
+  const hubDesc = `${programs.length} free 4 to 6 week training programs: first 5K, vertical jump, speed and agility, preseason conditioning, beginner, in-season, and plans for ${sportsWithPlans.slice(0, -1).join(', ')} and ${sportsWithPlans.slice(-1)}. Your AI coach builds every session from the plan.`;
   const item = (x) => `                <li class="pg-item"><a href="${programFile(x)}"><b>${esc(x.name)}</b><span class="pg-hl">${esc(x.headline)}</span><span>${weeksOf(x)} weeks · ${x.perWeek} a week · ${esc(x.level)}${x.sport === 'any' ? '' : ' · ' + esc(SPORTS[x.sport].name)}</span></a></li>`;
   const anyP = programs.filter((x) => x.sport === 'any'), sportP = programs.filter((x) => x.sport !== 'any');
   const hubLd = { '@context': 'https://schema.org', '@graph': [

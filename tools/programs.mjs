@@ -307,5 +307,212 @@ export default [
             drills: ['tennis:spider-drill', 'tennis:shadow-groundstrokes', 'tennis:serve-toss'] }
         ] }
     ]
+  },
+  {
+    id: 'first-5k', tests: ['mile'], name: 'First 5K Program', sport: 'running', level: 'Beginner', perWeek: 3,
+    headline: 'Run your first 5K in six weeks',
+    summary: 'From run-walk intervals to running 5 km without stopping. Three sessions a week of 25 to 45 minutes, with the strength work that keeps new runners healthy.',
+    who: 'New runners, and athletes from other sports who want a running base. If you can walk briskly for 30 minutes, you can start.',
+    gear: 'Running shoes; the free interval timer on this site for run-walk sessions',
+    phases: [
+      { name: 'Run-walk', weeks: 2, about: 'Short runs with walking breaks. Every run should feel easy enough to talk.',
+        days: [
+          { title: 'Run-walk intervals', focus: 'Run-walk endurance', minutes: 30,
+            work: ['Walk 5 min to warm up', 'Run 1 min, walk 2 min, 8 times', 'Walk 5 min to cool down'],
+            drills: ['running:running-warm-up', 'running:easy-long-run', 'running:runner-cool-down'], timer: { work: 60, rest: 120, rounds: 8 } },
+          { title: 'Form and strength', focus: 'Running form and strength', minutes: 25,
+            work: ['Running form drills 10 min', 'Runner strength circuit 2 rounds', 'Easy jog or brisk walk 5 min'],
+            drills: ['running:form-drills-warm-up', 'running:runner-strength'] },
+          { title: 'Longer run-walk', focus: 'Run-walk endurance', minutes: 35,
+            work: ['Walk 5 min', 'Run 2 min, walk 2 min, 7 times', 'Walk and stretch'],
+            drills: ['running:easy-long-run', 'running:runner-cool-down'], timer: { work: 120, rest: 120, rounds: 7 } }
+        ] },
+      { name: 'Build', weeks: 2, about: 'Longer runs, shorter walks. Slow down if you need to: finishing matters more than pace.',
+        days: [
+          { title: 'Longer intervals', focus: 'Run-walk endurance', minutes: 35,
+            work: ['Walk 5 min', 'Run 4 min, walk 1 min, 5 times', 'Walk 5 min'],
+            drills: ['running:running-warm-up', 'running:easy-long-run'], timer: { work: 240, rest: 60, rounds: 5 } },
+          { title: 'Strides and strength', focus: 'Running form and strength', minutes: 30,
+            work: ['Easy jog 10 min', 'Relaxed strides 4 x 80 m', 'Runner strength circuit 2 rounds'],
+            drills: ['running:strides', 'running:runner-strength'] },
+          { title: 'Long easy run', focus: 'Easy continuous running', minutes: 35,
+            work: ['Run 15 min without stopping, walk if you must', 'Walk 5 min', 'Stretch calves, hips and hamstrings'],
+            drills: ['running:easy-long-run', 'running:runner-cool-down'] }
+        ] },
+      { name: 'Run the 5K', weeks: 2, about: 'Continuous running and a taste of faster pace. Run your 5K at the end of week 6.',
+        days: [
+          { title: 'Steady run', focus: 'Continuous running', minutes: 35,
+            work: ['Run 20 min at an easy, steady pace', '4 relaxed strides', 'Walk and stretch'],
+            drills: ['running:easy-long-run', 'running:strides', 'running:runner-cool-down'] },
+          { title: 'Tempo taste', focus: 'Tempo running', minutes: 30,
+            work: ['Easy jog 10 min', '3 x 3 min comfortably hard, 2 min easy jog between', 'Easy jog 5 min'],
+            drills: ['running:tempo-run', 'running:cadence-drill'], timer: { work: 180, rest: 120, rounds: 3 } },
+          { title: '5K day', focus: '5K run', minutes: 45,
+            work: ['Warm up: 5 min walk and easy jog', 'Run 5 km (3.1 miles) at a pace you can hold', 'Walk and stretch, then log your mile time'],
+            drills: ['running:running-warm-up', 'running:easy-long-run', 'running:runner-cool-down'] }
+        ] }
+    ]
+  },
+  {
+    id: 'football-combine', tests: ['dash-40yd', 'pro-agility', 'vertical-jump', 'broad-jump'], name: 'Football Combine Prep Program', sport: 'football', level: 'Intermediate', perWeek: 3,
+    headline: 'Faster 40, sharper shuttle, higher jumps',
+    summary: 'Six weeks of training for the tests coaches and scouts use: the 40-yard dash, the 5-10-5 shuttle, the L-drill and the vertical and broad jumps.',
+    who: 'Football players before a camp, combine, tryout or season. You should already be training regularly.',
+    gear: 'Cones, a tape measure, 40 yards of grass or turf; a friend with a stopwatch helps',
+    phases: [
+      { name: 'Technique', weeks: 2, about: 'Stance, start and turn technique at 80 to 90%. Clean reps first, speed comes next.',
+        days: [
+          { title: 'Starts', focus: 'Starts and acceleration', minutes: 40,
+            work: ['Stance starts 6 x 10 yd', 'Wall drives 3 x 10', 'Falling starts 4 x 20 yd'],
+            drills: ['football:stance-starts', 'football:wall-drives', 'general:acceleration-sprints'] },
+          { title: 'Change of direction', focus: 'Pro agility and L-drill technique', minutes: 40,
+            work: ['5-10-5 at 80%, 4 each way', 'L-drill: walk it, then 3 reps', 'Lateral shuffles 4 x 15 s'],
+            drills: ['football:pro-agility', 'football:l-drill', 'general:lateral-shuffles'] },
+          { title: 'Jumps and strength', focus: 'Jump power and strength', minutes: 40,
+            work: ['Broad jump and stick 4 x 3', 'Split squats 3 x 8 per leg', 'Push-ups 3 sets'],
+            drills: ['general:broad-jump-stick', 'general:split-squats', 'general:bodyweight-circuit'] }
+        ] },
+      { name: 'Power', weeks: 2, about: 'Faster reps with full rest. Time some of them so you know where you stand.',
+        days: [
+          { title: 'Acceleration power', focus: 'Acceleration', minutes: 40,
+            work: ['Stance starts 6 x 10 yd, timed', 'Hill sprints 6 x 15 yd', 'A-skips 3 x 20 yd'],
+            drills: ['football:stance-starts', 'running:hill-sprints', 'general:a-skips'] },
+          { title: 'Agility at speed', focus: 'Agility', minutes: 40,
+            work: ['5-10-5 at full speed, 3 each way', 'L-drill 4 reps, timed', 'Backpedal and break 4 reps'],
+            drills: ['football:pro-agility', 'football:l-drill', 'football:backpedal-break'] },
+          { title: 'Explosive jumps', focus: 'Vertical and broad jump', minutes: 40,
+            work: ['Vertical jumps 5 x 3, full rest', 'Broad jumps 5 x 2, full rest', 'Pogo jumps 3 x 20'],
+            drills: ['volleyball:block-jumps', 'general:broad-jump-stick', 'general:pogo-jumps'] }
+        ] },
+      { name: 'Peak and test', weeks: 2, about: 'Low volume, maximum effort. Test everything at the end of week 6 and compare with week 1.',
+        days: [
+          { title: 'Top speed', focus: 'Top-end speed', minutes: 40,
+            work: ['Flying 20s, 4 reps', '40-yard dash at 95%, 3 reps with full rest'],
+            drills: ['general:flying-sprints', 'football:stance-starts'] },
+          { title: 'Agility peak', focus: 'Agility testing', minutes: 35,
+            work: ['5-10-5: best of 2 each way', 'L-drill: best of 2', 'Easy cool-down'],
+            drills: ['football:pro-agility', 'football:l-drill', 'football:football-cool-down'] },
+          { title: 'Combine test day', focus: 'Combine test', minutes: 45,
+            work: ['40-yard dash: best of 2', 'Vertical jump and broad jump: best of 3', '5-10-5: best of 2'],
+            drills: ['football:stance-starts', 'general:broad-jump-stick', 'football:pro-agility'] }
+        ] }
+    ]
+  },
+  {
+    id: 'hockey-offseason', tests: ['broad-jump', 'sprint-10m'], name: 'Hockey Off-Season Program', sport: 'hockey', level: 'Intermediate', perWeek: 3,
+    headline: 'Better hands, harder shot, stronger stride',
+    summary: 'Six weeks of off-ice training: stickhandling and shooting, leg power for your stride, and shift-length conditioning. Garage or driveway is enough.',
+    who: 'Hockey players in the off-season or summer. About 35 to 40 minutes a session.',
+    gear: 'Stick, pucks or a ball, shooting pad or smooth board, a net or target',
+    phases: [
+      { name: 'Base', weeks: 2, about: 'Soft hands, clean shooting technique and the strength to build power on.',
+        days: [
+          { title: 'Hands and shot', focus: 'Stickhandling and shooting', minutes: 40,
+            work: ['Quick-hands warm-up', 'Figure-eight stickhandling 4 x 1 min', 'Wrist shots: 20 per corner'],
+            drills: ['hockey:stickhandling-warm-up', 'hockey:figure-eight-stickhandling', 'hockey:wrist-shot-targets'] },
+          { title: 'Leg power', focus: 'Skating power and strength', minutes: 35,
+            work: ['Skater jumps 3 x 8 per side', 'Split squats 3 x 8 per leg', 'Slide-board strides 6 x 30 s'],
+            drills: ['hockey:skater-jumps', 'general:split-squats', 'hockey:sock-slide-strides'] },
+          { title: 'Conditioning', focus: 'Hockey conditioning', minutes: 35,
+            work: ['Shift intervals 6 x 45 s, 90 s rest', 'Off-ice crossovers 3 laps each way', 'Plank series 2 rounds'],
+            drills: ['hockey:shift-intervals', 'hockey:crossover-steps', 'general:core-stability'], timer: { work: 45, rest: 90, rounds: 6 } }
+        ] },
+      { name: 'Power', weeks: 2, about: 'Quicker hands, a faster release and explosive legs.',
+        days: [
+          { title: 'Release and toe drags', focus: 'Quick hands and quick release', minutes: 40,
+            work: ['Toe drags 3 x 10 each side', 'Quick release shots 3 x 10', 'Shoot straight off a toe drag 2 x 10'],
+            drills: ['hockey:toe-drag', 'hockey:quick-release', 'hockey:wrist-shot-targets'] },
+          { title: 'Explosive legs', focus: 'Explosive skating power', minutes: 35,
+            work: ['Broad jumps 4 x 3', 'Skater jumps for distance 3 x 6 per side', 'Single-leg glute bridges 3 x 8'],
+            drills: ['general:broad-jump-stick', 'hockey:skater-jumps', 'general:glute-bridge-march'] },
+          { title: 'Game conditioning', focus: 'Game-speed conditioning', minutes: 40,
+            work: ['Shift intervals 8 x 45 s, 90 s rest', 'Acceleration sprints 4 x 10 m'],
+            drills: ['hockey:shift-intervals', 'general:acceleration-sprints'], timer: { work: 45, rest: 90, rounds: 8 } }
+        ] },
+      { name: 'Game ready', weeks: 2, about: 'Skills at game speed and a test at the end of week 6.',
+        days: [
+          { title: 'Shooting under pressure', focus: 'Shooting on the move', minutes: 40,
+            work: ['Toe drag into a shot 3 x 10', 'Quick release: 10 shots in 20 s, 3 rounds', 'Count your hits on target'],
+            drills: ['hockey:toe-drag', 'hockey:quick-release', 'hockey:wrist-shot-targets'] },
+          { title: 'First-step speed', focus: 'First-step speed', minutes: 35,
+            work: ['Crossover starts 4 each way', 'Acceleration sprints 6 x 10 m', 'Skater jumps 2 x 8 per side'],
+            drills: ['hockey:crossover-steps', 'general:acceleration-sprints', 'hockey:skater-jumps'] },
+          { title: 'Test day', focus: 'Hockey fitness test', minutes: 35,
+            work: ['Broad jump: best of 3', '10 m sprint: best of 3', 'Shift intervals 4 x 45 s'],
+            drills: ['general:broad-jump-stick', 'general:acceleration-sprints', 'hockey:hockey-cool-down'] }
+        ] }
+    ]
+  },
+  {
+    id: 'lacrosse-wall-ball', name: 'Lacrosse Wall Ball Challenge', sport: 'lacrosse', level: 'All levels', perWeek: 4,
+    headline: 'Four weeks to better stick skills with both hands',
+    summary: 'Short, focused sessions of 20 to 25 minutes, four times a week: wall ball, quick stick, weak-hand work, dodging and shooting. Count your drops and watch them fall.',
+    who: 'Lacrosse players of any level with a stick, a ball and a wall. Great before a season or tryouts.',
+    gear: 'Stick, balls, a solid wall; a goal or targets for shooting days',
+    phases: [
+      { name: 'Both hands', weeks: 2, about: 'Lots of clean reps, with as many on your weak hand as your strong one.',
+        days: [
+          { title: 'Wall ball 100', focus: 'Wall ball', minutes: 20,
+            work: ['Wall ball 100: 20 of each throw', 'Count your drops'],
+            drills: ['lacrosse:wall-ball-routine', 'lacrosse:wall-ball-warm-up'] },
+          { title: 'Weak-hand day', focus: 'Weak-hand stick skills', minutes: 20,
+            work: ['Wall ball, weak hand only, 50 catches', 'Cradle and switch 6 lengths'],
+            drills: ['lacrosse:wall-ball-warm-up', 'lacrosse:cradle-and-switch'] },
+          { title: 'Quick stick', focus: 'Quick stick', minutes: 20,
+            work: ['Quick stick 4 x 30 s per hand', 'Ground ball scoops 2 rounds'],
+            drills: ['lacrosse:quick-stick', 'lacrosse:ground-balls'] },
+          { title: 'Shooting', focus: 'Shooting accuracy', minutes: 25,
+            work: ['Four corners: 5 shots per corner with each hand', 'Count your hits'],
+            drills: ['lacrosse:shooting-corners', 'lacrosse:wall-ball-warm-up'] }
+        ] },
+      { name: 'Game speed', weeks: 2, about: 'The same skills, faster, on the move and when tired.',
+        days: [
+          { title: 'Wall ball 200', focus: 'Wall ball', minutes: 25,
+            work: ['Wall ball 100, twice', 'Beat your drop count from week 1'],
+            drills: ['lacrosse:wall-ball-routine'] },
+          { title: 'Dodge and shoot', focus: 'Dodging and shooting', minutes: 25,
+            work: ['Split dodge 8 each way', 'Shoot after every dodge'],
+            drills: ['lacrosse:split-dodge', 'lacrosse:shooting-corners'] },
+          { title: 'Quick stick plus', focus: 'Quick stick', minutes: 20,
+            work: ['Quick stick, alternating hands, 4 x 30 s', 'Ground balls into a sprint, 2 rounds'],
+            drills: ['lacrosse:quick-stick', 'lacrosse:ground-balls'] },
+          { title: 'Shoot on the run', focus: 'Shooting on the run', minutes: 25,
+            work: ['Shooting on the run: 8 from each side', 'Lacrosse shuttles 3 rounds'],
+            drills: ['lacrosse:shoot-on-the-run', 'lacrosse:lacrosse-shuttles'] }
+        ] }
+    ]
+  },
+  {
+    id: 'softball-preseason', tests: ['sprint-20m'], name: 'Softball Preseason Program', sport: 'softball', level: 'All levels', perWeek: 3,
+    headline: 'Sharp at the plate and in the field by opening day',
+    summary: 'Four weeks of hitting, fielding, throwing, bunting and base running, three sessions a week of 35 to 40 minutes.',
+    who: 'Softball players a month before the season or tryouts. You need a bat, a glove, balls and ideally a partner.',
+    gear: 'Bat, glove, balls, tee, net; bases or cones',
+    phases: [
+      { name: 'Mechanics', weeks: 2, about: 'Clean swings, sure hands and accurate throws at a controlled pace.',
+        days: [
+          { title: 'Hitting mechanics', focus: 'Hitting', minutes: 40,
+            work: ['Tee work in three zones, 2 rounds', 'Front toss 2 x 10'],
+            drills: ['softball:tee-three-zones', 'softball:front-toss'] },
+          { title: 'Arm and glove', focus: 'Throwing and fielding', minutes: 40,
+            work: ['Progressive catch', 'Ground ball fielding 3 x 10', 'Quick transfer throws 3 rounds'],
+            drills: ['softball:throwing-warm-up', 'softball:ground-ball-fielding', 'softball:quick-transfer-throws'] },
+          { title: 'Speed and short game', focus: 'Speed and bunting', minutes: 35,
+            work: ['Bunting: 10 to each side', 'Rounding the bases 6 reps', 'Acceleration sprints 4 x 15 m'],
+            drills: ['softball:bunt-and-slap', 'softball:base-running-turns', 'general:acceleration-sprints'] }
+        ] },
+      { name: 'Game ready', weeks: 2, about: 'Game-speed reps: mixed pitches, fielding on the move, and a speed test at the end.',
+        days: [
+          { title: 'Live hitting', focus: 'Hitting at game speed', minutes: 40,
+            work: ['Front toss with mixed speeds 3 x 10', 'Tee work, opposite field 2 x 10'],
+            drills: ['softball:front-toss', 'softball:tee-three-zones'] },
+          { title: 'Defense', focus: 'Fielding on the move', minutes: 40,
+            work: ['Ground balls both sides, then throw, 3 x 10', 'Drop step fly balls 8 each side'],
+            drills: ['softball:ground-ball-fielding', 'softball:fly-ball-drop-step', 'softball:quick-transfer-throws'] },
+          { title: 'Speed test day', focus: 'Speed and base running', minutes: 35,
+            work: ['Home to second, timed: best of 3', '20 m sprint: best of 3', 'Bunting 2 x 10'],
+            drills: ['softball:base-running-turns', 'general:acceleration-sprints', 'softball:bunt-and-slap'] }
+        ] }
+    ]
   }
 ];
