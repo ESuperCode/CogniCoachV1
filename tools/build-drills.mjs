@@ -211,9 +211,8 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
     <script type="application/ld+json">
 ${JSON.stringify(ld, null, 1)}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link href="styles/style.css?v=${V0}" rel="stylesheet">
     <link href="styles/nav.css?v=${V0}" rel="stylesheet">
     <link href="styles/sport.css?v=${V0}" rel="stylesheet">
