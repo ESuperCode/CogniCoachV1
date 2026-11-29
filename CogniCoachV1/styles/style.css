@@ -1853,3 +1853,9 @@ h1.page-name {
     .brand-title { font-size: 1.9rem; letter-spacing: -1px; }
     h1.page-name { font-size: 0.9rem; letter-spacing: 1px; }
 }
+
+/* The collapsed "AI sports training for ..." summary on the home page: styled like the FAQ, with an arrow. */
+html.clean .seo-section summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1rem; line-height: 1.4; margin-bottom: 0; min-height: 44px; }
+html.clean .seo-section summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+html.clean .seo-section[open] summary::after { transform: rotate(-135deg); }
+html.clean .seo-section[open] summary { margin-bottom: 12px; }
