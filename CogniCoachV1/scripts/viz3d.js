@@ -114,10 +114,11 @@
     View.prototype.xf = function (p) {
         var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
         var x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy, y = p[1] - this.cy;
-        var y2 = y * cp - z * sp, z2 = y * sp + z * cp;
+        // camera above the scene looking down: near points sit lower on screen, tops face the viewer
+        var y2 = y * cp + z * sp, z2 = z * cp - y * sp;
         return [x, y2, z2 + this.dist];
     };
-    View.prototype.proj = function (q) { var s = Math.min(this.w, this.h * 1.35) * 0.5 * this.fov / Math.max(0.1, q[2]); return [this.w / 2 + q[0] * s, this.h * 0.55 - q[1] * s]; };
+    View.prototype.proj = function (q) { var s = Math.min(this.w, this.h * 1.35) * 0.5 * this.fov / Math.max(0.1, q[2]); return [this.w / 2 + q[0] * s, this.h * 0.47 - q[1] * s]; };
     View.prototype.draw = function () {
         var ctx = this.ctx, self = this, m = this.model, items = [];
         this.size();

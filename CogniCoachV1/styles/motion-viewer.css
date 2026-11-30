@@ -670,9 +670,23 @@
     .motion-help { display: none !important; }
 }
 
+/* Reduced motion (computer setting or the site's Display setting): the loader is a loading indicator,
+   so the athlete keeps walking, slower and without the speed streaks, scan line, scrolling floor or
+   pulsing brackets. Without this, computers with animations turned off showed a frozen figure. */
 @media (prefers-reduced-motion: reduce) {
-    .mc-scene *, .motion-loader-bar span::after { animation: none !important; }
+    .mc-scene *:not(.mc-body):not(.mc-limb):not(.mc-lower):not(.mc-head):not(.mc-shadow),
+    .motion-loader-bar span::after { animation: none !important; }
+    .mc-scene { --cycle: 1.3s; }
+    .mc-streaks, .mc-scan { display: none; }
 }
+html.a11y-reduce-motion .mc-scene { --cycle: 1.3s; }
+html.a11y-reduce-motion .mc-scene .mc-streaks,
+html.a11y-reduce-motion .mc-scene .mc-scan { display: none; }
+html.a11y-reduce-motion .mc-scene .mc-limb,
+html.a11y-reduce-motion .mc-scene .mc-lower { animation-duration: var(--cycle) !important; animation-iteration-count: infinite !important; }
+html.a11y-reduce-motion .mc-scene .mc-body,
+html.a11y-reduce-motion .mc-scene .mc-head,
+html.a11y-reduce-motion .mc-scene .mc-shadow { animation-duration: calc(var(--cycle) / 2) !important; animation-iteration-count: infinite !important; }
 
 /* ------------------------------------------------------------------------------------------
    Performance mode while the 3D viewer is on screen (html.motion-live, set by motion-viewer.js).
