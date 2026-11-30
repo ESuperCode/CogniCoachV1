@@ -179,11 +179,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130zi" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130zi" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130zi" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130zi" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130zi" rel="stylesheet">
+    <link href="styles/style.css?v=20261130zj" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130zj" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130zj" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130zj" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130zj" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -206,33 +206,51 @@
             <p class="pg-status pg-hub-on" data-program-hub hidden></p>
         </section>
 
+        <div class="pg-filter" data-pg-filter role="group" aria-label="Show programs for" hidden>
+            <button type="button" class="btn-chip" data-sport="" aria-pressed="true">All sports</button>
+            <button type="button" class="btn-chip" data-sport="basketball" aria-pressed="false">Basketball</button>
+            <button type="button" class="btn-chip" data-sport="soccer" aria-pressed="false">Soccer</button>
+            <button type="button" class="btn-chip" data-sport="tennis" aria-pressed="false">Tennis</button>
+            <button type="button" class="btn-chip" data-sport="running" aria-pressed="false">Running</button>
+            <button type="button" class="btn-chip" data-sport="football" aria-pressed="false">Football</button>
+            <button type="button" class="btn-chip" data-sport="hockey" aria-pressed="false">Hockey</button>
+            <button type="button" class="btn-chip" data-sport="lacrosse" aria-pressed="false">Lacrosse</button>
+            <button type="button" class="btn-chip" data-sport="softball" aria-pressed="false">Softball</button>
+            <button type="button" class="btn-chip" data-sport="pickleball" aria-pressed="false">Pickleball</button>
+            <button type="button" class="btn-chip" data-sport="volleyball" aria-pressed="false">Volleyball</button>
+            <button type="button" class="btn-chip" data-sport="swimming" aria-pressed="false">Swimming</button>
+            <button type="button" class="btn-chip" data-sport="golf" aria-pressed="false">Golf</button>
+            <button type="button" class="btn-chip" data-sport="badminton" aria-pressed="false">Badminton</button>
+        </div>
+        <p class="a11y-sr-only" data-pg-count aria-live="polite"></p>
+
         <section class="card sport-block" aria-labelledby="anyTitle">
             <h2 id="anyTitle">For any sport</h2>
             <ul class="hub-list pg-list">
-                <li class="pg-item"><a href="program-vertical-jump.html"><b>Vertical Jump Program</b><span class="pg-hl">Jump higher in six weeks</span><span>6 weeks · 3 a week · Intermediate</span></a></li>
-                <li class="pg-item"><a href="program-speed-and-agility.html"><b>Speed and Agility Program</b><span class="pg-hl">Get faster off the mark in six weeks</span><span>6 weeks · 3 a week · All levels</span></a></li>
-                <li class="pg-item"><a href="program-preseason-conditioning.html"><b>Preseason Conditioning Program</b><span class="pg-hl">Be fit on day one of the season</span><span>4 weeks · 3 a week · All levels</span></a></li>
-                <li class="pg-item"><a href="program-beginner-foundations.html"><b>Beginner Athlete Program</b><span class="pg-hl">Your first four weeks of real training</span><span>4 weeks · 3 a week · Beginner</span></a></li>
-                <li class="pg-item"><a href="program-in-season-maintenance.html"><b>In-Season Maintenance Program</b><span class="pg-hl">Stay strong and fast all season</span><span>4 weeks · 2 a week · All levels</span></a></li>
+                <li class="pg-item" data-sports="basketball volleyball football rugby soccer lacrosse"><a href="program-vertical-jump.html"><b>Vertical Jump Program</b><span class="pg-hl">Jump higher in six weeks</span><span>6 weeks · 3 a week · Intermediate</span></a></li>
+                <li class="pg-item" data-sports="soccer football basketball rugby tennis cricket baseball running hockey lacrosse softball"><a href="program-speed-and-agility.html"><b>Speed and Agility Program</b><span class="pg-hl">Get faster off the mark in six weeks</span><span>6 weeks · 3 a week · All levels</span></a></li>
+                <li class="pg-item" data-sports="all"><a href="program-preseason-conditioning.html"><b>Preseason Conditioning Program</b><span class="pg-hl">Be fit on day one of the season</span><span>4 weeks · 3 a week · All levels</span></a></li>
+                <li class="pg-item" data-sports="all"><a href="program-beginner-foundations.html"><b>Beginner Athlete Program</b><span class="pg-hl">Your first four weeks of real training</span><span>4 weeks · 3 a week · Beginner</span></a></li>
+                <li class="pg-item" data-sports="all"><a href="program-in-season-maintenance.html"><b>In-Season Maintenance Program</b><span class="pg-hl">Stay strong and fast all season</span><span>4 weeks · 2 a week · All levels</span></a></li>
             </ul>
         </section>
 
         <section class="card sport-block" aria-labelledby="sportTitle">
             <h2 id="sportTitle">Sport programs</h2>
             <ul class="hub-list pg-list">
-                <li class="pg-item"><a href="program-basketball-offseason.html"><b>Basketball Off-Season Program</b><span class="pg-hl">Six weeks to a better game</span><span>6 weeks · 4 a week · Intermediate · Basketball</span></a></li>
-                <li class="pg-item"><a href="program-soccer-preseason.html"><b>Soccer Preseason Program</b><span class="pg-hl">Match fit with a sharp first touch in four weeks</span><span>4 weeks · 3 a week · All levels · Soccer</span></a></li>
-                <li class="pg-item"><a href="program-tennis-footwork.html"><b>Tennis Footwork Program</b><span class="pg-hl">Get to more balls in four weeks</span><span>4 weeks · 3 a week · All levels · Tennis</span></a></li>
-                <li class="pg-item"><a href="program-first-5k.html"><b>First 5K Program</b><span class="pg-hl">Run your first 5K in six weeks</span><span>6 weeks · 3 a week · Beginner · Running</span></a></li>
-                <li class="pg-item"><a href="program-football-combine.html"><b>Football Combine Prep Program</b><span class="pg-hl">Faster 40, sharper shuttle, higher jumps</span><span>6 weeks · 3 a week · Intermediate · Football</span></a></li>
-                <li class="pg-item"><a href="program-hockey-offseason.html"><b>Hockey Off-Season Program</b><span class="pg-hl">Better hands, harder shot, stronger stride</span><span>6 weeks · 3 a week · Intermediate · Hockey</span></a></li>
-                <li class="pg-item"><a href="program-lacrosse-wall-ball.html"><b>Lacrosse Wall Ball Challenge</b><span class="pg-hl">Four weeks to better stick skills with both hands</span><span>4 weeks · 4 a week · All levels · Lacrosse</span></a></li>
-                <li class="pg-item"><a href="program-softball-preseason.html"><b>Softball Preseason Program</b><span class="pg-hl">Sharp at the plate and in the field by opening day</span><span>4 weeks · 3 a week · All levels · Softball</span></a></li>
-                <li class="pg-item"><a href="program-pickleball-fundamentals.html"><b>Pickleball Fundamentals Program</b><span class="pg-hl">Four weeks to a steadier soft game and deeper serves</span><span>4 weeks · 3 a week · Beginner · Pickleball</span></a></li>
-                <li class="pg-item"><a href="program-volleyball-skills.html"><b>Volleyball Skills Program</b><span class="pg-hl">Five weeks to steadier passing, cleaner sets, tougher serves and a higher jump</span><span>5 weeks · 3 a week · All levels · Volleyball</span></a></li>
-                <li class="pg-item"><a href="program-swim-technique-and-speed.html"><b>Swim Technique and Speed Program</b><span class="pg-hl">Six weeks to a smoother freestyle and faster 25s</span><span>6 weeks · 3 a week · Intermediate · Swimming</span></a></li>
-                <li class="pg-item"><a href="program-golf-short-game.html"><b>Golf Short Game Program</b><span class="pg-hl">Four weeks to fewer putts and better chips</span><span>4 weeks · 3 a week · All levels · Golf</span></a></li>
-                <li class="pg-item"><a href="program-badminton-footwork-and-shots.html"><b>Badminton Footwork Program</b><span class="pg-hl">Four weeks to quicker court coverage and cleaner shots</span><span>4 weeks · 3 a week · All levels · Badminton</span></a></li>
+                <li class="pg-item" data-sports="basketball"><a href="program-basketball-offseason.html"><b>Basketball Off-Season Program</b><span class="pg-hl">Six weeks to a better game</span><span>6 weeks · 4 a week · Intermediate · Basketball</span></a></li>
+                <li class="pg-item" data-sports="soccer"><a href="program-soccer-preseason.html"><b>Soccer Preseason Program</b><span class="pg-hl">Match fit with a sharp first touch in four weeks</span><span>4 weeks · 3 a week · All levels · Soccer</span></a></li>
+                <li class="pg-item" data-sports="tennis"><a href="program-tennis-footwork.html"><b>Tennis Footwork Program</b><span class="pg-hl">Get to more balls in four weeks</span><span>4 weeks · 3 a week · All levels · Tennis</span></a></li>
+                <li class="pg-item" data-sports="running"><a href="program-first-5k.html"><b>First 5K Program</b><span class="pg-hl">Run your first 5K in six weeks</span><span>6 weeks · 3 a week · Beginner · Running</span></a></li>
+                <li class="pg-item" data-sports="football"><a href="program-football-combine.html"><b>Football Combine Prep Program</b><span class="pg-hl">Faster 40, sharper shuttle, higher jumps</span><span>6 weeks · 3 a week · Intermediate · Football</span></a></li>
+                <li class="pg-item" data-sports="hockey"><a href="program-hockey-offseason.html"><b>Hockey Off-Season Program</b><span class="pg-hl">Better hands, harder shot, stronger stride</span><span>6 weeks · 3 a week · Intermediate · Hockey</span></a></li>
+                <li class="pg-item" data-sports="lacrosse"><a href="program-lacrosse-wall-ball.html"><b>Lacrosse Wall Ball Challenge</b><span class="pg-hl">Four weeks to better stick skills with both hands</span><span>4 weeks · 4 a week · All levels · Lacrosse</span></a></li>
+                <li class="pg-item" data-sports="softball"><a href="program-softball-preseason.html"><b>Softball Preseason Program</b><span class="pg-hl">Sharp at the plate and in the field by opening day</span><span>4 weeks · 3 a week · All levels · Softball</span></a></li>
+                <li class="pg-item" data-sports="pickleball"><a href="program-pickleball-fundamentals.html"><b>Pickleball Fundamentals Program</b><span class="pg-hl">Four weeks to a steadier soft game and deeper serves</span><span>4 weeks · 3 a week · Beginner · Pickleball</span></a></li>
+                <li class="pg-item" data-sports="volleyball"><a href="program-volleyball-skills.html"><b>Volleyball Skills Program</b><span class="pg-hl">Five weeks to steadier passing, cleaner sets, tougher serves and a higher jump</span><span>5 weeks · 3 a week · All levels · Volleyball</span></a></li>
+                <li class="pg-item" data-sports="swimming"><a href="program-swim-technique-and-speed.html"><b>Swim Technique and Speed Program</b><span class="pg-hl">Six weeks to a smoother freestyle and faster 25s</span><span>6 weeks · 3 a week · Intermediate · Swimming</span></a></li>
+                <li class="pg-item" data-sports="golf"><a href="program-golf-short-game.html"><b>Golf Short Game Program</b><span class="pg-hl">Four weeks to fewer putts and better chips</span><span>4 weeks · 3 a week · All levels · Golf</span></a></li>
+                <li class="pg-item" data-sports="badminton"><a href="program-badminton-footwork-and-shots.html"><b>Badminton Footwork Program</b><span class="pg-hl">Four weeks to quicker court coverage and cleaner shots</span><span>4 weeks · 3 a week · All levels · Badminton</span></a></li>
             </ul>
             <p class="sport-sub">Want something else? Tell <a href="index.html">your coach</a> your goal and it plans each session for you, or read the <a href="guides.html">training guides</a>.</p>
         </section>
@@ -257,8 +275,8 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130zi"></script>
-    <script src="scripts/nav.js?v=20261130zi"></script>
-    <script src="scripts/programs.js?v=20261130zi"></script>
+    <script src="scripts/icons.js?v=20261130zj"></script>
+    <script src="scripts/nav.js?v=20261130zj"></script>
+    <script src="scripts/programs.js?v=20261130zj"></script>
 </body>
 </html>

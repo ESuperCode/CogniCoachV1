@@ -214,3 +214,12 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .ask-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff4e8; color: #7a3d00; font-size: 0.88rem; }
 .it-workout .it-presets { justify-content: flex-start; margin-bottom: 10px; }
 .it-workout .it-go { display: inline-flex; margin-top: 4px; }
+
+/* programs.html sport filter (scripts/programs.js) */
+.pg-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.pg-filter[hidden] { display: none; }
+.pg-filter .btn-chip { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line, #dbe7f3); background: #fff; color: var(--primary-blue, #1f7ae0);
+    font-family: 'Space Mono', monospace; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.pg-filter .btn-chip:hover { border-color: var(--primary-blue, #1f7ae0); }
+.pg-filter .btn-chip[aria-pressed="true"] { background: var(--primary-blue, #1f7ae0); color: #fff; border-color: var(--primary-blue, #1f7ae0); }
+.pg-item[hidden], .programs-hub section[hidden] { display: none; }

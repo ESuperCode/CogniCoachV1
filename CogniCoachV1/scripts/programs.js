@@ -320,4 +320,28 @@
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paint); } else { paint(); }
 
     window.CogniPrograms = { blendFor: blendFor, planDrills: planDrills, setMode: setMode, today: today, upcoming: upcoming, matchSetup: matchSetup, applyRequest: applyRequest, complete: complete, enroll: enroll, leave: leave, progress: progress, recapHtml: recapHtml, sessions: sessions, paint: paint };
+
+    // programs.html: sport filter chips (hidden without JS, so every program stays listed)
+    (function () {
+        var bar = document.querySelector('[data-pg-filter]');
+        if (!bar) { return; }
+        bar.hidden = false;
+        var count = document.querySelector('[data-pg-count]');
+        function apply(sport) {
+            var shown = 0;
+            bar.querySelectorAll('[data-sport]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sport') === sport ? 'true' : 'false'); });
+            document.querySelectorAll('.pg-item[data-sports]').forEach(function (li) {
+                var s = li.getAttribute('data-sports').split(' ');
+                var ok = !sport || s.indexOf(sport) >= 0 || s.indexOf('all') >= 0;
+                li.hidden = !ok; if (ok) { shown++; }
+            });
+            // a section with nothing left says so instead of showing an empty box
+            document.querySelectorAll('.programs-hub .pg-list').forEach(function (ul) {
+                var none = !ul.querySelector('.pg-item:not([hidden])'), sec = ul.closest('section');
+                if (sec) { sec.hidden = none; }
+            });
+            if (count) { count.textContent = shown + ' program' + (shown === 1 ? '' : 's') + (sport ? ' for ' + bar.querySelector('[data-sport="' + sport + '"]').textContent : '') + '.'; }
+        }
+        bar.addEventListener('click', function (e) { var b = e.target.closest('[data-sport]'); if (b) { apply(b.getAttribute('data-sport')); } });
+    })();
 })();
