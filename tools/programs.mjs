@@ -547,5 +547,116 @@ export default [
             drills: ['pickleball:serve-targets', 'pickleball:lob-recovery', 'pickleball:dink-rally-warm-up'] }
         ] }
     ]
+  },
+  {
+    id: 'volleyball-skills', tests: ['vertical-jump', 'serve-in'], name: 'Volleyball Skills Program', sport: 'volleyball', level: 'All levels', perWeek: 3,
+    headline: 'Five weeks to steadier passing, cleaner sets, tougher serves and a higher jump',
+    summary: 'Three sessions of 30 to 40 minutes a week covering passing, setting, serving and approach jumps, with a wall and a ball for most of it. Test your serve and jump at the start and the end.',
+    who: 'Volleyball players of any level, before or during the season. Most sessions work alone with a wall.',
+    gear: 'Volleyball, a wall, a net or a line on a wall for serving',
+    phases: [
+      { name: 'Ball control', weeks: 2, about: 'Clean passing and setting technique with lots of touches.',
+        days: [
+          { title: 'Passing platform', focus: 'Passing', minutes: 30,
+            work: ['Wall passing 3 x 2 min, count your longest streak', 'Shuffle and pass 3 rounds each way'],
+            drills: ['volleyball:volleyball-warm-up', 'volleyball:wall-platform-passing', 'volleyball:shuffle-and-pass'] },
+          { title: 'Hands and setting', focus: 'Setting', minutes: 30,
+            work: ['Wall setting 3 x 1 min', 'Self-set to a target 3 x 20'],
+            drills: ['volleyball:pepper-warm-up', 'volleyball:wall-setting', 'volleyball:self-set-target'] },
+          { title: 'Serve and jump', focus: 'Serving', minutes: 35,
+            work: ['Toss consistency 20 tosses', 'Serve zones: 10 to each zone', 'Approach jumps 3 x 5'],
+            drills: ['volleyball:toss-consistency', 'volleyball:serve-zones', 'volleyball:approach-jumps'] }
+        ] },
+      { name: 'Game speed', weeks: 3, about: 'The same skills faster and on the move, plus more jumping.',
+        days: [
+          { title: 'Moving passes', focus: 'Passing on the move', minutes: 35,
+            work: ['Shuffle and pass 5 rounds, faster tosses', 'Wall passing, alternate high and low'],
+            drills: ['volleyball:shuffle-and-pass', 'volleyball:wall-platform-passing', 'volleyball:volleyball-cool-down'] },
+          { title: 'Jump day', focus: 'Approach and block jumps', minutes: 35,
+            work: ['Approach jumps 4 x 5, full rest', 'Block jumps 3 x 8 along the net'],
+            drills: ['volleyball:volleyball-warm-up', 'volleyball:approach-jumps', 'volleyball:block-jumps'] },
+          { title: 'Serve under pressure', focus: 'Serving accuracy', minutes: 40,
+            work: ['Serve zones: miss a zone, start that zone again', 'Serve test: first serves in out of 20', 'Self-set to target 2 x 20'],
+            drills: ['volleyball:serve-zones', 'volleyball:toss-consistency', 'volleyball:self-set-target'] }
+        ] }
+    ]
+  },
+  {
+    id: 'swim-technique-and-speed', tests: ['plank', 'push-ups'], name: 'Swim Technique and Speed Program', sport: 'swimming', level: 'Intermediate', perWeek: 3,
+    headline: 'Six weeks to a smoother freestyle and faster 25s',
+    summary: 'Three pool sessions of 35 to 45 minutes a week: technique drills first, then aerobic sets and short sprints, plus a little dryland core. Built for swimmers who can already swim 200 m of freestyle.',
+    who: 'Club, school and fitness swimmers who can swim 200 m freestyle without stopping.',
+    gear: 'Pool, goggles; a pull buoy and kickboard help',
+    phases: [
+      { name: 'Technique', weeks: 2, about: 'Long, relaxed strokes: catch, rotation and kick timing.',
+        days: [
+          { title: 'Catch and reach', focus: 'Freestyle technique', minutes: 35,
+            work: ['Catch-up freestyle 6 x 25 m', 'Fingertip drag 4 x 25 m', 'Easy 200 m focusing on long strokes'],
+            drills: ['swimming:swim-drill-warm-up', 'swimming:catch-up-freestyle', 'swimming:fingertip-drag'] },
+          { title: 'Kick and rotation', focus: 'Body rotation and kick', minutes: 35,
+            work: ['Six-kick switch 6 x 25 m', 'Streamline kicks 6 x 15 m'],
+            drills: ['swimming:dryland-activation', 'swimming:six-kick-switch', 'swimming:streamline-kicks'] },
+          { title: 'Aerobic base', focus: 'Endurance', minutes: 40,
+            work: ['Pull buoy aerobic set at a steady pace', 'Dryland core 2 rounds after the swim'],
+            drills: ['swimming:pull-buoy-aerobic', 'swimming:swim-dryland-core', 'swimming:swim-cool-down'] }
+        ] },
+      { name: 'Build', weeks: 2, about: 'Hold your new technique at a faster pace.',
+        days: [
+          { title: 'Descending 100s', focus: 'Endurance and pace', minutes: 40,
+            work: ['Descending 100s: each one a little faster', 'Catch-up freestyle 4 x 25 m to reset form'],
+            drills: ['swimming:swim-drill-warm-up', 'swimming:descending-100s', 'swimming:catch-up-freestyle'] },
+          { title: 'Speed starts', focus: 'Sprint speed', minutes: 35,
+            work: ['Streamline kicks 6 x 15 m', 'Sprint 25s 6 x 25 m with full rest'],
+            drills: ['swimming:streamline-kicks', 'swimming:sprint-25s', 'swimming:swim-cool-down'] },
+          { title: 'Strong core', focus: 'Dryland strength', minutes: 35,
+            work: ['Dryland core 3 rounds', 'Pull buoy aerobic set'],
+            drills: ['swimming:dryland-activation', 'swimming:swim-dryland-core', 'swimming:pull-buoy-aerobic'] }
+        ] },
+      { name: 'Sharpen', weeks: 2, about: 'Faster sprints with full rest, and a time trial at the end.',
+        days: [
+          { title: 'Race pace', focus: 'Speed', minutes: 40,
+            work: ['Sprint 25s 8 x 25 m', 'Six-kick switch 4 x 25 m easy'],
+            drills: ['swimming:swim-drill-warm-up', 'swimming:sprint-25s', 'swimming:six-kick-switch'] },
+          { title: 'Smooth and fast', focus: 'Technique at speed', minutes: 40,
+            work: ['Descending 100s', 'Fingertip drag 4 x 25 m'],
+            drills: ['swimming:descending-100s', 'swimming:fingertip-drag', 'swimming:swim-cool-down'] },
+          { title: 'Time trial', focus: 'Test day', minutes: 40,
+            work: ['Warm up 300 m', 'Time a 100 m freestyle and compare it with week 1', 'Easy 200 m'],
+            drills: ['swimming:swim-drill-warm-up', 'swimming:sprint-25s', 'swimming:swim-cool-down'] }
+        ] }
+    ]
+  },
+  {
+    id: 'golf-short-game', tests: ['plank'], name: 'Golf Short Game Program', sport: 'golf', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks to fewer putts and better chips',
+    summary: 'Three practice sessions of 30 to 40 minutes a week on putting, lag putting, chipping and a repeatable swing, with scores to beat each week. Most strokes are saved within 50 metres of the hole.',
+    who: 'Golfers of any level who want lower scores without more range balls.',
+    gear: 'Putter, wedge, balls, a few tees or coins; a practice green helps',
+    phases: [
+      { name: 'Foundations', weeks: 2, about: 'A square putter face, good speed control and a clean chip.',
+        days: [
+          { title: 'Start line', focus: 'Putting', minutes: 30,
+            work: ['Gate putting: 20 putts through the gate', 'Clock drill at 1 m'],
+            drills: ['golf:golf-warm-up', 'golf:gate-putting', 'golf:clock-drill'] },
+          { title: 'Speed control', focus: 'Lag putting', minutes: 30,
+            work: ['Lag ladder 3 rounds', 'Count putts that finish within a putter length'],
+            drills: ['golf:golf-warm-up', 'golf:lag-ladder', 'golf:golf-cool-down'] },
+          { title: 'Chip and swing', focus: 'Short game', minutes: 35,
+            work: ['Chip to a landing spot 3 x 10', 'Feet-together swings 20 balls'],
+            drills: ['golf:range-warm-up', 'golf:chip-landing-spot', 'golf:feet-together-swings'] }
+        ] },
+      { name: 'Scoring', weeks: 2, about: 'Practise like you play: one ball, a score and a little pressure.',
+        days: [
+          { title: 'Clock challenge', focus: 'Putting under pressure', minutes: 35,
+            work: ['Clock drill at 1, 1.5 and 2 m: start over after a miss', 'Gate putting 10 left-to-right, 10 right-to-left'],
+            drills: ['golf:clock-drill', 'golf:gate-putting', 'golf:golf-cool-down'] },
+          { title: 'Up and down', focus: 'Chipping and putting', minutes: 40,
+            work: ['Chip then putt out from 5 spots, count your score', 'Lag ladder 2 rounds'],
+            drills: ['golf:chip-landing-spot', 'golf:lag-ladder', 'golf:golf-warm-up'] },
+          { title: 'Swing and power', focus: 'Full swing', minutes: 35,
+            work: ['Pause at the top 15 balls', 'Alignment stick path 15 balls', 'Rotational throws 3 x 6 per side'],
+            drills: ['golf:pause-at-top', 'golf:alignment-stick-path', 'golf:rotational-throws'] }
+        ] }
+    ]
   }
 ];

@@ -61,7 +61,7 @@ export default [
       ['Can I practise passing alone?', 'Yes: wall passing and self-passing build control quickly and need only a ball and a wall.'],
       ['Why does my pass go backwards?', 'Your platform is angled up too much or you are swinging. Get lower, keep your arms still and point the platform at the target.']],
     drills: ['volleyball:wall-platform-passing', 'volleyball:shuffle-and-pass', 'volleyball:pepper-warm-up', 'volleyball:self-set-target'],
-    programs: ['vertical-jump']
+    programs: ['volleyball-skills', 'vertical-jump']
   },
   {
     id: 'pickleball-for-beginners', category: 'Sport skills', title: 'Pickleball for Beginners: Dinks, Drops and the Kitchen',
