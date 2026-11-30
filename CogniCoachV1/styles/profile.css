@@ -432,7 +432,7 @@
 .sport-other { display: flex; gap: 8px; margin-top: 10px; }
 .sport-other.hidden { display: none; }
 .sport-other input { flex: 1; min-width: 0; }
-.sport-once { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 0.82rem; color: var(--text-gray); cursor: pointer; }
+.sport-once { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 0.82rem; color: var(--text-gray); cursor: pointer; text-transform: none; letter-spacing: normal; font-family: 'Space Mono', monospace; font-weight: 400; }
 .sport-once input { width: auto; margin-top: 3px; }
 .sport-switcher-panel:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* home FAQ: collapsed questions under the sport guides */
