@@ -127,6 +127,27 @@ function progLinks(sport) {
   if (!list.length) return '';
   return `            <p class="sport-sub">Want a full plan? Free training programs: ${list.map((p) => `<a href="${programFile(p)}">${weeksOf(p)}-week ${esc(p.name.replace(/ Program$/, '').toLowerCase())}</a>`).join(', ')}. <a href="programs.html">All programs</a>.</p>\n`;
 }
+// training guides that fit a sport or a drill: guides that use its drills first, then ones matched by words
+const GUIDE_WORDS = [
+  [/warm-?up/i, 'warm-up-before-a-game'], [/cool-?down|stretch|mobility/i, 'stretching-and-mobility'], [/jump|plyo|pogo|bound/i, 'how-to-jump-higher'],
+  [/sprint|speed|acceleration|start/i, 'how-to-get-faster'], [/agility|footwork|shuffle|cut|dodge/i, 'agility-training'], [/condition|endurance|interval|tempo|stamina/i, 'how-to-build-stamina'],
+  [/strength|core|squat|lunge|circuit/i, 'strength-training-for-young-athletes'], [/catch|wall|hitting|toss|volley|hands|stick|fielding|setting|passing/i, 'hand-eye-coordination']
+];
+function guideLinks(sport, drill) {
+  const ids = drill ? [sport + ':' + drill.id] : lib[sport].map((d) => sport + ':' + d.id);
+  const score = new Map();
+  for (const g of guides) { const n = (g.drills || []).filter((r) => ids.includes(r)).length; if (n) score.set(g.id, n * 10); }
+  const text = drill ? `${drill.name} ${drill.focus} ${drill.phase === 'warmup' ? 'warm-up' : drill.phase === 'cooldown' ? 'cool-down' : ''}` : lib[sport].filter((d) => d.phase === 'main').map((d) => d.focus).join(' ');
+  GUIDE_WORDS.forEach(([re, id], i) => { if (re.test(text)) score.set(id, (score.get(id) || 0) + 5 - i * 0.1); });
+  const SPORT_GUIDES = { basketball: ['how-to-jump-higher'], volleyball: ['how-to-jump-higher'], soccer: ['how-to-get-faster', 'how-to-build-stamina'], football: ['how-to-get-faster', 'strength-training-for-young-athletes'],
+    rugby: ['strength-training-for-young-athletes', 'how-to-build-stamina'], hockey: ['off-season-training'], running: ['how-to-get-faster', 'how-to-build-stamina'], swimming: ['how-to-build-stamina'],
+    tennis: ['agility-training', 'hand-eye-coordination'], pickleball: ['hand-eye-coordination', 'agility-training'], baseball: ['hand-eye-coordination'], softball: ['hand-eye-coordination'], cricket: ['hand-eye-coordination'], golf: ['stretching-and-mobility'], lacrosse: ['hand-eye-coordination', 'agility-training'] };
+  if (!drill) { (SPORT_GUIDES[sport] || []).forEach((id, i) => score.set(id, (score.get(id) || 0) + 40 - i)); ['how-to-practice-alone', 'prepare-for-tryouts', 'off-season-training'].forEach((id, i) => score.set(id, (score.get(id) || 0) + 3 - i * 0.1)); }
+  else { score.set('how-to-practice-alone', (score.get('how-to-practice-alone') || 0) + 1); if (drill.phase === 'main') score.set('skill-practice-at-home', (score.get('skill-practice-at-home') || 0) + 0.5); }
+  const pick = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => guides.find((g) => g.id === id)).filter(Boolean).slice(0, drill ? 3 : 4);
+  if (!pick.length) return '';
+  return `            <p class="sport-sub">Training guides: ${pick.map((g) => `<a href="${guideFile(g)}">${esc(g.short.toLowerCase())}</a>`).join(', ')}.</p>\n`;
+}
 const touched = new Set();
 for (const [sport, meta] of Object.entries(SPORTS)) {
   if (sport === 'general') continue;
@@ -142,7 +163,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
 ${drills.map((d) => card(sport, d, false)).join('\n')}
             </div>
             <p class="sport-sub">Want more? Read the free <a href="guides.html">training guides</a>, or let <a href="index.html">your AI coach</a> build a whole session.</p>
-${progLinks(sport)}        </section>`;
+${progLinks(sport)}${guideLinks(sport)}        </section>`;
   html = html.replace(/(<title>[^<]*?)\b\d+ Free /, `$1${drills.length} Free `)
     .replace(/(content="[^"]*?)\b\d+ free ([a-z]+ )?drills/g, (m, a, b) => `${a}${drills.length} free ${b || ''}drills`)
     .replace(/(:[^<"]*?)\b\d+ Free (Drills|Training Drills|Speed|Hitting|Passing|Technique|Batting|Handling|Putting|Sprint|Stickhandling|Wall Ball)/g, (m, a, b) => `${a}${drills.length} Free ${b}`)
@@ -272,7 +293,7 @@ ${JSON.stringify(ld, null, 1)}
 ${related.map((x) => `                <li><a href="${drillFile(sport, x)}"><b>${esc(x.name)}</b><span>${esc(x.focus)} · ${x.min} min · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
             <p class="sport-sub">See ${isGeneral ? 'the free <a href="programs.html">training programs</a> that use it' : `all <a href="${meta.page}#drills">${esc(meta.name.toLowerCase())} drills</a> or the <a href="guides.html">training guides</a>`}, or let your AI coach <a href="index.html${isGeneral ? '' : '?sport=' + encodeURIComponent(meta.name)}">build a whole session</a>.</p>
-        </section>
+${guideLinks(sport, d)}        </section>
     </main>
 
     <script src="scripts/icons.js?v=${V0}"></script>
