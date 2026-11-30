@@ -334,7 +334,7 @@
             if (f > 0) { m.wedge(r0, r1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, y, y + 0.12, i === 0 ? ORANGE : i === 1 ? BLUE : [150, 110, 220], { id: i }); }
             m.label([0, y + 0.3, -(r0 + r1) / 2], (r.label.length > 18 ? r.label.slice(0, 17) + '\u2026' : r.label) + ' ' + r.value + '/' + r.max, { id: i, strong: true, small: true });
         });
-        return { model: m, cam: { yaw: 0.2, pitch: 0.95, dist: 4.3, cy: 0.1, sway: 0.5 } };
+        return { model: m, cam: { yaw: 0.2, pitch: 0.62, dist: 4.3, cy: 0.1, sway: 0.5 } };
     };
 
     SCENES.plate = function (spec) {
