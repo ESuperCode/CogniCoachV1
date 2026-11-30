@@ -1926,3 +1926,18 @@ html.a11y-reduce-motion .pg-bar span { transition: none; }
 .pg-recap-log { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 0.88rem; }
 .pg-recap-log .btn-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
 .pgc-tests li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+
+
+/* ---- printing (program plans, drills, guides): just the content, black on white ---------------- */
+@media print {
+    site-nav, .site-nav, .nav-drawer, .site-footer, .v3d-sec, .animated-bg, .grid-pattern, .bg-orb, .pointer-glow,
+    [data-ask-coach], .a11y-skip, .bottom-tabs, .sport-crumbs, .pg-start, .pg-fit, .dp-head-actions, [data-print],
+    .srch, .tour-overlay, .offline-note { display: none !important; }
+    html, html.shell body, body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; }
+    main, .container { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    .card { background: #fff !important; box-shadow: none !important; border: 1px solid #bbb !important; backdrop-filter: none !important; animation: none !important; opacity: 1 !important; transform: none !important; margin: 0 0 12px !important; }
+    h1, h2, h3 { color: #000 !important; -webkit-text-fill-color: #000 !important; background: none !important; break-after: avoid; }
+    li, p { color: #111 !important; }
+    a { color: #000 !important; text-decoration: none !important; }
+    .pg-week, .pg-day, .hub-list li, .dc-steps li { break-inside: avoid; }
+}

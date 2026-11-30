@@ -137,6 +137,7 @@ ${days}
             </div>
             <p class="pg-who"><b>Who it is for:</b> ${esc(p.who)}</p>
             <p class="pg-who"><b>Equipment:</b> ${esc(p.gear)}</p>
+            <p class="pg-print"><button type="button" class="btn-chip dp-read" data-print>Print this plan</button></p>
         </article>
 
         <section class="card sport-block" aria-labelledby="howTitle">

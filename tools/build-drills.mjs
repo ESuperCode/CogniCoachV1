@@ -272,6 +272,7 @@ ${JSON.stringify(ld, null, 1)}
             <div class="dp-head-actions">
                 <a class="btn btn-primary" href="${esc(trainUrl(sport, d))}">Train this in a session</a>
                 <button type="button" class="btn-chip dp-read" data-read-drill aria-pressed="false">Read it to me</button>
+                <button type="button" class="btn-chip dp-read" data-print>Print</button>
                 <span class="dp-timer" data-drill-timer="${d.min}"><button type="button" class="btn-chip dp-read dp-timer-go">Start ${d.min}-minute timer</button><span class="dp-clock" role="timer" aria-label="Time left" hidden></span><button type="button" class="dp-timer-reset" hidden>Reset</button></span>
             </div>
 
