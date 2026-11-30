@@ -8,6 +8,7 @@
 import more from './guides2.mjs';
 import more3 from './guides3.mjs';
 import more4 from './guides4.mjs';
+import more5 from './guides5.mjs';
 
 const guides = [
   {
@@ -100,4 +101,4 @@ const guides = [
   }
 ];
 
-export default guides.concat(more, more3, more4);
+export default guides.concat(more, more3, more4, more5);
