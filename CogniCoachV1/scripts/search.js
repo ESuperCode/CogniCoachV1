@@ -24,21 +24,28 @@
         return fetch('data/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; return d; }).catch(function () { data = QUICK; return data; });
     }
     function score(item, words, q) {
-        var t = item.t.toLowerCase(), s = (item.s || '') + ' ' + item.k.toLowerCase(), sc = 0;
+        var t = item.t.toLowerCase(), s = (item.s || '') + ' ' + item.k.toLowerCase(), sc = 0, miss = 0;
         for (var i = 0; i < words.length; i++) {
             var w = words[i];
             if (t.indexOf(w) === 0) { sc += 6; } else if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)) { sc += 4; } else if (t.indexOf(w) >= 0) { sc += 2; }
-            else if (s.indexOf(w) >= 0) { sc += 1; } else { return 0; }
+            else if (s.indexOf(w) >= 0) { sc += 1; } else if (w.length > 4 && t.indexOf(w.slice(0, -2)) >= 0) { sc += 1; } else { miss++; }
         }
+        // questions in plain words: a word or two may be missing, but most of them have to match
+        if (miss > Math.floor(words.length / 3)) { return 0; }
+        sc -= miss * 3;
         if (t === q) { sc += 10; }
         if (/^(Page|Ask|Dashboard|Tool|Settings)$/.test(item.k)) { sc += 1.5; }
         if (/^(Program|Guide|Sport)$/.test(item.k)) { sc += 1; }
         return sc;
     }
+    // little words people type in questions ("how do I get faster?") that should not have to match
+    var STOP = /^(how|do|does|i|im|i'm|my|me|to|the|a|an|is|are|can|what|which|should|for|of|in|on|at|and|or|with|get|you|your|it|be|best|way|ways|tips)$/;
     function search(q) {
         q = q.trim().toLowerCase();
         if (!q) { return QUICK.slice(); }
-        var words = q.split(/\s+/).filter(Boolean);
+        var all = q.replace(/[?!.,]/g, ' ').split(/\s+/).filter(Boolean);
+        var words = all.filter(function (w) { return !STOP.test(w); });
+        if (!words.length) { words = all; }
         var out = (data || []).map(function (it) { return { it: it, sc: score(it, words, q) }; }).filter(function (x) { return x.sc > 0; })
             .sort(function (a, b) { return b.sc - a.sc; }).slice(0, 7).map(function (x) { return x.it; });
         if (q.length >= 3) { out.push({ t: 'Ask your coach: “' + q + '”', u: 'guides.html?ask=' + encodeURIComponent(q), k: 'Ask', ask: true, q: q }); }
