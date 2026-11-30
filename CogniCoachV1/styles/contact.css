@@ -56,3 +56,5 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+/* a field that needs fixing (scripts/contact.js sets aria-invalid) */
+#contactForm [aria-invalid="true"] { border-color: #c62828 !important; box-shadow: 0 0 0 2px rgba(198, 40, 40, 0.18); }

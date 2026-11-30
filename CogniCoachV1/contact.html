@@ -42,11 +42,11 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130zh" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130zh" rel="stylesheet">
-    <link href="styles/contact.css?v=20261130zh" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130zh" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130zh" rel="stylesheet">
+    <link href="styles/style.css?v=20261130zi" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130zi" rel="stylesheet">
+    <link href="styles/contact.css?v=20261130zi" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130zi" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130zi" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -84,12 +84,12 @@
                 <form id="contactForm" novalidate>
                     <div class="form-group">
                         <label for="contactName">Name</label>
-                        <input type="text" id="contactName" name="name" placeholder="Your name" required maxlength="80">
+                        <input type="text" id="contactName" name="name" placeholder="Your name" required maxlength="80" autocomplete="name">
                     </div>
 
                     <div class="form-group">
                         <label for="contactEmail">Email</label>
-                        <input type="email" id="contactEmail" name="email" placeholder="you@example.com" required maxlength="120">
+                        <input type="email" id="contactEmail" name="email" placeholder="you@example.com" required maxlength="120" autocomplete="email">
                     </div>
 
                     <div class="form-group">
@@ -139,8 +139,8 @@
 
 
     <!-- Contact form submits to a Google Apps Script Web App — see apps-script/Code.gs and scripts/contact.js -->
-    <script src="scripts/icons.js?v=20261130zh"></script>
-    <script src="scripts/nav.js?v=20261130zh"></script>
-    <script src="scripts/contact.js?v=20261130zh"></script>
+    <script src="scripts/icons.js?v=20261130zi"></script>
+    <script src="scripts/nav.js?v=20261130zi"></script>
+    <script src="scripts/contact.js?v=20261130zi"></script>
 </body>
 </html>

@@ -67,12 +67,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const subject = document.getElementById('contactSubject').value.trim();
         const message = document.getElementById('contactMessage').value.trim();
 
-        if (!name || !email || !subject || !message) {
-            setStatus('Please fill in every field.', 'error');
+        // say which field needs attention, mark it for screen readers and put the cursor there
+        const fields = [['contactName', name, 'your name'], ['contactEmail', email, 'your email'], ['contactSubject', subject, 'a subject'], ['contactMessage', message, 'a message']];
+        fields.forEach(([id]) => document.getElementById(id).removeAttribute('aria-invalid'));
+        const missing = fields.filter(([, v]) => !v);
+        if (missing.length) {
+            missing.forEach(([id]) => document.getElementById(id).setAttribute('aria-invalid', 'true'));
+            setStatus('Please add ' + missing.map(([, , label]) => label).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.', 'error');
+            document.getElementById(missing[0][0]).focus();
             return;
         }
         if (!isValidEmail(email)) {
+            const em = document.getElementById('contactEmail');
+            em.setAttribute('aria-invalid', 'true');
             setStatus('That email address doesn\'t look right.', 'error');
+            em.focus();
             return;
         }
 
