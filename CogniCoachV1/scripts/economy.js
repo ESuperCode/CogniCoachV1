@@ -31,7 +31,7 @@
         { id: 'frame-neon', name: 'Neon Frame', desc: 'Electric blue and pink card frame.', price: 300, icon: 'sparkles', frame: 'neon' },
         { id: 'frame-carbon', name: 'Carbon Frame', desc: 'Matte carbon fibre with an orange edge.', price: 400, icon: 'sparkles', frame: 'carbon' },
         { id: 'frame-aurora', name: 'Aurora Frame', desc: 'Slow-moving northern lights.', price: 600, icon: 'sparkles', frame: 'aurora' },
-        { id: 'frame-prism', name: 'Prism Frame', desc: 'Holographic rainbow that follows your cursor.', price: 900, icon: 'sparkles', frame: 'prism' }
+        { id: 'frame-prism', name: 'Prism Frame', desc: 'Holographic rainbow that shimmers across your card.', price: 900, icon: 'sparkles', frame: 'prism' }
     ];
     var BOOSTS = { boost2: { mult: 2, minutes: 60 }, boost3: { mult: 3, minutes: 30 } };
 
