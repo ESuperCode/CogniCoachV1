@@ -223,3 +223,7 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .pg-filter .btn-chip:hover { border-color: var(--primary-blue, #1f7ae0); }
 .pg-filter .btn-chip[aria-pressed="true"] { background: #1a5fb4 !important; color: #fff !important; border-color: #1a5fb4 !important; }
 .pg-item[hidden], .programs-hub section[hidden] { display: none; }
+
+/* guides.html: jump links to each topic */
+.gd-jump a.btn-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.gd-n { font-weight: 400; opacity: 0.75; }

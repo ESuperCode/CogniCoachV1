@@ -142,9 +142,12 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
             <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day. Not here? Ask your coach below.</p>
         </section>
 
+        <nav class="pg-filter gd-jump" aria-label="Guide topics">
+${CATS.filter((c) => guides.some((g) => g.category === c)).map((c) => `            <a class="btn-chip" href="#${c.toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(CAT_TITLES[c] || c)} <span class="gd-n">${guides.filter((g) => g.category === c).length}</span></a>`).join('\n')}
+        </nav>
 ${askBox('Ask your coach', ['What should I do today if my legs are sore?', 'What should I eat after practice?', 'How do I get faster at home?'])}
 ${CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => `
-        <section class="card sport-block" aria-labelledby="cat${i}">
+        <section class="card sport-block" id="${c.toLowerCase().replace(/[^a-z]+/g, '-')}" aria-labelledby="cat${i}">
             <h2 id="cat${i}">${esc(CAT_TITLES[c] || c)}</h2>
             <ul class="hub-list pg-list">
 ${guides.filter((g) => g.category === c).map((g) => `                <li><a href="${guideFile(g)}"><b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
