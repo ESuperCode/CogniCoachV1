@@ -333,9 +333,9 @@
     // A suggestion for today's session from history, effort ratings, rest days, weak spots and the
     // athlete's own goals. One tap fills Quick Start's focus and length.
     var AREAS = {
-        basketball: ['Shooting', 'Ball handling', 'Footwork and defense', 'Conditioning'],
-        soccer: ['Ball control', 'Passing and finishing', 'Speed and agility', 'Endurance'],
-        tennis: ['Footwork', 'Groundstrokes', 'Serve and power', 'Recovery and mobility'],
+        basketball: ['Shooting', 'Ball handling', 'Finishing and passing', 'Footwork and defense', 'Conditioning'],
+        soccer: ['Ball control', 'Passing and finishing', 'Shooting and defending', 'Speed and agility', 'Endurance'],
+        tennis: ['Footwork', 'Groundstrokes', 'Serve and power', 'Volleys and return', 'Recovery and mobility'],
         football: ['Speed and starts', 'Agility', 'Position skills', 'Conditioning'],
         baseball: ['Hitting', 'Throwing', 'Fielding', 'Speed'],
         volleyball: ['Passing', 'Setting', 'Serving', 'Jumping'],
