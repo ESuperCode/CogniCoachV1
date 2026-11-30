@@ -1,5 +1,7 @@
 You're continuing work on CogniCoach (repo esupercode/cognicoachv1), an AI sports-training web app. The site is served by GitHub Pages from `main` at cognicoachai.com/CogniCoachV1/. Develop on the session's claude/* branch AND always push finished work to main too (standing permission: nobody depends on the site yet; I'll report problems and you fix them). Also push to claude/lucid-turing-6t04xy. Mission (about.html): CogniCoach does the coaching so the athlete can focus on training - fast, free, high quality, saves planning time. Current direction: make it act like a real coach (personal, adaptive, high quality) while keeping the UI simple.
 
+WORK COMMAND: when the user sends `work(TIME, FOCUS)` (e.g. work(2hrs,"Everything")), they are away for TIME: improve the website on your own for about that long, focused on FOCUS ("Everything" = UI, UX, features, search visibility, performance, accessibility, bugs). Pick the most valuable improvements yourself, don't ask questions (they're away), test each change, commit and push to the three branches as you go (small commits), keep this file updated, and finish with a short summary of what changed and anything they need to do.
+
 HARD RULES
 - This file (CONTINUATION_PROMPT.md) hands everything to the next Claude Code chat: update it as you work (add the user's new instructions and preferences), and periodically shorten it so it stays readable.
 - OpenAI: never switch any call to a more expensive model. The motion Worker uses gpt-5-mini; the drill backend uses gpt-5-nano (cheaper - leave it).
