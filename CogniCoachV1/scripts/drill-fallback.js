@@ -32,7 +32,7 @@
     }
     var SPORT_ALIASES = { 'american football': 'football', 'gridiron': 'football', 'football (american)': 'football', 'swim': 'swimming',
         'ice hockey': 'hockey', 'track': 'running', 'track and field': 'running', 'cross country': 'running', 'sprinting': 'running', 'athletics': 'running',
-        'fastpitch': 'softball', 'fastpitch softball': 'softball', 'lax': 'lacrosse', 'pickle ball': 'pickleball', 'pickleball doubles': 'pickleball' };
+        'fastpitch': 'softball', 'fastpitch softball': 'softball', 'lax': 'lacrosse', 'pickle ball': 'pickleball', 'pickleball doubles': 'pickleball', 'badmington': 'badminton', 'shuttlecock': 'badminton' };
     function sportKey(sport) {
         var s = String(sport || '').trim().toLowerCase();
         s = SPORT_ALIASES[s] || s;

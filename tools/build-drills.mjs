@@ -15,6 +15,7 @@ import part4 from './drills/part4.mjs';
 import part5 from './drills/part5.mjs';
 import part6 from './drills/part6.mjs';
 import part7 from './drills/part7.mjs';
+import part8 from './drills/part8.mjs';
 import { buildSportPages } from './build-sport-pages.mjs';
 import { buildGuides, guides, guideFile } from './build-guides.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
@@ -40,11 +41,12 @@ const SPORTS = {
   lacrosse: { name: 'Lacrosse', page: 'lacrosse-drills.html' },
   softball: { name: 'Softball', page: 'softball-practice.html' },
   pickleball: { name: 'Pickleball', page: 'pickleball-drills.html' },
+  badminton: { name: 'Badminton', page: 'badminton-drills.html' },
   general: { name: 'Any sport', page: 'programs.html' }
 };
 // parts add drills to a sport (concatenated), so new parts never replace earlier ones
 const lib = {};
-for (const part of [part1, part2, part3, part4, part5, part6, part7]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
+for (const part of [part1, part2, part3, part4, part5, part6, part7, part8]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
 
 // ------------------------------------------------------------------ validate
 let problems = 0;
@@ -141,7 +143,7 @@ function guideLinks(sport, drill) {
   GUIDE_WORDS.forEach(([re, id], i) => { if (re.test(text)) score.set(id, (score.get(id) || 0) + 5 - i * 0.1); });
   const SPORT_GUIDES = { basketball: ['basketball-shooting-form', 'how-to-jump-higher'], volleyball: ['volleyball-passing', 'how-to-jump-higher'], soccer: ['soccer-first-touch', 'how-to-get-faster', 'how-to-build-stamina'], football: ['how-to-get-faster', 'strength-training-for-young-athletes'],
     rugby: ['strength-training-for-young-athletes', 'how-to-build-stamina'], hockey: ['off-season-training'], running: ['how-to-get-faster', 'how-to-build-stamina'], swimming: ['how-to-build-stamina'],
-    tennis: ['tennis-serve', 'agility-training', 'hand-eye-coordination'], pickleball: ['pickleball-for-beginners', 'hand-eye-coordination', 'agility-training'], baseball: ['hitting-a-baseball', 'hand-eye-coordination'], softball: ['hitting-a-baseball', 'hand-eye-coordination'], cricket: ['hand-eye-coordination'], golf: ['stretching-and-mobility'], lacrosse: ['hand-eye-coordination', 'agility-training'] };
+    tennis: ['tennis-serve', 'agility-training', 'hand-eye-coordination'], pickleball: ['pickleball-for-beginners', 'hand-eye-coordination', 'agility-training'], badminton: ['agility-training', 'hand-eye-coordination'], baseball: ['hitting-a-baseball', 'hand-eye-coordination'], softball: ['hitting-a-baseball', 'hand-eye-coordination'], cricket: ['hand-eye-coordination'], golf: ['stretching-and-mobility'], lacrosse: ['hand-eye-coordination', 'agility-training'] };
   if (!drill) { (SPORT_GUIDES[sport] || []).forEach((id, i) => score.set(id, (score.get(id) || 0) + 40 - i)); ['how-to-practice-alone', 'prepare-for-tryouts', 'off-season-training'].forEach((id, i) => score.set(id, (score.get(id) || 0) + 3 - i * 0.1)); }
   else { score.set('how-to-practice-alone', (score.get('how-to-practice-alone') || 0) + 1); if (drill.phase === 'main') score.set('skill-practice-at-home', (score.get('skill-practice-at-home') || 0) + 0.5); }
   const pick = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => guides.find((g) => g.id === id)).filter(Boolean).slice(0, drill ? 3 : 4);

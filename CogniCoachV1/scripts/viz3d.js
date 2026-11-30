@@ -177,7 +177,7 @@
 
     // ------------------------------------------------------------------ scenes
     var SCENES = {};
-    var SURFACE = { pickleball: [46, 110, 90], basketball: [196, 140, 86], volleyball: [214, 160, 92], tennis: [58, 118, 170], swimming: [40, 140, 200], hockey: [214, 232, 244], running: [176, 72, 56], golf: [70, 150, 80], general: [92, 108, 132] };
+    var SURFACE = { badminton: [44, 120, 96], pickleball: [46, 110, 90], basketball: [196, 140, 86], volleyball: [214, 160, 92], tennis: [58, 118, 170], swimming: [40, 140, 200], hockey: [214, 232, 244], running: [176, 72, 56], golf: [70, 150, 80], general: [92, 108, 132] };
     function grass() { return [58, 138, 74]; }
 
     SCENES.bars = function (spec) {
@@ -241,6 +241,7 @@
         if (/swim/.test(sp)) { W = 2.5; D = 1.2; }
         if (/tennis|volleyball/.test(sp)) { W = 2.2; D = 1.05; }
         if (/pickleball/.test(sp)) { W = 2.0; D = 1.0; }
+        if (/badminton/.test(sp)) { W = 2.2; D = 1.0; }
         if (/baseball|softball|cricket|golf/.test(sp)) { W = 2.2; D = 2.2; }
         var surf = SURFACE[sp] || (/soccer|football|rugby|lacrosse|baseball|softball|cricket/.test(sp) ? grass() : SURFACE.general);
         m.box(0, -0.06, 0, W + 0.08, 0.06, D + 0.08, [24, 32, 48], { under: true });
@@ -259,6 +260,11 @@
                 if (/soccer|lacrosse|hockey/.test(sp)) { rect(s * hx, -0.32, s * (hx - 0.32), 0.32); m.path([[s * hx, 0, -0.1], [s * hx, 0.12, -0.1], [s * hx, 0.12, 0.1], [s * hx, 0, 0.1]], 'rgba(255,255,255,0.95)', 2); }
                 else { m.path([[s * (hx + 0.02), 0, -0.08], [s * (hx + 0.02), 0.45, -0.08]], '#ffd84a', 2.2); m.path([[s * (hx + 0.02), 0, 0.08], [s * (hx + 0.02), 0.45, 0.08]], '#ffd84a', 2.2); m.line([s * (hx + 0.02), 0.18, -0.08], [s * (hx + 0.02), 0.18, 0.08], '#ffd84a', 2.2); }
             });
+        } else if (/badminton/.test(sp)) {
+            rect(-hx, -hz, hx, hz); rect(-hx, -hz * 0.86, hx, hz * 0.86);
+            [-1, 1].forEach(function (s) { m.line([s * hx * 0.27, y, -hz], [s * hx * 0.27, y, hz], L); m.line([s * hx * 0.92, y, -hz], [s * hx * 0.92, y, hz], L); m.line([s * hx * 0.27, y, 0], [s * hx, y, 0], L); });
+            m.poly([[0, 0.24, -hz - 0.05], [0, 0.34, -hz - 0.05], [0, 0.34, hz + 0.05], [0, 0.24, hz + 0.05]], [240, 244, 250], { flat: true, alpha: 0.55, noCull: true });
+            m.tube([0, 0, -hz - 0.06], [0, 0.34, -hz - 0.06], 0.015, [200, 210, 220]); m.tube([0, 0, hz + 0.06], [0, 0.34, hz + 0.06], 0.015, [200, 210, 220]);
         } else if (/pickleball/.test(sp)) {
             rect(-hx, -hz, hx, hz); m.line([0, y, -hz], [0, y, hz], L);
             [-1, 1].forEach(function (s) { m.line([s * hx * 0.32, y, -hz], [s * hx * 0.32, y, hz], L); m.line([s * hx * 0.32, y, 0], [s * hx, y, 0], L); });
@@ -381,6 +387,11 @@
             m.ellipsoid(c, 0.62, 0.36, 0.36, col, { smooth: true });
             m.line([-0.2, c[1] + 0.36, 0], [0.2, c[1] + 0.36, 0], '#ffffff', 3);
             for (var k = -3; k <= 3; k++) { m.line([k * 0.055, c[1] + 0.36, -0.05], [k * 0.055, c[1] + 0.36, 0.05], '#ffffff', 2.5); }
+        } else if (/badminton/.test(sp)) {
+            m.ellipsoid([0, 0.42, 0], 0.17, 0.17, 0.17, [245, 245, 240], { smooth: true });
+            m.tube([0, 0.45, 0], [0, 0.56, 0], 0.15, [40, 40, 50], {}, 16);
+            for (var fk = 0; fk < 16; fk++) { var fa = fk / 16 * Math.PI * 2, fb = (fk + 1) / 16 * Math.PI * 2; m.poly([[Math.cos(fa) * 0.15, 0.56, Math.sin(fa) * 0.15], [Math.cos(fb) * 0.15, 0.56, Math.sin(fb) * 0.15], [Math.cos(fb) * 0.42, 1.18, Math.sin(fb) * 0.42], [Math.cos(fa) * 0.42, 1.18, Math.sin(fa) * 0.42]], [248, 248, 252], { noCull: true, alpha: 0.92 }); }
+            m.arc(0, 0, 0.42, 0, Math.PI * 2, 1.18, 'rgba(160,170,190,0.9)', 1.5);
         } else if (/hockey/.test(sp)) {
             m.tube([0, 0.55, 0], [0, 0.78, 0], 0.46, col, { smooth: true }, 24);
             m.arc(0, 0, 0.44, 0, Math.PI * 2, 0.785, 'rgba(255,255,255,0.35)', 1.5);

@@ -24,7 +24,7 @@ const PROFILE_KEY = 'cognicoach-profile';
 const PROFILE_SPORTS = [
     'Basketball', 'Soccer', 'Tennis', 'Football', 'Baseball',
     'Volleyball', 'Swimming', 'Cricket', 'Rugby', 'Golf',
-    'Running', 'Hockey', 'Lacrosse', 'Softball', 'Pickleball'
+    'Running', 'Hockey', 'Lacrosse', 'Softball', 'Pickleball', 'Badminton'
 ];
 
 const PROFILE_LEVELS = ['learning', 'beginner', 'intermediate', 'advanced', 'professional'];

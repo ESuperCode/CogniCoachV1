@@ -33,7 +33,8 @@ const SPORT_LANDING_PAGES = {
     'ice hockey': 'hockey-training.html',
     lacrosse: 'lacrosse-drills.html',
     softball: 'softball-practice.html',
-    pickleball: 'pickleball-drills.html'
+    pickleball: 'pickleball-drills.html',
+    badminton: 'badminton-drills.html'
 };
 
 // -- Storage helpers --------------------------------------------------------

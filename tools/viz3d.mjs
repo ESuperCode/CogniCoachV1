@@ -76,9 +76,9 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
     PAGES[m.page] = () => {
       const ds = lib[s], foci = [...new Set(ds.map((d) => d.focus))];
       return [
-        slot('ball', { title: `The ${m.name.toLowerCase()} ${s === 'hockey' ? 'puck' : 'ball'}`, sport: s, tags: ballTags(ds), caption: `What the free ${m.name.toLowerCase()} drills on this page work on.` }),
+        slot('ball', { title: s === 'badminton' ? 'The shuttlecock' : `The ${m.name.toLowerCase()} ${s === 'hockey' ? 'puck' : 'ball'}`, sport: s, tags: ballTags(ds), caption: `What the free ${m.name.toLowerCase()} drills on this page work on.` }),
         slot('podium', { title: 'Most drills', sub: 'The focus areas with the most drills here.', unit: 'drills', items: foci.map((f) => ({ label: f, value: ds.filter((d) => d.focus === f).length })) }),
-        slot('field', { title: `The ${m.name.toLowerCase()} ${/swim/.test(s) ? 'pool' : /running/.test(s) ? 'track' : /golf/.test(s) ? 'course' : /basketball|tennis|volleyball|pickleball/.test(s) ? 'court' : /hockey/.test(s) ? 'rink' : 'field'}`, sport: s, space: '', caption: `Drills here use anything from a small corner to the whole ${s === 'swimming' ? 'pool' : 'area'}.` })
+        slot('field', { title: `The ${m.name.toLowerCase()} ${/swim/.test(s) ? 'pool' : /running/.test(s) ? 'track' : /golf/.test(s) ? 'course' : /basketball|tennis|volleyball|pickleball|badminton/.test(s) ? 'court' : /hockey/.test(s) ? 'rink' : 'field'}`, sport: s, space: '', caption: `Drills here use anything from a small corner to the whole ${s === 'swimming' ? 'pool' : 'area'}.` })
       ];
     };
   }

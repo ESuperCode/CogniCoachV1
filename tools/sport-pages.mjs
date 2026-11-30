@@ -73,5 +73,19 @@ export default [
       ['What should beginners practise first?', 'Dinking, a consistent deep serve and return, and getting to the kitchen line. The soft game wins most points at every level.'],
       ['How do I get better at the third-shot drop?', 'Lots of reps from the baseline with a partner feeding deep, then from game situations. Pick soft game as your focus and your coach builds the session around it.']],
     pill: 'Dinks · Drops · Serves · Footwork'
+  },
+  {
+    key: 'badminton', name: 'Badminton', page: 'badminton-drills.html', app: 'Badminton',
+    title: 'Badminton Drills: 11 Free Footwork, Serve and Smash Drills',
+    desc: '11 free badminton drills with step-by-step instructions for footwork, serves, clears, net shots, drops, smashes and defence, plus a free AI coach that plans your practice.',
+    kicker: 'Badminton training', h1: 'Badminton drills and practice plans',
+    lead: 'Faster around the court and cleaner shots. CogniCoachAI builds footwork, serve, overhead, net and defence practice for your level, with a partner or on your own.',
+    cta: 'Build my badminton session',
+    focus: [['Footwork', 'Split steps, lunges and recovering to the middle.'], ['Overhead shots', 'Clears, drops and smashes.'], ['Net play', 'Tight net shots and lifts.'], ['Defence', 'Blocks and drives against fast shots.']],
+    plan: [['7 min', 'Warm-up', 'Movement prep, shadow swings and split steps.'], ['10 min', 'Footwork', 'Six-corner shadow footwork.'], ['10 min', 'Overheads', 'Clear rally, then drop and lift.'], ['8 min', 'Net and defence', 'Net shots and defence blocks.'], ['5 min', 'Cool-down', 'Calf, hip, shoulder and forearm stretches.']],
+    faq: [['Can I practise badminton alone?', 'Yes. Shadow footwork, serving to targets and lunge-and-recover drills all work alone. Tell your coach you are solo and every drill fits.'],
+      ['How do I get faster on the badminton court?', 'Split step as your opponent hits, take a long last step into each shot, and push straight back to the middle. Shadow footwork a few times a week builds it quickly.'],
+      ['What should beginners practise first?', 'Grip, a high serve, the overhead clear and getting back to the middle after every shot.']],
+    pill: 'Footwork · Clears · Net play · Smash'
   }
 ];

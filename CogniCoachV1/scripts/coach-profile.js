@@ -347,7 +347,8 @@
         hockey: ['Stickhandling', 'Shooting', 'Skating power', 'Conditioning'],
         lacrosse: ['Stick skills', 'Shooting', 'Dodging and footwork', 'Conditioning'],
         softball: ['Hitting', 'Throwing and pitching', 'Fielding', 'Speed'],
-        pickleball: ['Soft game', 'Serve and return', 'Volleys', 'Footwork']
+        pickleball: ['Soft game', 'Serve and return', 'Volleys', 'Footwork'],
+        badminton: ['Footwork', 'Overhead shots', 'Net play', 'Defence']
     };
     AREAS['ice hockey'] = AREAS.hockey; AREAS.track = AREAS['track and field'] = AREAS['cross country'] = AREAS.running;
     var GENERIC = ['Skill technique', 'Speed and agility', 'Strength and power', 'Endurance'];

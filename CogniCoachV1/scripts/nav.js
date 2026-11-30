@@ -62,7 +62,7 @@ const SHELL_SECTIONS = [
 const SHELL_SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
     ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
     ['rugby-training.html', 'Rugby'], ['golf-training.html', 'Golf'], ['running-training.html', 'Running'], ['hockey-training.html', 'Hockey'],
-    ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball'], ['pickleball-drills.html', 'Pickleball']];
+    ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball'], ['pickleball-drills.html', 'Pickleball'], ['badminton-drills.html', 'Badminton']];
 // Phones: the name in the top bar and where its back arrow goes (sub-pages only; drill pages
 // go back to their sport, read from the page's breadcrumb once it has loaded).
 function shellPage(path) {
@@ -357,7 +357,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261130zb';
+    const v = 'v=20261130zc';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -371,7 +371,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261130zb';
+    const v = 'v=20261130zc';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -391,7 +391,7 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/viz3d.js' }   // its stylesheet is linked by each page (tools/viz3d.mjs)
     ];
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261130zb';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261130zc';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
