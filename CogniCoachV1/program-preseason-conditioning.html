@@ -105,11 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -228,8 +228,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":110,"note":"Base"},{"label":"Week 2","short":"W2","value":110,"note":"Base"},{"label":"Week 3","short":"W3","value":115,"note":"Game ready"},{"label":"Week 4","short":"W4","value":115,"note":"Game ready"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Base (weeks 1 to 2): Steady aerobic work and full-body strength. You should finish each session tired but able to talk."},{"text":"Game ready (weeks 3 to 4): Harder intervals at game speed, repeated sprints and power. Keep one easy day between hard ones."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"quads":35.5,"hamstrings":23.5,"calves":14.5,"glutes":35,"pectorals":4,"triceps":3,"abs":10,"adductors":6,"obliques":8,"lats":2}}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","points":[{"label":"Week 1","short":"W1","value":110,"note":"Base"},{"label":"Week 2","short":"W2","value":110,"note":"Base"},{"label":"Week 3","short":"W3","value":115,"note":"Game ready"},{"label":"Week 4","short":"W4","value":115,"note":"Game ready"}]}</script></div><div class="v3d-slot" data-v3d="pyramid"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the one below it.","layers":[{"label":"Base","note":"weeks 1 to 2: Steady aerobic work and full-body strength. You should finish each session tired but able to talk."},{"label":"Game ready","note":"weeks 3 to 4: Harder intervals at game speed, repeated sprints and power. Keep one easy day between hard ones."}],"mark":1}</script></div><div class="v3d-slot" data-v3d="gauge"><script type="application/json">{"title":"Level","value":0.5,"low":"Beginner","high":"Advanced","valueText":"All levels","caption":"All levels. Anyone a month out from a season or tryouts."}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -247,8 +247,8 @@
 
     <script type="application/json" id="programData">{"id":"preseason-conditioning","name":"Preseason Conditioning Program","sport":"","perWeek":3,"page":"program-preseason-conditioning.html","tests":["mile","push-ups"],"phases":[{"name":"Base","weeks":2,"days":[{"title":"Aerobic base","focus":"Aerobic conditioning","minutes":40,"work":["Tempo runs 8 x 100 m at 70%, walk back","Bodyweight circuit 2 rounds","Easy cool-down jog 5 min"]},{"title":"Strength circuit","focus":"Strength and conditioning circuit","minutes":35,"work":["Bodyweight circuit 3 rounds: squats, push-ups, lunges, plank","Split squats 3 x 10 per leg","Glute bridge march 3 x 10"]},{"title":"Intervals","focus":"Interval conditioning","minutes":35,"work":["30 s hard, 30 s easy x 10","Lateral shuffles 4 x 15 s","Core circuit 2 rounds"],"timer":{"work":30,"rest":30,"rounds":10}}]},{"name":"Game ready","weeks":2,"days":[{"title":"Tempo and speed","focus":"Conditioning and speed","minutes":40,"work":["Tempo runs 10 x 100 m","Acceleration sprints 4 x 20 m","Easy cool-down jog"]},{"title":"Power circuit","focus":"Power and strength circuit","minutes":35,"work":["Broad jumps 3 x 4","Split squats 3 x 10 per leg","Push-ups 3 sets, stop 2 short of failure","Core circuit 2 rounds"]},{"title":"Game-speed intervals","focus":"Game-speed conditioning","minutes":40,"work":["40 s hard, 20 s easy x 8","Repeated sprints 6 x 30 m, 30 s rest","Breathing cool-down"],"timer":{"work":40,"rest":20,"rounds":8}}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130f"></script>
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
 </body>
 </html>

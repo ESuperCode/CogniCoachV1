@@ -105,11 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -262,8 +262,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":160,"note":"Form and base"},{"label":"Week 2","short":"W2","value":160,"note":"Form and base"},{"label":"Week 3","short":"W3","value":165,"note":"Game speed"},{"label":"Week 4","short":"W4","value":165,"note":"Game speed"},{"label":"Week 5","short":"W5","value":165,"note":"Compete"},{"label":"Week 6","short":"W6","value":165,"note":"Compete"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Form and base (weeks 1 to 2): Perfect form close to the basket and tight handles. Count makes, not shots."},{"text":"Game speed (weeks 3 to 4): Same skills, game speed. Shots off the move, handles under pressure, defence that moves your feet."},{"text":"Compete (weeks 5 to 6): Score yourself: makes out of 50, timed agility, free throws under fatigue. Beat your week 3 numbers."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"triceps":22.5,"deltoids":24.5,"forearms":28,"quads":81.5,"calves":52.5,"glutes":53.5,"adductors":16.5,"hamstrings":15,"abs":7.5}}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","points":[{"label":"Week 1","short":"W1","value":160,"note":"Form and base"},{"label":"Week 2","short":"W2","value":160,"note":"Form and base"},{"label":"Week 3","short":"W3","value":165,"note":"Game speed"},{"label":"Week 4","short":"W4","value":165,"note":"Game speed"},{"label":"Week 5","short":"W5","value":165,"note":"Compete"},{"label":"Week 6","short":"W6","value":165,"note":"Compete"}]}</script></div><div class="v3d-slot" data-v3d="pyramid"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the one below it.","layers":[{"label":"Form and base","note":"weeks 1 to 2: Perfect form close to the basket and tight handles. Count makes, not shots."},{"label":"Game speed","note":"weeks 3 to 4: Same skills, game speed. Shots off the move, handles under pressure, defence that moves your feet."},{"label":"Compete","note":"weeks 5 to 6: Score yourself: makes out of 50, timed agility, free throws under fatigue. Beat your week 3 numbers."}],"mark":2}</script></div><div class="v3d-slot" data-v3d="gauge"><script type="application/json">{"title":"Level","value":0.6,"low":"Beginner","high":"Advanced","valueText":"Intermediate","caption":"Intermediate. Players with a hoop and a ball who want to come back next season better."}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -281,8 +281,8 @@
 
     <script type="application/json" id="programData">{"id":"basketball-offseason","name":"Basketball Off-Season Program","sport":"Basketball","perWeek":4,"page":"program-basketball-offseason.html","tests":["five-spot","free-throws","lane-agility"],"phases":[{"name":"Form and base","weeks":2,"days":[{"title":"Shooting form","focus":"Shooting form","minutes":45,"work":["Form shooting ladder: 10 makes from each spot","Free throws 3 x 10","Five-spot catch and shoot 1 round"]},{"title":"Ball handling","focus":"Ball handling","minutes":40,"work":["Two-ball pound dribble 4 x 30 s","Cone weave crossovers 6 lengths","Weak-hand only lengths 4 x"]},{"title":"Athleticism","focus":"Jumping and quickness","minutes":35,"work":["Pogo jumps 3 x 20","Lane agility sprints 4 reps","Split squats 3 x 8 per leg","Snap-down landings 3 x 5"]},{"title":"Finishing and footwork","focus":"Finishing at the rim","minutes":40,"work":["Jab step and drive 3 x 5 each side","Layups both hands 3 x 10","Free throws 2 x 10"]}]},{"name":"Game speed","weeks":2,"days":[{"title":"Shooting off the move","focus":"Shooting off the dribble","minutes":45,"work":["Five-spot catch and shoot 3 rounds, track makes","One-dribble pull-up 3 x 8 each way","Free throws after sprints 3 x 2"]},{"title":"Handles at speed","focus":"Ball handling at speed","minutes":40,"work":["Cone weave at game speed 6 lengths","Two-ball combos 4 x 30 s","Change of pace drives 6 reps"]},{"title":"Defence and quickness","focus":"Defence and lateral quickness","minutes":40,"work":["Slide to closeout 4 x 30 s","Lane agility sprints, timed, 4 reps","Lateral bounds 3 x 5 per side"]},{"title":"Scoring moves","focus":"Scoring moves","minutes":40,"work":["Jab step series 3 x 5 each side","One-dribble pull-ups 3 x 6","Free throws when tired 2 x 10"]}]},{"name":"Compete","weeks":2,"days":[{"title":"Shooting test","focus":"Game-speed shooting","minutes":45,"work":["Five-spot catch and shoot: makes out of 50","Free throws in pairs after sprints, 10 pairs","Write down your scores"]},{"title":"Handle combos","focus":"Ball handling combos","minutes":40,"work":["Two-ball combos 5 x 30 s","Cone weave with a finish 6 lengths","Weak-hand finishes 2 x 10"]},{"title":"Explosive first step","focus":"Explosive first step and jumping","minutes":35,"work":["Broad jumps 4 x 3","Approach jumps 4 x 3","Lane agility test: best of 2"]},{"title":"Game simulation","focus":"Game moves at full speed","minutes":45,"work":["Closeout, then attack: 6 reps each side","One-dribble pull-ups 3 x 6","Free throws to finish 2 x 10"]}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130f"></script>
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
 </body>
 </html>

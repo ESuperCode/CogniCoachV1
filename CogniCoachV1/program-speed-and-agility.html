@@ -105,11 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -247,8 +247,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":105,"note":"Sprint mechanics"},{"label":"Week 2","short":"W2","value":105,"note":"Sprint mechanics"},{"label":"Week 3","short":"W3","value":110,"note":"Acceleration"},{"label":"Week 4","short":"W4","value":110,"note":"Acceleration"},{"label":"Week 5","short":"W5","value":110,"note":"Top speed and game speed"},{"label":"Week 6","short":"W6","value":110,"note":"Top speed and game speed"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Sprint mechanics (weeks 1 to 2): How to sprint: posture, knee drive, arm action. Fast, relaxed reps with full walk-back rest."},{"text":"Acceleration (weeks 3 to 4): The first 10 to 20 metres: low push, powerful steps, quick reaction. This is the speed that wins games."},{"text":"Top speed and game speed (weeks 5 to 6): Hitting and holding top speed, then using it in game-like cuts. Time yourself at the end and compare with week 1."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"hamstrings":40.5,"glutes":64,"calves":41.5,"abs":10,"quads":65,"adductors":18.5,"obliques":2.5,"pectorals":1.5,"deltoids":1}}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","points":[{"label":"Week 1","short":"W1","value":105,"note":"Sprint mechanics"},{"label":"Week 2","short":"W2","value":105,"note":"Sprint mechanics"},{"label":"Week 3","short":"W3","value":110,"note":"Acceleration"},{"label":"Week 4","short":"W4","value":110,"note":"Acceleration"},{"label":"Week 5","short":"W5","value":110,"note":"Top speed and game speed"},{"label":"Week 6","short":"W6","value":110,"note":"Top speed and game speed"}]}</script></div><div class="v3d-slot" data-v3d="pyramid"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the one below it.","layers":[{"label":"Sprint mechanics","note":"weeks 1 to 2: How to sprint: posture, knee drive, arm action. Fast, relaxed reps with full walk-back rest."},{"label":"Acceleration","note":"weeks 3 to 4: The first 10 to 20 metres: low push, powerful steps, quick reaction. This is the speed that wins games."},{"label":"Top speed and game speed","note":"weeks 5 to 6: Hitting and holding top speed, then using it in game-like cuts. Time yourself at the end and compare with week 1."}],"mark":2}</script></div><div class="v3d-slot" data-v3d="gauge"><script type="application/json">{"title":"Level","value":0.5,"low":"Beginner","high":"Advanced","valueText":"All levels","caption":"All levels. Any athlete in a running sport: soccer, football, basketball, rugby, tennis, cricket."}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -266,8 +266,8 @@
 
     <script type="application/json" id="programData">{"id":"speed-and-agility","name":"Speed and Agility Program","sport":"","perWeek":3,"page":"program-speed-and-agility.html","tests":["sprint-10m","pro-agility"],"phases":[{"name":"Sprint mechanics","weeks":2,"days":[{"title":"Sprint technique","focus":"Sprint technique","minutes":35,"work":["A-skips 4 x 20 m","Wall drives 3 x 10 switches","Falling starts 5 x 10 m","Glute bridge march 3 x 10"]},{"title":"Change of direction","focus":"Change of direction","minutes":35,"work":["Lateral shuffles 4 x 15 s","5-10-5 shuttle 4 reps","Sprint and stop in 3 steps 4 x 10 m","Plank series 2 rounds"]},{"title":"Strength for speed","focus":"Leg strength for speed","minutes":35,"work":["Split squats 3 x 8 per leg","Broad jump and stick 3 x 3","Pogo jumps 3 x 20","Single-leg glute bridges 3 x 8 per leg"]}]},{"name":"Acceleration","weeks":2,"days":[{"title":"Acceleration","focus":"Acceleration","minutes":40,"work":["Wall drives 3 x 10","Push-up starts 5 x 15 m","Two-point starts 5 x 20 m, walk back","Broad jumps 3 x 3"]},{"title":"Reactive agility","focus":"Reactive agility","minutes":35,"work":["Clap or call reaction starts 6 x 10 m","L-drill 4 reps","Lateral bounds 3 x 5 per side","Lateral shuffle to sprint 4 reps"]},{"title":"Explosive power","focus":"Explosive power","minutes":35,"work":["Broad jumps 4 x 3","Single-leg hops 3 x 4 per leg","Split squats 3 x 6, slower down","Hill or stair sprints 6 x 8 s"]}]},{"name":"Top speed and game speed","weeks":2,"days":[{"title":"Top speed","focus":"Top speed","minutes":40,"work":["A-skips 3 x 20 m","Flying sprints 5 reps (20 m build, 20 m fast)","Full rest between reps","Easy tempo strides 3 x 60 m"]},{"title":"Game speed","focus":"Game speed and agility","minutes":35,"work":["5-10-5 shuttle 4 reps, timed","Curved sprints 4 x 20 m","Sprint and cut 4 reps per side","Backpedal and break 4 reps"]},{"title":"Speed test day","focus":"Speed test","minutes":35,"work":["Time a 10 m and a 20 m sprint: best of 3","5-10-5 test: best of 2","Flying sprints 3 reps","Easy cool-down"]}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130f"></script>
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
 </body>
 </html>

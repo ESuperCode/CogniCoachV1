@@ -105,11 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -251,8 +251,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":90,"note":"Run-walk"},{"label":"Week 2","short":"W2","value":90,"note":"Run-walk"},{"label":"Week 3","short":"W3","value":100,"note":"Build"},{"label":"Week 4","short":"W4","value":100,"note":"Build"},{"label":"Week 5","short":"W5","value":110,"note":"Run the 5K"},{"label":"Week 6","short":"W6","value":110,"note":"Run the 5K"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Run-walk (weeks 1 to 2): Short runs with walking breaks. Every run should feel easy enough to talk."},{"text":"Build (weeks 3 to 4): Longer runs, shorter walks. Slow down if you need to: finishing matters more than pace."},{"text":"Run the 5K (weeks 5 to 6): Continuous running and a taste of faster pace. Run your 5K at the end of week 6."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"hamstrings":49,"quads":46.5,"glutes":37.5,"calves":50,"abs":1.5,"obliques":3}}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","points":[{"label":"Week 1","short":"W1","value":90,"note":"Run-walk"},{"label":"Week 2","short":"W2","value":90,"note":"Run-walk"},{"label":"Week 3","short":"W3","value":100,"note":"Build"},{"label":"Week 4","short":"W4","value":100,"note":"Build"},{"label":"Week 5","short":"W5","value":110,"note":"Run the 5K"},{"label":"Week 6","short":"W6","value":110,"note":"Run the 5K"}]}</script></div><div class="v3d-slot" data-v3d="pyramid"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the one below it.","layers":[{"label":"Run-walk","note":"weeks 1 to 2: Short runs with walking breaks. Every run should feel easy enough to talk."},{"label":"Build","note":"weeks 3 to 4: Longer runs, shorter walks. Slow down if you need to: finishing matters more than pace."},{"label":"Run the 5K","note":"weeks 5 to 6: Continuous running and a taste of faster pace. Run your 5K at the end of week 6."}],"mark":2}</script></div><div class="v3d-slot" data-v3d="gauge"><script type="application/json">{"title":"Level","value":0.2,"low":"Beginner","high":"Advanced","valueText":"Beginner","caption":"Beginner. New runners, and athletes from other sports who want a running base."}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -270,8 +270,8 @@
 
     <script type="application/json" id="programData">{"id":"first-5k","name":"First 5K Program","sport":"Running","perWeek":3,"page":"program-first-5k.html","tests":["mile"],"phases":[{"name":"Run-walk","weeks":2,"days":[{"title":"Run-walk intervals","focus":"Run-walk endurance","minutes":30,"work":["Walk 5 min to warm up","Run 1 min, walk 2 min, 8 times","Walk 5 min to cool down"],"timer":{"work":60,"rest":120,"rounds":8}},{"title":"Form and strength","focus":"Running form and strength","minutes":25,"work":["Running form drills 10 min","Runner strength circuit 2 rounds","Easy jog or brisk walk 5 min"]},{"title":"Longer run-walk","focus":"Run-walk endurance","minutes":35,"work":["Walk 5 min","Run 2 min, walk 2 min, 7 times","Walk and stretch"],"timer":{"work":120,"rest":120,"rounds":7}}]},{"name":"Build","weeks":2,"days":[{"title":"Longer intervals","focus":"Run-walk endurance","minutes":35,"work":["Walk 5 min","Run 4 min, walk 1 min, 5 times","Walk 5 min"],"timer":{"work":240,"rest":60,"rounds":5}},{"title":"Strides and strength","focus":"Running form and strength","minutes":30,"work":["Easy jog 10 min","Relaxed strides 4 x 80 m","Runner strength circuit 2 rounds"]},{"title":"Long easy run","focus":"Easy continuous running","minutes":35,"work":["Run 15 min without stopping, walk if you must","Walk 5 min","Stretch calves, hips and hamstrings"]}]},{"name":"Run the 5K","weeks":2,"days":[{"title":"Steady run","focus":"Continuous running","minutes":35,"work":["Run 20 min at an easy, steady pace","4 relaxed strides","Walk and stretch"]},{"title":"Tempo taste","focus":"Tempo running","minutes":30,"work":["Easy jog 10 min","3 x 3 min comfortably hard, 2 min easy jog between","Easy jog 5 min"],"timer":{"work":180,"rest":120,"rounds":3}},{"title":"5K day","focus":"5K run","minutes":45,"work":["Warm up: 5 min walk and easy jog","Run 5 km (3.1 miles) at a pace you can hold","Walk and stretch, then log your mile time"]}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130f"></script>
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
 </body>
 </html>

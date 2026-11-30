@@ -40,12 +40,12 @@
     function paintLive() {
         var s = S(), C = window.Cogni3D, card = document.querySelector('#drillContent > .card');
         if (!s || !C || !card || !s.drills || !s.drills.length) { return; }
-        var el = host('sessionV3d', card, '', 'Your session in 3D', 'Turn the scenes to look around. The staircase is your whole session: you are on the orange step.');
+        var el = host('sessionV3d', card, '', 'Your session in 3D', 'The spiral is your whole session: you are on the orange step.');
         var a = el.querySelector('[data-k="a"]'), b = el.querySelector('[data-k="b"]');
         var st = { title: 'Your session', sub: 'Drill ' + (s.currentDrillIndex + 1) + ' of ' + s.drills.length + '.', steps: steps(s), auto: false, start: s.currentDrillIndex };
-        live.a = C.render(a, 'stairs', st);
-        var cur = s.drills[s.currentDrillIndex], mus = musclesOf(cur);
-        live.b = C.render(b, 'body', { title: 'This drill works', sub: nameOf(cur) || 'Loading the drill...', muscles: mus, empty: 'Muscles show here once the drill loads.' });
+        live.a = C.render(a, 'spiral', st);
+        var done = s.currentDrillIndex, total = s.drills.length, left = s.drills.slice(done).reduce(function (t, d) { return t + (d.drillTime || 0); }, 0);
+        live.b = C.render(b, 'gauge', { title: 'How far you are', value: done / total, low: 'Start', high: 'Done', valueText: Math.round(done / total * 100) + '%', caption: done + ' of ' + total + ' drills done, about ' + Math.round(left / 60) + ' minutes to go.' });
     }
     function paintRecap() {
         var s = S(), C = window.Cogni3D, done = document.getElementById('sessionComplete');
@@ -57,9 +57,11 @@
         finished.forEach(function (d) { var m = musclesOf(d); Object.keys(m).forEach(function (k) { all[k] = (all[k] || 0) + m[k]; }); });
         var card = done.querySelector('.card') || done.firstElementChild;
         if (!card) { return; }
-        var el = host('recapV3d', card, 'recap-v3d', 'Your workout in 3D', 'What you just trained. Brighter orange: worked in more drills.');
-        C.render(el.querySelector('[data-k="a"]'), 'body', { title: 'Muscles you trained', sub: finished.length + ' drill' + (finished.length === 1 ? '' : 's') + ' finished.', muscles: all, empty: 'No muscle data for these drills.' });
-        C.render(el.querySelector('[data-k="b"]'), 'bars', { title: 'Minutes per drill', unit: 'min', bars: finished.map(function (d, i) { var n = nameOf(d) || d.sectionName || 'Drill ' + (i + 1); return { label: n, short: String(i + 1), value: Math.max(1, Math.round((d.drillTime || 0) / 60)), note: d.sectionName || '' }; }) });
+        var el = host('recapV3d', card, 'recap-v3d', 'Your workout in 3D', 'What you just trained.');
+        var top = Object.keys(all).map(function (k) { return { label: k.charAt(0).toUpperCase() + k.slice(1), value: Math.round(all[k] * 10) / 10 }; });
+        if (top.length) { C.render(el.querySelector('[data-k="a"]'), 'podium', { title: 'Muscles you trained most', sub: finished.length + ' drill' + (finished.length === 1 ? '' : 's') + ' finished.', items: top }); }
+        else { el.querySelector('[data-k="a"]').hidden = true; }
+        C.render(el.querySelector('[data-k="b"]'), 'ribbon', { title: 'Minutes per drill', unit: 'min', points: finished.map(function (d, i) { var n = nameOf(d) || d.sectionName || 'Drill ' + (i + 1); return { label: n, short: String(i + 1), value: Math.max(1, Math.round((d.drillTime || 0) / 60)), note: d.sectionName || '' }; }) });
     }
     document.addEventListener('cognicoach:drill-rendered', function () { var r = document.getElementById('recapV3d'); if (r) { r.remove(); } setTimeout(paintLive, 0); });
     document.addEventListener('cognicoach:session-end', function () {

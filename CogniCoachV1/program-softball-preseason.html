@@ -105,11 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -226,8 +226,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":115,"note":"Mechanics"},{"label":"Week 2","short":"W2","value":115,"note":"Mechanics"},{"label":"Week 3","short":"W3","value":115,"note":"Game ready"},{"label":"Week 4","short":"W4","value":115,"note":"Game ready"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Mechanics (weeks 1 to 2): Clean swings, sure hands and accurate throws at a controlled pace."},{"text":"Game ready (weeks 3 to 4): Game-speed reps: mixed pitches, fielding on the move, and a speed test at the end."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"obliques":16.5,"forearms":23,"glutes":24.5,"triceps":9,"quads":28.5,"deltoids":13,"trapezius":2.5,"adductors":4,"hamstrings":12,"calves":8}}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","points":[{"label":"Week 1","short":"W1","value":115,"note":"Mechanics"},{"label":"Week 2","short":"W2","value":115,"note":"Mechanics"},{"label":"Week 3","short":"W3","value":115,"note":"Game ready"},{"label":"Week 4","short":"W4","value":115,"note":"Game ready"}]}</script></div><div class="v3d-slot" data-v3d="pyramid"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the one below it.","layers":[{"label":"Mechanics","note":"weeks 1 to 2: Clean swings, sure hands and accurate throws at a controlled pace."},{"label":"Game ready","note":"weeks 3 to 4: Game-speed reps: mixed pitches, fielding on the move, and a speed test at the end."}],"mark":1}</script></div><div class="v3d-slot" data-v3d="gauge"><script type="application/json">{"title":"Level","value":0.5,"low":"Beginner","high":"Advanced","valueText":"All levels","caption":"All levels. Softball players a month before the season or tryouts."}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -245,8 +245,8 @@
 
     <script type="application/json" id="programData">{"id":"softball-preseason","name":"Softball Preseason Program","sport":"Softball","perWeek":3,"page":"program-softball-preseason.html","tests":["sprint-20m"],"phases":[{"name":"Mechanics","weeks":2,"days":[{"title":"Hitting mechanics","focus":"Hitting","minutes":40,"work":["Tee work in three zones, 2 rounds","Front toss 2 x 10"]},{"title":"Arm and glove","focus":"Throwing and fielding","minutes":40,"work":["Progressive catch","Ground ball fielding 3 x 10","Quick transfer throws 3 rounds"]},{"title":"Speed and short game","focus":"Speed and bunting","minutes":35,"work":["Bunting: 10 to each side","Rounding the bases 6 reps","Acceleration sprints 4 x 15 m"]}]},{"name":"Game ready","weeks":2,"days":[{"title":"Live hitting","focus":"Hitting at game speed","minutes":40,"work":["Front toss with mixed speeds 3 x 10","Tee work, opposite field 2 x 10"]},{"title":"Defense","focus":"Fielding on the move","minutes":40,"work":["Ground balls both sides, then throw, 3 x 10","Drop step fly balls 8 each side"]},{"title":"Speed test day","focus":"Speed and base running","minutes":35,"work":["Home to second, timed: best of 3","20 m sprint: best of 3","Bunting 2 x 10"]}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130f"></script>
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
 </body>
 </html>

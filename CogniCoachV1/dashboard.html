@@ -11,15 +11,15 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130f" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130f" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261130f" rel="stylesheet">
-    <link href="styles/profile.css?v=20261130f" rel="stylesheet">
-    <link href="styles/athlete-card.css?v=20261130f" rel="stylesheet">
-    <link href="styles/my-stats.css?v=20261130f" rel="stylesheet">
-    <link href="styles/economy.css?v=20261130f" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130f" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130f" rel="stylesheet">
+    <link href="styles/style.css?v=20261130h" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130h" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261130h" rel="stylesheet">
+    <link href="styles/profile.css?v=20261130h" rel="stylesheet">
+    <link href="styles/athlete-card.css?v=20261130h" rel="stylesheet">
+    <link href="styles/my-stats.css?v=20261130h" rel="stylesheet">
+    <link href="styles/economy.css?v=20261130h" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130h" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130h" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -209,8 +209,8 @@
         <!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars" data-src="history-days"><script type="application/json">{"title":"Your last 4 weeks","days":28}</script></div><div class="v3d-slot" data-v3d="plate" data-src="sport-split"><script type="application/json">{"title":"Your sports"}</script></div><div class="v3d-slot" data-v3d="rings" data-src="rings-me"><script type="application/json">{"title":"Goals"}</script></div></div>
+            <p class="v3d-intro">Each scene turns slowly by itself. The same information is written under it.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="heat" data-src="history-heat"><script type="application/json">{"title":"Your last 5 weeks"}</script></div><div class="v3d-slot" data-v3d="plate" data-src="sport-split"><script type="application/json">{"title":"Your sports"}</script></div><div class="v3d-slot" data-v3d="gauge" data-src="week-gauge"><script type="application/json">{"title":"This week"}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -227,23 +227,23 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130f"></script>
+    <script src="scripts/icons.js?v=20261130h"></script>
 
-    <script src="scripts/nav.js?v=20261130f"></script>
-    <script src="scripts/dash-tabs.js?v=20261130f"></script>
-    <script src="scripts/profile.js?v=20261130f"></script>
-    <script src="scripts/dashboard.js?v=20261130f"></script>
-    <script src="scripts/dashboard-plus.js?v=20261130f"></script>
-    <script src="scripts/athlete-stats.js?v=20261130f"></script>
-    <script src="scripts/economy.js?v=20261130f"></script>
-    <script src="scripts/economy-ui.js?v=20261130f"></script>
-    <script src="scripts/social.js?v=20261130f"></script>
-    <script src="scripts/athlete-card.js?v=20261130f"></script>
-    <script src="scripts/my-stats.js?v=20261130f"></script>
-    <script src="scripts/benchmarks.js?v=20261130f"></script>
-    <script src="scripts/programs.js?v=20261130f"></script>
-    <script src="scripts/coach-profile.js?v=20261130f"></script>
-    <script src="scripts/coach-week.js?v=20261130f"></script>
+    <script src="scripts/nav.js?v=20261130h"></script>
+    <script src="scripts/dash-tabs.js?v=20261130h"></script>
+    <script src="scripts/profile.js?v=20261130h"></script>
+    <script src="scripts/dashboard.js?v=20261130h"></script>
+    <script src="scripts/dashboard-plus.js?v=20261130h"></script>
+    <script src="scripts/athlete-stats.js?v=20261130h"></script>
+    <script src="scripts/economy.js?v=20261130h"></script>
+    <script src="scripts/economy-ui.js?v=20261130h"></script>
+    <script src="scripts/social.js?v=20261130h"></script>
+    <script src="scripts/athlete-card.js?v=20261130h"></script>
+    <script src="scripts/my-stats.js?v=20261130h"></script>
+    <script src="scripts/benchmarks.js?v=20261130h"></script>
+    <script src="scripts/programs.js?v=20261130h"></script>
+    <script src="scripts/coach-profile.js?v=20261130h"></script>
+    <script src="scripts/coach-week.js?v=20261130h"></script>
     <script>(function(){function r(){setTimeout(function(){document.documentElement.classList.add('page-ready');},0);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',r);}else{r();}})();</script>
     <noscript><style>html.gate main > *, html.gate .site-footer { visibility: visible !important; }</style></noscript>
 </body>

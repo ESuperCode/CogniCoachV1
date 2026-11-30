@@ -144,7 +144,7 @@
             if (it.kind === 'l') {
                 ctx.strokeStyle = it.color; ctx.lineWidth = it.w; ctx.beginPath(); ctx.moveTo(it.s[0][0], it.s[0][1]); ctx.lineTo(it.s[1][0], it.s[1][1]); ctx.stroke(); return;
             }
-            var lit = it.id != null && (it.id === self.hover || it.id === self.selected);
+            var lit = it.id != null && it.id === self.hover;
             ctx.fillStyle = rgb(it.color, it.shade * (lit ? 1.25 : 1), it.alpha);
             ctx.beginPath(); it.s.forEach(function (v, i) { if (i) { ctx.lineTo(v[0], v[1]); } else { ctx.moveTo(v[0], v[1]); } }); ctx.closePath(); ctx.fill();
             if (it.smooth) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.8; } else { ctx.strokeStyle = lit ? 'rgba(255,255,255,0.85)' : 'rgba(10,16,30,0.18)'; ctx.lineWidth = lit ? 1.6 : 0.6; }
@@ -154,7 +154,7 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         m.labels.forEach(function (l) {
             if (l.n && l.n[0] * Math.sin(self.yaw) + l.n[2] * Math.cos(self.yaw) > 0.15) { return; }
-            var s = self.proj(self.xf(l.p)), lit = l.id != null && (l.id === self.hover || l.id === self.selected);
+            var s = self.proj(self.xf(l.p)), lit = l.id != null && l.id === self.hover;
             ctx.font = (l.strong || lit ? '700 ' : '400 ') + (l.small ? 10 : 11.5) + 'px "Space Mono", monospace';
             var tw = ctx.measureText(l.text).width;
             if (l.strong || lit) { ctx.fillStyle = 'rgba(8,12,22,0.72)'; ctx.fillRect(s[0] - tw / 2 - 4, s[1] - 8, tw + 8, 16); }
@@ -231,48 +231,6 @@
         var pos = { 1: [0.0, 1.32, -0.3], 2: [0.0, 0.98, -0.3], 4: [0.42, 1.58, 0], 5: [0.5, 1.3, 0], 7: [0, 0.8, 0.3], 8: [0.32, 0.6, -0.1], 9: [0.3, 0.25, 0], 3: [0, 1.3, 0.3], 6: [0.52, 1.0, 0] };
         Object.keys(ids).forEach(function (part) { if (w[part] && pos[ids[part]]) { m.label(pos[ids[part]], names[ids[part]], { id: ids[part], strong: w[part] === max }); } });
         return { model: m, cam: { yaw: 0.5, pitch: 0.18, dist: 4.4, cy: 1.05, sway: 0.9 }, names: names };
-    };
-
-    // the muscle map: a body with 14 muscle groups, each one its own shape you can tap
-    // (scripts/muscle-3d.js). spec.state = { quads: 'ai' | 'manual' | 'both' }, the front faces -z.
-    var ANAT = [
-        ['pectorals', 'Chest', [[-0.08, 1.37, -0.085], [0.08, 1.37, -0.085]], [0.085, 0.06, 0.04]],
-        ['deltoids', 'Shoulders', [[-0.215, 1.44, 0], [0.215, 1.44, 0]], [0.07, 0.075, 0.07]],
-        ['biceps', 'Biceps', [[-0.255, 1.25, -0.035], [0.255, 1.25, -0.035]], [0.04, 0.09, 0.04]],
-        ['triceps', 'Triceps', [[-0.255, 1.26, 0.035], [0.255, 1.26, 0.035]], [0.042, 0.1, 0.04]],
-        ['forearms', 'Forearms', [[-0.285, 1.0, -0.01], [0.285, 1.0, -0.01]], [0.038, 0.11, 0.038]],
-        ['abs', 'Abs', [[0, 1.13, -0.095]], [0.065, 0.13, 0.035]],
-        ['obliques', 'Obliques', [[-0.125, 1.11, -0.055], [0.125, 1.11, -0.055]], [0.035, 0.1, 0.045]],
-        ['trapezius', 'Traps', [[0, 1.47, 0.065]], [0.13, 0.06, 0.04]],
-        ['lats', 'Lats', [[-0.11, 1.25, 0.085], [0.11, 1.25, 0.085]], [0.075, 0.13, 0.035]],
-        ['glutes', 'Glutes', [[-0.08, 0.92, 0.09], [0.08, 0.92, 0.09]], [0.08, 0.085, 0.055]],
-        ['quads', 'Quads', [[-0.1, 0.67, -0.045], [0.1, 0.67, -0.045]], [0.065, 0.17, 0.05]],
-        ['hamstrings', 'Hamstrings', [[-0.1, 0.67, 0.045], [0.1, 0.67, 0.045]], [0.06, 0.16, 0.045]],
-        ['adductors', 'Adductors', [[-0.045, 0.73, -0.005], [0.045, 0.73, -0.005]], [0.035, 0.12, 0.04]],
-        ['calves', 'Calves', [[-0.1, 0.3, 0.035], [0.1, 0.3, 0.035]], [0.045, 0.11, 0.045]]
-    ];
-    SCENES.anatomy = function (spec, view) {
-        var m = new Model(), st = spec.state || {}, SKIN = [66, 80, 104], MUS = [118, 136, 168], MAN = [80, 170, 255], hov = view && view.hover;
-        m.ellipsoid([0, 0, 0], 0.5, 0.012, 0.5, [38, 54, 84], { under: true });
-        m.ellipsoid([0, 1.69, 0], 0.1, 0.12, 0.105, SKIN, { smooth: true });
-        m.tube([0, 1.52, 0], [0, 1.6, 0], 0.05, SKIN, { smooth: true });
-        m.ellipsoid([0, 1.28, 0], 0.17, 0.25, 0.1, SKIN, { smooth: true });
-        m.ellipsoid([0, 0.96, 0], 0.155, 0.11, 0.095, SKIN, { smooth: true });
-        [-1, 1].forEach(function (k) {
-            m.tube([k * 0.22, 1.42, 0], [k * 0.26, 1.13, 0], 0.045, SKIN, { smooth: true });
-            m.tube([k * 0.26, 1.13, 0], [k * 0.29, 0.88, -0.02], 0.035, SKIN, { smooth: true });
-            m.ellipsoid([k * 0.295, 0.83, -0.025], 0.03, 0.05, 0.02, SKIN, { smooth: true });
-            m.tube([k * 0.1, 0.9, 0], [k * 0.1, 0.46, 0], 0.07, SKIN, { smooth: true });
-            m.tube([k * 0.1, 0.46, 0], [k * 0.1, 0.07, 0.01], 0.05, SKIN, { smooth: true });
-            m.box(k * 0.1, 0, -0.03, 0.08, 0.06, 0.18, SKIN, { smooth: true });
-        });
-        ANAT.forEach(function (a) {
-            var s2 = st[a[0]], col = s2 === 'ai' || s2 === 'both' ? ORANGE : s2 === 'manual' ? MAN : MUS;
-            if (a[0] === hov) { col = mix(col, [255, 255, 255], 0.3); }
-            a[2].forEach(function (c) { m.ellipsoid(c, a[3][0], a[3][1], a[3][2], col, { id: a[0], smooth: true }); });
-            if (s2 || a[0] === hov) { var c0 = a[2][a[2].length - 1]; m.label([c0[0] + (c0[0] >= 0 ? 0.16 : -0.16), c0[1], c0[2] < 0 ? c0[2] - 0.12 : c0[2] + 0.12], a[1], { id: a[0], strong: a[0] === hov, small: a[0] !== hov, n: [c0[0] >= 0 ? 0.3 : -0.3, 0, c0[2] < 0 ? -1 : 1] }); }
-        });
-        return { model: m, cam: { yaw: spec.yaw != null ? spec.yaw : 0.35, pitch: 0.1, dist: 2.35, cy: 0.92, sway: spec.sway == null ? 0.6 : spec.sway }, names: ANAT.reduce(function (o, a) { o[a[0]] = a[1]; return o; }, {}) };
     };
 
     SCENES.field = function (spec) {
@@ -397,48 +355,251 @@
         return { model: m, cam: { yaw: 0.4, pitch: 0.35, dist: 3.2 + Math.ceil(n / per) * 0.25, cy: Math.ceil(n / per) * s / 2 + 0.2, sway: 0.8 } };
     };
 
+    // ------------------------------------------------------------------ more scenes: each a different kind of object
+    var DIM = [60, 74, 100], WHITE = [240, 244, 250], GOLD = [240, 190, 60], SILVER = [190, 200, 215], BRONZE = [200, 120, 60];
+    var PAL = [[26, 120, 214], [255, 138, 52], [60, 170, 90], [150, 110, 220], [240, 200, 70], [90, 200, 210], [220, 80, 90]];
+    function floor(m, r) { m.ellipsoid([0, -0.012, 0], r, 0.012, r, [36, 52, 82], { under: true, smooth: true }); }
+    function sphPath(m, c, r, fn, color, w) { var pts = []; for (var i = 0; i <= 72; i++) { var p = fn(i / 72 * Math.PI * 2); var l = Math.hypot(p[0], p[1], p[2]) || 1; pts.push([c[0] + p[0] / l * r, c[1] + p[1] / l * r, c[2] + p[2] / l * r]); } m.path(pts, color, w); }
+    function maxOf(list, k) { return Math.max.apply(null, list.map(function (x) { return x[k || 'value'] || 0; }).concat([1])); }
+
+    // the sport's ball (or puck), with facts orbiting it
+    SCENES.ball = function (spec) {
+        var m = new Model(), sp = String(spec.sport || 'general').toLowerCase(), c = [0, 0.78, 0], r = 0.48;
+        var COL = { basketball: [214, 110, 40], soccer: [240, 240, 240], tennis: [205, 225, 60], volleyball: [245, 240, 225], baseball: [245, 245, 240], softball: [235, 240, 90], football: [140, 74, 38], rugby: [205, 150, 95], golf: [250, 250, 250], hockey: [34, 34, 40], cricket: [176, 30, 40], lacrosse: [245, 245, 245], swimming: [40, 150, 220], running: [255, 138, 52] };
+        var col = COL[sp] || [26, 109, 204];
+        floor(m, 1.3);
+        if (/football|rugby/.test(sp)) {
+            m.ellipsoid(c, 0.62, 0.36, 0.36, col, { smooth: true });
+            m.line([-0.2, c[1] + 0.36, 0], [0.2, c[1] + 0.36, 0], '#ffffff', 3);
+            for (var k = -3; k <= 3; k++) { m.line([k * 0.055, c[1] + 0.36, -0.05], [k * 0.055, c[1] + 0.36, 0.05], '#ffffff', 2.5); }
+        } else if (/hockey/.test(sp)) {
+            m.tube([0, 0.55, 0], [0, 0.78, 0], 0.46, col, { smooth: true }, 24);
+            m.arc(0, 0, 0.44, 0, Math.PI * 2, 0.785, 'rgba(255,255,255,0.35)', 1.5);
+        } else {
+            if (/golf/.test(sp)) { c = [0, 0.62, 0]; r = 0.36; m.tube([0, 0, 0], [0, 0.26, 0], 0.05, [240, 210, 160]); m.ellipsoid([0, 0.27, 0], 0.11, 0.02, 0.11, [240, 210, 160]); }
+            m.ellipsoid(c, r, r, r, col, { smooth: true });
+            var R = r * 1.01;
+            if (/basketball/.test(sp)) {
+                ['#2a1408'].forEach(function (s) {
+                    sphPath(m, c, R, function (t) { return [Math.cos(t), 0, Math.sin(t)]; }, s, 2.2);
+                    sphPath(m, c, R, function (t) { return [0, Math.cos(t), Math.sin(t)]; }, s, 2.2);
+                    sphPath(m, c, R, function (t) { return [0.6 + 0.4 * Math.cos(t), Math.sin(t), 0.55 * Math.cos(t) - 0.5]; }, s, 2);
+                    sphPath(m, c, R, function (t) { return [-0.6 - 0.4 * Math.cos(t), Math.sin(t), 0.55 * Math.cos(t) - 0.5]; }, s, 2);
+                });
+            } else if (/tennis|baseball|softball|lacrosse/.test(sp)) {
+                var a = 0.75, b = 0.25, sc = /baseball/.test(sp) ? '#c8202a' : /softball/.test(sp) ? '#c8202a' : '#f6f6f6';
+                sphPath(m, c, R, function (t) { return [a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), 2 * Math.sqrt(a * b) * Math.sin(2 * t)]; }, sc, /lacrosse/.test(sp) ? 0.01 : 2.4);
+            } else if (/cricket/.test(sp)) {
+                sphPath(m, c, R, function (t) { return [Math.cos(t), Math.sin(t), 0]; }, '#f0d9a0', 3);
+            } else if (/volleyball/.test(sp)) {
+                sphPath(m, c, R, function (t) { return [Math.cos(t), 0, Math.sin(t)]; }, '#1a6dcc', 2.2);
+                sphPath(m, c, R, function (t) { return [Math.cos(t), Math.sin(t), 0]; }, '#e8b400', 2.2);
+                sphPath(m, c, R, function (t) { return [0, Math.cos(t), Math.sin(t)]; }, '#1a6dcc', 2.2);
+            } else if (/soccer/.test(sp)) {
+                var g = (1 + Math.sqrt(5)) / 2, V = [[0, 1, g], [0, -1, g], [0, 1, -g], [0, -1, -g], [1, g, 0], [-1, g, 0], [1, -g, 0], [-1, -g, 0], [g, 0, 1], [-g, 0, 1], [g, 0, -1], [-g, 0, -1]];
+                V.forEach(function (v) {
+                    var n = norm(v), u = norm(cross(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), w = cross(n, u), pts = [];
+                    for (var i = 0; i < 5; i++) { var t = i / 5 * Math.PI * 2, q = [n[0] + (u[0] * Math.cos(t) + w[0] * Math.sin(t)) * 0.33, n[1] + (u[1] * Math.cos(t) + w[1] * Math.sin(t)) * 0.33, n[2] + (u[2] * Math.cos(t) + w[2] * Math.sin(t)) * 0.33]; q = norm(q); pts.push([c[0] + q[0] * R, c[1] + q[1] * R, c[2] + q[2] * R]); }
+                    m.poly(pts, [28, 28, 34], { smooth: true, noCull: true });
+                });
+            } else if (/swim/.test(sp)) {
+                for (var wv = -2; wv <= 2; wv++) { (function (h) { sphPath(m, c, R, function (t) { return [Math.cos(t), h + 0.08 * Math.sin(6 * t), Math.sin(t)]; }, 'rgba(255,255,255,0.7)', 1.6); })(wv * 0.3); }
+            } else {
+                sphPath(m, c, R, function (t) { return [Math.cos(t), 0, Math.sin(t)]; }, 'rgba(255,255,255,0.6)', 2);
+            }
+        }
+        var tags = (spec.tags || []).slice(0, 6);
+        tags.forEach(function (t, i) {
+            var a2 = i / tags.length * Math.PI * 2, y = 0.5 + (i % 2 ? 0.55 : 0.15), p = [Math.cos(a2) * 1.05, y, Math.sin(a2) * 1.05];
+            m.ellipsoid(p, 0.04, 0.04, 0.04, PAL[i % PAL.length], { smooth: true });
+            m.line([Math.cos(a2) * 0.55, c[1], Math.sin(a2) * 0.55], p, 'rgba(143,208,255,0.35)', 1);
+            m.label([p[0], y + 0.12, p[2]], t, { n: [Math.cos(a2), 0, Math.sin(a2)], small: true });
+        });
+        return { model: m, cam: { yaw: 0, pitch: 0.28, dist: 3.7, cy: 0.62 } };
+    };
+
+    // a dial with a needle: value 0..1 from spec.low to spec.high
+    SCENES.gauge = function (spec) {
+        var m = new Model(), f = Math.max(0, Math.min(1, spec.value || 0)), n = 12;
+        floor(m, 1.25);
+        for (var i = 0; i < n; i++) {
+            var a0 = Math.PI + Math.PI * i / n + 0.015, a1 = Math.PI + Math.PI * (i + 1) / n - 0.015, on = (i + 0.5) / n <= f;
+            m.wedge(0.62, 0.95, a0, a1, 0, on ? 0.1 + i * 0.012 : 0.04, on ? heat(i / (n - 1)) : DIM, {});
+        }
+        var a = Math.PI + Math.PI * f;
+        m.tube([0, 0.13, 0], [Math.cos(a) * 0.8, 0.13, Math.sin(a) * 0.8], 0.028, WHITE);
+        m.ellipsoid([0, 0.13, 0], 0.08, 0.06, 0.08, ORANGE, { smooth: true });
+        if (spec.low) { m.label([-1.0, 0.1, -0.12], spec.low, { small: true }); }
+        if (spec.high) { m.label([1.0, 0.1, -0.12], spec.high, { small: true }); }
+        m.label([0, 0.5, 0], spec.valueText || Math.round(f * 100) + '%', { strong: true });
+        return { model: m, cam: { yaw: 0, pitch: 0.75, dist: 3.2, cy: 0.15 } };
+    };
+
+    // a clock face: how many minutes (or hours) out of a full turn
+    SCENES.clock = function (spec) {
+        var m = new Model(), mx = spec.max || 60, f = Math.max(0, Math.min(1, (spec.value || 0) / mx));
+        floor(m, 1.2);
+        m.tube([0, 0, 0], [0, 0.1, 0], 0.98, [32, 44, 70], { smooth: true, under: true }, 40);
+        m.tube([0, 0.1, 0], [0, 0.12, 0], 0.92, [230, 236, 244], { smooth: true, under: true }, 40);
+        if (f > 0) { m.wedge(0, 0.86, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(f, 0.999), 0.12, 0.2, ORANGE, { under: true }); }
+        for (var k = 0; k < 12; k++) { var t = k / 12 * Math.PI * 2; m.box(Math.cos(t) * 0.8, 0.12, Math.sin(t) * 0.8, k % 3 ? 0.03 : 0.06, 0.1, k % 3 ? 0.03 : 0.06, [40, 52, 80]); }
+        var e = -Math.PI / 2 + Math.PI * 2 * f;
+        m.tube([0, 0.24, 0], [Math.cos(e) * 0.7, 0.24, Math.sin(e) * 0.7], 0.025, [30, 40, 64]);
+        m.ellipsoid([0, 0.24, 0], 0.06, 0.04, 0.06, [30, 40, 64], { smooth: true });
+        m.label([0, 0.62, 0], spec.valueText || (spec.value + ' ' + (spec.unit || 'min')), { strong: true });
+        return { model: m, cam: { yaw: 0, pitch: 0.8, dist: 3.2, cy: 0.15 } };
+    };
+
+    // a calendar of days: one column per day, taller = more minutes, newest at the end
+    SCENES.heat = function (spec) {
+        var m = new Model(), days = spec.days || [], n = days.length, mx = maxOf(days), cols = 7, rows = Math.ceil(n / cols), s = 0.27;
+        floor(m, 1.35);
+        days.forEach(function (d, i) {
+            var col = i % cols, row = Math.floor(i / cols), x = (col - (cols - 1) / 2) * s, z = (row - (rows - 1) / 2) * s, h = d.value ? 0.06 + d.value / mx * 0.8 : 0.03;
+            m.box(x, 0, z, s * 0.82, h, s * 0.82, d.value ? heat(d.value / mx) : DIM, { id: i });
+            if (i === n - 1) { m.label([x, h + 0.12, z], 'Today', { strong: true, small: true }); }
+        });
+        (spec.weekdays || []).forEach(function (w, i) { m.label([(i - (cols - 1) / 2) * s, 0.02, -(rows / 2) * s - 0.16], w, { small: true }); });
+        return { model: m, cam: { yaw: 0, pitch: 0.62, dist: 3.3, cy: 0.15 } };
+    };
+
+    // a ribbon: a value over time as a solid band
+    SCENES.ribbon = function (spec) {
+        var m = new Model(), pts = spec.points || [], n = pts.length, mx = spec.max || maxOf(pts), x0 = -1.25, x1 = 1.25, d = 0.16;
+        floor(m, 1.45);
+        var X = function (i) { return n > 1 ? x0 + (x1 - x0) * i / (n - 1) : 0; }, Y = function (i) { return 0.04 + (pts[i].value || 0) / mx * 1.1; };
+        for (var i = 0; i < n - 1; i++) {
+            (function (i) {
+                var xa = X(i), xb = X(i + 1), ya = Y(i), yb = Y(i + 1), col = heat(((pts[i].value || 0) + (pts[i + 1].value || 0)) / 2 / mx);
+                m.obj(function () {
+                    m.poly([[xa, 0, -d], [xb, 0, -d], [xb, yb, -d], [xa, ya, -d]], col, { noCull: true });
+                    m.poly([[xb, 0, d], [xa, 0, d], [xa, ya, d], [xb, yb, d]], col, { noCull: true });
+                    m.poly([[xa, ya, -d], [xb, yb, -d], [xb, yb, d], [xa, ya, d]], mix(col, WHITE, 0.25), { noCull: true });
+                });
+            })(i);
+        }
+        pts.forEach(function (p, i) {
+            m.ellipsoid([X(i), Y(i), 0], 0.045, 0.045, 0.045, WHITE, { smooth: true });
+            if (n <= 8 || p.value === mx) { m.label([X(i), Y(i) + 0.14, 0], String(p.value), { small: true, strong: p.value === mx }); }
+            if (n <= 8 || i === 0 || i === n - 1) { m.label([X(i), -0.02, -0.34], p.short || p.label, { small: true }); }
+        });
+        return { model: m, cam: { yaw: -0.4, pitch: 0.32, dist: 3.7, cy: 0.5 } };
+    };
+
+    // the top three on a podium, with a trophy on first place
+    SCENES.podium = function (spec) {
+        var m = new Model(), it = (spec.items || []).slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 3);
+        floor(m, 1.25);
+        var place = [[1, 0, 0.78, GOLD], [0, -0.56, 0.52, SILVER], [2, 0.56, 0.32, BRONZE]];
+        place.forEach(function (p) {
+            var item = it[p[0]];
+            if (!item) { return; }
+            m.box(p[1], 0, 0, 0.52, p[2], 0.52, p[3], {});
+            m.label([p[1], p[2] * 0.5, -0.3], String(p[0] + 1), { strong: true, n: [0, 0, -1] });
+            m.label([p[1], p[2] + (p[0] === 0 ? 0.5 : 0.14), 0], item.label, { small: p[0] !== 0, strong: p[0] === 0 });
+        });
+        if (it[0]) {
+            m.box(0, 0.78, 0, 0.16, 0.04, 0.16, GOLD);
+            m.tube([0, 0.82, 0], [0, 0.92, 0], 0.025, GOLD);
+            m.ellipsoid([0, 1.02, 0], 0.1, 0.1, 0.1, GOLD, { smooth: true });
+        }
+        return { model: m, cam: { yaw: 0, pitch: 0.3, dist: 3.4, cy: 0.5 } };
+    };
+
+    // bubbles: one sphere per item, bigger = more
+    SCENES.bubbles = function (spec) {
+        var m = new Model(), it = (spec.items || []).slice(0, 14), mx = maxOf(it), ga = Math.PI * (3 - Math.sqrt(5));
+        floor(m, 1.3);
+        it.forEach(function (b, i) {
+            var r = 0.07 + 0.2 * Math.sqrt((b.value || 0) / mx), rad = it.length > 1 ? 0.2 + 0.85 * Math.sqrt(i / (it.length - 1)) : 0, a = i * ga;
+            var p = [Math.cos(a) * rad, 0.25 + r + (i % 3) * 0.18, Math.sin(a) * rad];
+            m.ellipsoid(p, r, r, r, PAL[i % PAL.length], { smooth: true, id: i });
+            m.line([p[0], 0, p[2]], [p[0], p[1] - r, p[2]], 'rgba(143,208,255,0.3)', 1);
+            if (i < 8) { m.label([p[0], p[1] + r + 0.08, p[2]], b.short || b.label, { small: true, strong: i === 0 }); }
+        });
+        return { model: m, cam: { yaw: 0, pitch: 0.38, dist: 3.6, cy: 0.55 } };
+    };
+
+    // a pyramid of layers, bottom to top; spec.mark is the one to light up
+    SCENES.pyramid = function (spec) {
+        var m = new Model(), L = spec.layers || [], n = L.length || 1, h = Math.min(0.3, 1.2 / n);
+        floor(m, 1.3);
+        L.forEach(function (l, i) {
+            var w = 1.8 - (1.3 * i / Math.max(1, n - 1)), y = i * h;
+            m.box(0, y, 0, w, h * 0.92, w * 0.7, i === spec.mark ? ORANGE : mix(BLUE, [120, 170, 240], i / Math.max(1, n - 1)), {});
+            m.label([0, y + h * 0.5, -w * 0.35 - 0.06], l.label, { small: i !== spec.mark, strong: i === spec.mark });
+        });
+        return { model: m, cam: { yaw: 0, pitch: 0.35, dist: 3.7, cy: 0.2 + n * h / 2 } };
+    };
+
+    // a glass of water filled to spec.value of spec.max
+    SCENES.glass = function (spec) {
+        var m = new Model(), f = Math.max(0, Math.min(1, (spec.value || 0) / (spec.max || 1))), H = 1.3, top = 0.05 + H;
+        floor(m, 1.1);
+        m.tube([0, 0.02, 0], [0, 0.05, 0], 0.46, [200, 220, 240], { smooth: true }, 28);
+        if (f > 0) { m.tube([0, 0.05, 0], [0, 0.05 + (H - 0.06) * f, 0], 0.42, [40, 150, 230], { smooth: true, alpha: 0.85 }, 28); }
+        m.arc(0, 0, 0.47, 0, Math.PI * 2, 0.05, 'rgba(220,235,255,0.8)', 1.6);
+        m.arc(0, 0, 0.5, 0, Math.PI * 2, top, 'rgba(220,235,255,0.9)', 2);
+        for (var k = 0; k < 10; k++) { var t = k / 10 * Math.PI * 2; m.line([Math.cos(t) * 0.47, 0.05, Math.sin(t) * 0.47], [Math.cos(t) * 0.5, top, Math.sin(t) * 0.5], 'rgba(220,235,255,0.35)', 1); }
+        (spec.marks || []).forEach(function (mk) { var y = 0.05 + (H - 0.06) * mk.at / (spec.max || 1); m.arc(0, 0, 0.5, -Math.PI * 0.9, -Math.PI * 0.1, y, 'rgba(255,210,120,0.9)', 1.6); m.label([0.75, y, -0.25], mk.label, { small: true }); });
+        m.label([0, top + 0.18, 0], spec.valueText || '', { strong: true });
+        return { model: m, cam: { yaw: 0, pitch: 0.3, dist: 3.4, cy: 0.72 } };
+    };
+
+    // a spiral of steps around a pole: the current one is orange (view.selected)
+    SCENES.spiral = function (spec, view) {
+        var m = new Model(), st = spec.steps || [], n = st.length || 1, sel = view ? view.selected || 0 : 0, centers = [];
+        floor(m, 1.2);
+        m.tube([0, 0, 0], [0, 0.4 + n * (1.1 / n), 0], 0.05, [90, 110, 150]);
+        st.forEach(function (s, i) {
+            var a = i * (Math.PI * 2 / Math.max(5, n)) - Math.PI / 2, y = 0.12 + i * (1.1 / n), p = [Math.cos(a) * 0.72, y, Math.sin(a) * 0.72];
+            m.box(p[0], y - 0.05, p[2], 0.3, 0.1, 0.3, i === sel ? ORANGE : i < sel ? mix(BLUE, ORANGE, 0.35) : BLUE, { id: i });
+            m.tube([Math.cos(a) * 0.08, y, Math.sin(a) * 0.08], [Math.cos(a) * 0.57, y, Math.sin(a) * 0.57], 0.015, [90, 110, 150]);
+            m.label([p[0], y + 0.15, p[2]], String(i + 1), { strong: i === sel, small: i !== sel });
+            centers.push([p[0], y + 0.06, p[2]]);
+        });
+        if (centers.length > 1) { m.path(centers, 'rgba(255,178,122,0.5)', 1.4); }
+        return { model: m, cam: { yaw: 0, pitch: 0.34, dist: 3.8, cy: 0.62 } };
+    };
+
     // ------------------------------------------------------------------ legends (the same data as text)
+    function list(items, fn, ordered) { var t = ordered ? 'ol' : 'ul'; return '<' + t + ' class="v3d-list">' + items.map(function (x, i) { var body = fn(x, i); return '<li data-i="' + i + '">' + (x.href ? '<a href="' + esc(x.href) + '">' + body + '</a>' : body) + '</li>'; }).join('') + '</' + t + '>'; }
+    function kv(label, value, unit, note) { return '<span class="v3d-k">' + esc(label) + '</span> <b>' + esc(value) + (unit ? ' ' + esc(unit) : '') + '</b>' + (note ? ' <span class="v3d-n">' + esc(note) + '</span>' : ''); }
     function legend(type, spec, scene) {
-        if (type === 'bars') {
-            var many = (spec.bars || []).length > 10;
-            return '<ol class="v3d-list v3d-bars">' + (spec.bars || []).map(function (b, i) {
-                if (many && !b.value) { return ''; }
-                var t = '<span class="v3d-k">' + esc(b.label) + '</span> <b>' + esc(b.value) + (spec.unit ? ' ' + esc(spec.unit) : '') + '</b>' + (b.note ? ' <span class="v3d-n">' + esc(b.note) + '</span>' : '');
-                return '<li data-i="' + i + '">' + (b.href ? '<a href="' + esc(b.href) + '">' + t + '</a>' : t) + '</li>';
-            }).join('') + '</ol>';
-        }
-        if (type === 'body') {
-            var k = Object.keys(spec.muscles || {}).sort(function (a, b) { return spec.muscles[b] - spec.muscles[a]; });
-            return k.length ? '<p class="v3d-p">Works: ' + k.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(', ') + '.</p>' : '<p class="v3d-p">' + esc(spec.empty || 'Nothing to show yet.') + '</p>';
-        }
-        if (type === 'field') { return '<p class="v3d-p">' + esc(spec.caption || ('Where: ' + (spec.space || 'any open space') + (spec.gear ? '. Gear: ' + spec.gear : '') + '.')) + '</p>' + (spec.href ? '<p class="v3d-p"><a class="v3d-go" href="' + esc(spec.href) + '">' + esc(spec.go || 'Open') + '</a></p>' : ''); }
-        if (type === 'stairs') {
-            return '<ol class="v3d-list v3d-steps">' + (spec.steps || []).map(function (s, i) {
-                return '<li data-i="' + i + '"><button type="button" class="v3d-step" data-step="' + i + '" aria-pressed="false">' + esc(s.text) + '</button>' + (s.href ? ' <a href="' + esc(s.href) + '" class="v3d-go">' + esc(s.go || 'Go') + '</a>' : '') + '</li>';
-            }).join('') + '</ol>';
-        }
+        var p = function (t) { return '<p class="v3d-p">' + t + '</p>'; };
+        if (type === 'bars') { var many = (spec.bars || []).length > 10; return list((spec.bars || []).filter(function (b) { return !many || b.value; }), function (b) { return kv(b.label, b.value, spec.unit, b.note); }, true).replace('class="v3d-list"', 'class="v3d-list v3d-bars"'); }
+        if (type === 'ribbon') { var mny = (spec.points || []).length > 10; return list((spec.points || []).filter(function (b) { return !mny || b.value; }), function (b) { return kv(b.label, b.value, spec.unit, b.note); }, true).replace('class="v3d-list"', 'class="v3d-list v3d-bars"'); }
+        if (type === 'stairs' || type === 'spiral') { return '<ol class="v3d-list v3d-steps">' + (spec.steps || []).map(function (s, i) { return '<li data-i="' + i + '"><span class="v3d-num" aria-hidden="true">' + (i + 1) + '</span><span class="v3d-st">' + esc(s.text) + '</span>' + (s.href ? ' <a href="' + esc(s.href) + '" class="v3d-go">' + esc(s.go || 'Go') + '</a>' : '') + '</li>'; }).join('') + '</ol>'; }
         if (type === 'rings') { return '<ul class="v3d-list">' + (spec.rings || []).map(function (r, i) { return '<li data-i="' + i + '"><span class="v3d-dot d' + i + '"></span>' + esc(r.label) + ': <b>' + esc(r.value) + ' of ' + esc(r.max) + '</b>' + (r.note ? ' <span class="v3d-n">' + esc(r.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>'; }
         if (type === 'plate') {
             var tot = (spec.slices || []).reduce(function (a, s) { return a + s.value; }, 0) || 1, cols = scene.colors;
             return '<ul class="v3d-list">' + (spec.slices || []).filter(function (s) { return s.value > 0; }).map(function (s, i) { return '<li data-i="' + i + '"><span class="v3d-dot" style="background:' + rgb(cols[i % cols.length]) + '"></span>' + esc(s.label) + ': <b>' + Math.round(s.value / tot * 100) + '%</b>' + (s.note ? ' <span class="v3d-n">' + esc(s.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
         }
-        if (type === 'anatomy') { return spec.legendHtml || ''; }
-        if (type === 'stack') { return '<p class="v3d-p">' + esc(spec.caption || '') + '</p>'; }
+        if (type === 'podium') { return list((spec.items || []).slice().sort(function (a, b) { return b.value - a.value; }), function (x) { return kv(x.label, x.value, spec.unit, x.note); }, true); }
+        if (type === 'bubbles') { return list(spec.items || [], function (x, i) { return '<span class="v3d-dot" style="background:' + rgb(PAL[i % PAL.length]) + '"></span>' + kv(x.label, x.value, spec.unit, x.note); }); }
+        if (type === 'pyramid') { return list((spec.layers || []).slice().reverse(), function (x, i) { return (spec.layers.length - 1 - i === spec.mark ? '<b class="v3d-mark">' + esc(x.label) + '</b>' : '<span class="v3d-k">' + esc(x.label) + '</span>') + (x.note ? ': <span class="v3d-n">' + esc(x.note) + '</span>' : ''); }); }
+        if (type === 'ball') { return (spec.caption ? p(esc(spec.caption)) : '') + ((spec.tags || []).length ? p('<b>' + (spec.tags || []).map(esc).join('</b> · <b>') + '</b>') : '') + (spec.href ? p('<a class="v3d-go" href="' + esc(spec.href) + '">' + esc(spec.go || 'Open') + '</a>') : ''); }
+        if (type === 'gauge' || type === 'clock' || type === 'glass' || type === 'heat' || type === 'stack') { return spec.caption ? p(esc(spec.caption)) : ''; }
+        if (type === 'field') { return p(esc(spec.caption || ('Where: ' + (spec.space || 'any open space') + (spec.gear ? '. Gear: ' + spec.gear : '') + '.'))) + (spec.href ? p('<a class="v3d-go" href="' + esc(spec.href) + '">' + esc(spec.go || 'Open') + '</a>') : ''); }
+        if (type === 'body') { var k = Object.keys(spec.muscles || {}); return k.length ? p('Works: ' + k.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(', ') + '.') : ''; }
         return '';
     }
 
-    // ------------------------------------------------------------------ mounting
-    var views = [], io = null, raf = 0;
+    // ------------------------------------------------------------------ mounting: every scene turns slowly by itself (no dragging or tapping)
+    var views = [], io = null, raf = 0, frame = 0;
+    var SPIN = 0.3;   // radians a second: about one turn every 21 seconds
     function loop(now) {
         raf = 0;
-        var any = false;
+        var any = false, still = reduce();
+        frame++;
         views = views.filter(function (v) { return v.c.isConnected; });
         views.forEach(function (v) {
             if (!v.visible) { return; }
-            if (!reduce() && v.sway && now - v.userAt > 5000) { v.yaw = v.base + Math.sin((now - v.t0) / 2600) * v.sway * 0.5; any = true; v.draw(); }
-            else if (v.dirty) { v.draw(); }
-            if (v.auto && !reduce() && now - v.userAt > 6000 && now - v.autoAt > 3200) { v.autoAt = now; v.step((v.selected + 1) % v.auto); }
-            if (v.auto && !reduce()) { any = true; }
+            if (!still) {
+                any = true;
+                if (frame % 2 === 0) { v.yaw = v.base + (now - v.t0) / 1000 * SPIN; v.draw(); }
+                if (v.auto && now - v.autoAt > 3400) { v.autoAt = now; v.step((v.selected + 1) % v.auto); }
+            } else if (v.dirty) { v.draw(); }
             v.dirty = false;
         });
         if (any) { raf = requestAnimationFrame(loop); }
@@ -460,82 +621,32 @@
     function build(slot, type, spec) {
         if (!SCENES[type]) { return; }
         slot.setAttribute('data-v3d-on', '1');
-        var scene = SCENES[type](spec, { selected: 0 });
+        var start = Math.max(0, spec.start || 0), scene = SCENES[type](spec, { selected: start });
         var title = spec.title || '', id = 'v3d' + Math.random().toString(36).slice(2, 8);
         slot.innerHTML =
             '<figure class="v3d" aria-labelledby="' + id + '">' +
-            '<div class="v3d-stage"><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span>' +
-            '<div class="v3d-ctl"><button type="button" class="v3d-turn" data-turn="-1" aria-label="Turn left">&#8634;</button><button type="button" class="v3d-turn" data-turn="1" aria-label="Turn right">&#8635;</button></div></div>' +
+            '<div class="v3d-stage"><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span></div>' +
             '<figcaption><span class="v3d-title" id="' + id + '">' + esc(title) + '</span>' + (spec.sub ? '<span class="v3d-sub">' + esc(spec.sub) + '</span>' : '') + legend(type, spec, scene) + '</figcaption></figure>';
         var canvas = slot.querySelector('canvas'), tip = slot.querySelector('.v3d-tip');
         var v = new View(canvas, scene.model, scene.cam);
-        v.spec = spec; v.type = type; v.selected = type === 'stairs' ? 0 : null;
+        v.spec = spec; v.type = type; v.selected = type === 'stairs' || type === 'spiral' ? start : null; v.t0 = performance.now() - Math.random() * 6000;
         views.push(v);
-        function tipFor(i) {
-            if (i == null) { return ''; }
-            if (spec.tip) { return spec.tip(i); }
-            if (type === 'bars') { var b = spec.bars[i]; return b.label + ': ' + b.value + (spec.unit ? ' ' + spec.unit : '') + (b.href ? ' (tap to open)' : ''); }
-            if (type === 'body') { return scene.names[i] || ''; }
-            if (type === 'rings') { var r = spec.rings[i]; return r.label + ': ' + r.value + ' of ' + r.max; }
-            if (type === 'plate') { var s = spec.slices.filter(function (x) { return x.value > 0; })[i]; return s ? s.label : ''; }
-            if (type === 'stairs') { return 'Step ' + (i + 1); }
-            if (type === 'stack') { return 'Day ' + (i + 1); }
-            if (type === 'field') { return spec.space || ''; }
-            return '';
-        }
-        // stairs: one step at a time, shown on the stage and in the list
-        if (type === 'stairs') {
-            var list = slot.querySelector('.v3d-steps');
+        // steps (stairs, spiral) play through one at a time, shown on the stage and in the list
+        if (type === 'stairs' || type === 'spiral') {
+            var lst = slot.querySelector('.v3d-steps');
             v.auto = spec.auto === false ? 0 : (spec.steps || []).length; v.autoAt = performance.now();
             v.step = function (i) {
-                v.selected = i; v.model = SCENES.stairs(spec, v).model; v.dirty = true;
-                list.querySelectorAll('.v3d-step').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); b.parentNode.classList.toggle('on', k === i); });
+                v.selected = i; v.model = SCENES[type](spec, v).model; v.dirty = true;
+                lst.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === i); });
                 tip.hidden = false; tip.textContent = (i + 1) + '. ' + (spec.steps[i] ? spec.steps[i].text : '');
                 kick();
             };
-            list.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { v.userAt = performance.now(); v.step(+b.getAttribute('data-step')); } });
-            v.step(Math.max(0, Math.min((spec.steps || []).length - 1, spec.start || 0)));
+            v.step(Math.min(start, Math.max(0, (spec.steps || []).length - 1)));
         }
-        // turning: drag sideways on the stage (vertical drags still scroll the page), or the buttons
-        var drag = null;
-        canvas.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, yaw: v.yaw, pitch: v.pitch, moved: false }; v.userAt = performance.now(); });
-        canvas.addEventListener('pointermove', function (e) {
-            var r = canvas.getBoundingClientRect();
-            if (drag) {
-                var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-                if (!drag.moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) { return; }
-                drag.moved = true;
-                v.yaw = drag.yaw + dx * 0.012; v.base = v.yaw;
-                if (e.pointerType === 'mouse') { v.pitch = Math.max(0.05, Math.min(1.3, drag.pitch + dy * 0.008)); }
-                v.userAt = performance.now(); v.dirty = true; kick(); return;
-            }
-            if (e.pointerType !== 'mouse') { return; }
-            var id2 = v.pick(e.clientX - r.left, e.clientY - r.top);
-            if (id2 !== v.hover) { v.hover = id2; if (type === 'anatomy') { v.model = SCENES.anatomy(spec, v).model; } v.dirty = true; kick(); canvas.style.cursor = id2 != null && type === 'bars' && spec.bars[id2] && spec.bars[id2].href ? 'pointer' : 'grab'; if (type !== 'stairs') { tip.hidden = id2 == null; tip.textContent = tipFor(id2); } }
-        });
-        function up(e) {
-            if (!drag) { return; }
-            var moved = drag.moved; drag = null;
-            if (moved) { return; }
-            var r = canvas.getBoundingClientRect(), hit = v.pick(e.clientX - r.left, e.clientY - r.top);
-            if (hit == null) { return; }
-            if (spec.onPick) { spec.onPick(hit, v); return; }
-            if (type === 'stairs') { v.step(hit); return; }
-            if (type === 'bars' && spec.bars[hit] && spec.bars[hit].href) { location.href = spec.bars[hit].href; return; }
-            v.selected = hit; v.dirty = true; kick(); tip.hidden = false; tip.textContent = tipFor(hit);
-            slot.querySelectorAll('[data-i]').forEach(function (li) { li.classList.toggle('on', +li.getAttribute('data-i') === hit); });
-        }
-        canvas.addEventListener('pointerup', up);
-        canvas.addEventListener('pointercancel', function () { drag = null; });
-        canvas.addEventListener('pointerleave', function () { if (v.hover != null) { v.hover = null; v.dirty = true; kick(); if (type !== 'stairs') { tip.hidden = true; } } });
-        slot.querySelector('.v3d-ctl').addEventListener('click', function (e) { var b = e.target.closest('[data-turn]'); if (!b) { return; } v.userAt = performance.now(); v.yaw += 0.5 * +b.getAttribute('data-turn'); v.base = v.yaw; v.dirty = true; kick(); });
-        // the list highlights its piece of the scene
-        slot.querySelector('figcaption').addEventListener('pointerover', function (e) { var li = e.target.closest('[data-i]'); if (li && type !== 'stairs') { v.hover = +li.getAttribute('data-i'); v.dirty = true; kick(); } });
-        slot.querySelector('figcaption').addEventListener('focusin', function (e) { var li = e.target.closest('[data-i]'); if (li && type !== 'stairs') { v.hover = +li.getAttribute('data-i'); v.dirty = true; kick(); } });
         if (!io) {
             io = new IntersectionObserver(function (es) { es.forEach(function (en) { var vv = en.target.__v3d; if (vv) { vv.visible = en.isIntersecting; if (vv.visible) { vv.dirty = true; kick(); } } }); }, { rootMargin: '80px' });
             window.addEventListener('resize', function () { views.forEach(function (x) { x.dirty = true; }); kick(); });
-            H.addEventListener && new MutationObserver(function () { views.forEach(function (x) { x.dirty = true; }); kick(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+            new MutationObserver(function () { views.forEach(function (x) { x.dirty = true; }); kick(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
         }
         // a list taller than its box scrolls: keyboard users can reach it too
         slot.querySelectorAll('.v3d-list').forEach(function (l) {
@@ -545,10 +656,9 @@
         v.update = function (ns) {
             spec = Object.assign({}, spec, ns); v.spec = spec;
             var sc = SCENES[type](spec, v); v.model = sc.model;
-            var cap = slot.querySelector('figcaption'), lg = legend(type, spec, sc), tmp = document.createElement('div');
-            tmp.innerHTML = lg;
-            var old = cap.querySelector('.v3d-list, .v3d-p');
-            if (old && tmp.firstChild && type !== 'stairs') { cap.querySelectorAll('.v3d-list, .v3d-p').forEach(function (x) { x.remove(); }); while (tmp.firstChild) { cap.appendChild(tmp.firstChild); } }
+            var cap = slot.querySelector('figcaption'), tmp = document.createElement('div');
+            tmp.innerHTML = legend(type, spec, sc);
+            if (type !== 'stairs' && type !== 'spiral') { cap.querySelectorAll('.v3d-list, .v3d-p').forEach(function (x) { x.remove(); }); while (tmp.firstChild) { cap.appendChild(tmp.firstChild); } }
             var st = cap.querySelector('.v3d-sub'); if (st && ns.sub) { st.textContent = ns.sub; }
             v.dirty = true; kick();
         };
@@ -562,14 +672,16 @@
                     var roundsDone = d.kind === 'done' ? d.rounds : Math.max(0, d.kind === 'rest' ? d.round : d.round - 1);
                     v.update({ rings: [{ label: 'Rounds', value: roundsDone, max: d.rounds }, { label: 'Seconds done', value: d.done, max: d.total }],
                         sub: d.kind === 'idle' ? d.rounds + ' rounds of ' + d.work + ' s work' + (d.rest ? ' and ' + d.rest + ' s rest' : '') + '. Press Start.' : d.kind === 'done' ? 'Set finished. Nice work.' : (d.kind === 'prep' ? 'Get ready: ' : d.kind === 'work' ? 'Work: ' : 'Rest: ') + d.left + ' s left, round ' + d.round + ' of ' + d.rounds + '.' });
-                } else if (type === 'stairs' && v.step) {
+                } else if (v.step) {
+                    v.auto = 0;
                     var k = { idle: 0, prep: 0, work: 1, rest: 2, done: 4 }[d.kind];
                     if (d.kind === 'work' && d.round > 1 && d.left <= 3) { k = 3; }
-                    if (k != null && k !== v.selected) { v.userAt = performance.now(); v.step(k); }
+                    if (k != null && k !== v.selected) { v.step(k); }
                 }
             });
         }
         v.draw();
+        kick();
     }
     // build (or rebuild) a scene in a slot from a spec, e.g. live in a workout
     function render(slot, type, spec) { slot.removeAttribute('data-v3d-on'); slot.setAttribute('data-v3d', type); build(slot, type, spec || {}); return slot.__v3d; }
@@ -594,6 +706,50 @@
             var bars = [], total = 0;
             for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var v = by[dkey(d)] || 0; total += v; bars.push({ label: i === 0 ? 'Today' : WD[d.getDay()] + ' ' + d.getDate(), short: i === 0 ? 'Today' : WD[d.getDay()].charAt(0), value: v, href: 'dashboard.html#history' }); }
             return Object.assign({ unit: 'min', bars: bars, sub: total ? total + ' minutes in the last ' + n + ' days. Tap a day to see it.' : 'Your workouts fill this in. Train today to start it.' }, spec);
+        },
+        // the last 5 weeks as a calendar of columns, ending today
+        'history-heat': function (spec) {
+            var n = spec.days || 35, h = history(), by = {}, total = 0, active = 0;
+            h.forEach(function (r) { var k = dkey(r.date); by[k] = (by[k] || 0) + minutes(r); });
+            var days = [], wd = [];
+            for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var v = by[dkey(d)] || 0; total += v; if (v) { active++; } days.push({ label: d.toDateString(), value: v }); if (i < 7) { wd.push(WD[d.getDay()].charAt(0)); } }
+            return Object.assign({ type: 'heat', days: days, weekdays: wd, caption: active ? active + ' training days and ' + total + ' minutes in the last ' + Math.round(n / 7) + ' weeks. Taller and more orange: longer workouts.' : 'Every workout you finish adds a column here.' }, spec);
+        },
+        // minutes on each of the last N days, as a ribbon
+        'history-ribbon': function (spec) {
+            var n = spec.days || 7, h = history(), by = {}, pts = [], total = 0;
+            h.forEach(function (r) { var k = dkey(r.date); by[k] = (by[k] || 0) + minutes(r); });
+            for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var v = by[dkey(d)] || 0; total += v; pts.push({ label: i === 0 ? 'Today' : WD[d.getDay()] + ' ' + d.getDate(), short: i === 0 ? 'Today' : WD[d.getDay()].charAt(0), value: v }); }
+            return Object.assign({ type: 'ribbon', unit: 'min', points: pts, sub: total ? total + ' minutes in the last ' + n + ' days.' : 'Your workouts draw this line.' }, spec);
+        },
+        // this week's workouts against the weekly goal
+        'week-gauge': function (spec) {
+            var h = history(), t0 = new Date(); t0.setHours(0, 0, 0, 0); var wk = new Date(t0); wk.setDate(wk.getDate() - ((wk.getDay() + 6) % 7));
+            var n = h.filter(function (r) { return new Date(r.date) >= wk; }).length, goal = profile().weeklyGoal || 3;
+            return Object.assign({ type: 'gauge', value: Math.min(1, n / goal), low: '0', high: String(goal), valueText: n + ' of ' + goal, caption: n >= goal ? 'Weekly goal done: ' + n + ' workouts this week.' : n + ' of your ' + goal + ' workouts this week. ' + (goal - n) + ' to go.' }, spec);
+        },
+        // today's XP against the daily goal
+        'xp-gauge': function (spec) {
+            var h = history(), t0 = new Date(); t0.setHours(0, 0, 0, 0), xp = 0, goal = (read('cognicoach-wallet', {}) || {}).dailyGoal || 50;
+            h.filter(function (r) { return new Date(r.date) >= t0; }).forEach(function (r) { xp += typeof r.xp === 'number' ? r.xp : minutes(r) + (r.completed ? 25 : 10); });
+            return Object.assign({ type: 'gauge', value: Math.min(1, xp / goal), low: '0', high: goal + ' XP', valueText: xp + ' XP', caption: xp >= goal ? 'Daily goal reached: ' + xp + ' XP today.' : xp + ' of ' + goal + ' XP today.' }, spec);
+        },
+        // your three best days by XP (last 30 days)
+        'xp-podium': function (spec) {
+            var by = {}, lab = {};
+            history().forEach(function (r) { var t = new Date(r.date); if (Date.now() - t > 30 * 864e5) { return; } var k = dkey(t); by[k] = (by[k] || 0) + (typeof r.xp === 'number' ? r.xp : minutes(r) + (r.completed ? 25 : 10)); lab[k] = WD[t.getDay()] + ' ' + t.getDate(); });
+            var items = Object.keys(by).map(function (k) { return { label: lab[k], value: by[k] }; });
+            if (!items.length) { items = [{ label: 'Your best day', value: 0 }]; }
+            return Object.assign({ type: 'podium', unit: 'XP', items: items, sub: 'Your best days of the last 30, by XP.' }, spec);
+        },
+        // your sport's ball, with its main focus areas orbiting it
+        'my-ball': function (spec) {
+            var sp = profile().defaultSport || 'General';
+            return drills().then(function (data) {
+                var key = sportKey(sp), page = sportPage(key, data), ds = ((data.sports[key] || data.sports.general || {}).drills || []);
+                var tags = []; ds.forEach(function (d) { if (d.focus && tags.indexOf(d.focus) < 0 && !/warm|cool/i.test(d.phase || '') && !/warm|cool/i.test(d.focus)) { tags.push(d.focus); } });
+                return Object.assign({ type: 'ball', sport: key, tags: tags.slice(0, 6), caption: 'Your sport: ' + sp + '. Around it: what its drills work on.', href: page && page !== 'programs.html' ? page : '', go: 'Free ' + sp.toLowerCase() + ' drills' }, spec);
+            });
         },
         // minutes per sport (all time)
         'sport-split': function (spec) {
@@ -665,9 +821,9 @@
                 var W = window.CogniCoachWeek, p = null;
                 try { p = W && W.plan ? W.plan() : null; } catch (e) {}
                 var rows = p && p.days;
-                if (!rows || !rows.length) { return SOURCES['history-days'](Object.assign({}, spec, { days: 7, title: 'Your last 7 days' })); }
-                return Object.assign({}, spec, { unit: 'min', bars: rows.slice(0, 7).map(function (r) { return { label: r.label, short: String(r.label || '').slice(0, 3), value: r.kind === 'train' ? (r.minutes || 0) : 0, note: r.kind === 'done' ? 'done: ' + (r.focus || '') : r.kind === 'rest' ? 'rest' : r.kind === 'game' ? 'game day' : (r.focus || ''), href: 'dashboard.html#dashWeek' }; }),
-                    sub: 'The next 7 days your coach planned' + (p.program ? ' (with ' + p.program + ')' : '') + '. Rest days are flat. Tap a day to see it.' });
+                if (!rows || !rows.length) { return SOURCES['history-ribbon'](Object.assign({}, spec, { days: 7, title: 'Your last 7 days' })); }
+                return Object.assign({}, spec, { type: 'ribbon', unit: 'min', points: rows.slice(0, 7).map(function (r) { return { label: r.label, short: String(r.label || '').slice(0, 3), value: r.kind === 'train' ? (r.minutes || 0) : 0, note: r.kind === 'done' ? 'done: ' + (r.focus || '') : r.kind === 'rest' ? 'rest' : r.kind === 'game' ? 'game day' : (r.focus || ''), href: 'dashboard.html#dashWeek' }; }),
+                    sub: 'The next 7 days your coach planned' + (p.program ? ' (with ' + p.program + ')' : '') + '. Rest days dip to the floor.' });
             }
             // the Workout page does not load the week planner itself: fetch it (it needs the coach, loaded there)
             if (window.CogniCoachWeek || !window.CogniCoachProfile) { return fromPlan(); }

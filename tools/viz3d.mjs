@@ -18,7 +18,7 @@ function section(slots, intro) {
   return `<!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">${intro || 'Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.'}</p>
+            <p class="v3d-intro">${intro || 'Each scene turns slowly by itself. The same information is written under it.'}</p>
             <div class="v3d-grid">${slots.join('')}</div>
         </section>
         <!-- V3D:END -->`;
@@ -35,7 +35,7 @@ export function addViz3d({ site, lib, SPORTS, programs, guides, programFile, gui
   const allDrills = Object.entries(lib).flatMap(([sport, ds]) => ds.map((d) => ({ sport, d })));
   const findDrill = (ref) => { const [s, id] = ref.split(':'); return (lib[s] || []).find((d) => d.id === id); };
   const libraryBars = { title: 'Drills in the free library', sub: `${allDrills.length} drills. Tap a sport to open it.`, unit: 'drills', bars: bySport.map(([s, m]) => ({ label: m.name, short: m.name.slice(0, 4), value: lib[s].length, href: m.page })).concat([{ label: 'Any sport', short: 'Any', value: lib.general.length, href: 'programs.html' }]) };
-  const phases = { title: 'Warm-up, main work, cool-down', sub: 'How the library’s drills split across a session.', slices: ['warm', 'main', 'cool'].map((p) => ({ label: p === 'warm' ? 'Warm-ups' : p === 'main' ? 'Main work' : 'Cool-downs', value: allDrills.filter((x) => (x.d.phase || 'main') === p).length, note: allDrills.filter((x) => (x.d.phase || 'main') === p).length + ' drills' })) };
+  const phases = { title: 'Warm-up, main work, cool-down', sub: 'How the library’s drills split across a session.', slices: ['warmup', 'main', 'cooldown'].map((p) => ({ label: p === 'warmup' ? 'Warm-ups' : p === 'main' ? 'Main work' : 'Cool-downs', value: allDrills.filter((x) => (x.d.phase || 'main') === p).length, note: allDrills.filter((x) => (x.d.phase || 'main') === p).length + ' drills' })) };
   const progBars = { title: 'Programs by length', sub: 'Weeks in each free program. Tap one to open it.', unit: 'weeks', bars: programs.map((p) => ({ label: p.name.replace(/ Program$/, ''), short: p.name.split(' ')[0], value: p.phases.reduce((a, ph) => a + ph.weeks, 0), href: programFile(p) })) };
   const presets = { title: 'Timer presets', sub: 'Total minutes for each. Tap one to load it.', unit: 'min', bars: [['Tabata 20/10', 20, 10, 8], ['HIIT 30/30', 30, 30, 10], ['HIIT 40/20', 40, 20, 8], ['EMOM 10', 60, 0, 10], ['Sprints 15/45', 15, 45, 8]].map(([l, w, r, n]) => ({ label: l, short: l.split(' ')[0], value: Math.round((10 + n * w + (n - 1) * r) / 6) / 10, href: `timer.html?work=${w}&rest=${r}&rounds=${n}` })) };
   const gameDay = { title: 'Game day, step by step', sub: 'A simple routine for match day.', steps: [
@@ -46,58 +46,74 @@ export function addViz3d({ site, lib, SPORTS, programs, guides, programFile, gui
     { text: 'A 10-second count-in so you can get ready.' }, { text: 'Work: go hard until the beep.' }, { text: 'Rest: breathe and get set until the beep.' },
     { text: 'Repeat for every round; 3, 2, 1 beeps before each switch.' }, { text: 'Done: walk it off and drink some water.' }] };
 
+  const levelVal = (l) => (/begin/i.test(l) ? 0.2 : /adv/i.test(l) ? 0.9 : /all/i.test(l) ? 0.5 : 0.6);
+  const ballTags = (ds) => [...new Set(ds.filter((d) => !/warm|cool/i.test(d.phase || '') && !/warm|cool/i.test(d.focus)).map((d) => d.focus))].slice(0, 6);
+  const words = (g) => [g.lead, ...g.sections.flatMap((x) => [x.h, x.p || '', ...(x.list || [])])].join(' ').split(/\s+/).length;
+  const GLASS = { title: 'Water for training', sub: 'About how much to drink on a training day.', value: 2.5, max: 3, valueText: '2 to 3 litres', marks: [{ at: 0.5, label: '2 h before: 500 ml' }, { at: 1.5, label: 'during: sips' }], caption: 'Most young athletes need about 2 to 3 litres a day, more in heat or long sessions. Pale yellow pee means you are drinking enough.' };
+  const SLEEP_CLOCK = { title: 'Sleep a night', sub: 'Teenage athletes: 8 to 10 hours.', value: 9, max: 12, unit: 'hours', valueText: '8 to 10 h', caption: 'Sleep is when your body rebuilds: ages 6 to 12 need 9 to 12 hours, 13 to 18 need 8 to 10, adults 7 to 9.' };
+  const RECOVERY = { title: 'The recovery pyramid', sub: 'The base matters most.', layers: [{ label: 'Sleep', note: '8 to 10 hours, every night' }, { label: 'Food and water', note: 'a real meal and a drink after training' }, { label: 'Easy days', note: 'light movement between hard sessions' }, { label: 'Mobility', note: 'stretching and foam rolling' }, { label: 'Extras', note: 'ice baths, massage: only on top of the rest' }], mark: 0 };
+  const LEVELS = { title: 'Programs by level', sub: 'From your first plan to advanced.', layers: ['Beginner', 'Intermediate', 'Advanced'].map((l) => ({ label: l, note: programs.filter((p) => new RegExp(l, 'i').test(p.level || '')).length + ' programs' })), mark: 1 };
+  const libBubbles = { title: 'The free drill library', sub: `${allDrills.length} drills. Bigger bubble: more drills.`, unit: 'drills', items: bySport.map(([s, m]) => ({ label: m.name, short: m.name, value: lib[s].length, href: m.page })).concat([{ label: 'Any sport', short: 'Any sport', value: lib.general.length, href: 'programs.html' }]).sort((a, b) => b.value - a.value) };
+  const libPodium = { title: 'Biggest drill sets', sub: 'The sports with the most free drills.', unit: 'drills', items: bySport.map(([s, m]) => ({ label: m.name, value: lib[s].length })) };
+  const progBubbles = { title: 'Programs by length', sub: 'Bigger bubble: more weeks. Each opens from the list.', unit: 'weeks', items: programs.map((p) => ({ label: p.name, short: p.name.replace(/ Program$| Challenge$/, ''), value: p.phases.reduce((a, ph) => a + ph.weeks, 0), href: programFile(p) })) };
+  const presetBubbles = { title: 'Timer presets', sub: 'Bigger bubble: a longer set. Pick one from the list.', unit: 'min', items: presets.bars.map((b) => ({ label: b.label, short: b.short, value: b.value, href: b.href })) };
+const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills.length);
+  const libClock = { title: 'A typical drill', sub: 'The average drill in the library.', value: avgMin, max: 60, unit: 'min', valueText: avgMin + ' min', caption: `The average free drill takes about ${avgMin} minutes, from ${Math.min(...allDrills.map((x) => x.d.min))} to ${Math.max(...allDrills.map((x) => x.d.min))}.` };
+  const appBall = { title: 'What CogniCoach does', sport: 'general', tags: ['Workouts', 'Programs', 'Guides', 'Interval timer', 'Game day', 'Arena'], caption: 'Everything here is free, with or without an account.' };
+
   const PAGES = {
-    'index.html': () => [slot('bars', { title: 'Your week, planned', days: 7 }, 'week-plan'), slot('body', { title: 'What today works' }, 'focus-body'), slot('field', { title: 'Your sport' }, 'my-field')],
-    'dashboard.html': () => [slot('bars', { title: 'Your last 4 weeks', days: 28 }, 'history-days'), slot('plate', { title: 'Your sports' }, 'sport-split'), slot('rings', { title: 'Goals' }, 'rings-me')],
-    'arena.html': () => [slot('rings', { title: "Today's quests" }, 'quests'), slot('bars', { title: 'XP this week' }, 'xp-days'), slot('stack', { title: 'Your streak' }, 'streak')],
-    'competition.html': () => [slot('field', { title: 'Your sport' }, 'my-field'), slot('bars', { title: 'Your last 7 days', days: 7 }, 'history-days'), slot('stairs', gameDay)],
-    'timer.html': () => [slot('rings', { title: 'This set, live' }, 'timer-live'), slot('stairs', Object.assign({ followTimer: true }, intervalSteps)), slot('bars', presets)],
-    'programs.html': () => [slot('bars', progBars), slot('rings', { title: 'Your program' }, 'rings-me'), slot('plate', { title: 'Programs by sport', sub: 'Programs for any sport and for one sport.', slices: [{ label: 'Any sport', value: programs.filter((p) => p.sport === 'any').length }].concat(bySport.map(([s, m]) => ({ label: m.name, value: programs.filter((p) => p.sport === s).length }))) })],
-    'guides.html': () => [slot('bars', { title: 'Guides by topic', sub: 'Tap a topic to jump to it.', unit: 'guides', bars: CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => ({ label: c, short: c.split(' ')[0], value: guides.filter((g) => g.category === c).length, href: '#cat' + i })) }), slot('plate', PLATE), slot('bars', SLEEP)],
-    'about.html': () => [slot('bars', libraryBars), slot('plate', phases), slot('bars', progBars)],
-    'contact.html': () => [slot('bars', libraryBars), slot('plate', phases), slot('rings', { title: 'Your training' }, 'rings-me')]
+    'index.html': () => [slot('ribbon', { title: 'Your week, planned', days: 7 }, 'week-plan'), slot('ball', { title: 'Your sport' }, 'my-ball'), slot('heat', { title: 'Your last 5 weeks' }, 'history-heat')],
+    'dashboard.html': () => [slot('heat', { title: 'Your last 5 weeks' }, 'history-heat'), slot('plate', { title: 'Your sports' }, 'sport-split'), slot('gauge', { title: 'This week' }, 'week-gauge')],
+    'arena.html': () => [slot('rings', { title: "Today's quests" }, 'quests'), slot('podium', { title: 'Your best days' }, 'xp-podium'), slot('stack', { title: 'Your streak' }, 'streak')],
+    'competition.html': () => [slot('field', { title: 'Your sport' }, 'my-field'), slot('spiral', gameDay), slot('ribbon', { title: 'Your last 7 days', days: 7, sub: 'Keep it light in the days before a game.' }, 'history-ribbon')],
+    'timer.html': () => [slot('rings', { title: 'This set, live' }, 'timer-live'), slot('spiral', Object.assign({ followTimer: true }, intervalSteps)), slot('bubbles', presetBubbles)],
+    'programs.html': () => [slot('bubbles', progBubbles), slot('pyramid', LEVELS), slot('plate', { title: 'Programs by sport', sub: 'Programs for any sport and for one sport.', slices: [{ label: 'Any sport', value: programs.filter((p) => p.sport === 'any').length }].concat(bySport.map(([s, m]) => ({ label: m.name, value: programs.filter((p) => p.sport === s).length }))) })],
+    'guides.html': () => [slot('bubbles', { title: 'Guides by topic', sub: 'Bigger bubble: more guides. Jump to a topic from the list.', unit: 'guides', items: CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => ({ label: c, short: c, value: guides.filter((g) => g.category === c).length, href: '#cat' + i })) }), slot('plate', PLATE), slot('glass', GLASS)],
+    'about.html': () => [slot('bubbles', libBubbles), slot('plate', phases), slot('clock', libClock)],
+    'contact.html': () => [slot('ball', appBall), slot('heat', { title: 'Your last 5 weeks' }, 'history-heat'), slot('gauge', { title: 'This week' }, 'week-gauge')]
   };
   for (const [s, m] of bySport) {
     PAGES[m.page] = () => {
       const ds = lib[s], foci = [...new Set(ds.map((d) => d.focus))];
       return [
-        slot('field', { title: `The ${m.name.toLowerCase()} ${/swim/.test(s) ? 'pool' : /running/.test(s) ? 'track' : /golf/.test(s) ? 'course' : /court|basketball|tennis|volleyball/.test(s) ? 'court' : 'field'}`, sport: s, space: '', caption: `Drills on this page use the ${s === 'swimming' ? 'pool' : 'space'} shown, from a small corner to the whole ${s === 'swimming' ? 'pool' : 'area'}.` }),
-        slot('bars', { title: 'Drills by focus', sub: 'Tap a focus to open its first drill.', unit: 'drills', bars: foci.map((f) => ({ label: f, short: f.split(' ')[0], value: ds.filter((d) => d.focus === f).length, href: drillFile(s, ds.find((d) => d.focus === f)) })) }),
-        slot('body', { title: `Muscles ${m.name.toLowerCase()} drills work`, sub: 'Brighter orange: worked by more drills.', muscles: musclesOf(ds.filter((d) => d.phase === 'main' || !d.phase)) })
+        slot('ball', { title: `The ${m.name.toLowerCase()} ${s === 'hockey' ? 'puck' : 'ball'}`, sport: s, tags: ballTags(ds), caption: `What the free ${m.name.toLowerCase()} drills on this page work on.` }),
+        slot('podium', { title: 'Most drills', sub: 'The focus areas with the most drills here.', unit: 'drills', items: foci.map((f) => ({ label: f, value: ds.filter((d) => d.focus === f).length })) }),
+        slot('field', { title: `The ${m.name.toLowerCase()} ${/swim/.test(s) ? 'pool' : /running/.test(s) ? 'track' : /golf/.test(s) ? 'course' : /basketball|tennis|volleyball/.test(s) ? 'court' : 'field'}`, sport: s, space: '', caption: `Drills here use anything from a small corner to the whole ${s === 'swimming' ? 'pool' : 'area'}.` })
       ];
     };
   }
   for (const [s, ds] of Object.entries(lib)) {
     for (const d of ds) {
       PAGES[drillFile(s, d)] = () => [
-        slot('field', { title: 'Where it happens', sport: s, space: d.space, gear: d.gear, name: d.name, caption: `Space: ${d.space}. Gear: ${d.gear}. About ${d.min} minutes.` }),
-        slot('body', { title: 'Muscles it works', sub: 'First listed works hardest.', muscles: musclesOf([d]) }),
-        slot('stairs', { title: 'Step by step', sub: 'Tap a step, or watch it play through.', steps: d.steps.map((t) => ({ text: t })) })
+        slot('field', { title: 'Where it happens', sport: s, space: d.space, gear: d.gear, name: d.name, caption: `Space: ${d.space}. Gear: ${d.gear}.` }),
+        slot('pyramid', { title: 'Easier or harder', sub: 'Build up one level at a time.', layers: [{ label: 'Easier', note: d.easier }, { label: 'This drill', note: d.level }, { label: 'Harder', note: d.harder }], mark: 1 }),
+        slot('clock', { title: 'How long', value: d.min, max: 60, unit: 'min', valueText: d.min + ' min', caption: `About ${d.min} minutes${/warm/.test(d.phase || '') ? ', as a warm-up' : /cool/.test(d.phase || '') ? ', as a cool-down' : ' in the main part of a session'}.` })
       ];
     }
   }
   for (const p of programs) {
     PAGES[programFile(p)] = () => {
-      const weeks = [];
+      const pts = [];
       let w = 1;
-      for (const ph of p.phases) for (let k = 0; k < ph.weeks; k++) weeks.push({ label: `Week ${w}`, short: `W${w++}`, value: ph.days.reduce((a, d) => a + (d.minutes || 0), 0), note: ph.name });
-      const ds = p.phases.flatMap((ph) => ph.days.flatMap((d) => (d.drills || []).map(findDrill))).filter(Boolean);
+      for (const ph of p.phases) for (let k = 0; k < ph.weeks; k++) pts.push({ label: `Week ${w}`, short: `W${w++}`, value: ph.days.reduce((a, d) => a + (d.minutes || 0), 0), note: ph.name });
       let wk = 1;
       return [
-        slot('bars', { title: 'Minutes each week', sub: 'Training time per week, phase by phase.', unit: 'min', bars: weeks }),
-        slot('stairs', { title: 'The phases', sub: 'Each phase builds on the last.', steps: p.phases.map((ph) => { const a = wk; wk += ph.weeks; return { text: `${ph.name} (week${ph.weeks > 1 ? 's' : ''} ${a}${ph.weeks > 1 ? ' to ' + (wk - 1) : ''}): ${ph.about}` }; }) }),
-        ds.length ? slot('body', { title: 'Muscles it trains', sub: 'From the drills in its sessions.', muscles: musclesOf(ds) }) : slot('rings', { title: 'Your program' }, 'rings-me')
+        slot('ribbon', { title: 'Minutes each week', sub: 'Training time per week, phase by phase.', unit: 'min', points: pts }),
+        slot('pyramid', { title: 'The phases', sub: 'Each phase builds on the one below it.', layers: p.phases.map((ph) => { const a = wk; wk += ph.weeks; return { label: ph.name, note: `week${ph.weeks > 1 ? 's' : ''} ${a}${ph.weeks > 1 ? ' to ' + (wk - 1) : ''}: ${ph.about}` }; }), mark: p.phases.length - 1 }),
+        slot('gauge', { title: 'Level', value: levelVal(p.level || ''), low: 'Beginner', high: 'Advanced', valueText: p.level || 'All levels', caption: `${p.level || 'All levels'}. ${p.who ? p.who.split('. ')[0] + '.' : ''}` })
       ];
     };
   }
   for (const g of guides) {
     PAGES[guideFile(g)] = () => {
       const ds = (g.drills || []).map(findDrill).filter(Boolean);
-      const first = slot('stairs', { title: 'In this guide', sub: 'Tap a part to see it, then Read to jump there.', steps: g.sections.map((s, i) => ({ text: s.h, href: '#s' + (i + 1), go: 'Read' })) });
-      const second = g.category === 'Nutrition' ? slot('plate', PLATE) : g.category === 'Rest and recovery' ? slot('bars', SLEEP) : ds.length ? slot('body', { title: 'Muscles the drills work', sub: 'From the drills this guide suggests.', muscles: musclesOf(ds) }) : slot('plate', PLATE);
-      const third = ds.length >= 2
-        ? slot('bars', { title: 'Drills to try', sub: 'Minutes each. Tap one to open it.', unit: 'min', bars: (g.drills || []).map((ref) => { const d = findDrill(ref), s = ref.split(':')[0]; return d ? { label: d.name, short: d.name.split(' ')[0], value: d.min, href: drillFile(s, d) } : null; }).filter(Boolean) })
-        : slot('bars', { title: 'Your last 7 days', days: 7 }, 'history-days');
+      const first = slot('spiral', { title: 'In this guide', sub: 'The parts of this guide, one at a time. Read jumps there.', steps: g.sections.map((s, i) => ({ text: s.h, href: '#s' + (i + 1), go: 'Read' })) });
+      const second = /hydration/.test(g.id) ? slot('glass', GLASS) : /sleep/.test(g.id) ? slot('clock', SLEEP_CLOCK)
+        : g.category === 'Nutrition' ? slot('plate', PLATE) : g.category === 'Rest and recovery' ? slot('pyramid', RECOVERY)
+        : ds.length >= 2 ? slot('bubbles', { title: 'Drills to try', sub: 'Bigger bubble: a longer drill. Open one from the list.', unit: 'min', items: (g.drills || []).map((ref) => { const d = findDrill(ref), s = ref.split(':')[0]; return d ? { label: d.name, short: d.name.split(' ').slice(0, 2).join(' '), value: d.min, href: drillFile(s, d) } : null; }).filter(Boolean) })
+        : slot('heat', { title: 'Your last 5 weeks' }, 'history-heat');
+      const mins = Math.max(1, Math.round(words(g) / 200));
+      const third = /sleep/.test(g.id) ? slot('heat', { title: 'Your last 5 weeks' }, 'history-heat') : slot('clock', { title: 'Reading time', value: mins, max: 10, unit: 'min', valueText: mins + ' min read', caption: `About ${mins} minute${mins === 1 ? '' : 's'} to read.` });
       return [first, second, third];
     };
   }
