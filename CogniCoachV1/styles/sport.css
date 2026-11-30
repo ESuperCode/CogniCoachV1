@@ -134,6 +134,10 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .dp-head-actions .btn { margin: 0; }
 .dp-read { min-height: 44px; }
 .dp-read[hidden] { display: none; }
+.dp-timer { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dp-timer[hidden], .dp-clock[hidden], .dp-timer-reset[hidden] { display: none; }
+.dp-clock { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary-blue, #1f7ae0); min-width: 4.2ch; font-variant-numeric: tabular-nums; }
+.dp-timer-reset { min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
 .dp-read[aria-pressed="true"] { background: var(--primary-blue); color: #fff; }
 .dp-h2 { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: var(--primary-blue); margin: 22px 0 10px; }
 .dp-steps { font-size: 1rem; }
