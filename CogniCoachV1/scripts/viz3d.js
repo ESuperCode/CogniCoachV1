@@ -37,7 +37,7 @@
     function Model() { this.polys = []; this.lines = []; this.labels = []; this.u = 0; this.g = 0; this.inObj = false; }
     // every box, tube, sphere or wedge is one object: objects are drawn far to near, then their faces
     Model.prototype.obj = function (fn) { this.g++; this.inObj = true; fn.call(this); this.inObj = false; };
-    Model.prototype.poly = function (pts, color, o) { o = o || {}; if (!this.inObj) { this.g++; } this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, under: o.under ? ++this.u : 0, g: this.g }); };
+    Model.prototype.poly = function (pts, color, o) { o = o || {}; if (!this.inObj) { this.g++; } this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, smooth: o.smooth, under: o.under ? ++this.u : 0, g: this.g }); };
     Model.prototype.box = function () { var a = arguments, self = this; this.obj(function () { self._box.apply(self, a); }); };
     Model.prototype._box = function (x, y, z, w, h, d, color, o) {
         var X = x - w / 2, Z = z - d / 2, P = [[X, y, Z], [X + w, y, Z], [X + w, y, Z + d], [X, y, Z + d], [X, y + h, Z], [X + w, y + h, Z], [X + w, y + h, Z + d], [X, y + h, Z + d]];
@@ -84,10 +84,20 @@
         var e1 = [[outer[n][0], y0, outer[n][1]], [inner[n][0], y0, inner[n][1]], [inner[n][0], y1, inner[n][1]], [outer[n][0], y1, outer[n][1]]];
         this.poly(e0, color, Object.assign({ noCull: true }, o)); this.poly(e1, color, Object.assign({ noCull: true }, o));
     };
+    Model.prototype.ellipsoid = function () { var a = arguments, self = this; this.obj(function () { self._ellipsoid.apply(self, a); }); };
+    Model.prototype._ellipsoid = function (c, rx, ry, rz, color, o) {
+        var la = 7, lo = 12, P = [];
+        for (var i = 0; i <= la; i++) {
+            var th = i / la * Math.PI, row = [];
+            for (var j = 0; j < lo; j++) { var ph = j / lo * Math.PI * 2; row.push([c[0] + rx * Math.sin(th) * Math.cos(ph), c[1] + ry * Math.cos(th), c[2] + rz * Math.sin(th) * Math.sin(ph)]); }
+            P.push(row);
+        }
+        for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo; this.poly([P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]], color, o); } }
+    };
     Model.prototype.line = function (a, b, color, w, under) { this.lines.push({ a: a, b: b, color: color, w: w || 1.5, under: under }); };
     Model.prototype.path = function (pts, color, w, closed) { for (var i = 0; i < pts.length - 1; i++) { this.line(pts[i], pts[i + 1], color, w); } if (closed) { this.line(pts[pts.length - 1], pts[0], color, w); } };
     Model.prototype.arc = function (cx, cz, r, a0, a1, y, color, w) { var pts = [], n = 24; for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; pts.push([cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]); } this.path(pts, color, w); };
-    Model.prototype.label = function (p, text, o) { o = o || {}; this.labels.push({ p: p, text: text, id: o.id, strong: o.strong, small: o.small }); };
+    Model.prototype.label = function (p, text, o) { o = o || {}; this.labels.push({ p: p, text: text, id: o.id, strong: o.strong, small: o.small, n: o.n }); };
 
     // ------------------------------------------------------------------ the renderer
     function View(canvas, model, cam) {
@@ -124,7 +134,7 @@
             var depth = 0; q.forEach(function (v) { depth += v[2]; }); depth /= q.length;
             var wn = norm(cross(sub(p.pts[1], p.pts[0]), sub(p.pts[2], p.pts[0])));
             var shade = p.flat ? 1 : 0.62 + 0.45 * Math.abs(dot(wn, LIGHT));
-            items.push({ kind: 'p', depth: depth, gdepth: gd[p.g] / gn[p.g], under: p.under, s: q.map(function (v) { return self.proj(v); }), color: p.color, shade: shade, id: p.id, alpha: p.alpha });
+            items.push({ kind: 'p', depth: depth, gdepth: gd[p.g] / gn[p.g], under: p.under, smooth: p.smooth, s: q.map(function (v) { return self.proj(v); }), color: p.color, shade: shade, id: p.id, alpha: p.alpha });
         });
         m.lines.forEach(function (l) { var a = self.xf(l.a), b = self.xf(l.b); items.push({ kind: 'l', depth: (a[2] + b[2]) / 2 - 0.001, gdepth: (a[2] + b[2]) / 2 - 0.001, under: l.under ? 1e6 : 0, s: [self.proj(a), self.proj(b)], color: l.color, w: l.w }); });
         // floors, plates and court markings first (in the order they were added), then everything else far to near
@@ -137,11 +147,13 @@
             var lit = it.id != null && (it.id === self.hover || it.id === self.selected);
             ctx.fillStyle = rgb(it.color, it.shade * (lit ? 1.25 : 1), it.alpha);
             ctx.beginPath(); it.s.forEach(function (v, i) { if (i) { ctx.lineTo(v[0], v[1]); } else { ctx.moveTo(v[0], v[1]); } }); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = lit ? 'rgba(255,255,255,0.85)' : 'rgba(10,16,30,0.18)'; ctx.lineWidth = lit ? 1.6 : 0.6; ctx.stroke();
+            if (it.smooth) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.8; } else { ctx.strokeStyle = lit ? 'rgba(255,255,255,0.85)' : 'rgba(10,16,30,0.18)'; ctx.lineWidth = lit ? 1.6 : 0.6; }
+            ctx.stroke();
             if (it.id != null) { self.drawn.push(it); }
         });
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         m.labels.forEach(function (l) {
+            if (l.n && l.n[0] * Math.sin(self.yaw) + l.n[2] * Math.cos(self.yaw) > 0.15) { return; }
             var s = self.proj(self.xf(l.p)), lit = l.id != null && (l.id === self.hover || l.id === self.selected);
             ctx.font = (l.strong || lit ? '700 ' : '400 ') + (l.small ? 10 : 11.5) + 'px "Space Mono", monospace';
             var tw = ctx.measureText(l.text).width;
@@ -219,6 +231,48 @@
         var pos = { 1: [0.0, 1.32, -0.3], 2: [0.0, 0.98, -0.3], 4: [0.42, 1.58, 0], 5: [0.5, 1.3, 0], 7: [0, 0.8, 0.3], 8: [0.32, 0.6, -0.1], 9: [0.3, 0.25, 0], 3: [0, 1.3, 0.3], 6: [0.52, 1.0, 0] };
         Object.keys(ids).forEach(function (part) { if (w[part] && pos[ids[part]]) { m.label(pos[ids[part]], names[ids[part]], { id: ids[part], strong: w[part] === max }); } });
         return { model: m, cam: { yaw: 0.5, pitch: 0.18, dist: 4.4, cy: 1.05, sway: 0.9 }, names: names };
+    };
+
+    // the muscle map: a body with 14 muscle groups, each one its own shape you can tap
+    // (scripts/muscle-3d.js). spec.state = { quads: 'ai' | 'manual' | 'both' }, the front faces -z.
+    var ANAT = [
+        ['pectorals', 'Chest', [[-0.08, 1.37, -0.085], [0.08, 1.37, -0.085]], [0.085, 0.06, 0.04]],
+        ['deltoids', 'Shoulders', [[-0.215, 1.44, 0], [0.215, 1.44, 0]], [0.07, 0.075, 0.07]],
+        ['biceps', 'Biceps', [[-0.255, 1.25, -0.035], [0.255, 1.25, -0.035]], [0.04, 0.09, 0.04]],
+        ['triceps', 'Triceps', [[-0.255, 1.26, 0.035], [0.255, 1.26, 0.035]], [0.042, 0.1, 0.04]],
+        ['forearms', 'Forearms', [[-0.285, 1.0, -0.01], [0.285, 1.0, -0.01]], [0.038, 0.11, 0.038]],
+        ['abs', 'Abs', [[0, 1.13, -0.095]], [0.065, 0.13, 0.035]],
+        ['obliques', 'Obliques', [[-0.125, 1.11, -0.055], [0.125, 1.11, -0.055]], [0.035, 0.1, 0.045]],
+        ['trapezius', 'Traps', [[0, 1.47, 0.065]], [0.13, 0.06, 0.04]],
+        ['lats', 'Lats', [[-0.11, 1.25, 0.085], [0.11, 1.25, 0.085]], [0.075, 0.13, 0.035]],
+        ['glutes', 'Glutes', [[-0.08, 0.92, 0.09], [0.08, 0.92, 0.09]], [0.08, 0.085, 0.055]],
+        ['quads', 'Quads', [[-0.1, 0.67, -0.045], [0.1, 0.67, -0.045]], [0.065, 0.17, 0.05]],
+        ['hamstrings', 'Hamstrings', [[-0.1, 0.67, 0.045], [0.1, 0.67, 0.045]], [0.06, 0.16, 0.045]],
+        ['adductors', 'Adductors', [[-0.045, 0.73, -0.005], [0.045, 0.73, -0.005]], [0.035, 0.12, 0.04]],
+        ['calves', 'Calves', [[-0.1, 0.3, 0.035], [0.1, 0.3, 0.035]], [0.045, 0.11, 0.045]]
+    ];
+    SCENES.anatomy = function (spec, view) {
+        var m = new Model(), st = spec.state || {}, SKIN = [66, 80, 104], MUS = [118, 136, 168], MAN = [80, 170, 255], hov = view && view.hover;
+        m.ellipsoid([0, 0, 0], 0.5, 0.012, 0.5, [38, 54, 84], { under: true });
+        m.ellipsoid([0, 1.69, 0], 0.1, 0.12, 0.105, SKIN, { smooth: true });
+        m.tube([0, 1.52, 0], [0, 1.6, 0], 0.05, SKIN, { smooth: true });
+        m.ellipsoid([0, 1.28, 0], 0.17, 0.25, 0.1, SKIN, { smooth: true });
+        m.ellipsoid([0, 0.96, 0], 0.155, 0.11, 0.095, SKIN, { smooth: true });
+        [-1, 1].forEach(function (k) {
+            m.tube([k * 0.22, 1.42, 0], [k * 0.26, 1.13, 0], 0.045, SKIN, { smooth: true });
+            m.tube([k * 0.26, 1.13, 0], [k * 0.29, 0.88, -0.02], 0.035, SKIN, { smooth: true });
+            m.ellipsoid([k * 0.295, 0.83, -0.025], 0.03, 0.05, 0.02, SKIN, { smooth: true });
+            m.tube([k * 0.1, 0.9, 0], [k * 0.1, 0.46, 0], 0.07, SKIN, { smooth: true });
+            m.tube([k * 0.1, 0.46, 0], [k * 0.1, 0.07, 0.01], 0.05, SKIN, { smooth: true });
+            m.box(k * 0.1, 0, -0.03, 0.08, 0.06, 0.18, SKIN, { smooth: true });
+        });
+        ANAT.forEach(function (a) {
+            var s2 = st[a[0]], col = s2 === 'ai' || s2 === 'both' ? ORANGE : s2 === 'manual' ? MAN : MUS;
+            if (a[0] === hov) { col = mix(col, [255, 255, 255], 0.3); }
+            a[2].forEach(function (c) { m.ellipsoid(c, a[3][0], a[3][1], a[3][2], col, { id: a[0], smooth: true }); });
+            if (s2 || a[0] === hov) { var c0 = a[2][a[2].length - 1]; m.label([c0[0] + (c0[0] >= 0 ? 0.16 : -0.16), c0[1], c0[2] < 0 ? c0[2] - 0.12 : c0[2] + 0.12], a[1], { id: a[0], strong: a[0] === hov, small: a[0] !== hov, n: [c0[0] >= 0 ? 0.3 : -0.3, 0, c0[2] < 0 ? -1 : 1] }); }
+        });
+        return { model: m, cam: { yaw: spec.yaw != null ? spec.yaw : 0.35, pitch: 0.1, dist: 2.35, cy: 0.92, sway: spec.sway == null ? 0.6 : spec.sway }, names: ANAT.reduce(function (o, a) { o[a[0]] = a[1]; return o; }, {}) };
     };
 
     SCENES.field = function (spec) {
@@ -368,6 +422,7 @@
             var tot = (spec.slices || []).reduce(function (a, s) { return a + s.value; }, 0) || 1, cols = scene.colors;
             return '<ul class="v3d-list">' + (spec.slices || []).filter(function (s) { return s.value > 0; }).map(function (s, i) { return '<li data-i="' + i + '"><span class="v3d-dot" style="background:' + rgb(cols[i % cols.length]) + '"></span>' + esc(s.label) + ': <b>' + Math.round(s.value / tot * 100) + '%</b>' + (s.note ? ' <span class="v3d-n">' + esc(s.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
         }
+        if (type === 'anatomy') { return spec.legendHtml || ''; }
         if (type === 'stack') { return '<p class="v3d-p">' + esc(spec.caption || '') + '</p>'; }
         return '';
     }
@@ -418,6 +473,7 @@
         views.push(v);
         function tipFor(i) {
             if (i == null) { return ''; }
+            if (spec.tip) { return spec.tip(i); }
             if (type === 'bars') { var b = spec.bars[i]; return b.label + ': ' + b.value + (spec.unit ? ' ' + spec.unit : '') + (b.href ? ' (tap to open)' : ''); }
             if (type === 'body') { return scene.names[i] || ''; }
             if (type === 'rings') { var r = spec.rings[i]; return r.label + ': ' + r.value + ' of ' + r.max; }
@@ -455,7 +511,7 @@
             }
             if (e.pointerType !== 'mouse') { return; }
             var id2 = v.pick(e.clientX - r.left, e.clientY - r.top);
-            if (id2 !== v.hover) { v.hover = id2; v.dirty = true; kick(); canvas.style.cursor = id2 != null && type === 'bars' && spec.bars[id2] && spec.bars[id2].href ? 'pointer' : 'grab'; if (type !== 'stairs') { tip.hidden = id2 == null; tip.textContent = tipFor(id2); } }
+            if (id2 !== v.hover) { v.hover = id2; if (type === 'anatomy') { v.model = SCENES.anatomy(spec, v).model; } v.dirty = true; kick(); canvas.style.cursor = id2 != null && type === 'bars' && spec.bars[id2] && spec.bars[id2].href ? 'pointer' : 'grab'; if (type !== 'stairs') { tip.hidden = id2 == null; tip.textContent = tipFor(id2); } }
         });
         function up(e) {
             if (!drag) { return; }
@@ -463,6 +519,7 @@
             if (moved) { return; }
             var r = canvas.getBoundingClientRect(), hit = v.pick(e.clientX - r.left, e.clientY - r.top);
             if (hit == null) { return; }
+            if (spec.onPick) { spec.onPick(hit, v); return; }
             if (type === 'stairs') { v.step(hit); return; }
             if (type === 'bars' && spec.bars[hit] && spec.bars[hit].href) { location.href = spec.bars[hit].href; return; }
             v.selected = hit; v.dirty = true; kick(); tip.hidden = false; tip.textContent = tipFor(hit);
