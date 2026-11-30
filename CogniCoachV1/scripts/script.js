@@ -237,8 +237,8 @@ function initializeColorLegend() {
         item.className = 'legend-item';
         item.innerHTML = `
             <div class="color-picker-wrapper">
-                <input type="color" value="${section.color}" onchange="updateSectionColor(${index}, this.value)">
-                <input type="text" class="legend-label" value="${section.name}" onchange="updateSectionName(${index}, this.value)">
+                <input type="color" value="${section.color}" aria-label="Colour for section ${index + 1}" onchange="updateSectionColor(${index}, this.value)">
+                <input type="text" class="legend-label" value="${section.name}" aria-label="Name of section ${index + 1}" onchange="updateSectionName(${index}, this.value)">
             </div>
         `;
         legend.appendChild(item);
@@ -325,6 +325,19 @@ function renderDrillBank() {
         square.style.backgroundColor = section.color;
         square.textContent = section.name.charAt(0).toUpperCase();
         square.ondragstart = drag;
+        // keyboard: Enter or Space adds a drill of this section to the end of the timeline
+        square.tabIndex = 0;
+        square.setAttribute('role', 'button');
+        square.setAttribute('aria-label', 'Add a ' + section.name + ' drill to the timeline');
+        square.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            appState.setup.timeline.push({ section: index, id: 'drill-' + Date.now() + '-' + Math.floor(Math.random() * 10000) });
+            renderTimeline();
+            saveState();
+            const status = document.getElementById('timelineKbStatus');
+            if (status) status.textContent = section.name + ' drill added. ' + appState.setup.timeline.length + ' drills in the timeline.';
+        });
         bank.appendChild(square);
     });
 }
@@ -339,6 +352,23 @@ function createDrillSquare(drill) {
     square.dataset.section = drill.section;
     square.style.backgroundColor = appState.setup.sections[drill.section].color;
     square.ondragstart = drag;
+    // keyboard: Delete or Backspace removes this drill from the timeline
+    const name = appState.setup.sections[drill.section].name;
+    square.tabIndex = 0;
+    square.setAttribute('role', 'button');
+    square.setAttribute('aria-label', name + ' drill. Press Delete to remove it.');
+    square.addEventListener('keydown', (e) => {
+        if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+        e.preventDefault();
+        const i = appState.setup.timeline.findIndex((x) => x.id === drill.id);
+        appState.setup.timeline = appState.setup.timeline.filter((x) => x.id !== drill.id);
+        renderTimeline();
+        saveState();
+        const left = document.querySelectorAll('#timelineBar .drill-square');
+        if (left.length) left[Math.min(i, left.length - 1)].focus();
+        const status = document.getElementById('timelineKbStatus');
+        if (status) status.textContent = name + ' drill removed. ' + appState.setup.timeline.length + ' drills left.';
+    });
     return square;
 }
 

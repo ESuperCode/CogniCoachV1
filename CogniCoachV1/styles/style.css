@@ -547,17 +547,22 @@ input[type="color"]::-webkit-color-swatch {
     cursor: grab;
 }
 
+.drill-bank { column-gap: 22px; row-gap: 40px; padding-bottom: 40px; }
 .drill-bank .drill-square::after {
     content: attr(data-label);
     position: absolute;
     left: 50%;
-    bottom: -24px;
+    top: calc(100% + 4px);
     transform: translateX(-50%);
+    width: 64px;
+    text-align: center;
     color: var(--text-gray);
     font-size: 0.65rem;
+    line-height: 1.15;
     letter-spacing: 0.5px;
-    white-space: nowrap;
+    white-space: normal;
 }
+.drill-square:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 3px; }
 
 .timeline-empty {
     width: 100%;
