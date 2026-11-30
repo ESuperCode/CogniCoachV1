@@ -1,7 +1,7 @@
 // ==========================================================================
 // Cogni3D: small, dependency-free 3D scenes that show real data (scripts/viz3d.js, styles/viz3d.css).
-// A canvas renderer (perspective, flat shading, depth sort) with drag-to-turn, tap-to-pick and
-// gentle sway. Every scene also writes its data as text (legend), so it works for screen readers,
+// A canvas renderer (perspective, flat shading, depth sort). Scenes hold still; dragging sideways
+// (mouse or finger) turns them, the tilt stays fixed. Every scene also writes its data as text (legend), so it works for screen readers,
 // search engines and without the canvas.
 //
 // Markup: <div class="v3d-slot" data-v3d="TYPE" [data-src="..."]><script type="application/json">{spec}</script></div>
@@ -586,24 +586,44 @@
         return '';
     }
 
-    // ------------------------------------------------------------------ mounting: every scene turns slowly by itself (no dragging or tapping)
-    var views = [], io = null, raf = 0, frame = 0;
-    var SPIN = 0.3;   // radians a second: about one turn every 21 seconds
+    // ------------------------------------------------------------------ mounting: scenes hold still; drag sideways to turn them (the tilt never changes)
+    var views = [], io = null, raf = 0;
     function loop(now) {
         raf = 0;
         var any = false, still = reduce();
-        frame++;
         views = views.filter(function (v) { return v.c.isConnected; });
         views.forEach(function (v) {
             if (!v.visible) { return; }
-            if (!still) {
+            if (v.auto && !still) {
                 any = true;
-                if (frame % 2 === 0) { v.yaw = v.base + (now - v.t0) / 1000 * SPIN; v.draw(); }
-                if (v.auto && now - v.autoAt > 3400) { v.autoAt = now; v.step((v.selected + 1) % v.auto); }
-            } else if (v.dirty) { v.draw(); }
+                if (now - v.autoAt > 3400) { v.autoAt = now; v.step((v.selected + 1) % v.auto); }
+            }
+            if (v.dirty) { v.draw(); }
             v.dirty = false;
         });
         if (any) { raf = requestAnimationFrame(loop); }
+    }
+    // mouse, pen or finger: only sideways movement turns the scene; touch-action pan-y leaves vertical swipes to page scrolling
+    function dragToTurn(stage, v) {
+        var id = null, lastX = 0;
+        stage.addEventListener('pointerdown', function (e) {
+            if (e.button > 0) { return; }
+            id = e.pointerId; lastX = e.clientX;
+            try { stage.setPointerCapture(id); } catch (err) {}
+            stage.classList.add('v3d-grabbing');
+        });
+        stage.addEventListener('pointermove', function (e) {
+            if (e.pointerId !== id) { return; }
+            var dx = e.clientX - lastX; lastX = e.clientX;
+            if (!dx) { return; }
+            v.yaw += dx * Math.PI / Math.max(200, v.w || 300);   // dragging across the whole stage turns it half way round
+            v.dirty = true; kick();
+            if (!stage.classList.contains('v3d-turned')) { stage.classList.add('v3d-turned'); }
+        });
+        function end(e) { if (e.pointerId !== id) { return; } id = null; stage.classList.remove('v3d-grabbing'); }
+        stage.addEventListener('pointerup', end);
+        stage.addEventListener('pointercancel', end);
+        stage.addEventListener('lostpointercapture', end);
     }
     function kick() { if (!raf) { raf = requestAnimationFrame(loop); } }
 
@@ -626,12 +646,13 @@
         var title = spec.title || '', id = 'v3d' + Math.random().toString(36).slice(2, 8);
         slot.innerHTML =
             '<figure class="v3d" aria-labelledby="' + id + '">' +
-            '<div class="v3d-stage"><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span></div>' +
+            '<div class="v3d-stage"><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span><span class="v3d-hint" aria-hidden="true">Drag to turn</span></div>' +
             '<figcaption><span class="v3d-title" id="' + id + '">' + esc(title) + '</span>' + (spec.sub ? '<span class="v3d-sub">' + esc(spec.sub) + '</span>' : '') + legend(type, spec, scene) + '</figcaption></figure>';
         var canvas = slot.querySelector('canvas'), tip = slot.querySelector('.v3d-tip');
         var v = new View(canvas, scene.model, scene.cam);
         v.spec = spec; v.type = type; v.selected = type === 'stairs' || type === 'spiral' ? start : null; v.t0 = performance.now() - Math.random() * 6000;
         views.push(v);
+        dragToTurn(slot.querySelector('.v3d-stage'), v);
         // steps (stairs, spiral) play through one at a time, shown on the stage and in the list
         if (type === 'stairs' || type === 'spiral') {
             var lst = slot.querySelector('.v3d-steps');
