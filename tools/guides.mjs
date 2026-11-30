@@ -6,6 +6,7 @@
 //   programs  program ids shown as "Follow a plan"
 //   category  Training | Game day | At home | Rest and recovery | Nutrition (groups on guides.html)
 import more from './guides2.mjs';
+import more3 from './guides3.mjs';
 
 const guides = [
   {
@@ -98,4 +99,4 @@ const guides = [
   }
 ];
 
-export default guides.concat(more);
+export default guides.concat(more, more3);

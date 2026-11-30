@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261130k';
+    var V = 'v=20261130l';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
@@ -236,7 +236,7 @@
             '<div class="as-scroll cs-scroll"><div class="cs-hello"><p>Ask anything about training, practising at home, game day, rest or food. Try one of these:</p>' +
             '<div class="ask-ex" role="group" aria-label="Example questions">' + ex.map(function (q) { return '<button type="button" class="ask-chip" data-ask-example>' + esc(q) + '</button>'; }).join('') + '</div></div>' +
             '<div class="ask-out" aria-live="polite"></div>' +
-            '<p class="cs-more"><a href="guides.html">Browse all 19 guides</a></p></div>' +
+            '<p class="cs-more"><a href="guides.html">Browse all the guides</a></p></div>' +
             '<form class="ask-form cs-form" novalidate><label class="a11y-sr-only" for="csQ">Your question</label>' +
             '<textarea id="csQ" rows="1" maxlength="500" placeholder="Ask your coach..." enterkeyhint="send"></textarea>' +
             '<button type="submit" class="ask-go cs-send">Ask</button></form>' +
