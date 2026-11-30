@@ -42,13 +42,13 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130za" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130za" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261130za" rel="stylesheet">
-    <link href="styles/profile.css?v=20261130za" rel="stylesheet">
-    <link href="styles/competition.css?v=20261130za" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130za" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261130za" rel="stylesheet">
+    <link href="styles/style.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/profile.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/competition.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130zb" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130zb" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -108,7 +108,7 @@
                 <p class="text-muted comp-subtext">Questions about strategy, mindset, or prepping for your competition — sport-specific only.</p>
                 <div class="comp-chat-log" id="competitionChatLog"></div>
                 <form id="competitionChatForm" class="comp-chat-form">
-                    <input type="text" id="competitionChatInput" placeholder="Ask a question…" maxlength="1000" autocomplete="off">
+                    <input type="text" id="competitionChatInput" aria-label="Your question" placeholder="Ask a question…" maxlength="1000" autocomplete="off">
                     <button type="submit" class="btn btn-primary" id="competitionChatSendBtn">Send</button>
                 </form>
             </div>
@@ -135,17 +135,17 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130za"></script>
+    <script src="scripts/icons.js?v=20261130zb"></script>
 
-    <script src="scripts/nav.js?v=20261130za"></script>
-    <script src="scripts/profile.js?v=20261130za"></script>
-    <script src="scripts/sport-normalize.js?v=20261130za"></script>
+    <script src="scripts/nav.js?v=20261130zb"></script>
+    <script src="scripts/profile.js?v=20261130zb"></script>
+    <script src="scripts/sport-normalize.js?v=20261130zb"></script>
     <!-- Invisible bot check for the notes/chat requests on this page — see scripts/competition.js -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <div id="competitionTurnstileContainer" style="display:none;"></div>
-    <script src="scripts/competition.js?v=20261130za"></script>
-    <script src="scripts/benchmarks.js?v=20261130za"></script>
-    <script src="scripts/programs.js?v=20261130za"></script>
-    <script src="scripts/coach-profile.js?v=20261130za"></script>
+    <script src="scripts/competition.js?v=20261130zb"></script>
+    <script src="scripts/benchmarks.js?v=20261130zb"></script>
+    <script src="scripts/programs.js?v=20261130zb"></script>
+    <script src="scripts/coach-profile.js?v=20261130zb"></script>
 </body>
 </html>

@@ -229,16 +229,21 @@ function getAllKnownSportsForPicker() {
         } catch (e) { /* ignore */ }
     }
     Object.keys(getCompetitionNotesStore()).forEach(s => known.add(s));
-    return Array.from(known).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    // one entry per sport whatever its case ("basketball" from a profile, "Basketball" from the list)
+    const seen = new Map();
+    Array.from(known).filter(Boolean).forEach(s => { const k = s.toLowerCase(); if (!seen.has(k) || /^[A-Z]/.test(s)) seen.set(k, s); });
+    return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
 }
 
 function getSelectedCompetitionSport() {
-    const saved = localStorage.getItem(COMPETITION_SELECTED_SPORT_KEY);
-    if (saved) return saved;
-    if (typeof currentSport === 'function') {
-        try { return currentSport(); } catch (e) { /* ignore */ }
-    }
     const known = getAllKnownSportsForPicker();
+    // the same sport can be spelled "basketball" (profile) or "Basketball" (history): use the picker's spelling
+    const asKnown = (s) => known.find(k => k.toLowerCase() === String(s || '').trim().toLowerCase()) || s;
+    const saved = localStorage.getItem(COMPETITION_SELECTED_SPORT_KEY);
+    if (saved) return asKnown(saved);
+    if (typeof currentSport === 'function') {
+        try { const cur = currentSport(); if (cur) return asKnown(cur); } catch (e) { /* ignore */ }
+    }
     return known[0] || '';
 }
 
@@ -263,6 +268,7 @@ function renderCompetitionSportPicker() {
     }
 
     select.disabled = false;
+    if (selected && !known.includes(selected)) known.unshift(selected);   // your current sport, even before any notes
     select.innerHTML = known.map(s =>
         `<option value="${s}" ${s === selected ? 'selected' : ''}>${s}</option>`
     ).join('');

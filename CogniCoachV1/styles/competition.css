@@ -101,7 +101,8 @@
 }
 
 .comp-chat-form input {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     padding: 10px 12px;
     background: var(--medium-gray);
     border: 1px solid var(--light-gray);
@@ -110,6 +111,8 @@
     font-family: inherit;
     font-size: 0.9rem;
 }
+
+.comp-chat-form .btn { flex: 0 0 auto; width: auto; margin: 0; padding-left: 18px; padding-right: 18px; }   /* phones make .btn full width: keep the box usable */
 
 .comp-chat-form input:disabled {
     opacity: 0.6;
