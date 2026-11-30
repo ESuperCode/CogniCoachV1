@@ -710,8 +710,12 @@ function renderProfileSummaryCard() {
     if (!container) return;
 
     const profile = loadProfile();
-    const sport = profile.defaultSport || '—';
-    const sportsTrained = Object.keys(profile.sportProfiles).length;
+    const cap = (x) => String(x || '').replace(/\b\w/g, (c) => c.toUpperCase());
+    const sport = profile.defaultSport ? cap(profile.defaultSport) : '—';
+    // sports you have trained (history) or set up (preferences), counted once each whatever the case
+    const seen = new Set(Object.keys(profile.sportProfiles || {}).map((x) => x.toLowerCase()));
+    try { (JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []).forEach((r) => { if (r && r.sport) seen.add(String(r.sport).toLowerCase()); }); } catch (e) { /* ignore */ }
+    const sportsTrained = seen.size;
 
     container.innerHTML = `
         <h2 class="card-title">Your Profile</h2>
