@@ -166,7 +166,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
     const sportWord = sport === 'general' ? 'any sport' : meta.name.toLowerCase();
     const isGeneral = sport === 'general';
     const title = `${d.name}: ${isGeneral ? 'Drill for Any Sport' : meta.name + ' Drill'}, Step by Step | CogniCoachAI`;
-    const desc = `How to do the ${d.name.toLowerCase()} (${d.focus.toLowerCase()}, ${d.min} min, ${d.level.toLowerCase()}): ${d.steps[0].replace(/\.$/, '')}. Steps, coach cues, and easier and harder versions. Free.`.slice(0, 300);
+    const desc = `How to do the ${d.name.toLowerCase()}, a free ${isGeneral ? '' : sportWord + ' '}${d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill'}${isGeneral ? ' for any sport' : ''} (${d.min} min, ${d.level.toLowerCase()}): ${d.steps[0].replace(/\.$/, '')}. Steps, coach cues, easier and harder versions.`;
     const level = d.level === 'All levels' ? 'for all levels' : 'at ' + d.level.toLowerCase() + ' level';
     const kind = d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill';
     const what = d.phase === 'warmup' ? 'gets your body ready to train' : d.phase === 'cooldown' ? 'brings your heart rate down and loosens you up' : 'works on ' + d.focus.toLowerCase();
@@ -364,11 +364,37 @@ const footer = `    <footer class="site-footer">
         </div>
         <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>`;
+// Search results cut titles after about 60 characters and descriptions after about 160:
+// drop the brand from long titles (then shorten at a colon) and end long descriptions at a sentence or word.
+function fitTitle(t) {
+  const MAX = 62;
+  if (t.length <= MAX) return t;
+  t = t.replace(/ \| CogniCoachAI$/, '');
+  if (t.length > MAX) t = t.replace(/, Step by Step$/, '');
+  return t;   // still long: shorten the source text by hand (the build prints these)
+}
+function fitDesc(d) {
+  const MAX = 158;
+  if (d.length <= MAX) return d;
+  const cut = d.slice(0, MAX + 1);
+  const dot = Math.max(cut.lastIndexOf('. '), cut.endsWith('.') ? MAX : -1);
+  if (dot >= 100) return d.slice(0, dot + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;(-]+$/, '') + '…';
+}
+const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const reesc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function fitSnippets(html) {
+  html = html.replace(/<title>([^<]*)<\/title>/, (m, t) => '<title>' + reesc(fitTitle(unesc(t))) + '</title>');
+  html = html.replace(/(<meta (?:property|name)="(?:og|twitter):title" content=")([^"]*)(")/g, (m, a, t, b) => a + reesc(fitTitle(unesc(t))) + b);
+  html = html.replace(/(<meta (?:name="description"|(?:property|name)="(?:og|twitter):description") content=")([^"]*)(")/g, (m, a, d, b) => a + reesc(fitDesc(unesc(d))) + b);
+  return html;
+}
 for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
   const file = path.join(site, f);
   let html = fs.readFileSync(file, 'utf8');
   if (!html.includes('</main>')) continue;
   html = replaceBetween(html, '<!-- FOOTER:START -->', '<!-- FOOTER:END -->', footer, '</main>', 'after');
+  if (!html.includes('noindex')) { html = fitSnippets(html); const t = /<title>([^<]*)/.exec(html); if (t && unesc(t[1]).length > 62) console.log('long title:', f, unesc(t[1])); }
   fs.writeFileSync(file, html);
 }
 

@@ -6,7 +6,7 @@
 export default [
   {
     key: 'running', name: 'Running', page: 'running-training.html', app: 'Running',
-    title: 'Running Drills and Workouts: 11 Free Sprint, Form and Endurance Sessions | CogniCoachAI',
+    title: 'Running Workouts: 11 Free Sprint, Form and Endurance Drills',
     desc: '11 free running drills and workouts with step-by-step instructions: strides, hill sprints, tempo runs, 400 m repeats, form drills and runner strength, plus a free AI coach that plans your training.',
     kicker: 'Running and track training', h1: 'Running workouts and drills',
     lead: 'Sprinters, distance runners and athletes who just want to run faster. CogniCoachAI plans form drills, speed work, tempo runs and the strength that keeps runners healthy, sized to your level and the time you have.',
@@ -20,7 +20,7 @@ export default [
   },
   {
     key: 'hockey', name: 'Hockey', page: 'hockey-training.html', app: 'Hockey',
-    title: 'Hockey Drills: 11 Free Stickhandling, Shooting and Off-Ice Training Drills | CogniCoachAI',
+    title: 'Hockey Drills: 11 Free Stickhandling and Shooting Drills',
     desc: '11 free ice hockey drills with step-by-step instructions for stickhandling, shooting, skating power and conditioning, most of them off ice, plus a free AI coach that plans your training.',
     kicker: 'Ice hockey training', h1: 'Hockey training drills, on and off the ice',
     lead: 'Most improvement happens away from practice. CogniCoachAI plans stickhandling, shooting and the off-ice power and conditioning behind a stronger stride, in your garage, driveway or gym.',
@@ -34,7 +34,7 @@ export default [
   },
   {
     key: 'lacrosse', name: 'Lacrosse', page: 'lacrosse-drills.html', app: 'Lacrosse',
-    title: 'Lacrosse Drills: 11 Free Wall Ball, Shooting and Dodging Drills | CogniCoachAI',
+    title: 'Lacrosse Drills: 11 Free Wall Ball and Shooting Drills',
     desc: '11 free lacrosse drills with step-by-step instructions: wall ball, quick stick, shooting, dodging, ground balls and conditioning, plus a free AI coach that plans your practice.',
     kicker: 'Lacrosse training', h1: 'Lacrosse drills and practice plans',
     lead: 'Stick skills win games. CogniCoachAI plans wall ball, shooting, dodging and ground balls with both hands, plus the speed and conditioning to use them for four quarters.',

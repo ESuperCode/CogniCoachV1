@@ -47,7 +47,7 @@ const guides = [
     programs: ['speed-and-agility', 'football-combine']
   },
   {
-    id: 'warm-up-before-a-game', category: 'Game day', title: 'How to Warm Up Before a Game: A 15-Minute Routine for Any Sport',
+    id: 'warm-up-before-a-game', category: 'Game day', title: 'How to Warm Up Before a Game: A 15-Minute Routine',
     short: 'How to warm up before a game', desc: 'A 15-minute pre-game warm-up for any sport: raise your temperature, mobilise, activate, then sharpen with fast sport-specific reps. What to avoid and how to time it before kick-off or tip-off.',
     lead: 'A good warm-up makes you faster from the first play and lowers your risk of injury. It should leave you warm, loose and sharp, not tired. Fifteen minutes is enough for most sports.',
     sections: [
@@ -80,7 +80,7 @@ const guides = [
     programs: ['beginner-foundations', 'lacrosse-wall-ball']
   },
   {
-    id: 'recovery-after-training', category: 'Rest and recovery', title: 'How to Recover After Training: Sleep, Food, Cool-Downs and Rest Days',
+    id: 'recovery-after-training', category: 'Rest and recovery', title: 'How to Recover After Training: Sleep, Food and Rest',
     short: 'How to recover after training', desc: 'How athletes recover faster: a proper cool-down, food and water after training, sleep, easy days and rest days, and the signs you need a lighter session. Simple and free.',
     lead: 'Training breaks you down; recovery is when you get better. The basics matter far more than gadgets: cool down, eat and drink, sleep, and plan easy days.',
     sections: [
