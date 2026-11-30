@@ -99,6 +99,7 @@ html.clean .recap .coach-recap li:nth-child(n+3) { display: none; }
    ========================================================================== */
 html.clean .dash-welcome:not(:has(.dw-steps)) .dw-actions { display: none; }
 html.clean #smartActions .resume-banner:has(.btn-secondary) { display: none; }
+html.clean #smartActions:has(> .resume-banner:only-child > .btn-secondary), #smartActions:empty { display: none; }   /* nothing to show: no empty grid row */
 html.clean #dashRecommend { display: none; }
 html.clean #main:has(#panel-home) > #econHud { display: none; }
 html.clean #arenaHud { display: none; }
