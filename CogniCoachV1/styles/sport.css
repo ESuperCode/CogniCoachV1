@@ -221,5 +221,5 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 .pg-filter .btn-chip { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line, #dbe7f3); background: #fff; color: var(--primary-blue, #1f7ae0);
     font-family: 'Space Mono', monospace; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .pg-filter .btn-chip:hover { border-color: var(--primary-blue, #1f7ae0); }
-.pg-filter .btn-chip[aria-pressed="true"] { background: var(--primary-blue, #1f7ae0); color: #fff; border-color: var(--primary-blue, #1f7ae0); }
+.pg-filter .btn-chip[aria-pressed="true"] { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
 .pg-item[hidden], .programs-hub section[hidden] { display: none; }
