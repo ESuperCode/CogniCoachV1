@@ -227,6 +227,9 @@ html.a11y-contrast {
 html.a11y-contrast body { background: #ffffff; }
 html.a11y-contrast .animated-bg { opacity: 0.25; }
 html.a11y-contrast .card { background: #ffffff !important; border: 2px solid #3b4a60 !important; backdrop-filter: none !important; }
+html.a11y-contrast .card.dash-welcome { background: #0b1220 !important; border-color: #0b1220 !important; }   /* white text card: keep it dark */
+html.a11y-contrast .dash-welcome, html.a11y-contrast .dash-welcome p, html.a11y-contrast .dash-welcome li { color: #ffffff !important; }
+html.a11y-contrast .dash-welcome .btn-secondary { color: #ffffff !important; border-color: #ffffff !important; background: transparent !important; }
 html.a11y-contrast input, html.a11y-contrast select, html.a11y-contrast textarea { border-color: #3b4a60 !important; background: #fff !important; color: #0b1220 !important; }
 html.a11y-contrast .btn-secondary { color: #8a3f05 !important; border-color: #8a3f05 !important; }
 html.a11y-contrast .muscle-groups label { opacity: 1; color: #2f3a4c; }
