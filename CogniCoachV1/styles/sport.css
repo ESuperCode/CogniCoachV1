@@ -226,7 +226,7 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 
 /* guides.html: jump links to each topic */
 .gd-jump a.btn-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
-.gd-n { font-weight: 400; opacity: 0.75; }
+.gd-n { font-weight: 400; color: #4d5a6e; }
 
 /* drill pages: previous / next drill (tools/build-drills.mjs) */
 .dp-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px !important; }

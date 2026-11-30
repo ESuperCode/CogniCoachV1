@@ -108,5 +108,50 @@ export default [
       ['Can I practise footwork alone?', 'Yes: shadow footwork and lunge-and-recover drills need only a court or a small space.']],
     drills: ['badminton:shadow-footwork', 'badminton:badminton-agility', 'badminton:badminton-warm-up', 'badminton:net-shots'],
     programs: ['badminton-footwork-and-shots']
+  },
+  {
+    id: 'freestyle-technique', category: 'Sport skills', title: 'Freestyle Swimming Technique: Swim Smoother and Faster',
+    short: 'Freestyle technique', desc: 'How to improve your freestyle swimming technique: body position, breathing, the catch and pull, rotation and kick, with the drills that fix the most common mistakes.',
+    lead: 'Fast freestyle is about less drag and a better catch, not thrashing harder. Small technique changes make every length easier.',
+    sections: [
+      { h: 'Body position and breathing', list: ['**Head still, eyes down:** look at the bottom of the pool so your hips stay high.', '**Breathe to the side:** turn your head with your body roll, one goggle stays in the water.', '**Breathe out under water:** a steady stream of bubbles so you only breathe in when you turn.'] },
+      { h: 'The stroke', steps: ['**Entry:** hand enters in front of the shoulder, fingertips first, arm reaching long.', '**Catch:** bend the elbow early and point the fingertips down, so your forearm faces backwards.', '**Pull and push:** move the water back past your hip, not down.', '**Rotation:** roll your hips and shoulders together, 30 to 45 degrees each side.', '**Kick:** small, fast kicks from the hips with relaxed ankles.'] },
+      { h: 'Drills that help', list: ['**Catch-up freestyle:** one hand waits in front until the other arrives; builds a long stroke.', '**Fingertip drag:** drag the fingertips along the surface on recovery; teaches a high elbow.', '**Six-kick switch:** six kicks on your side, then one stroke; teaches rotation and balance.', '**Streamline kicks:** tight streamline off the wall to cut drag.'] }
+    ],
+    faq: [['How do I swim freestyle without getting tired?', 'Breathe out under water, keep your head still and your hips high, and slow your stroke down. Most swimmers tire from poor breathing and drag, not lack of fitness.'],
+      ['How often should I breathe in freestyle?', 'Every two or three strokes. Breathing every three strokes keeps your stroke even on both sides.'],
+      ['How can I swim faster?', 'Improve your catch and body position first, then add sprint sets with full rest.']],
+    drills: ['swimming:catch-up-freestyle', 'swimming:fingertip-drag', 'swimming:six-kick-switch', 'swimming:streamline-kicks'],
+    programs: ['swim-technique-and-speed']
+  },
+  {
+    id: 'faster-40-yard-dash', category: 'Sport skills', title: 'How to Run a Faster 40-Yard Dash',
+    short: 'Faster 40-yard dash', desc: 'How to run a faster 40-yard dash: the stance, the first three steps, acceleration posture, top speed form, and a 4-week practice plan to cut your time.',
+    lead: 'The 40 is won in the first ten yards. A better start and acceleration often take more time off than any amount of extra running.',
+    sections: [
+      { h: 'The start', steps: ['**Three-point stance:** front foot a few inches behind the line, back knee next to the front heel, hand on the line under your shoulder.', '**Hips up:** slightly higher than your shoulders, weight forward on the hand.', '**First step:** explode out with a short, powerful step and a big arm drive; do not stand straight up.'] },
+      { h: 'Acceleration and top speed', list: ['**Push, do not reach:** stay leaning for the first 10 yards and push the ground behind you.', '**Rise gradually:** come up to full height by about 20 yards.', '**Relax at top speed:** loose face and shoulders, fast arms, tall hips.', '**Run through the line:** keep sprinting past the finish.'] },
+      { h: 'A 4-week plan', p: ['Twice a week, fresh, after a warm-up: 6 starts over 10 yards with full rest, 4 flying 20s, and short hill sprints. Add strength work like split squats and broad jumps. Test your 40 in week 1 and week 4 and log it in [Your tests](dashboard.html#dashTests). The [Football Combine Prep program](program-football-combine.html) puts it all together.'] }
+    ],
+    faq: [['How can I lower my 40 time fast?', 'Work on your stance and first three steps. Most athletes lose time at the start, and a better start can take a tenth or more off quickly.'],
+      ['How often should I practise sprints?', 'Two or three short, fresh sessions a week with full rest between reps. Sprinting tired builds fitness, not speed.'],
+      ['Does strength training help the 40?', 'Yes. Stronger legs push harder into the ground; combine strength work with jumps and sprints.']],
+    drills: ['football:stance-starts', 'general:acceleration-sprints', 'general:flying-sprints', 'running:hill-sprints', 'general:broad-jump-stick'],
+    programs: ['football-combine', 'speed-and-agility']
+  },
+  {
+    id: 'golf-putting', category: 'Sport skills', title: 'How to Putt Better: Golf Putting Tips and Drills',
+    short: 'Golf putting', desc: 'How to putt better in golf: setup, a square putter face, a steady stroke, distance control and reading greens, with the putting drills that save the most strokes.',
+    lead: 'Putting is nearly half of all strokes in a round. A steady setup, a square face and good speed control save strokes faster than anything else in golf.',
+    sections: [
+      { h: 'Setup and stroke', list: ['**Eyes over the ball** and the ball a little forward of centre.', '**Shoulders rock, wrists quiet:** the stroke comes from the shoulders like a pendulum.', '**Square face at impact:** start line is mostly decided by the putter face.', '**Same rhythm:** back and through at the same pace, longer stroke for longer putts.'] },
+      { h: 'Distance control', p: ['Most three-putts come from poor speed, not poor aim. Practise long putts to a zone a putter length around the hole and judge the length of your stroke, not how hard you hit.'] },
+      { h: 'Drills', steps: ['**Gate drill:** two tees just wider than the ball, 30 cm in front; roll putts through the gate.', '**Clock drill:** balls around the hole at 1 metre; make them all, then move back.', '**Lag ladder:** putts to 5, 10 and 15 metres, each finishing within a putter length.'] }
+    ],
+    faq: [['How can I stop three-putting?', 'Practise distance control on long putts so your first putt finishes close, and make plenty of short putts so the second one is easy.'],
+      ['How do I aim my putts better?', 'Pick a spot a few centimetres in front of the ball on your line and roll the ball over it with a square face.'],
+      ['How long should I practise putting?', 'Fifteen to twenty minutes, two or three times a week, with games and scores to beat.']],
+    drills: ['golf:gate-putting', 'golf:clock-drill', 'golf:lag-ladder', 'golf:golf-warm-up'],
+    programs: ['golf-short-game']
   }
 ];
