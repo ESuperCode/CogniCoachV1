@@ -158,6 +158,7 @@
             var s = self.proj(self.xf(l.p)), lit = l.id != null && l.id === self.hover;
             ctx.font = (l.strong || lit ? '700 ' : '400 ') + (l.small ? 10 : 11.5) + 'px "Space Mono", monospace';
             var tw = ctx.measureText(l.text).width;
+            s = [Math.max(tw / 2 + 6, Math.min(self.w - tw / 2 - 6, s[0])), Math.max(10, Math.min(self.h - 10, s[1]))];   // keep labels inside the stage
             if (l.strong || lit) { ctx.fillStyle = 'rgba(8,12,22,0.72)'; ctx.fillRect(s[0] - tw / 2 - 4, s[1] - 8, tw + 8, 16); }
             ctx.fillStyle = lit ? '#ffd2ad' : l.strong ? '#ffffff' : 'rgba(225,234,246,0.92)';
             ctx.fillText(l.text, s[0], s[1]);
@@ -500,7 +501,7 @@
     SCENES.podium = function (spec) {
         var m = new Model(), it = (spec.items || []).slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 3);
         floor(m, 1.25);
-        var place = [[1, 0, 0.78, GOLD], [0, -0.56, 0.52, SILVER], [2, 0.56, 0.32, BRONZE]];
+        var place = [[0, 0, 0.78, GOLD], [1, -0.56, 0.52, SILVER], [2, 0.56, 0.32, BRONZE]];   // first place on the tall gold block in the middle
         place.forEach(function (p) {
             var item = it[p[0]];
             if (!item) { return; }
@@ -574,7 +575,7 @@
 
     // ------------------------------------------------------------------ legends (the same data as text)
     function list(items, fn, ordered) { var t = ordered ? 'ol' : 'ul'; return '<' + t + ' class="v3d-list">' + items.map(function (x, i) { var body = fn(x, i); return '<li data-i="' + i + '">' + (x.href ? '<a href="' + esc(x.href) + '">' + body + '</a>' : body) + '</li>'; }).join('') + '</' + t + '>'; }
-    function kv(label, value, unit, note) { return '<span class="v3d-k">' + esc(label) + '</span> <b>' + esc(value) + (unit ? ' ' + esc(unit) : '') + '</b>' + (note ? ' <span class="v3d-n">' + esc(note) + '</span>' : ''); }
+    function kv(label, value, unit, note) { if (unit && Number(value) === 1 && /[^s]s$/.test(unit)) { unit = unit.slice(0, -1); } return '<span class="v3d-k">' + esc(label) + '</span> <b>' + esc(value) + (unit ? ' ' + esc(unit) : '') + '</b>' + (note ? ' <span class="v3d-n">' + esc(note) + '</span>' : ''); }
     function legend(type, spec, scene) {
         var p = function (t) { return '<p class="v3d-p">' + t + '</p>'; };
         if (type === 'bars') { var many = (spec.bars || []).length > 10; return list((spec.bars || []).filter(function (b) { return !many || b.value; }), function (b) { return kv(b.label, b.value, spec.unit, b.note); }, true).replace('class="v3d-list"', 'class="v3d-list v3d-bars"'); }

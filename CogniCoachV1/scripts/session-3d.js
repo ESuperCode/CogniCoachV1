@@ -53,13 +53,14 @@
         if (done.classList.contains('hidden')) { return; }
         var finished = s.drills.slice(0, Math.min(s.currentDrillIndex, s.drills.length));
         if (!finished.length) { return; }
-        var all = {};
-        finished.forEach(function (d) { var m = musclesOf(d); Object.keys(m).forEach(function (k) { all[k] = (all[k] || 0) + m[k]; }); });
+        var all = {}, drillsFor = {};
+        finished.forEach(function (d) { var m = musclesOf(d); Object.keys(m).forEach(function (k) { all[k] = (all[k] || 0) + m[k]; drillsFor[k] = (drillsFor[k] || 0) + 1; }); });
         var card = done.querySelector('.card') || done.firstElementChild;
         if (!card) { return; }
         var el = host('recapV3d', card, 'recap-v3d', 'Your workout in 3D', 'What you just trained.');
-        var top = Object.keys(all).map(function (k) { return { label: k.charAt(0).toUpperCase() + k.slice(1), value: Math.round(all[k] * 10) / 10 }; });
-        if (top.length) { C.render(el.querySelector('[data-k="a"]'), 'podium', { title: 'Muscles you trained most', sub: finished.length + ' drill' + (finished.length === 1 ? '' : 's') + ' finished.', items: top }); }
+        // ranked by how much each drill leaned on the muscle; shown as the number of drills that worked it
+        var top = Object.keys(all).sort(function (x, y) { return all[y] - all[x]; }).map(function (k) { return { label: k.charAt(0).toUpperCase() + k.slice(1), value: drillsFor[k] }; });
+        if (top.length) { C.render(el.querySelector('[data-k="a"]'), 'podium', { title: 'Muscles you trained most', unit: 'drills', sub: finished.length + ' drill' + (finished.length === 1 ? '' : 's') + ' finished.', items: top }); }
         else { el.querySelector('[data-k="a"]').hidden = true; }
         C.render(el.querySelector('[data-k="b"]'), 'ribbon', { title: 'Minutes per drill', unit: 'min', points: finished.map(function (d, i) { var n = nameOf(d) || d.sectionName || 'Drill ' + (i + 1); return { label: n, short: String(i + 1), value: Math.max(1, Math.round((d.drillTime || 0) / 60)), note: d.sectionName || '' }; }) });
     }
