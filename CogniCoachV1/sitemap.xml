@@ -1426,6 +1426,42 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-basketball-shooting-form.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-soccer-first-touch.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-tennis-serve.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-volleyball-passing.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-pickleball-for-beginners.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cognicoachai.com/CogniCoachV1/guide-hitting-a-baseball.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <!-- GUIDE-PAGES:END -->
   <url>
     <loc>https://cognicoachai.com/CogniCoachV1/pickleball-drills.html</loc>

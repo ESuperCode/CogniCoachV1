@@ -121,7 +121,7 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
   }
 
   // ---------------------------------------------------------------- hub
-  const CATS = ['Training', 'Game day', 'At home', 'Rest and recovery', 'Nutrition'];
+  const CATS = ['Training', 'Sport skills', 'Game day', 'At home', 'Rest and recovery', 'Nutrition'];
   const CAT_TITLES = { 'Training': 'Training', 'Game day': 'Game day and tryouts', 'At home': 'Training at home', 'Rest and recovery': 'Rest, sleep and recovery', 'Nutrition': 'Food and drink' };
   const hubTitle = 'Training Guides for Athletes: Workouts, Sleep, Food, Game Day';
   const hubDesc = `${guides.length} free, practical guides for athletes in any sport: jump higher, get faster, home workouts, sleep and rest days, what to eat before and after games, hydration, nerves and tryouts. Ask your coach anything.`;

@@ -1,0 +1,96 @@
+// Training guides, part 4: sport skills (one core skill per guide, for the searches athletes make most).
+// Same format as tools/guides.mjs (which merges this file in). Category 'Sport skills'.
+export default [
+  {
+    id: 'basketball-shooting-form', category: 'Sport skills', title: 'Basketball Shooting Form: How to Shoot Better',
+    short: 'Basketball shooting form', desc: 'How to shoot a basketball with good form: stance, grip, the set point, elbow, follow-through and arc, plus the drills that build a repeatable shot and how to practise.',
+    lead: 'Good shooters are not born with a perfect stroke. They build one shot, the same way every time, with thousands of close, focused reps before they move back.',
+    sections: [
+      { h: 'The parts of a good shot', list: ['**Feet:** shoulder-width, toes pointing at the rim, shooting foot slightly ahead.', '**Grip:** ball on the finger pads of your shooting hand, a small gap under the palm; the other hand on the side, only for balance.', '**Set point:** ball just above your forehead on your shooting side, elbow under the ball.', '**Release:** lift from the legs and push up and out in one motion; the ball rolls off your index and middle fingers.', '**Follow-through:** hold it, wrist relaxed and fingers pointing into the rim, until the ball lands.'] },
+      { h: 'Arc and aim', p: ['A higher arc gives the ball a bigger target. Aim to have the ball reach its highest point well above the top of the backboard square on a free throw. Pick a spot just over the front of the rim and keep your eyes on it the whole time.'] },
+      { h: 'How to practise', steps: ['**Start close:** one-hand form shots 1 metre from the rim, 10 makes from each side and the middle.', '**Move back slowly:** only step back when you make 7 of 10 with the same form.', '**Game shots:** catch-and-shoot and one-dribble pull-ups from five spots.', '**Free throws when tired:** shoot two after every conditioning set.', '**Count everything:** write down makes out of attempts so you can see your progress.'] },
+      { h: 'Common mistakes', list: ['Elbow flaring out: line it up under the ball and close to your body.', 'Shooting with your arms only: bend your knees and let your legs do the work, especially on longer shots.', 'Flat shots: lift your set point and push up, not forward.', 'Changing form when you miss: a miss is information, not a reason to change everything.'] }
+    ],
+    faq: [['How can I improve my shooting fast?', 'Form shots close to the basket every day, then move back only when your makes stay high. 100 to 200 focused shots a day adds up quickly.'],
+      ['Should I use one hand or two?', 'Shoot with one hand; the other only steadies the ball. Practising one-hand form shots close in is the quickest way to fix a thumb-flick from the guide hand.'],
+      ['How many shots should I take a day?', 'Quality beats quantity: 100 to 300 game-like shots at game speed, tracked, are worth more than 500 lazy ones.']],
+    drills: ['basketball:form-shooting-ladder', 'basketball:five-spot-catch-and-shoot', 'basketball:one-dribble-pull-up', 'basketball:free-throw-cool-down'],
+    programs: ['basketball-offseason']
+  },
+  {
+    id: 'soccer-first-touch', category: 'Sport skills', title: 'How to Improve Your First Touch in Soccer',
+    short: 'Soccer first touch', desc: 'How to improve your first touch in soccer: scanning, body shape, cushioning and directional touches, with wall drills you can do alone and how to make them game-like.',
+    lead: 'Your first touch decides your next action. A good one sets up a pass, shot or dribble; a bad one hands the ball back. The good news: a wall and a ball are all you need to improve it.',
+    sections: [
+      { h: 'What a good first touch looks like', list: ['**Scan before the ball arrives:** a quick look over your shoulder so you know where to go.', '**Open body shape:** stand half-turned so you can see the field and move forward.', '**Soft contact:** relax the receiving foot and give with the ball, like catching an egg.', '**Directional touch:** move the ball into space, away from pressure, in one touch.'] },
+      { h: 'Wall drills you can do alone', steps: ['**Two-touch wall passes:** control with one foot, pass with the other. 2 minutes, then switch.', '**Directional touches:** receive across your body and take the ball out to the side before passing back.', '**Different surfaces:** inside foot, outside foot, sole and thigh. 10 of each.', '**One-touch:** when your control is steady, play first-time passes against the wall.', '**Juggling:** improves feel and confidence on the ball. Count your record.'] },
+      { h: 'Make it game-like', p: ['Add a cue: a partner calls a direction or holds up a colour just before the ball arrives, and you take your touch that way. Add pressure by giving yourself only two seconds to receive and pass.'] },
+      { h: 'Use your weaker foot', p: ['Do at least as many reps on your weaker foot as on your stronger one. Players who can receive with both feet have twice the options.'] }
+    ],
+    faq: [['How do I get a better first touch?', 'Lots of wall reps with both feet, an open body shape, and scanning before the ball arrives. Make it directional as soon as you can control it.'],
+      ['Does juggling help first touch?', 'Yes, it builds feel and confidence, but combine it with passing drills because games ask for touches on the move.'],
+      ['How long until my touch improves?', 'Ten to fifteen minutes a day with both feet makes a clear difference in three to four weeks.']],
+    drills: ['soccer:wall-pass-two-touch', 'soccer:receive-and-finish', 'soccer:juggling-ladder', 'soccer:ball-warm-up', 'soccer:cone-dribble-both-feet'],
+    programs: ['soccer-preseason']
+  },
+  {
+    id: 'tennis-serve', category: 'Sport skills', title: 'How to Serve in Tennis: A Better Serve Step by Step',
+    short: 'Tennis serve', desc: 'How to hit a better tennis serve: stance, continental grip, a consistent toss, the trophy position, pronation and follow-through, plus serve drills and how to practise.',
+    lead: 'The serve is the one shot you fully control. Build it from a consistent toss and a relaxed motion, and power and spin follow.',
+    sections: [
+      { h: 'Step by step', steps: ['**Stance:** front foot at about 45 degrees to the baseline, back foot parallel to it.', '**Grip:** continental, like holding a hammer. It feels odd at first but unlocks spin and power.', '**Toss:** hold the ball in your fingertips and lift your arm straight up; release at eye level so the ball peaks just above your reach, slightly in front and to your hitting side.', '**Trophy position:** tossing arm up, racket arm bent behind you, knees bent.', '**Swing up:** drive up from the legs, let the racket drop behind your back and swing up to the ball.', '**Pronate and follow through:** the forearm turns out through contact and the racket finishes across your body.'] },
+      { h: 'Fix the toss first', p: ['Most serve problems are toss problems. Practise tosses without hitting: place your racket on the ground in front of you and toss so the ball lands on the strings 10 times in a row.'] },
+      { h: 'Serve practice', list: ['Serve to targets in each corner of the box, 10 balls each.', 'Count first serves in out of 20 and track it.', 'Practise a reliable second serve with more spin and margin over the net.', 'Shadow serves with a towel to feel a loose, whipping arm.'] }
+    ],
+    faq: [['How do I serve harder?', 'Use a continental grip, bend your knees, and keep your arm loose so it whips. Speed comes from rhythm and leg drive more than a tight arm.'],
+      ['Why do my serves go into the net?', 'Usually the toss is too low or too far in front, or you pull your head down early. Toss higher and keep your eyes up through contact.'],
+      ['How many serves should I practise?', 'Around 50 focused serves a session, with targets and a count, two to three times a week.']],
+    drills: ['tennis:serve-toss', 'tennis:towel-snap-serve', 'tennis:tennis-warm-up', 'tennis:wall-rally'],
+    programs: ['tennis-footwork']
+  },
+  {
+    id: 'volleyball-passing', category: 'Sport skills', title: 'How to Pass a Volleyball: Better Forearm Passing',
+    short: 'Volleyball passing', desc: 'How to pass a volleyball with good forearm technique: ready position, platform, angling to target, footwork and the drills that make passing consistent.',
+    lead: 'Every good attack starts with a good pass. Passing is mostly footwork and a steady platform, not swinging your arms.',
+    sections: [
+      { h: 'Technique', list: ['**Ready position:** feet wider than shoulders, knees bent, weight forward, arms out in front.', '**Platform:** join your hands, thumbs side by side and pointing down, elbows locked so your forearms make a flat surface.', '**Move first:** get your feet behind the ball before it arrives so you pass from your midline.', '**Angle, do not swing:** tilt your platform toward the target and let the ball bounce off it; lift gently with your legs.', '**Finish:** hold your platform toward the target for a moment.'] },
+      { h: 'Drills', steps: ['**Wall passing:** pass against a wall continuously, 2 minutes. Count your record.', '**Self-passing:** pass to yourself, alternating high and low.', '**Shuffle and pass:** a partner tosses left and right; shuffle, set your feet, pass back to them.', '**Target passing:** pass to a target zone (a hoop or towel) from serve-receive positions.'] },
+      { h: 'Common mistakes', list: ['Swinging the arms up: keep them still and angle the platform.', 'Reaching instead of moving: shuffle so the ball comes to your middle.', 'Bent elbows: lock them, or the ball goes anywhere.'] }
+    ],
+    faq: [['How do I pass a volleyball better?', 'Move your feet early, keep a flat, locked platform and angle it to the target instead of swinging.'],
+      ['Can I practise passing alone?', 'Yes: wall passing and self-passing build control quickly and need only a ball and a wall.'],
+      ['Why does my pass go backwards?', 'Your platform is angled up too much or you are swinging. Get lower, keep your arms still and point the platform at the target.']],
+    drills: ['volleyball:wall-platform-passing', 'volleyball:shuffle-and-pass', 'volleyball:pepper-warm-up', 'volleyball:self-set-target'],
+    programs: ['vertical-jump']
+  },
+  {
+    id: 'pickleball-for-beginners', category: 'Sport skills', title: 'Pickleball for Beginners: Dinks, Drops and the Kitchen',
+    short: 'Pickleball for beginners', desc: 'Pickleball tips for beginners: the rules that matter, getting to the kitchen line, dinking, the third-shot drop, serving deep and the drills to practise first.',
+    lead: 'Pickleball rewards control more than power. Learn to keep the ball low and soft and to get to the kitchen line, and you will win more points than players who hit harder.',
+    sections: [
+      { h: 'The basics that matter', list: ['**Serve underhand** below the waist, diagonally into the opposite box.', '**Two-bounce rule:** the return and the third shot must bounce before anyone volleys.', '**The kitchen:** you cannot volley while standing in the 7-foot zone next to the net.', '**Doubles strategy:** after the return, both players move up to the kitchen line.'] },
+      { h: 'The shots to learn first', steps: ['**Deep serve and return:** high and deep buys you time to move forward.', '**Dink:** a soft shot from the kitchen line that lands in the opponent’s kitchen, so they cannot attack it.', '**Third-shot drop:** a soft, arcing shot from the baseline that drops into the kitchen, letting your team move up.', '**Reset:** when a hard ball comes at your feet, block it softly back into the kitchen.'] },
+      { h: 'How to practise', p: ['Spend most of your practice on the soft game: dink rallies, drops and resets. Add serve targets and kitchen-line footwork. The free [Pickleball Fundamentals program](program-pickleball-fundamentals.html) puts it all into four weeks.'] }
+    ],
+    faq: [['What is the most important pickleball shot?', 'The dink and the third-shot drop. Most rallies at every level are won or lost in the soft game at the kitchen line.'],
+      ['How do I get better at pickleball fast?', 'Practise dinking and third-shot drops, serve and return deep, and always move up to the kitchen line after the return.'],
+      ['Can I practise pickleball alone?', 'Yes: dink and volley against a wall, serve to targets and do kitchen-line footwork.']],
+    drills: ['pickleball:dink-rally-warm-up', 'pickleball:third-shot-drop', 'pickleball:serve-targets', 'pickleball:reset-drill', 'pickleball:lateral-kitchen-footwork'],
+    programs: ['pickleball-fundamentals']
+  },
+  {
+    id: 'hitting-a-baseball', category: 'Sport skills', title: 'How to Hit a Baseball or Softball Better',
+    short: 'Hitting', desc: 'How to hit a baseball or softball better: stance, load, stride, hip rotation, contact point and follow-through, with tee and toss drills and how to practise.',
+    lead: 'Good hitting is a repeatable swing plus seeing the ball well. Build the swing on the tee, then test it against moving pitches.',
+    sections: [
+      { h: 'The swing, step by step', steps: ['**Stance:** feet a bit wider than shoulders, knees soft, weight on the balls of your feet, hands near your back shoulder.', '**Load:** shift a little weight to your back leg and bring your hands slightly back.', '**Stride:** a short, soft step toward the pitcher, landing on the inside of your front foot.', '**Rotate:** the back hip drives forward and the hands follow; keep your head still.', '**Contact:** in front of the plate for inside pitches, deeper for outside ones; palms up and down at contact.', '**Finish:** let the bat follow through high around your body.'] },
+      { h: 'Drills', list: ['**Tee in three zones:** inside, middle and outside contact points.', '**Load and hold:** pause at the load to check balance, then swing.', '**Soft toss and front toss:** add timing with a moving ball.', '**Dry swings in front of a mirror:** check your head stays still.'] },
+      { h: 'See the ball', p: ['Track the ball from the pitcher’s hand all the way in. Hand-eye drills help: see [hand-eye coordination](guide-hand-eye-coordination.html).'] }
+    ],
+    faq: [['How do I hit the ball harder?', 'Clean contact first, then power from your legs and hips. Most players gain distance by fixing balance and contact point, not by swinging harder.'],
+      ['How can I practise hitting at home?', 'Tee work into a net and dry swings in front of a mirror. A partner can add soft toss.'],
+      ['How often should I hit?', 'Short sessions three to four times a week beat one long one. Keep every swing focused.']],
+    drills: ['baseball:tee-three-zones', 'baseball:load-hold-swings', 'baseball:soft-toss', 'softball:front-toss', 'softball:tee-three-zones'],
+    programs: ['softball-preseason']
+  }
+];
