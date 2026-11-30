@@ -51,7 +51,7 @@ export function addViz3d({ site, lib, SPORTS, programs, guides, programFile, gui
     'dashboard.html': () => [slot('bars', { title: 'Your last 4 weeks', days: 28 }, 'history-days'), slot('plate', { title: 'Your sports' }, 'sport-split'), slot('rings', { title: 'Goals' }, 'rings-me')],
     'arena.html': () => [slot('rings', { title: "Today's quests" }, 'quests'), slot('bars', { title: 'XP this week' }, 'xp-days'), slot('stack', { title: 'Your streak' }, 'streak')],
     'competition.html': () => [slot('field', { title: 'Your sport' }, 'my-field'), slot('bars', { title: 'Your last 7 days', days: 7 }, 'history-days'), slot('stairs', gameDay)],
-    'timer.html': () => [slot('bars', presets), slot('stairs', intervalSteps), slot('bars', { title: 'Your training this week', days: 7 }, 'history-days')],
+    'timer.html': () => [slot('rings', { title: 'This set, live' }, 'timer-live'), slot('stairs', Object.assign({ followTimer: true }, intervalSteps)), slot('bars', presets)],
     'programs.html': () => [slot('bars', progBars), slot('rings', { title: 'Your program' }, 'rings-me'), slot('plate', { title: 'Programs by sport', sub: 'Programs for any sport and for one sport.', slices: [{ label: 'Any sport', value: programs.filter((p) => p.sport === 'any').length }].concat(bySport.map(([s, m]) => ({ label: m.name, value: programs.filter((p) => p.sport === s).length }))) })],
     'guides.html': () => [slot('bars', { title: 'Guides by topic', sub: 'Tap a topic to jump to it.', unit: 'guides', bars: CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => ({ label: c, short: c.split(' ')[0], value: guides.filter((g) => g.category === c).length, href: '#cat' + i })) }), slot('plate', PLATE), slot('bars', SLEEP)],
     'about.html': () => [slot('bars', libraryBars), slot('plate', phases), slot('bars', progBars)],
@@ -110,7 +110,10 @@ export function addViz3d({ site, lib, SPORTS, programs, guides, programFile, gui
     let html = fs.readFileSync(file, 'utf8');
     if (!html.includes('</main>')) continue;
     const block = section(make());
-    html = html.includes('<!-- V3D:START -->') ? html.replace(/<!-- V3D:START -->[\s\S]*?<!-- V3D:END -->/, block) : html.replace(/(\n\s*)<\/main>/, `\n        ${block}$1</main>`);
+    // a page can say where its scenes go with <!-- V3D:HERE --> (the timer: right under the clock)
+    if (html.includes('<!-- V3D:START -->')) html = html.replace(/<!-- V3D:START -->[\s\S]*?<!-- V3D:END -->/, block);
+    else if (html.includes('<!-- V3D:HERE -->')) html = html.replace('<!-- V3D:HERE -->', block);
+    else html = html.replace(/(\n\s*)<\/main>/, `\n        ${block}$1</main>`);
     const css = `<link href="styles/viz3d.css?v=${V}" rel="stylesheet">`;
     html = html.replace(/<link href="styles\/viz3d\.css\?v=\w+" rel="stylesheet">/, css);
     if (!html.includes('styles/viz3d.css')) html = html.replace(/(\s*)(<link href="styles\/clean\.css\?v=\w+" rel="stylesheet">)/, `$1$2$1${css}`);

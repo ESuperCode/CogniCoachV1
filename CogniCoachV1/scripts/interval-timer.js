@@ -148,6 +148,7 @@
         setRing(1, 'done');
         $('itLive').textContent = 'Done. ' + cfg.rounds + ' rounds finished.';
         idx = plan.length;
+        emit('done', cfg.rounds, 0);
         paintButtons();
     }
     function announce(p) {
@@ -156,6 +157,16 @@
         else if (p.kind === 'rest') { say('Rest'); }
         else { say('Get ready'); }
         $('itLive').textContent = word + (p.round ? ', round ' + p.round + ' of ' + cfg.rounds : '');
+    }
+
+    // ---------------------------------------------------------------- live state for the 3D scenes (scripts/viz3d.js 'timer-live')
+    var lastEmit = '';
+    function emit(kind, round, left) {
+        var done = kind === 'done' ? total() - PREP : Math.max(0, plan.slice(1, idx).reduce(function (a, p) { return a + p.len; }, 0) + (kind === 'prep' || kind === 'idle' ? 0 : (plan[idx] ? plan[idx].len - Math.ceil(left) : 0)));
+        var key = kind + round + Math.ceil(left);
+        if (key === lastEmit) { return; }
+        lastEmit = key;
+        try { document.dispatchEvent(new CustomEvent('cognicoach:it', { detail: { kind: kind, round: round, rounds: cfg.rounds, left: Math.ceil(left), work: cfg.work, rest: cfg.rest, done: done, total: total() - PREP, running: running } })); } catch (e) {}
     }
 
     // ---------------------------------------------------------------- display
@@ -171,6 +182,7 @@
         var nxt = plan[idx + 1];
         $('itNext').textContent = nxt ? 'Next: ' + (nxt.kind === 'work' ? 'work ' + nxt.len + ' s' : 'rest ' + nxt.len + ' s') : 'Last one. Finish strong.';
         setRing(1 - left / p.len, p.kind);
+        emit(p.kind, p.round, left);
     }
     function paintIdle() {
         $('itClock').textContent = fmt(cfg.work);
@@ -178,6 +190,7 @@
         $('itRound').textContent = cfg.rounds + ' rounds · ' + fmt(total()) + ' total';
         $('itNext').textContent = cfg.work + ' s work' + (cfg.rest ? ', ' + cfg.rest + ' s rest' : ', no rest (every minute on the minute)') + '. A 10-second count-in first.';
         setRing(0, 'idle');
+        emit('idle', 0, cfg.work);
     }
     function paintButtons() {
         var b = $('itStart');

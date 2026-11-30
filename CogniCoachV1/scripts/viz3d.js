@@ -34,16 +34,21 @@
 
     // ------------------------------------------------------------------ geometry builders
     // A model is { polys: [{pts, color, id, flat, alpha, noCull}], lines: [{a, b, color, w}], labels: [{p, text, id, strong}] }
-    function Model() { this.polys = []; this.lines = []; this.labels = []; this.u = 0; }
-    Model.prototype.poly = function (pts, color, o) { o = o || {}; this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, under: o.under ? ++this.u : 0 }); };
-    Model.prototype.box = function (x, y, z, w, h, d, color, o) {
+    function Model() { this.polys = []; this.lines = []; this.labels = []; this.u = 0; this.g = 0; this.inObj = false; }
+    // every box, tube, sphere or wedge is one object: objects are drawn far to near, then their faces
+    Model.prototype.obj = function (fn) { this.g++; this.inObj = true; fn.call(this); this.inObj = false; };
+    Model.prototype.poly = function (pts, color, o) { o = o || {}; if (!this.inObj) { this.g++; } this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, under: o.under ? ++this.u : 0, g: this.g }); };
+    Model.prototype.box = function () { var a = arguments, self = this; this.obj(function () { self._box.apply(self, a); }); };
+    Model.prototype._box = function (x, y, z, w, h, d, color, o) {
         var X = x - w / 2, Z = z - d / 2, P = [[X, y, Z], [X + w, y, Z], [X + w, y, Z + d], [X, y, Z + d], [X, y + h, Z], [X + w, y + h, Z], [X + w, y + h, Z + d], [X, y + h, Z + d]];
         var F = [[4, 5, 6, 7], [3, 2, 1, 0], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]];   // top, bottom, front(-z), back, right, left
         var self = this, faces = (o && o.faces) || {};
-        F.forEach(function (f, i) { self.poly(f.map(function (k) { return P[k]; }), faces[i] || color, o); });
+        // the camera is always above the floor, so a box's underside is never seen: leaving it out keeps the depth order right
+        F.forEach(function (f, i) { if (i === 1 && !(o && o.bottom)) { return; } self.poly(f.map(function (k) { return P[k]; }), faces[i] || color, o); });
     };
     // a tube from a to b (limbs), n sides
-    Model.prototype.tube = function (a, b, r, color, o, n) {
+    Model.prototype.tube = function () { var a = arguments, self = this; this.obj(function () { self._tube.apply(self, a); }); };
+    Model.prototype._tube = function (a, b, r, color, o, n) {
         n = n || 8;
         var ax = norm(sub(b, a)), up = Math.abs(ax[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = norm(cross(ax, up)), v = cross(ax, u), ra = [], rb = [];
         for (var i = 0; i < n; i++) {
@@ -53,7 +58,8 @@
         for (var j = 0; j < n; j++) { var k = (j + 1) % n; this.poly([ra[j], ra[k], rb[k], rb[j]], color, o); }
         this.poly(ra.slice().reverse(), color, o); this.poly(rb.slice(), color, o);
     };
-    Model.prototype.sphere = function (c, r, color, o, sy) {
+    Model.prototype.sphere = function () { var a = arguments, self = this; this.obj(function () { self._sphere.apply(self, a); }); };
+    Model.prototype._sphere = function (c, r, color, o, sy) {
         var la = 6, lo = 10, P = [];
         sy = sy || 1;
         for (var i = 0; i <= la; i++) {
@@ -64,7 +70,8 @@
         for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo; this.poly([P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]], color, o); } }
     };
     // a ring or pie wedge: radii r0..r1, angles a0..a1, from y0 to y1
-    Model.prototype.wedge = function (r0, r1, a0, a1, y0, y1, color, o) {
+    Model.prototype.wedge = function () { var a = arguments, self = this; this.obj(function () { self._wedge.apply(self, a); }); };
+    Model.prototype._wedge = function (r0, r1, a0, a1, y0, y1, color, o) {
         var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.2)), inner = [], outer = [];
         for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; inner.push([Math.cos(t) * r0, Math.sin(t) * r0]); outer.push([Math.cos(t) * r1, Math.sin(t) * r1]); }
         for (var j = 0; j < n; j++) {
@@ -105,17 +112,23 @@
         var ctx = this.ctx, self = this, m = this.model, items = [];
         this.size();
         ctx.clearRect(0, 0, this.w, this.h);
+        var gd = {}, gn = {};
         m.polys.forEach(function (p) {
             var q = p.pts.map(function (v) { return self.xf(v); });
+            q.forEach(function (v) { gd[p.g] = (gd[p.g] || 0) + v[2]; gn[p.g] = (gn[p.g] || 0) + 1; });
+            p._q = q;
+        });
+        m.polys.forEach(function (p) {
+            var q = p._q;
             if (q.some(function (v) { return v[2] < 0.15; })) { return; }
             var depth = 0; q.forEach(function (v) { depth += v[2]; }); depth /= q.length;
             var wn = norm(cross(sub(p.pts[1], p.pts[0]), sub(p.pts[2], p.pts[0])));
             var shade = p.flat ? 1 : 0.62 + 0.45 * Math.abs(dot(wn, LIGHT));
-            items.push({ kind: 'p', depth: depth, under: p.under, s: q.map(function (v) { return self.proj(v); }), color: p.color, shade: shade, id: p.id, alpha: p.alpha });
+            items.push({ kind: 'p', depth: depth, gdepth: gd[p.g] / gn[p.g], under: p.under, s: q.map(function (v) { return self.proj(v); }), color: p.color, shade: shade, id: p.id, alpha: p.alpha });
         });
-        m.lines.forEach(function (l) { var a = self.xf(l.a), b = self.xf(l.b); items.push({ kind: 'l', depth: (a[2] + b[2]) / 2 - 0.001, under: l.under ? 1e6 : 0, s: [self.proj(a), self.proj(b)], color: l.color, w: l.w }); });
+        m.lines.forEach(function (l) { var a = self.xf(l.a), b = self.xf(l.b); items.push({ kind: 'l', depth: (a[2] + b[2]) / 2 - 0.001, gdepth: (a[2] + b[2]) / 2 - 0.001, under: l.under ? 1e6 : 0, s: [self.proj(a), self.proj(b)], color: l.color, w: l.w }); });
         // floors, plates and court markings first (in the order they were added), then everything else far to near
-        items.sort(function (a, b) { if (a.under || b.under) { return (a.under ? a.under : 2e6) - (b.under ? b.under : 2e6) || b.depth - a.depth; } return b.depth - a.depth; });
+        items.sort(function (a, b) { if (a.under || b.under) { return (a.under ? a.under : 2e6) - (b.under ? b.under : 2e6) || b.depth - a.depth; } return (b.gdepth - a.gdepth) || (b.depth - a.depth); });
         this.drawn = [];
         items.forEach(function (it) {
             if (it.kind === 'l') {
@@ -173,9 +186,16 @@
         pectorals: 'chest', chest: 'chest', deltoids: 'shoulder', shoulders: 'shoulder', biceps: 'upperArm', triceps: 'upperArm', forearms: 'forearm',
         lats: 'back', trapezius: 'back', traps: 'back', back: 'back', 'lower back': 'back', 'hip flexors': 'thighF', neck: 'back'
     };
+    // the AI coach writes muscles many ways ("Quadriceps", "hip flexors", "full body")
+    var ALIAS = [[/quad/, 'thighF'], [/hamstring/, 'thighB'], [/glute|hip extensor/, 'hips'], [/calf|calves|soleus|achilles|ankle/, 'shin'], [/adductor|groin|hip flexor|inner thigh/, 'thighF'],
+        [/abdom|\babs?\b|core|oblique|trunk/, 'abs'], [/pec|chest/, 'chest'], [/delt|shoulder|rotator/, 'shoulder'], [/bicep|tricep|\barms?\b/, 'upperArm'], [/forearm|wrist|grip|hand/, 'forearm'],
+        [/\blats?\b|latissimus|trap|back|rhomboid|spine|erector|neck/, 'back'], [/\blegs?\b|lower body/, 'thighF']];
+    function partOf(k) { var n = String(k || '').toLowerCase().trim(); if (PARTS[n]) { return PARTS[n]; } for (var i = 0; i < ALIAS.length; i++) { if (ALIAS[i][0].test(n)) { return ALIAS[i][1]; } } return null; }
     SCENES.body = function (spec) {
+        var full = Object.keys(spec.muscles || {}).some(function (k) { return /full body|whole body/i.test(k); });
+        if (full) { spec = Object.assign({}, spec, { muscles: Object.assign({ quads: 1, hamstrings: 1, glutes: 1, calves: 1, abs: 1, pectorals: 1, deltoids: 1, biceps: 1, lats: 1 }, spec.muscles) }); }
         var m = new Model(), mus = spec.muscles || {}, w = {}, max = 0;
-        Object.keys(mus).forEach(function (k) { var p = PARTS[k.toLowerCase()]; if (p) { w[p] = (w[p] || 0) + mus[k]; max = Math.max(max, w[p]); } });
+        Object.keys(mus).forEach(function (k) { var p = partOf(k); if (p) { w[p] = (w[p] || 0) + mus[k]; max = Math.max(max, w[p]); } });
         function col(part) { return w[part] ? heat(0.45 + 0.55 * w[part] / max) : SLATE; }
         var ids = { chest: 1, abs: 2, back: 3, shoulder: 4, upperArm: 5, forearm: 6, hips: 7, thighF: 8, thighB: 8, shin: 9 };
         m.poly([[-0.8, 0, -0.8], [0.8, 0, -0.8], [0.8, 0, 0.8], [-0.8, 0, 0.8]], [38, 54, 84], { flat: true, under: true });
@@ -304,7 +324,7 @@
         sl.forEach(function (s, i) {
             var span = s.value / tot * Math.PI * 2, mid = a + span / 2, h = 0.08 + 0.12 * (s.value / tot);
             var model = new Model(); model.wedge(0, 0.95, a, a + span, 0.0, h, COLS[i % COLS.length], { id: i });
-            model.polys.forEach(function (p) { p.pts = p.pts.map(function (v) { return [v[0] + Math.cos(mid) * 0.04, v[1], v[2] + Math.sin(mid) * 0.04]; }); m.polys.push(p); });
+            m.g++; model.polys.forEach(function (p) { p.g = m.g; p.pts = p.pts.map(function (v) { return [v[0] + Math.cos(mid) * 0.04, v[1], v[2] + Math.sin(mid) * 0.04]; }); m.polys.push(p); });
             m.label([Math.cos(mid) * 0.62, h + 0.12, Math.sin(mid) * 0.62], Math.round(s.value / tot * 100) + '%', { id: i, strong: true });
             a += span;
         });
@@ -357,6 +377,7 @@
     function loop(now) {
         raf = 0;
         var any = false;
+        views = views.filter(function (v) { return v.c.isConnected; });
         views.forEach(function (v) {
             if (!v.visible) { return; }
             if (!reduce() && v.sway && now - v.userAt > 5000) { v.yaw = v.base + Math.sin((now - v.t0) / 2600) * v.sway * 0.5; any = true; v.draw(); }
@@ -409,7 +430,7 @@
         // stairs: one step at a time, shown on the stage and in the list
         if (type === 'stairs') {
             var list = slot.querySelector('.v3d-steps');
-            v.auto = (spec.steps || []).length; v.autoAt = performance.now();
+            v.auto = spec.auto === false ? 0 : (spec.steps || []).length; v.autoAt = performance.now();
             v.step = function (i) {
                 v.selected = i; v.model = SCENES.stairs(spec, v).model; v.dirty = true;
                 list.querySelectorAll('.v3d-step').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); b.parentNode.classList.toggle('on', k === i); });
@@ -417,7 +438,7 @@
                 kick();
             };
             list.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { v.userAt = performance.now(); v.step(+b.getAttribute('data-step')); } });
-            v.step(0);
+            v.step(Math.max(0, Math.min((spec.steps || []).length - 1, spec.start || 0)));
         }
         // turning: drag sideways on the stage (vertical drags still scroll the page), or the buttons
         var drag = null;
@@ -464,8 +485,37 @@
             if (l.scrollHeight > l.clientHeight + 2 && !l.querySelector('a, button')) { l.tabIndex = 0; l.setAttribute('aria-label', (title || 'Details') + ', list'); }
         });
         canvas.__v3d = v; io.observe(canvas);
+        v.update = function (ns) {
+            spec = Object.assign({}, spec, ns); v.spec = spec;
+            var sc = SCENES[type](spec, v); v.model = sc.model;
+            var cap = slot.querySelector('figcaption'), lg = legend(type, spec, sc), tmp = document.createElement('div');
+            tmp.innerHTML = lg;
+            var old = cap.querySelector('.v3d-list, .v3d-p');
+            if (old && tmp.firstChild && type !== 'stairs') { cap.querySelectorAll('.v3d-list, .v3d-p').forEach(function (x) { x.remove(); }); while (tmp.firstChild) { cap.appendChild(tmp.firstChild); } }
+            var st = cap.querySelector('.v3d-sub'); if (st && ns.sub) { st.textContent = ns.sub; }
+            v.dirty = true; kick();
+        };
+        slot.__v3d = v;
+        // following the interval timer: rings fill, the steps show the phase you are in
+        if (spec.live === 'timer' || spec.followTimer) {
+            document.addEventListener('cognicoach:it', function (e) {
+                var d = e.detail || {};
+                if (!canvas.isConnected) { return; }
+                if (type === 'rings') {
+                    var roundsDone = d.kind === 'done' ? d.rounds : Math.max(0, d.kind === 'rest' ? d.round : d.round - 1);
+                    v.update({ rings: [{ label: 'Rounds', value: roundsDone, max: d.rounds }, { label: 'Seconds done', value: d.done, max: d.total }],
+                        sub: d.kind === 'idle' ? d.rounds + ' rounds of ' + d.work + ' s work' + (d.rest ? ' and ' + d.rest + ' s rest' : '') + '. Press Start.' : d.kind === 'done' ? 'Set finished. Nice work.' : (d.kind === 'prep' ? 'Get ready: ' : d.kind === 'work' ? 'Work: ' : 'Rest: ') + d.left + ' s left, round ' + d.round + ' of ' + d.rounds + '.' });
+                } else if (type === 'stairs' && v.step) {
+                    var k = { idle: 0, prep: 0, work: 1, rest: 2, done: 4 }[d.kind];
+                    if (d.kind === 'work' && d.round > 1 && d.left <= 3) { k = 3; }
+                    if (k != null && k !== v.selected) { v.userAt = performance.now(); v.step(k); }
+                }
+            });
+        }
         v.draw();
     }
+    // build (or rebuild) a scene in a slot from a spec, e.g. live in a workout
+    function render(slot, type, spec) { slot.removeAttribute('data-v3d-on'); slot.setAttribute('data-v3d', type); build(slot, type, spec || {}); return slot.__v3d; }
     function scan(root) { (root || document).querySelectorAll('[data-v3d]').forEach(mount); }
 
     // ------------------------------------------------------------------ data from this device
@@ -546,6 +596,12 @@
                 return Object.assign({ muscles: mus, sub: focus ? 'Muscles drills for "' + focus + '" usually work.' : 'Muscles your sport\'s main drills work.' }, spec);
             });
         },
+        // the interval timer's current set, live (timer.html: scripts/interval-timer.js sends cognicoach:it)
+        'timer-live': function (spec) {
+            var c = read('cognicoach-interval-timer', {}) || {}, q = new URLSearchParams(location.search);
+            var wk = +(q.get('work') || c.work || 20), rs = +(q.get('rest') || (c.rest != null ? c.rest : 10)), n = +(q.get('rounds') || c.rounds || 8);
+            return Object.assign({ live: 'timer', rings: [{ label: 'Rounds', value: 0, max: n }, { label: 'Seconds done', value: 0, max: n * wk + (n - 1) * rs }], sub: n + ' rounds of ' + wk + ' s work' + (rs ? ' and ' + rs + ' s rest' : '') + '. Press Start: the rings fill as you go.' }, spec);
+        },
         // the week your coach planned (scripts/coach-week.js)
         'week-plan': function (spec) {
             function fromPlan() {
@@ -564,5 +620,5 @@
 
     function boot() { scan(); }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
-    window.Cogni3D = { scan: scan, mount: mount, scenes: SCENES, sources: SOURCES };
+    window.Cogni3D = { scan: scan, mount: mount, render: render, scenes: SCENES, sources: SOURCES };
 })();

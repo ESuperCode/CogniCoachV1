@@ -42,3 +42,10 @@
 .v3d-dot.d2 { background: #966edc; }
 .v3d a:focus-visible, .v3d button:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
 html.in-session .v3d-sec, html.coach-on .v3d-sec { display: none; }
+/* live in a workout and on the finish screen (scripts/session-3d.js) */
+.v3d-live { margin-top: 18px; text-align: left; }
+.v3d-live > h2 { margin-bottom: 4px; }
+.v3d-live > .v3d-intro { margin: 0 0 14px; font-size: 0.85rem; color: var(--text-gray, #56657b); }
+.v3d-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 680px) { .v3d-grid-2 { grid-template-columns: 1fr; } }
+html.coach-on .v3d-live { display: none; }
