@@ -233,7 +233,6 @@ class SiteNav extends HTMLElement {
             if (d.hidden) return;
             d.classList.remove('in'); btn.setAttribute('aria-expanded', 'false');
             document.documentElement.classList.remove('drawer-open');
-            panel.style.transform = '';
             setTimeout(() => { if (!d.classList.contains('in')) d.hidden = true; }, reduce() ? 0 : 230);
             if (back) btn.focus();
         };
@@ -250,11 +249,17 @@ class SiteNav extends HTMLElement {
             if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
             else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
         });
-        // swipe it back to the left to close
-        let x0 = null;
-        panel.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-        panel.addEventListener('touchmove', (e) => { if (x0 == null) return; const dx = Math.min(0, e.touches[0].clientX - x0); panel.style.transform = dx ? `translateX(${dx}px)` : ''; }, { passive: true });
-        panel.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : x0) - x0; x0 = null; panel.style.transform = ''; if (dx < -70) close(true); });
+        // a clear swipe to the left closes it. Scrolling (even a slightly diagonal one) never moves it:
+        // the panel stays put and only a mostly-sideways swipe of 80px or more counts.
+        let t0 = null;
+        panel.addEventListener('touchstart', (e) => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null; }, { passive: true });
+        panel.addEventListener('touchend', (e) => {
+            if (!t0 || !e.changedTouches[0]) { t0 = null; return; }
+            const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y;
+            t0 = null;
+            if (dx < -80 && Math.abs(dx) > Math.abs(dy) * 2) close(true);
+        });
+        panel.addEventListener('touchcancel', () => { t0 = null; });
         // a computer-sized window never shows it
         window.addEventListener('resize', () => { if (window.innerWidth > 900) close(false); });
         const sv = document.getElementById('sessionView');
@@ -352,7 +357,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261130b';
+    const v = 'v=20261130c';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -366,7 +371,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261130b';
+    const v = 'v=20261130c';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -385,7 +390,7 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/pwa.js' }
     ];
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261130b';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261130c';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

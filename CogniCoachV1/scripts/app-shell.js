@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261130b';
+    var V = 'v=20261130c';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
@@ -99,24 +99,29 @@
         el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-close]')) { close(true); } });
         el.addEventListener('keydown', function (e) { trap(el.querySelector('.as-panel'), e); });
         // swipe the sheet down to close it (phones)
-        var y0 = null, panel = null;
+        // (only from the handle or header; a mostly-sideways or tiny movement does nothing, so taps never twitch it)
+        var y0 = null, x0 = 0, panel = null;
         el.addEventListener('touchstart', function (e) {
             panel = el.querySelector('.as-panel');
             var grab = e.target.closest('.as-grab, .as-head');
-            y0 = grab && e.touches.length === 1 ? e.touches[0].clientY : null;
+            y0 = grab && e.touches.length === 1 && !e.target.closest('button') ? e.touches[0].clientY : null;
+            x0 = y0 == null ? 0 : e.touches[0].clientX;
         }, { passive: true });
         el.addEventListener('touchmove', function (e) {
             if (y0 == null) { return; }
-            var dy = Math.max(0, e.touches[0].clientY - y0);
-            panel.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+            var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+            panel.style.transform = dy > 12 && dy > dx ? 'translateY(' + (dy - 12) + 'px)' : '';
         }, { passive: true });
-        el.addEventListener('touchend', function (e) {
+        function end(e) {
             if (y0 == null) { return; }
-            var dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
+            var t = e.changedTouches && e.changedTouches[0];
+            var dy = (t ? t.clientY : y0) - y0, dx = Math.abs((t ? t.clientX : x0) - x0);
             y0 = null;
             panel.style.transform = '';
-            if (dy > 90) { close(true); }
-        });
+            if (e.type === 'touchend' && dy > 90 && dy > dx * 1.5) { close(true); }
+        }
+        el.addEventListener('touchend', end);
+        el.addEventListener('touchcancel', end);
         return el;
     }
 

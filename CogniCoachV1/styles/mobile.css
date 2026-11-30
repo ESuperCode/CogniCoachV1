@@ -58,3 +58,16 @@ html.profile-modal-open { overflow: hidden; }
     .econ-lbl { white-space: nowrap; }
 }
 @media (max-width: 340px) { .econ-lbl { font-size: 0.52rem; } }
+
+/* ---- touch polish (phones and tablets) ---- */
+a, button, summary, label, input, select, textarea, [role="tab"] { touch-action: manipulation; }   /* no double-tap zoom delay */
+@media (max-width: 900px) {
+    /* iPhones zoom the page into any text field under 16px: keep them at 16px */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, select { font-size: max(16px, 1em) !important; }
+    /* the side menu only scrolls up and down; sideways movement while scrolling is ignored */
+    .nav-drawer .nd-panel, .nav-drawer .nd-scroll { touch-action: pan-y; }
+    .nav-drawer .nd-scroll, .as-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    /* small buttons big enough to tap */
+    .seg button { min-height: 40px; padding: 6px 14px; }
+    .dash-link { min-height: 40px; padding: 6px 4px; }
+}
