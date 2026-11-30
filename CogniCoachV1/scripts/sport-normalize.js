@@ -106,7 +106,15 @@ async function normalizeSportName(rawSport) {
     }
 
     const known = getKnownCanonicalSports();
-    const localMatch = known.find(s => s.toLowerCase() === cacheKey);
+    // free local matches first (also work offline): same letters ignoring spaces and dashes ("pickle ball"),
+    // then common nicknames and misspellings
+    const compact = (x) => String(x).toLowerCase().replace(/[^a-z]/g, '');
+    const LOCAL_ALIASES = { badmington: 'Badminton', bball: 'Basketball', hoops: 'Basketball', swim: 'Swimming', track: 'Running',
+        trackandfield: 'Running', crosscountry: 'Running', xc: 'Running', sprinting: 'Running', icehockey: 'Hockey', lax: 'Lacrosse',
+        fastpitch: 'Softball', fastpitchsoftball: 'Softball', americanfootball: 'Football', gridiron: 'Football', pickle: 'Pickleball' };
+    const localMatch = known.find(s => s.toLowerCase() === cacheKey) ||
+        known.find(s => compact(s) === compact(trimmed)) ||
+        (LOCAL_ALIASES[compact(trimmed)] && known.find(s => s === LOCAL_ALIASES[compact(trimmed)]));
     if (localMatch) {
         cache[cacheKey] = localMatch;
         saveSportAliasCache(cache);
