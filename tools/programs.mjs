@@ -514,5 +514,38 @@ export default [
             drills: ['softball:base-running-turns', 'general:acceleration-sprints', 'softball:bunt-and-slap'] }
         ] }
     ]
+  },
+  {
+    id: 'pickleball-fundamentals', tests: ['serve-in', 'pro-agility'], name: 'Pickleball Fundamentals Program', sport: 'pickleball', level: 'Beginner', perWeek: 3,
+    headline: 'Four weeks to a steadier soft game and deeper serves',
+    summary: 'Three sessions of 30 to 40 minutes a week: dinks, third-shot drops, deep serves and returns, volleys and kitchen-line footwork. Built for newer players who want to win more points at the net.',
+    who: 'Beginner and improving pickleball players. Most sessions need a partner; solo days use a wall.',
+    gear: 'Paddle, balls, a court or a wall; a partner for most sessions; a few towels or cones as targets',
+    phases: [
+      { name: 'Control', weeks: 2, about: 'Consistency first: keep the ball low, soft and in, with good footwork at the kitchen line.',
+        days: [
+          { title: 'Dinks and footwork', focus: 'Dinking', minutes: 30,
+            work: ['Kitchen-line dink rally: beat your longest rally', 'Kitchen-line footwork 4 x 30 s'],
+            drills: ['pickleball:dink-rally-warm-up', 'pickleball:lateral-kitchen-footwork', 'pickleball:pickleball-warm-up'] },
+          { title: 'Serve and return', focus: 'Serve and return', minutes: 30,
+            work: ['Deep serves: 10 to each target, count the deep ones', 'Deep return and approach 10 per side'],
+            drills: ['pickleball:serve-targets', 'pickleball:return-and-approach'] },
+          { title: 'Drops and volleys', focus: 'Third-shot drop', minutes: 35,
+            work: ['Third-shot drops 2 x 15 from mid-court', 'Fast-hands volley battle 4 rounds'],
+            drills: ['pickleball:third-shot-drop', 'pickleball:volley-reaction'] }
+        ] },
+      { name: 'Game speed', weeks: 2, about: 'The same shots under pressure: from the baseline, on the move and against pace.',
+        days: [
+          { title: 'Drop from the baseline', focus: 'Third-shot drop', minutes: 35,
+            work: ['Third-shot drops 2 x 20 from the baseline, step in after each', 'Transition-zone resets 6 rounds'],
+            drills: ['pickleball:third-shot-drop', 'pickleball:reset-drill'] },
+          { title: 'Hands and drives', focus: 'Volleys and drives', minutes: 35,
+            work: ['Drive and block 4 sets each', 'Fast-hands volley battle 6 rounds'],
+            drills: ['pickleball:drive-and-block', 'pickleball:volley-reaction'] },
+          { title: 'Test day', focus: 'Serve and footwork', minutes: 40,
+            work: ['Serve test: 20 serves, count the deep ones', 'Lob recovery 12 reps', 'Dink rally: beat week 1'],
+            drills: ['pickleball:serve-targets', 'pickleball:lob-recovery', 'pickleball:dink-rally-warm-up'] }
+        ] }
+    ]
   }
 ];
