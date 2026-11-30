@@ -17,6 +17,7 @@ import part6 from './drills/part6.mjs';
 import { buildSportPages } from './build-sport-pages.mjs';
 import { buildGuides, guides, guideFile } from './build-guides.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
+import { addViz3d } from './viz3d.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, '..', 'CogniCoachV1');
@@ -371,6 +372,9 @@ for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
   fs.writeFileSync(file, html);
 }
 
+// ------------------------------------------------------------------ 4b. three 3D scenes on every page (tools/viz3d.mjs)
+const v3dPages = addViz3d({ site, lib, SPORTS, programs, guides, programFile, guideFile, drillFile, V: V1 });
+
 // ------------------------------------------------------------------ 5. sitemap
 const smFile = path.join(site, 'sitemap.xml');
 let sm = fs.readFileSync(smFile, 'utf8');
@@ -412,4 +416,4 @@ if (sm.includes('<!-- GUIDE-PAGES:START -->')) {
   sm = sm.replace('</urlset>', '  <!-- GUIDE-PAGES:START -->\n' + gblock + '\n  <!-- GUIDE-PAGES:END -->\n</urlset>');
 }
 fs.writeFileSync(smFile, sm);
-console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, ${prog.count} programs, ${guideBuild.count} guides, footer, sitemap`);
+console.log(`built ${total} drills: data/drills.json, ${Object.keys(SPORTS).length - 1} sport pages, ${drillPages.length} drill pages, ${prog.count} programs, ${guideBuild.count} guides, footer, sitemap, 3D on ${v3dPages} pages`);

@@ -1,0 +1,44 @@
+/* 3D scenes (scripts/viz3d.js): a dark stage you can turn, with the same data as text below it */
+.v3d-sec { margin-top: 22px; }
+.v3d-sec > h2 { margin-bottom: 4px; }
+.v3d-sec > .v3d-intro { margin: 0 0 14px; font-size: 0.85rem; color: var(--text-gray, #56657b); }
+.v3d-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1100px) { .v3d-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .v3d-grid { grid-template-columns: 1fr; } }
+.v3d-slot { min-width: 0; }
+.v3d-slot[hidden] { display: none; }
+.v3d-slot:not([data-v3d-on="1"]) { min-height: 300px; border-radius: 18px; background: linear-gradient(160deg, #101a2c, #182641); }
+.v3d { margin: 0; height: 100%; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #0f1522; border: 1px solid rgba(143, 208, 255, 0.18); box-shadow: 0 14px 30px rgba(15, 30, 60, 0.18); }
+.v3d-stage { position: relative; aspect-ratio: 16 / 11; background: radial-gradient(120% 90% at 50% 10%, #1d3057 0%, #111a2d 55%, #0b111e 100%); }
+.v3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; display: block; }
+.v3d-stage canvas:active { cursor: grabbing; }
+.v3d-tip { position: absolute; left: 10px; right: 64px; top: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(8, 12, 22, 0.78); color: #fff; font-family: 'Space Mono', monospace; font-size: 0.74rem; line-height: 1.4; pointer-events: none; }
+.v3d-tip[hidden] { display: none; }
+.v3d-ctl { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.v3d-turn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(8, 12, 22, 0.6); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.v3d-turn:hover, .v3d-turn:focus-visible { background: rgba(26, 109, 204, 0.6); }
+.v3d figcaption { padding: 12px 14px 14px; color: #dbe6f5; font-family: 'Space Mono', monospace; font-size: 0.78rem; line-height: 1.5; flex: 1; }
+.v3d-title { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.86rem; font-weight: 700; color: #fff; }
+.v3d-sub { display: block; margin-top: 2px; color: #a9bad0; }
+.v3d-p { margin: 8px 0 0; }
+.v3d-p b { color: #ffcfa8; }
+.v3d-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: 168px; overflow-y: auto; }
+.v3d-list li { padding: 3px 6px; border-radius: 8px; }
+.v3d-list li.on { background: rgba(255, 138, 52, 0.18); }
+.v3d-list a { display: block; color: #dbe6f5; text-decoration: none; min-height: 28px; }
+.v3d-list a:hover .v3d-k, .v3d-list a:focus-visible .v3d-k { text-decoration: underline; color: #8fd0ff; }
+.v3d-list b { color: #fff; }
+.v3d-n { color: #9fb2cb; }
+.v3d-bars { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.v3d-steps { counter-reset: st; max-height: 200px; }
+.v3d-step { display: block; width: 100%; min-height: 36px; padding: 4px 6px 4px 30px; position: relative; border: 0; border-radius: 8px; background: none; color: #dbe6f5; font: inherit; text-align: left; cursor: pointer; counter-increment: st; }
+.v3d-step::before { content: counter(st); position: absolute; left: 4px; top: 5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(26, 109, 204, 0.5); color: #fff; font-size: 0.68rem; font-weight: 700; }
+.v3d-step[aria-pressed="true"] { color: #fff; }
+.v3d-step[aria-pressed="true"]::before { background: linear-gradient(135deg, #1a6dcc, #ff8a34); }
+.v3d-go { margin-left: 30px; color: #8fd0ff; font-size: 0.74rem; }
+.v3d-p .v3d-go { margin-left: 0; display: inline-flex; align-items: center; min-height: 32px; font-size: 0.8rem; }
+.v3d-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; background: #ff8a34; }
+.v3d-dot.d1 { background: #1a6dcc; }
+.v3d-dot.d2 { background: #966edc; }
+.v3d a:focus-visible, .v3d button:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
+html.in-session .v3d-sec, html.coach-on .v3d-sec { display: none; }

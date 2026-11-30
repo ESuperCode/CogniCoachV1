@@ -88,10 +88,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -146,6 +147,13 @@
             </ul>
             <p class="sport-sub">See all <a href="hockey-training.html#drills">hockey drills</a> or the <a href="guides.html">training guides</a>, or let your AI coach <a href="index.html?sport=Hockey">build a whole session</a>.</p>
         </section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="field"><script type="application/json">{"title":"Where it happens","sport":"hockey","space":"Floor space","gear":"None","name":"Hockey cool-down","caption":"Space: Floor space. Gear: None. About 8 minutes."}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it works","sub":"First listed works hardest.","muscles":{"adductors":3,"glutes":2.5,"quads":2,"lats":1.5}}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"Step by step","sub":"Tap a step, or watch it play through.","steps":[{"text":"Walk or ride easy for 2 minutes."},{"text":"Kneeling hip-flexor stretch: 45 seconds per side."},{"text":"Wide-stance groin stretch: 45 seconds."},{"text":"Figure-four glute stretch and child’s pose: 30 seconds each."}]}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -160,8 +168,8 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/drill-library.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/drill-library.js?v=20261130d"></script>
 </body>
 </html>

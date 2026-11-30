@@ -97,10 +97,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -155,6 +156,13 @@
             </ul>
             <p class="sport-sub">See all <a href="basketball-drills.html#drills">basketball drills</a> or the <a href="guides.html">training guides</a>, or let your AI coach <a href="index.html?sport=Basketball">build a whole session</a>.</p>
         </section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="field"><script type="application/json">{"title":"Where it happens","sport":"basketball","space":"One basket","gear":"Ball, hoop","name":"Free throws and cool-down","caption":"Space: One basket. Gear: Ball, hoop. About 7 minutes."}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it works","sub":"First listed works hardest.","muscles":{"calves":3,"hamstrings":2.5,"quads":2,"deltoids":1.5}}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"Step by step","sub":"Tap a step, or watch it play through.","steps":[{"text":"Shoot 20 free throws with your normal routine while your breathing slows."},{"text":"Calf stretch on the baseline, 30 seconds each leg."},{"text":"Hip flexor lunge stretch, 30 seconds each side."},{"text":"Finish with slow arm circles and deep breaths."}]}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -169,8 +177,8 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/drill-library.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/drill-library.js?v=20261130d"></script>
 </body>
 </html>

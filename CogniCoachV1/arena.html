@@ -12,12 +12,13 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/economy.css?v=20261130c" rel="stylesheet">
-    <link href="styles/athlete-card.css?v=20261130c" rel="stylesheet">
-    <link href="styles/arena.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/economy.css?v=20261130d" rel="stylesheet">
+    <link href="styles/athlete-card.css?v=20261130d" rel="stylesheet">
+    <link href="styles/arena.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -52,6 +53,13 @@
         <section class="arena-panel card" role="tabpanel" id="panel-friends" aria-labelledby="tab-friends" tabindex="0" hidden></section>
         <section class="arena-panel card" role="tabpanel" id="panel-quests" aria-labelledby="tab-quests" tabindex="0" hidden></section>
         <section class="arena-panel card" role="tabpanel" id="panel-shop" aria-labelledby="tab-shop" tabindex="0" hidden></section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="rings" data-src="quests"><script type="application/json">{"title":"Today's quests"}</script></div><div class="v3d-slot" data-v3d="bars" data-src="xp-days"><script type="application/json">{"title":"XP this week"}</script></div><div class="v3d-slot" data-v3d="stack" data-src="streak"><script type="application/json">{"title":"Your streak"}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -66,13 +74,13 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/athlete-stats.js?v=20261130c"></script>
-    <script src="scripts/economy.js?v=20261130c"></script>
-    <script src="scripts/economy-ui.js?v=20261130c"></script>
-    <script src="scripts/social.js?v=20261130c"></script>
-    <script src="scripts/arena.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/athlete-stats.js?v=20261130d"></script>
+    <script src="scripts/economy.js?v=20261130d"></script>
+    <script src="scripts/economy-ui.js?v=20261130d"></script>
+    <script src="scripts/social.js?v=20261130d"></script>
+    <script src="scripts/arena.js?v=20261130d"></script>
     <script>(function(){function r(){setTimeout(function(){document.documentElement.classList.add('page-ready');},0);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',r);}else{r();}})();</script>
     <noscript><style>html.gate main > *, html.gate .site-footer { visibility: visible !important; }</style></noscript>
 </body>

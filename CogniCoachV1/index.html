@@ -143,17 +143,18 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/profile.css?v=20261130c" rel="stylesheet">
-    <link href="styles/motion-viewer.css?v=20261130c" rel="stylesheet">
-    <link href="styles/session-timeline.css?v=20261130c" rel="stylesheet">
-    <link href="styles/read-aloud.css?v=20261130c" rel="stylesheet">
-    <link href="styles/coach.css?v=20261130c" rel="stylesheet">
-    <link href="styles/economy.css?v=20261130c" rel="stylesheet">
-    <link href="styles/form-check.css?v=20261130c" rel="stylesheet">
-    <link href="styles/workout-intervals.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/profile.css?v=20261130d" rel="stylesheet">
+    <link href="styles/motion-viewer.css?v=20261130d" rel="stylesheet">
+    <link href="styles/session-timeline.css?v=20261130d" rel="stylesheet">
+    <link href="styles/read-aloud.css?v=20261130d" rel="stylesheet">
+    <link href="styles/coach.css?v=20261130d" rel="stylesheet">
+    <link href="styles/economy.css?v=20261130d" rel="stylesheet">
+    <link href="styles/form-check.css?v=20261130d" rel="stylesheet">
+    <link href="styles/workout-intervals.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -481,6 +482,13 @@
                     <details><summary>Can coaches use it to plan team practice?</summary><p>Yes. Build my own plan lets you choose the sections of a practice, the muscles to focus on and the level, then generates every drill for that plan.</p></details>
                 </div>
         </section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars" data-src="week-plan"><script type="application/json">{"title":"Your week, planned","days":7}</script></div><div class="v3d-slot" data-v3d="body" data-src="focus-body"><script type="application/json">{"title":"What today works"}</script></div><div class="v3d-slot" data-v3d="field" data-src="my-field"><script type="application/json">{"title":"Your sport"}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -494,36 +502,36 @@
     </footer>
 <!-- FOOTER:END -->
     
-<script src="scripts/icons.js?v=20261130c"></script>    
-<script src="scripts/nav.js?v=20261130c"></script>
-<script src="scripts/profile.js?v=20261130c"></script>
-<script src="scripts/sport-normalize.js?v=20261130c"></script>
+<script src="scripts/icons.js?v=20261130d"></script>    
+<script src="scripts/nav.js?v=20261130d"></script>
+<script src="scripts/profile.js?v=20261130d"></script>
+<script src="scripts/sport-normalize.js?v=20261130d"></script>
 <!-- Invisible bot check for drill generation only — see scripts/script.js (getTurnstileToken) -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <div id="turnstileContainer" style="display:none;"></div>
 <!-- Separate invisible bot check for background Competition Mode note-taking — see scripts/competition.js -->
 <div id="competitionTurnstileContainer" style="display:none;"></div>
-<script src="scripts/competition.js?v=20261130c"></script>
-<script src="scripts/drill-fallback.js?v=20261130c"></script>
-<script src="scripts/script.js?v=20261130c"></script>
-<script src="scripts/app-simple.js?v=20261130c"></script>
-<script src="scripts/motion-viewer.js?v=20261130c"></script>
-<script src="scripts/session-timeline.js?v=20261130c"></script>
-<script src="scripts/read-aloud.js?v=20261130c"></script>
-<script src="scripts/session-dock.js?v=20261130c"></script>
-<script src="scripts/coach-adapt.js?v=20261130c"></script>
-<script src="scripts/coach-mode.js?v=20261130c"></script>
-<script src="scripts/benchmarks.js?v=20261130c"></script>
-<script src="scripts/programs.js?v=20261130c"></script>
-<script src="scripts/workout-intervals.js?v=20261130c"></script>
-<script src="scripts/coach-profile.js?v=20261130c"></script>
-<script src="scripts/coach-cues.js?v=20261130c"></script>
-<script src="scripts/form-check.js?v=20261130c"></script>
-<script src="scripts/athlete-stats.js?v=20261130c"></script>
-<script src="scripts/economy.js?v=20261130c"></script>
-<script src="scripts/economy-ui.js?v=20261130c"></script>
-<script src="scripts/social.js?v=20261130c"></script>
-<script src="scripts/session-recap.js?v=20261130c"></script>
-<script src="scripts/clean.js?v=20261130c"></script>
+<script src="scripts/competition.js?v=20261130d"></script>
+<script src="scripts/drill-fallback.js?v=20261130d"></script>
+<script src="scripts/script.js?v=20261130d"></script>
+<script src="scripts/app-simple.js?v=20261130d"></script>
+<script src="scripts/motion-viewer.js?v=20261130d"></script>
+<script src="scripts/session-timeline.js?v=20261130d"></script>
+<script src="scripts/read-aloud.js?v=20261130d"></script>
+<script src="scripts/session-dock.js?v=20261130d"></script>
+<script src="scripts/coach-adapt.js?v=20261130d"></script>
+<script src="scripts/coach-mode.js?v=20261130d"></script>
+<script src="scripts/benchmarks.js?v=20261130d"></script>
+<script src="scripts/programs.js?v=20261130d"></script>
+<script src="scripts/workout-intervals.js?v=20261130d"></script>
+<script src="scripts/coach-profile.js?v=20261130d"></script>
+<script src="scripts/coach-cues.js?v=20261130d"></script>
+<script src="scripts/form-check.js?v=20261130d"></script>
+<script src="scripts/athlete-stats.js?v=20261130d"></script>
+<script src="scripts/economy.js?v=20261130d"></script>
+<script src="scripts/economy-ui.js?v=20261130d"></script>
+<script src="scripts/social.js?v=20261130d"></script>
+<script src="scripts/session-recap.js?v=20261130d"></script>
+<script src="scripts/clean.js?v=20261130d"></script>
 </body>
 </html>

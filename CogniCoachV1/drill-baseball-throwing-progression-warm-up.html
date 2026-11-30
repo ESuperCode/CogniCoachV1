@@ -97,10 +97,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -155,6 +156,13 @@
             </ul>
             <p class="sport-sub">See all <a href="baseball-practice.html#drills">baseball drills</a> or the <a href="guides.html">training guides</a>, or let your AI coach <a href="index.html?sport=Baseball">build a whole session</a>.</p>
         </section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="field"><script type="application/json">{"title":"Where it happens","sport":"baseball","space":"Field","gear":"Ball, partner","name":"Throwing progression warm-up","caption":"Space: Field. Gear: Ball, partner. About 8 minutes."}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it works","sub":"First listed works hardest.","muscles":{"deltoids":3,"trapezius":2.5,"obliques":2,"quads":1.5}}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"Step by step","sub":"Tap a step, or watch it play through.","steps":[{"text":"Jog and do arm circles for two minutes."},{"text":"Kneeling throws to a partner from 20 feet, ten throws."},{"text":"Standing throws from 45 feet, ten throws."},{"text":"Ten throws from 60 feet with a step behind each."}]}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -169,8 +177,8 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/drill-library.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/drill-library.js?v=20261130d"></script>
 </body>
 </html>

@@ -42,10 +42,11 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/contact.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/contact.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -116,6 +117,13 @@
             </div>
 
         </div>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Drills in the free library","sub":"172 drills. Tap a sport to open it.","unit":"drills","bars":[{"label":"Basketball","short":"Bask","value":11,"href":"basketball-drills.html"},{"label":"Soccer","short":"Socc","value":11,"href":"soccer-training.html"},{"label":"Tennis","short":"Tenn","value":11,"href":"tennis-workout.html"},{"label":"Football","short":"Foot","value":11,"href":"football-drills.html"},{"label":"Baseball","short":"Base","value":11,"href":"baseball-practice.html"},{"label":"Volleyball","short":"Voll","value":11,"href":"volleyball-training.html"},{"label":"Swimming","short":"Swim","value":11,"href":"swimming-training.html"},{"label":"Cricket","short":"Cric","value":11,"href":"cricket-practice.html"},{"label":"Rugby","short":"Rugb","value":11,"href":"rugby-training.html"},{"label":"Golf","short":"Golf","value":11,"href":"golf-training.html"},{"label":"Running","short":"Runn","value":11,"href":"running-training.html"},{"label":"Hockey","short":"Hock","value":11,"href":"hockey-training.html"},{"label":"Lacrosse","short":"Lacr","value":11,"href":"lacrosse-drills.html"},{"label":"Softball","short":"Soft","value":11,"href":"softball-practice.html"},{"label":"Any sport","short":"Any","value":18,"href":"programs.html"}]}</script></div><div class="v3d-slot" data-v3d="plate"><script type="application/json">{"title":"Warm-up, main work, cool-down","sub":"How the library’s drills split across a session.","slices":[{"label":"Warm-ups","value":0,"note":"0 drills"},{"label":"Main work","value":125,"note":"125 drills"},{"label":"Cool-downs","value":0,"note":"0 drills"}]}</script></div><div class="v3d-slot" data-v3d="rings" data-src="rings-me"><script type="application/json">{"title":"Your training"}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -131,8 +139,8 @@
 
 
     <!-- Contact form submits to a Google Apps Script Web App — see apps-script/Code.gs and scripts/contact.js -->
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/contact.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/contact.js?v=20261130d"></script>
 </body>
 </html>

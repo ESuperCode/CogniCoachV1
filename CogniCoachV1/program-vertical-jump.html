@@ -105,10 +105,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261130c" rel="stylesheet">
-    <link href="styles/nav.css?v=20261130c" rel="stylesheet">
-    <link href="styles/sport.css?v=20261130c" rel="stylesheet">
-    <link href="styles/clean.css?v=20261130c" rel="stylesheet">
+    <link href="styles/style.css?v=20261130d" rel="stylesheet">
+    <link href="styles/nav.css?v=20261130d" rel="stylesheet">
+    <link href="styles/sport.css?v=20261130d" rel="stylesheet">
+    <link href="styles/clean.css?v=20261130d" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261130d" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -243,6 +244,13 @@
             </ul>
             <p class="sport-sub">Read the guide: <a href="guide-how-to-jump-higher.html">how to jump higher</a>. See <a href="programs.html">all training programs</a>, the <a href="guides.html">training guides</a> or the free <a href="timer.html">interval timer</a>.</p>
         </section>
+        <!-- V3D:START -->
+        <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
+            <h2 id="v3dTitle">In 3D</h2>
+            <p class="v3d-intro">Drag sideways or use the arrow buttons to turn each scene. Tap a bar, step or part for details.</p>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="bars"><script type="application/json">{"title":"Minutes each week","sub":"Training time per week, phase by phase.","unit":"min","bars":[{"label":"Week 1","short":"W1","value":100,"note":"Foundation"},{"label":"Week 2","short":"W2","value":100,"note":"Foundation"},{"label":"Week 3","short":"W3","value":115,"note":"Strength and power"},{"label":"Week 4","short":"W4","value":115,"note":"Strength and power"},{"label":"Week 5","short":"W5","value":100,"note":"Peak and test"},{"label":"Week 6","short":"W6","value":100,"note":"Peak and test"}]}</script></div><div class="v3d-slot" data-v3d="stairs"><script type="application/json">{"title":"The phases","sub":"Each phase builds on the last.","steps":[{"text":"Foundation (weeks 1 to 2): Landing mechanics, ankle spring and basic leg strength. Every landing should be soft and quiet before jumps get bigger."},{"text":"Strength and power (weeks 3 to 4): Harder strength work and faster, reactive jumps. Rest fully between jump sets: quality beats quantity."},{"text":"Peak and test (weeks 5 to 6): Fewer, maximum-effort jumps with full rest so you feel springy. Test your jump at the end of week 6 and compare it with week 1."}]}</script></div><div class="v3d-slot" data-v3d="body"><script type="application/json">{"title":"Muscles it trains","sub":"From the drills in its sessions.","muscles":{"quads":54,"glutes":63.5,"calves":41,"hamstrings":34,"adductors":9,"abs":11.5,"obliques":6.5,"deltoids":4.5}}</script></div></div>
+        </section>
+        <!-- V3D:END -->
     </main>
 <!-- FOOTER:START -->
     <footer class="site-footer">
@@ -258,8 +266,8 @@
 
     <script type="application/json" id="programData">{"id":"vertical-jump","name":"Vertical Jump Program","sport":"","perWeek":3,"page":"program-vertical-jump.html","tests":["vertical-jump","broad-jump"],"phases":[{"name":"Foundation","weeks":2,"days":[{"title":"Landing and strength","focus":"Jumping and landing","minutes":35,"work":["Snap-down landings 3 x 5","Squat jumps 3 x 6, stick every landing","Split squats 3 x 8 per leg","Glute bridge march 3 x 10"]},{"title":"Ankle spring and core","focus":"Ankle spring and core strength","minutes":30,"work":["Pogo jumps 3 x 20","Slow calf raises 3 x 15","Front plank 3 x 30 s","Side plank 2 x 20 s per side"]},{"title":"Power basics","focus":"Explosive power","minutes":35,"work":["Broad jump and stick 4 x 3","Lateral bounds 3 x 5 per side, stick each one","Split squats 2 x 10 per leg","Short sprints 4 x 10 m"]}]},{"name":"Strength and power","weeks":2,"days":[{"title":"Strength for jumping","focus":"Leg strength for jumping","minutes":40,"work":["Rear-foot-elevated split squats 3 x 8 per leg","Single-leg glute bridges 3 x 8 per leg","Squat jumps 4 x 5 with full rest","Pogo jumps 2 x 20"]},{"title":"Reactive jumps","focus":"Reactive jumping","minutes":35,"work":["Pogo jumps 3 x 20, then single-leg 2 x 10","Line hops forward and back 4 x 10 s","Tuck jumps 3 x 5","Plank with reach 3 x 8"]},{"title":"Approach jumps","focus":"Approach and maximum jumps","minutes":40,"work":["Two-step approach jumps 5 x 3, reach for a target","Broad jump into vertical jump 4 x 3","Step-up jumps 3 x 5 per leg","Flying sprints 3 reps"]}]},{"name":"Peak and test","weeks":2,"days":[{"title":"Max-intent jumps","focus":"Maximum vertical jump","minutes":35,"work":["Approach jumps 6 x 2, full rest, maximum effort","Drop from a low step into a jump 3 x 4","Split squat jumps 3 x 4 per leg","Wall reach jump: best of 3, write it down"]},{"title":"Speed and spring","focus":"Speed and spring","minutes":30,"work":["Pogo jumps 2 x 20","A-skips 4 x 20 m","Flying sprints 4 reps","Core circuit 2 rounds"]},{"title":"Jump test day","focus":"Jump power test","minutes":35,"work":["Broad jump test: best of 3","Vertical reach test: best of 3","Approach jumps 4 x 2","Easy mobility cool-down"]}]}]}</script>
 
-    <script src="scripts/icons.js?v=20261130c"></script>
-    <script src="scripts/nav.js?v=20261130c"></script>
-    <script src="scripts/programs.js?v=20261130c"></script>
+    <script src="scripts/icons.js?v=20261130d"></script>
+    <script src="scripts/nav.js?v=20261130d"></script>
+    <script src="scripts/programs.js?v=20261130d"></script>
 </body>
 </html>
