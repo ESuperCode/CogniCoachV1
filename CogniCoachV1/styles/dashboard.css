@@ -608,7 +608,8 @@ table.sessions .num { text-align: right; font-variant-numeric: tabular-nums; }
 .wk-fields input { min-height: 44px; }
 .wk-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--text-gray); }
 @media (max-width: 480px) {
-    .wk-row { grid-template-columns: 64px minmax(0, 1fr); }
+    .wk-row { grid-template-columns: 74px minmax(0, 1fr); }
+    .wk-day { font-size: 0.72rem; letter-spacing: 0; overflow-wrap: anywhere; }
     .wk-go { grid-column: 2; justify-self: start; }
 }
 
