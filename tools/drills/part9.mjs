@@ -1,0 +1,55 @@
+// Drill library, part 9 (Dec 2026): more drills for the most-searched sports: basketball (layups, Mikan,
+// rebounding, passing), soccer (shooting, heading-free crossing, defending, passing), tennis (volleys,
+// backhand, return of serve). Muscles use the 14 body-map names.
+export default {
+  basketball: [
+    { id: 'mikan-drill', name: 'Mikan drill', focus: 'Finishing', phase: 'main', level: 'All levels', min: 6, gear: 'Ball, hoop', space: 'Under the basket',
+      steps: ['Stand under the basket, ball at chin height.', 'Step and lay it in off the backboard with your right hand on the right side.', 'Catch it as it drops, step across and lay it in with your left hand on the left side.', 'Keep going without the ball touching the floor: 3 sets of 30 seconds.'],
+      cues: ['Ball high, never down to the waist', 'Soft touch off the square', 'Quick feet, not big steps'], easier: 'Let the ball bounce once between makes.', harder: 'Reverse layups, or a full minute without a miss.',
+      muscles: ['calves', 'deltoids', 'forearms', 'quads'] },
+    { id: 'layup-lines', name: 'Two-side layup series', focus: 'Finishing', phase: 'main', level: 'All levels', min: 8, gear: 'Ball, hoop', space: 'Half court',
+      steps: ['Start at the wing, dribble in and finish a right-hand layup on the right side.', 'Rebound, dribble out to the other wing and finish left-handed on the left side.', 'Make 10 on each side, then do the same with a power layup (two-foot jump).', 'Count misses and try to beat it next time.'],
+      cues: ['Right side: right hand, left foot up', 'High-five the square', 'Protect the ball with your body'], easier: 'Start from a step away instead of a dribble.', harder: 'Add a hesitation or crossover before each finish.',
+      muscles: ['quads', 'calves', 'glutes', 'deltoids'] },
+    { id: 'rebound-and-outlet', name: 'Rebound and outlet', focus: 'Rebounding', phase: 'main', level: 'Intermediate', min: 8, gear: 'Ball, hoop, a wall or partner', space: 'Half court',
+      steps: ['Toss the ball high off the backboard.', 'Jump, grab it with two hands at the highest point and land balanced.', 'Pivot away from the basket and throw a strong overhead outlet pass to a partner or a wall.', 'Do 3 sets of 8.'],
+      cues: ['Two hands, chin the ball', 'Land wide and strong', 'Pivot, then pass'], easier: 'Toss lower and catch without jumping.', harder: 'Box out a partner before each rebound.',
+      muscles: ['quads', 'calves', 'lats', 'triceps'] },
+    { id: 'wall-passing', name: 'Wall passing series', focus: 'Passing', phase: 'main', level: 'All levels', min: 6, gear: 'Ball, solid wall', space: 'Small space',
+      steps: ['Stand 3 to 4 metres from a wall.', 'Chest passes: 30 seconds, stepping into each pass.', 'Bounce passes: 30 seconds, aiming two-thirds of the way to the wall.', 'One-hand push passes with each hand: 30 seconds each. Do 2 rounds.'],
+      cues: ['Thumbs down on the follow-through', 'Step into every pass', 'Catch with your hands ready'], easier: 'Stand closer and go slower.', harder: 'Move one step back after every 10 clean passes.',
+      muscles: ['triceps', 'pectorals', 'forearms', 'deltoids'] }
+  ],
+  soccer: [
+    { id: 'shooting-placement', name: 'Shooting for the corners', focus: 'Shooting', phase: 'main', level: 'All levels', min: 10, gear: 'Balls, goal or wall with targets', space: 'Penalty area',
+      steps: ['Mark the four corners of a goal or a wall with cones or tape.', 'From 12 to 16 metres, take one touch to set the ball and shoot for a named corner.', 'Use the inside of the foot for placement and the laces for power.', 'Take 20 shots, half with each foot, and count your hits.'],
+      cues: ['Plant foot beside the ball', 'Head still, eyes on the ball', 'Land on your shooting foot'], easier: 'Shoot from 8 metres and only aim low.', harder: 'Shoot first time from a pass or after a quick dribble.',
+      muscles: ['quads', 'hamstrings', 'abs', 'adductors'] },
+    { id: 'crossing-and-finishing', name: 'Cross and finish', focus: 'Passing and finishing', phase: 'main', level: 'Intermediate', min: 10, gear: 'Balls, goal, partner, cones', space: 'Half field',
+      steps: ['One player dribbles down the wing and crosses low or to the near post.', 'The other times a run into the box and finishes first time with the foot.', 'Switch roles after 5 crosses.', 'Do 4 rounds, crossing from both wings.'],
+      cues: ['Look up before you cross', 'Attack the space, do not wait', 'Side-foot the finish'], easier: 'Pass the cross along the ground from a standing start.', harder: 'Add a defender who tries to block the cross.',
+      muscles: ['quads', 'hamstrings', 'calves', 'adductors'] },
+    { id: 'defending-1v1', name: 'Jockey and tackle', focus: 'Defending', phase: 'main', level: 'Intermediate', min: 8, gear: 'Ball, cones, partner', space: '10 x 15 m',
+      steps: ['The attacker dribbles at you from 10 metres.', 'Close down fast, then slow down and jockey sideways, staying a body length away.', 'Show them to their weaker side and only tackle when the ball is away from their feet.', 'Play 6 duels of 20 seconds, then switch.'],
+      cues: ['Low and side-on', 'Watch the ball, not the feet', 'Be patient, then win it'], easier: 'Attacker walks with the ball.', harder: 'Attacker can score by stopping the ball on a line behind you.',
+      muscles: ['adductors', 'quads', 'glutes', 'calves'] },
+    { id: 'passing-gates', name: 'Passing through gates', focus: 'Passing', phase: 'main', level: 'All levels', min: 8, gear: 'Ball, 10 cones, partner', space: '20 x 20 m',
+      steps: ['Set up five small gates (two cones 1 metre apart) around the area.', 'Pass through a gate to your partner, who controls and passes back through a different gate.', 'Count how many gates you complete in 60 seconds.', 'Do 4 rounds; play with your weaker foot in round 3.'],
+      cues: ['Open body to receive', 'Pass with the inside of the foot', 'Move after you pass'], easier: 'Bigger gates and more time.', harder: 'One touch only.',
+      muscles: ['quads', 'adductors', 'calves', 'hamstrings'] }
+  ],
+  tennis: [
+    { id: 'volley-ladder', name: 'Volley ladder', focus: 'Volleys', phase: 'main', level: 'Intermediate', min: 8, gear: 'Racket, balls, partner', space: 'Half court',
+      steps: ['Stand at the service line; a partner feeds from the baseline.', 'Split step, punch a forehand or backhand volley deep, then take one step closer to the net.', 'Keep moving in until you are two metres from the net.', 'Do 6 ladders, finishing each with a put-away.'],
+      cues: ['Short punch, no backswing', 'Racket head above the wrist', 'Step forward as you hit'], easier: 'Partner feeds by hand, slowly.', harder: 'Partner hits from the baseline at match pace.',
+      muscles: ['forearms', 'deltoids', 'quads', 'obliques'] },
+    { id: 'backhand-crosscourt', name: 'Backhand crosscourt rally', focus: 'Groundstrokes', phase: 'main', level: 'Intermediate', min: 10, gear: 'Racket, balls, partner', space: 'Full court',
+      steps: ['Rally backhand to backhand crosscourt from the baseline.', 'Aim deep, past the service line, with good net clearance.', 'Recover toward the middle after every shot.', 'Count your longest rally; play 4 rounds of 2 minutes.'],
+      cues: ['Turn the shoulders early', 'Hit through the ball, finish high', 'Recover, do not watch'], easier: 'Rally from the service lines first.', harder: 'Change one ball in five down the line, then keep rallying.',
+      muscles: ['obliques', 'deltoids', 'forearms', 'quads'] },
+    { id: 'return-of-serve', name: 'Return of serve', focus: 'Return', phase: 'main', level: 'Intermediate', min: 10, gear: 'Racket, balls, partner', space: 'Full court',
+      steps: ['Stand a step behind the baseline; a partner serves at medium pace.', 'Split step as they hit, take a short backswing and block or drive the return deep to the middle.', 'Return 10 from the deuce side and 10 from the ad side.', 'Count deep returns.'],
+      cues: ['Split step on their contact', 'Short backswing, firm wrist', 'Deep middle is a great return'], easier: 'Partner serves from the service line.', harder: 'Partner serves at full pace and you aim for the corners.',
+      muscles: ['quads', 'calves', 'obliques', 'forearms'] }
+  ]
+};
