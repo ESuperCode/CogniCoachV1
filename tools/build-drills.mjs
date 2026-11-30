@@ -290,6 +290,12 @@ ${JSON.stringify(ld, null, 1)}
             <p class="sport-note">Drills are for healthy athletes. Stop if anything hurts and ask a coach or doctor.</p>
         </article>
 
+        <nav class="card dp-pn" aria-label="Previous and next drill">
+${(() => { const all = lib[sport], i = all.findIndex((x) => x.id === d.id), pv = all[(i - 1 + all.length) % all.length], nx = all[(i + 1) % all.length];
+  return `            <a class="dp-pn-prev" href="${drillFile(sport, pv)}" rel="prev"><span>Previous drill</span><b>${esc(pv.name)}</b></a>
+            <a class="dp-pn-next" href="${drillFile(sport, nx)}" rel="next"><span>Next drill</span><b>${esc(nx.name)}</b></a>`; })()}
+        </nav>
+
         <section class="card sport-block" aria-labelledby="relTitle">
             <h2 id="relTitle">More ${isGeneral ? '' : esc(meta.name.toLowerCase()) + ' '}drills</h2>
             <ul class="hub-list">

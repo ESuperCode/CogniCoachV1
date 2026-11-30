@@ -227,3 +227,15 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 /* guides.html: jump links to each topic */
 .gd-jump a.btn-chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .gd-n { font-weight: 400; opacity: 0.75; }
+
+/* drill pages: previous / next drill (tools/build-drills.mjs) */
+.dp-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px !important; }
+.dp-pn a { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line, #dbe7f3); background: #fff; color: inherit; text-decoration: none; }
+.dp-pn a:hover, .dp-pn a:focus-visible { border-color: var(--primary-blue, #1f7ae0); }
+.dp-pn span { font-size: 0.74rem; color: var(--text-gray, #56657b); text-transform: uppercase; letter-spacing: 0.05em; }
+.dp-pn b { color: #172033; font-size: 0.92rem; }
+.dp-pn-next { text-align: right; align-items: flex-end; }
+.dp-pn-prev span::before { content: '\2190  '; content: '\2190  ' / ''; }
+.dp-pn-next span::after { content: '  \2192'; content: '  \2192' / ''; }
+@media (max-width: 420px) { .dp-pn { grid-template-columns: 1fr; } .dp-pn-next { text-align: left; align-items: flex-start; } }
+@media print { .dp-pn { display: none !important; } }
