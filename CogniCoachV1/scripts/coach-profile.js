@@ -36,7 +36,15 @@
         try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
         document.dispatchEvent(new CustomEvent('cognicoach:coach'));
     }
-    function history() { try { var h = JSON.parse(localStorage.getItem('cognicoach-history') || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+    // oldest first, whatever order a sync, merge or import left it in
+    function history() {
+        try {
+            var h = JSON.parse(localStorage.getItem('cognicoach-history') || '[]');
+            if (!Array.isArray(h)) { return []; }
+            return h.filter(function (r) { return r && r.date; }).map(function (r, i) { return [new Date(r.date).getTime() || 0, i, r]; })
+                .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+        } catch (e) { return []; }
+    }
     function same(a, b) { return String(a || '').toLowerCase() === String(b || '').toLowerCase(); }
     // ------------------------------------------------------------------ learning
     // Each insight: { id, sport ('' = every sport), text (shown to the athlete), ctx (sent to the AI, optional) }
