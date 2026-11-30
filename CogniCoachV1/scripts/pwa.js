@@ -15,6 +15,21 @@
         });
     }
 
+    // Offline and this page was never saved: the service worker answered with the Workout page instead. Say so.
+    function offlineNote() {
+        var c = document.querySelector('link[rel="canonical"]');
+        if (navigator.onLine || !c) { return; }
+        var strip = function (p) { return p.replace(/index\.html$/, ''); };
+        if (strip(new URL(c.href).pathname) === strip(location.pathname)) { return; }
+        var n = document.createElement('p');
+        n.className = 'offline-note'; n.setAttribute('role', 'status');
+        n.textContent = 'You are offline and that page is not saved on this device yet, so here is your workout instead. Workouts work offline.';
+        n.style.cssText = 'margin:12px auto;max-width:900px;padding:10px 14px;border-radius:12px;background:#fff4e8;border:1px solid #f3c79c;color:#6b3a12;font-size:0.85rem;line-height:1.45;';
+        var main = document.querySelector('main') || document.body;
+        main.insertBefore(n, main.firstChild);
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', offlineNote); } else { offlineNote(); }
+
     var installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     var deferred = null;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
