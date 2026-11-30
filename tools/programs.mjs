@@ -658,5 +658,38 @@ export default [
             drills: ['golf:pause-at-top', 'golf:alignment-stick-path', 'golf:rotational-throws'] }
         ] }
     ]
+  },
+  {
+    id: 'badminton-footwork-and-shots', tests: ['spider', 'serve-in'], name: 'Badminton Footwork Program', sport: 'badminton', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks to quicker court coverage and cleaner shots',
+    summary: 'Three sessions of 30 to 40 minutes a week: shadow footwork, serves, clears, net play, drops, smashes and defence. Most sessions need a partner; footwork days work alone.',
+    who: 'Badminton players of any level who want to move better and make fewer errors.',
+    gear: 'Racket, shuttles, a court; a partner for most sessions; cones or shuttles as markers',
+    phases: [
+      { name: 'Move and control', weeks: 2, about: 'Footwork patterns and steady, consistent shots.',
+        days: [
+          { title: 'Footwork base', focus: 'Footwork', minutes: 30,
+            work: ['Six-corner shadow footwork 5 x 30 s', 'Lunge and recover 4 rounds, time each one'],
+            drills: ['badminton:badminton-warm-up', 'badminton:shadow-footwork', 'badminton:badminton-agility'] },
+          { title: 'Serve and clear', focus: 'Serve and overhead clear', minutes: 35,
+            work: ['High serve to targets 15, low serve 15', 'Overhead clear rally: beat your record'],
+            drills: ['badminton:high-serve-targets', 'badminton:clear-rally', 'badminton:badminton-cool-down'] },
+          { title: 'Net and lift', focus: 'Net play', minutes: 35,
+            work: ['Net shot tumble 6 x 45 s', 'Drop and lift 4 rounds each'],
+            drills: ['badminton:badminton-warm-up', 'badminton:net-shots', 'badminton:drop-and-lift'] }
+        ] },
+      { name: 'Attack and defend', weeks: 2, about: 'Faster rallies: smash, defend and drive.',
+        days: [
+          { title: 'Smash day', focus: 'Smash', minutes: 35,
+            work: ['Smash and recover 3 x 8', 'Shadow footwork 3 x 30 s, random corners'],
+            drills: ['badminton:smash-practice', 'badminton:shadow-footwork', 'badminton:badminton-cool-down'] },
+          { title: 'Defence and drives', focus: 'Defence', minutes: 35,
+            work: ['Defence blocks 6 x 30 s', 'Fast drive rally 5 rounds'],
+            drills: ['badminton:badminton-warm-up', 'badminton:defence-blocks', 'badminton:drive-rally'] },
+          { title: 'Test day', focus: 'Footwork and serve', minutes: 40,
+            work: ['Spider test or timed lunge and recover: beat week 1', 'Serve test: 20 serves, count the good ones', 'Clear rally record'],
+            drills: ['badminton:badminton-agility', 'badminton:high-serve-targets', 'badminton:clear-rally'] }
+        ] }
+    ]
   }
 ];

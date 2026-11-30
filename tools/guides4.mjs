@@ -92,5 +92,21 @@ export default [
       ['How often should I hit?', 'Short sessions three to four times a week beat one long one. Keep every swing focused.']],
     drills: ['baseball:tee-three-zones', 'baseball:load-hold-swings', 'baseball:soft-toss', 'softball:front-toss', 'softball:tee-three-zones'],
     programs: ['softball-preseason']
+  },
+  {
+    id: 'badminton-footwork', category: 'Sport skills', title: 'Badminton Footwork: How to Move Faster on Court',
+    short: 'Badminton footwork', desc: 'How to improve badminton footwork: the ready position, split step, chasse and lunge, recovering to the middle, and the shadow drills that make you faster on court.',
+    lead: 'Good badminton players are not just quick; they move efficiently. A split step, a few long steps and a fast push back to the middle let you reach shots with time to spare.',
+    sections: [
+      { h: 'The building blocks', list: ['**Ready position:** feet wider than shoulders, knees bent, racket up in front.', '**Split step:** a small hop as your opponent hits, landing ready to push off in any direction.', '**Chasse:** side steps where the feet never cross, for moving to the sides.', '**Lunge:** a long last step with the racket-side foot, heel first, knee over the toes.', '**Recovery:** push hard off the front foot back to the middle (the base) after every shot.'] },
+      { h: 'Moving to each corner', steps: ['**Front corners:** two or three steps and a lunge; keep your back upright.', '**Sides:** a chasse or one big step and a reach.', '**Back corners:** turn sideways, chasse back and finish with a scissor kick as you hit.', '**Always back to base:** the middle of your half, slightly forward of centre.'] },
+      { h: 'Drills', list: ['Six-corner shadow footwork: 30 seconds on, 30 seconds off.', 'Lunge and recover with shuttles at the corners, timed.', 'A partner points to corners at random so you react, not plan.'] },
+      { h: 'Get stronger legs', p: ['Lunges, split squats and calf raises make every movement quicker and protect your knees. See [strength training for young athletes](guide-strength-training-for-young-athletes.html).'] }
+    ],
+    faq: [['How can I move faster in badminton?', 'Split step every time your opponent hits, take fewer but longer steps, and push back to the middle at once. Shadow footwork three times a week builds it quickly.'],
+      ['Why am I always late to the shuttle?', 'Usually a missing split step or recovering too slowly after your last shot. Watch your opponent’s racket and be on your toes as they hit.'],
+      ['Can I practise footwork alone?', 'Yes: shadow footwork and lunge-and-recover drills need only a court or a small space.']],
+    drills: ['badminton:shadow-footwork', 'badminton:badminton-agility', 'badminton:badminton-warm-up', 'badminton:net-shots'],
+    programs: ['badminton-footwork-and-shots']
   }
 ];
