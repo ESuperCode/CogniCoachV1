@@ -78,6 +78,8 @@
     }
     // drill page: "Read it to me" (the browser's own voice; hidden where there is none)
     var readBtn = document.querySelector('[data-read-drill]');
+    // shown from the start (no jump when the page loads); removed where the browser has no voice
+    if (readBtn && !(window.speechSynthesis && window.SpeechSynthesisUtterance)) { readBtn.remove(); readBtn = null; }
     if (readBtn && window.speechSynthesis && window.SpeechSynthesisUtterance) {
         readBtn.hidden = false;
         var synth = window.speechSynthesis;
