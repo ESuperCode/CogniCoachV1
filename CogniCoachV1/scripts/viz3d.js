@@ -176,7 +176,7 @@
 
     // ------------------------------------------------------------------ scenes
     var SCENES = {};
-    var SURFACE = { basketball: [196, 140, 86], volleyball: [214, 160, 92], tennis: [58, 118, 170], swimming: [40, 140, 200], hockey: [214, 232, 244], running: [176, 72, 56], golf: [70, 150, 80], general: [92, 108, 132] };
+    var SURFACE = { pickleball: [46, 110, 90], basketball: [196, 140, 86], volleyball: [214, 160, 92], tennis: [58, 118, 170], swimming: [40, 140, 200], hockey: [214, 232, 244], running: [176, 72, 56], golf: [70, 150, 80], general: [92, 108, 132] };
     function grass() { return [58, 138, 74]; }
 
     SCENES.bars = function (spec) {
@@ -239,6 +239,7 @@
         var W = 2.4, D = 1.3, L = 'rgba(255,255,255,0.85)', y = 0.003;
         if (/swim/.test(sp)) { W = 2.5; D = 1.2; }
         if (/tennis|volleyball/.test(sp)) { W = 2.2; D = 1.05; }
+        if (/pickleball/.test(sp)) { W = 2.0; D = 1.0; }
         if (/baseball|softball|cricket|golf/.test(sp)) { W = 2.2; D = 2.2; }
         var surf = SURFACE[sp] || (/soccer|football|rugby|lacrosse|baseball|softball|cricket/.test(sp) ? grass() : SURFACE.general);
         m.box(0, -0.06, 0, W + 0.08, 0.06, D + 0.08, [24, 32, 48], { under: true });
@@ -257,6 +258,12 @@
                 if (/soccer|lacrosse|hockey/.test(sp)) { rect(s * hx, -0.32, s * (hx - 0.32), 0.32); m.path([[s * hx, 0, -0.1], [s * hx, 0.12, -0.1], [s * hx, 0.12, 0.1], [s * hx, 0, 0.1]], 'rgba(255,255,255,0.95)', 2); }
                 else { m.path([[s * (hx + 0.02), 0, -0.08], [s * (hx + 0.02), 0.45, -0.08]], '#ffd84a', 2.2); m.path([[s * (hx + 0.02), 0, 0.08], [s * (hx + 0.02), 0.45, 0.08]], '#ffd84a', 2.2); m.line([s * (hx + 0.02), 0.18, -0.08], [s * (hx + 0.02), 0.18, 0.08], '#ffd84a', 2.2); }
             });
+        } else if (/pickleball/.test(sp)) {
+            rect(-hx, -hz, hx, hz); m.line([0, y, -hz], [0, y, hz], L);
+            [-1, 1].forEach(function (s) { m.line([s * hx * 0.32, y, -hz], [s * hx * 0.32, y, hz], L); m.line([s * hx * 0.32, y, 0], [s * hx, y, 0], L); });
+            m.poly([[-hx * 0.32, 0.001, -hz], [hx * 0.32, 0.001, -hz], [hx * 0.32, 0.001, hz], [-hx * 0.32, 0.001, hz]], [70, 120, 170], { flat: true, alpha: 0.35 });
+            m.poly([[0, 0.05, -hz - 0.05], [0, 0.13, -hz - 0.05], [0, 0.13, hz + 0.05], [0, 0.05, hz + 0.05]], [240, 244, 250], { flat: true, alpha: 0.55, noCull: true });
+            m.tube([0, 0, -hz - 0.06], [0, 0.13, -hz - 0.06], 0.015, [200, 210, 220]); m.tube([0, 0, hz + 0.06], [0, 0.13, hz + 0.06], 0.015, [200, 210, 220]);
         } else if (/tennis|volleyball/.test(sp)) {
             rect(-hx, -hz, hx, hz); if (/tennis/.test(sp)) { rect(-hx * 0.55, -hz * 0.75, hx * 0.55, hz * 0.75); m.line([-hx * 0.55, y, 0], [hx * 0.55, y, 0], L); } else { m.line([-hx / 3, y, -hz], [-hx / 3, y, hz], L); m.line([hx / 3, y, -hz], [hx / 3, y, hz], L); }
             var nh = /volleyball/.test(sp) ? 0.4 : 0.14;
@@ -366,7 +373,7 @@
     // the sport's ball (or puck), with facts orbiting it
     SCENES.ball = function (spec) {
         var m = new Model(), sp = String(spec.sport || 'general').toLowerCase(), c = [0, 0.78, 0], r = 0.48;
-        var COL = { basketball: [214, 110, 40], soccer: [240, 240, 240], tennis: [205, 225, 60], volleyball: [245, 240, 225], baseball: [245, 245, 240], softball: [235, 240, 90], football: [140, 74, 38], rugby: [205, 150, 95], golf: [250, 250, 250], hockey: [34, 34, 40], cricket: [176, 30, 40], lacrosse: [245, 245, 245], swimming: [40, 150, 220], running: [255, 138, 52] };
+        var COL = { basketball: [214, 110, 40], soccer: [240, 240, 240], tennis: [205, 225, 60], volleyball: [245, 240, 225], baseball: [245, 245, 240], softball: [235, 240, 90], pickleball: [240, 215, 40], football: [140, 74, 38], rugby: [205, 150, 95], golf: [250, 250, 250], hockey: [34, 34, 40], cricket: [176, 30, 40], lacrosse: [245, 245, 245], swimming: [40, 150, 220], running: [255, 138, 52] };
         var col = COL[sp] || [26, 109, 204];
         floor(m, 1.3);
         if (/football|rugby/.test(sp)) {
@@ -390,6 +397,8 @@
             } else if (/tennis|baseball|softball|lacrosse/.test(sp)) {
                 var a = 0.75, b = 0.25, sc = /baseball/.test(sp) ? '#c8202a' : /softball/.test(sp) ? '#c8202a' : '#f6f6f6';
                 sphPath(m, c, R, function (t) { return [a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), 2 * Math.sqrt(a * b) * Math.sin(2 * t)]; }, sc, /lacrosse/.test(sp) ? 0.01 : 2.4);
+            } else if (/pickleball/.test(sp)) {
+                for (var hi = 0; hi < 14; hi++) { var th = Math.acos(1 - 2 * (hi + 0.5) / 14), ph2 = hi * 2.39996; m.ellipsoid([c[0] + R * Math.sin(th) * Math.cos(ph2), c[1] + R * Math.cos(th), c[2] + R * Math.sin(th) * Math.sin(ph2)], 0.06, 0.06, 0.06, [150, 120, 10], { smooth: true }); }
             } else if (/cricket/.test(sp)) {
                 sphPath(m, c, R, function (t) { return [Math.cos(t), Math.sin(t), 0]; }, '#f0d9a0', 3);
             } else if (/volleyball/.test(sp)) {

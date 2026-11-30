@@ -14,6 +14,7 @@ import part3 from './drills/part3.mjs';
 import part4 from './drills/part4.mjs';
 import part5 from './drills/part5.mjs';
 import part6 from './drills/part6.mjs';
+import part7 from './drills/part7.mjs';
 import { buildSportPages } from './build-sport-pages.mjs';
 import { buildGuides, guides, guideFile } from './build-guides.mjs';
 import { buildPrograms, programs, programFile, weeksOf, fitsSport } from './build-programs.mjs';
@@ -38,11 +39,12 @@ const SPORTS = {
   hockey: { name: 'Hockey', page: 'hockey-training.html' },
   lacrosse: { name: 'Lacrosse', page: 'lacrosse-drills.html' },
   softball: { name: 'Softball', page: 'softball-practice.html' },
+  pickleball: { name: 'Pickleball', page: 'pickleball-drills.html' },
   general: { name: 'Any sport', page: 'programs.html' }
 };
 // parts add drills to a sport (concatenated), so new parts never replace earlier ones
 const lib = {};
-for (const part of [part1, part2, part3, part4, part5, part6]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
+for (const part of [part1, part2, part3, part4, part5, part6, part7]) for (const [sport, drills] of Object.entries(part)) lib[sport] = (lib[sport] || []).concat(drills);
 
 // ------------------------------------------------------------------ validate
 let problems = 0;

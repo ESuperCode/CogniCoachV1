@@ -31,7 +31,7 @@
     ];
     var SUGGEST = { basketball: ['vertical-jump', 'free-throws', 'lane-agility'], soccer: ['sprint-10m', 'juggling', 'pro-agility'], tennis: ['spider', 'serve-in', 'sprint-10m'],
         football: ['dash-40yd', 'pro-agility', 'vertical-jump'], volleyball: ['vertical-jump', 'broad-jump', 'push-ups'], rugby: ['sprint-10m', 'pro-agility', 'push-ups'],
-        running: ['sprint-20m', 'mile', 'broad-jump'], hockey: ['broad-jump', 'sprint-10m', 'push-ups'], lacrosse: ['sprint-10m', 'pro-agility', 'push-ups'], softball: ['sprint-20m', 'broad-jump', 'push-ups'] };
+        running: ['sprint-20m', 'mile', 'broad-jump'], hockey: ['broad-jump', 'sprint-10m', 'push-ups'], lacrosse: ['sprint-10m', 'pro-agility', 'push-ups'], softball: ['sprint-20m', 'broad-jump', 'push-ups'], pickleball: ['serve-in', 'pro-agility', 'sprint-10m'] };
     var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

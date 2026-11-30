@@ -59,5 +59,19 @@ export default [
       ['How do I hit harder?', 'Clean contact first, then power: tee work in all three zones, front toss, and rotational strength. Your coach mixes them in.'],
       ['Is there pitching help for beginners?', 'Yes. Start with the K drill, then full windmill pitches to a target. Pick pitching as your focus and every drill is about it.']],
     pill: 'Hitting · Pitching · Fielding · Base running'
+  },
+  {
+    key: 'pickleball', name: 'Pickleball', page: 'pickleball-drills.html', app: 'Pickleball',
+    title: 'Pickleball Drills: 11 Free Dink, Drop and Serve Drills',
+    desc: '11 free pickleball drills with step-by-step instructions for dinks, third-shot drops, serves, returns, volleys, resets and footwork, plus a free AI coach that plans your practice.',
+    kicker: 'Pickleball training', h1: 'Pickleball drills and practice plans',
+    lead: 'Win more points at the kitchen line. CogniCoachAI builds dinking, third-shot drop, serve and footwork practice for your level, solo against a wall or with a partner.',
+    cta: 'Build my pickleball session',
+    focus: [['Soft game', 'Dinks, third-shot drops and resets.'], ['Serve and return', 'Deep serves and returns that buy you time.'], ['Volleys', 'Fast hands and blocks at the kitchen line.'], ['Footwork', 'Split steps, shuffles and getting to the line.']],
+    plan: [['6 min', 'Warm-up', 'Movement prep and a kitchen-line dink rally.'], ['10 min', 'Third-shot drops', 'Drops from the baseline, stepping in after each one.'], ['8 min', 'Serve and return', 'Deep serves to targets, deep returns and approach.'], ['8 min', 'Volleys', 'Fast-hands battle and drive-and-block.'], ['5 min', 'Cool-down', 'Calf, wrist, hip and shoulder stretches.']],
+    faq: [['Can I practise pickleball alone?', 'Yes. Dink and volley against a wall, serve to targets and do kitchen-line footwork on your own. Tell your coach you are solo and every drill fits.'],
+      ['What should beginners practise first?', 'Dinking, a consistent deep serve and return, and getting to the kitchen line. The soft game wins most points at every level.'],
+      ['How do I get better at the third-shot drop?', 'Lots of reps from the baseline with a partner feeding deep, then from game situations. Pick soft game as your focus and your coach builds the session around it.']],
+    pill: 'Dinks · Drops · Serves · Footwork'
   }
 ];

@@ -9,12 +9,12 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261130o';
+    var V = 'v=20261130p';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
         ['rugby-training.html', 'Rugby'], ['golf-training.html', 'Golf'], ['running-training.html', 'Running'], ['hockey-training.html', 'Hockey'],
-        ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball']];
+        ['lacrosse-drills.html', 'Lacrosse'], ['softball-practice.html', 'Softball'], ['pickleball-drills.html', 'Pickleball']];
     var open = null, back = null;
 
     function ic(n, s) { return window.CogniIcons ? window.CogniIcons.svg(n, { size: s || 20 }) : ''; }
