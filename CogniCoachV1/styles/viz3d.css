@@ -14,6 +14,7 @@
 .v3d-tip { position: absolute; left: 10px; right: 10px; top: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(8, 12, 22, 0.78); color: #fff; font-family: 'Space Mono', monospace; font-size: 0.74rem; line-height: 1.4; pointer-events: none; }
 .v3d-tip[hidden] { display: none; }
 .v3d-stage.v3d-grabbing { cursor: grabbing; }
+.v3d-stage:focus-visible { outline: 3px solid #8fd0ff; outline-offset: -3px; }
 .v3d-hint { position: absolute; right: 10px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(8, 12, 22, 0.6); color: #c9d8ec; font-family: 'Space Mono', monospace; font-size: 0.68rem; pointer-events: none; transition: opacity 0.3s; }
 .v3d-turned .v3d-hint { opacity: 0; }
 .v3d figcaption { padding: 12px 14px 14px; color: #dbe6f5; font-family: 'Space Mono', monospace; font-size: 0.78rem; line-height: 1.5; flex: 1; }

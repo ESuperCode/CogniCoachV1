@@ -18,7 +18,7 @@ function section(slots, intro) {
   return `<!-- V3D:START -->
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
-            <p class="v3d-intro">${intro || 'Each scene turns slowly by itself. The same information is written under it.'}</p>
+            <p class="v3d-intro">${intro || 'Drag a scene sideways to turn it. The same information is written under it.'}</p>
             <div class="v3d-grid">${slots.join('')}</div>
         </section>
         <!-- V3D:END -->`;

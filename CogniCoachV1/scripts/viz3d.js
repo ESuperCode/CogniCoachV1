@@ -621,6 +621,12 @@
             if (!stage.classList.contains('v3d-turned')) { stage.classList.add('v3d-turned'); }
         });
         function end(e) { if (e.pointerId !== id) { return; } id = null; stage.classList.remove('v3d-grabbing'); }
+        stage.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+            e.preventDefault();
+            v.yaw += e.key === 'ArrowLeft' ? -0.2 : 0.2;
+            v.dirty = true; kick(); stage.classList.add('v3d-turned');
+        });
         stage.addEventListener('pointerup', end);
         stage.addEventListener('pointercancel', end);
         stage.addEventListener('lostpointercapture', end);
@@ -646,7 +652,7 @@
         var title = spec.title || '', id = 'v3d' + Math.random().toString(36).slice(2, 8);
         slot.innerHTML =
             '<figure class="v3d" aria-labelledby="' + id + '">' +
-            '<div class="v3d-stage"><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span><span class="v3d-hint" aria-hidden="true">Drag to turn</span></div>' +
+            '<div class="v3d-stage" tabindex="0" role="img" aria-label="3D view of ' + esc(title || 'the data below') + '. Turn it with the left and right arrow keys."><canvas aria-hidden="true"></canvas><span class="v3d-tip" aria-hidden="true" hidden></span><span class="v3d-hint" aria-hidden="true">Drag to turn</span></div>' +
             '<figcaption><span class="v3d-title" id="' + id + '">' + esc(title) + '</span>' + (spec.sub ? '<span class="v3d-sub">' + esc(spec.sub) + '</span>' : '') + legend(type, spec, scene) + '</figcaption></figure>';
         var canvas = slot.querySelector('canvas'), tip = slot.querySelector('.v3d-tip');
         var v = new View(canvas, scene.model, scene.cam);
