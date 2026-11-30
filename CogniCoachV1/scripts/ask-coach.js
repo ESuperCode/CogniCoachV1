@@ -36,7 +36,8 @@
             if (busy) { return; }
             if (q.length < 3) { out.innerHTML = '<p class="ask-err">Type a question first.</p>'; ta.focus(); return; }
             busy = true;
-            go.disabled = true; go.textContent = 'Thinking...';
+            // aria-disabled, not disabled: a disabled button drops keyboard focus out of the coach panel
+            go.setAttribute('aria-disabled', 'true'); go.textContent = 'Thinking...';
             host.setAttribute('aria-busy', 'true');
             var sp = sport(), athlete = '';
             try { athlete = window.CogniCoachProfile ? window.CogniCoachProfile.context(sp) : ''; } catch (e) {}
@@ -64,12 +65,12 @@
                 ta.value = '';
             }).catch(function (e) {
                 var msg = e && e.name === 'AbortError' ? 'Your coach took too long to answer. Try again.' :
-                    (e && /limit|too many/i.test(e.message || '') ? e.message : 'Your coach could not answer just now. Check your connection and try again, or read the guides below.');
+                    (e && /limit|too many/i.test(e.message || '') ? e.message : 'Your coach could not answer just now. Check your connection and try again, or read the training guides.');
                 out.insertAdjacentHTML('afterbegin', '<p class="ask-err">' + esc(msg) + '</p>');
             }).then(function () {
                 clearTimeout(timer);
                 busy = false;
-                go.disabled = false; go.textContent = 'Ask';
+                go.removeAttribute('aria-disabled'); go.textContent = 'Ask';
                 host.removeAttribute('aria-busy');
             });
         }
