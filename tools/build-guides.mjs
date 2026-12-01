@@ -12,7 +12,14 @@ export const guideFile = (g) => `guide-${g.id}.html`;
 const PUBLISHED = '2026-11-29';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+// share image: a sport-skill guide uses its sport's image (og-<sport>.jpg) when there is one, others the guides image
+let SITE_DIR = '';
+function ogFor(g) {
+  const sp = g.category === 'Sport skills' && g.drills && g.drills[0] ? g.drills[0].split(':')[0] : '';
+  return sp && sp !== 'general' && fs.existsSync(path.join(SITE_DIR, 'og-' + sp + '.jpg')) ? 'og-' + sp + '.jpg' : 'og-guides.jpg';
+}
 export function buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today }) {
+  SITE_DIR = site;
   const mark = 'Built by tools/build-guides.mjs from tools/guides.mjs. Edit those, not this file.';
   const shell = (o) => pageShell({ ORIGIN, V, esc, mark, ...o });
   const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
@@ -62,7 +69,7 @@ ${(s.p || []).map((t) => `            <p>${md(t)}</p>`).join('\n')}${s.list ? `\
     const others = guides.filter((x) => x.id !== g.id && x.category === g.category).concat(guides.filter((x) => x.id !== g.id && x.category !== g.category)).slice(0, 6);
     const ld = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', '@id': url + '#article', headline: g.title, description: g.desc, url, mainEntityOfPage: url, inLanguage: 'en',
-        datePublished: g.published || PUBLISHED, dateModified: today, wordCount: words, image: ORIGIN + 'og-guides.jpg',
+        datePublished: g.published || PUBLISHED, dateModified: today, wordCount: words, image: ORIGIN + ogFor(g),
         author: { '@type': 'Organization', name: 'CogniCoachAI', url: ORIGIN },
         publisher: { '@type': 'Organization', name: 'CogniCoachAI', url: ORIGIN, logo: { '@type': 'ImageObject', url: ORIGIN + 'logo-512.png' } } },
       { '@type': 'BreadcrumbList', itemListElement: [
@@ -113,7 +120,7 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
             </ul>
         </section>
     </main>`;
-    fs.writeFileSync(path.join(site, file), shell({ file, title: `${g.title} | CogniCoachAI`, desc: g.desc, og: ORIGIN + 'og-guides.jpg', ld, main: main + askData, scripts: ASK_SCRIPTS, ogType: 'article' }));
+    fs.writeFileSync(path.join(site, file), shell({ file, title: `${g.title} | CogniCoachAI`, desc: g.desc, og: ORIGIN + ogFor(g), ld, main: main + askData, scripts: ASK_SCRIPTS, ogType: 'article' }));
     files.push(file);
   }
   for (const f of fs.readdirSync(site)) {
