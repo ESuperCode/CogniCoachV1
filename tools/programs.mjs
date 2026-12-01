@@ -856,5 +856,38 @@ export default [
             drills: ['soccer:juggling-ladder', 'soccer:shooting-placement', 'soccer:soccer-cool-down'] }
         ] }
     ]
+  },
+  {
+    id: 'home-workout', tests: ['push-ups', 'plank'], name: 'Home Workout Program', sport: 'any', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks of no-equipment training that makes you a better athlete',
+    summary: 'Three sessions of 25 to 35 minutes a week at home: strength, power, core, balance and conditioning with your body weight only. A great base for any sport, or a plan for when you cannot get to practice.',
+    who: 'Athletes of any sport and level with a small space at home. No equipment needed.',
+    gear: 'None; a small space (2 by 2 metres) and a wall',
+    phases: [
+      { name: 'Foundations', weeks: 2, about: 'Learn the movements well and build a base of strength and stability.',
+        days: [
+          { title: 'Strength circuit', focus: 'Strength', minutes: 30,
+            work: ['Bodyweight circuit: 3 rounds', 'Split squats 3 x 8 per leg'],
+            drills: ['general:mobility-flow-warm-up', 'general:bodyweight-circuit', 'general:split-squats'] },
+          { title: 'Core and balance', focus: 'Core and balance', minutes: 25,
+            work: ['Core stability set 2 rounds', 'Single-leg balance and reach 2 rounds', 'Glute bridge march 3 x 10'],
+            drills: ['general:general-warm-up', 'general:core-stability', 'general:single-leg-balance', 'general:glute-bridge-march'] },
+          { title: 'Light power', focus: 'Power and footwork', minutes: 30,
+            work: ['Pogo jumps 3 x 20', 'Jump and land 3 x 5', 'Lateral shuffles 4 x 20 s'],
+            drills: ['general:jump-rope-warm-up', 'general:pogo-jumps', 'general:jump-and-land', 'general:lateral-shuffles'] }
+        ] },
+      { name: 'Build', weeks: 2, about: 'More reps, more power and a short conditioning finisher.',
+        days: [
+          { title: 'Strength plus', focus: 'Strength', minutes: 35,
+            work: ['Bodyweight circuit: 4 rounds, slower lowering', 'Split squats 3 x 10 per leg'],
+            drills: ['general:mobility-flow-warm-up', 'general:bodyweight-circuit', 'general:split-squats'] },
+          { title: 'Power and reaction', focus: 'Power and reaction', minutes: 30,
+            work: ['Broad jump and stick 4 x 3', 'Reaction ball drops 3 x 8 (with a partner) or pogo jumps'],
+            drills: ['general:general-warm-up', 'general:broad-jump-stick', 'general:reaction-ball', 'general:pogo-jumps'] },
+          { title: 'Engine and test', focus: 'Conditioning', minutes: 35,
+            work: ['Tempo intervals in place: 8 x 30 s on, 30 s off', 'Push-up and plank test: compare with week 1'],
+            drills: ['general:general-warm-up', 'general:tempo-intervals', 'general:core-stability', 'general:breathing-cool-down'] }
+        ] }
+    ]
   }
 ];

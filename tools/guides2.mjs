@@ -17,7 +17,7 @@ export default [
       ['How long should a home workout be?', 'Twenty to forty minutes is enough. Short and regular beats long and rare.'],
       ['Is it okay to do this every day?', 'Not the hard parts. Strength and jumps need recovery, so do them two or three times a week. Easy mobility is fine daily.']],
     drills: ['general:bodyweight-circuit', 'general:split-squats', 'general:glute-bridge-march', 'general:core-stability', 'general:pogo-jumps'],
-    programs: ['beginner-foundations', 'in-season-maintenance']
+    programs: ['home-workout', 'beginner-foundations']
   },
   {
     id: 'skill-practice-at-home', category: 'At home', title: 'Skill Practice at Home for Any Sport: 15 Ideas',
