@@ -157,6 +157,9 @@
     // One training guide that fits the workout just finished (sport skill first, then the kind of work, else recovery).
     var READ_NEXT = [
         [/basketball/, /shoot|jump shot|free throw/, 'basketball-shooting-form', 'Basketball shooting form'],
+        [/basketball/, /handl|dribbl/, 'basketball-ball-handling', 'How to dribble better'],
+        [/soccer/, /shoot|finish/, 'soccer-shooting', 'How to shoot harder and more accurately'],
+        [/volleyball/, /serv/, 'volleyball-serve', 'How to serve a volleyball'],
         [/soccer/, /touch|control|pass|receiv/, 'soccer-first-touch', 'How to improve your first touch'],
         [/tennis/, /serve/, 'tennis-serve', 'How to serve better in tennis'],
         [/volleyball/, /pass|receive|dig/, 'volleyball-passing', 'How to pass a volleyball'],

@@ -153,5 +153,50 @@ export default [
       ['How long should I practise putting?', 'Fifteen to twenty minutes, two or three times a week, with games and scores to beat.']],
     drills: ['golf:gate-putting', 'golf:clock-drill', 'golf:lag-ladder', 'golf:golf-warm-up'],
     programs: ['golf-short-game']
+  },
+  {
+    id: 'basketball-ball-handling', category: 'Sport skills', title: 'How to Dribble Better: Basketball Ball Handling Drills',
+    short: 'Basketball ball handling', desc: 'How to improve your basketball dribbling: control with your fingertips, keep your eyes up, protect the ball, use both hands, and the daily ball-handling drills that work.',
+    lead: 'Good ball handlers do not look at the ball. They feel it with their fingertips, keep it low and away from defenders, and use both hands equally. That comes from short, daily practice.',
+    sections: [
+      { h: 'The basics', list: ['**Fingertips, not palms:** pound the ball with your finger pads for control.', '**Eyes up:** look at the rim or a spot on the wall, not the ball.', '**Low and hard:** dribble at knee height or lower when someone is guarding you.', '**Protect it:** keep your body and off-arm between the defender and the ball.'] },
+      { h: 'A 15-minute daily routine', steps: ['**Pound dribbles:** 30 seconds each hand, as hard as you can.', '**Crossovers, between the legs, behind the back:** 30 seconds each, low and quick.', '**Two-ball dribbling:** together, then alternating, 1 minute each.', '**On the move:** cone weave with crossovers, full court and back.', '**Finish:** a few game moves into a layup.'] },
+      { h: 'Make it harder', list: ['Use a tennis ball in your other hand and toss it while you dribble.', 'Dribble with your eyes closed for 20 seconds.', 'Add a partner who pokes at the ball.'] }
+    ],
+    faq: [['How can I dribble better fast?', 'Fifteen minutes a day of stationary and moving drills with both hands, eyes up. Most players notice a big change within a month.'],
+      ['How do I stop looking at the ball?', 'Pick a spot on the wall or the rim and keep your eyes there through every drill. It feels hard at first and quickly gets easier.'],
+      ['Should I practise my weak hand more?', 'Yes, at least as much as your strong hand, until defenders cannot force you to one side.']],
+    drills: ['basketball:two-ball-pound-dribble', 'basketball:cone-weave-crossovers', 'basketball:ball-handling-warm-up', 'basketball:jab-step-drive'],
+    programs: ['basketball-offseason']
+  },
+  {
+    id: 'soccer-shooting', category: 'Sport skills', title: 'How to Shoot a Soccer Ball Harder and More Accurately',
+    short: 'Soccer shooting', desc: 'How to shoot a soccer ball with power and accuracy: plant foot, laces strike, body over the ball, follow-through, placement over power, and shooting drills to practise.',
+    lead: 'A good shot is mostly technique, not strength. Strike through the middle of the ball with your laces, keep your body over it, and aim for the corners.',
+    sections: [
+      { h: 'Technique for power', steps: ['**Approach at a slight angle:** a few steps, the last one a little longer.', '**Plant foot beside the ball,** pointing at the target.', '**Laces through the middle of the ball,** ankle locked, toe pointed down.', '**Body over the ball** keeps it low; leaning back sends it over the bar.', '**Follow through** toward the target and land on your shooting foot.'] },
+      { h: 'Placement beats power', p: ['Most goals are placed, not blasted. Use the inside of the foot to pass the ball into a corner when you are close, and save power for shots from distance. Low shots to the corners are the hardest to save.'] },
+      { h: 'How to practise', list: ['Shoot at the four corners of a goal or marked targets on a wall, 20 shots with each foot.', 'Shoot first time from a pass, and after one touch.', 'Practise with your weaker foot every session.', 'Track your hits so you can see the improvement.'] }
+    ],
+    faq: [['How can I kick the ball harder?', 'Lock your ankle, strike the middle of the ball with your laces, plant your foot beside the ball and follow through. Power comes from technique and leg speed.'],
+      ['Why do my shots go over the bar?', 'You are probably leaning back or striking under the ball. Keep your chest over the ball and your plant foot next to it.'],
+      ['Should I aim for power or placement?', 'Placement first. A well-placed low shot scores more often than a powerful one at the keeper.']],
+    drills: ['soccer:shooting-placement', 'soccer:receive-and-finish', 'soccer:crossing-and-finishing', 'soccer:ball-warm-up'],
+    programs: ['soccer-preseason']
+  },
+  {
+    id: 'volleyball-serve', category: 'Sport skills', title: 'How to Serve a Volleyball: Underhand, Float and Topspin',
+    short: 'Volleyball serve', desc: 'How to serve a volleyball: the toss, contact and follow-through for underhand, overhand float and topspin serves, how to aim for zones, and serving drills.',
+    lead: 'A reliable serve wins points and starts every rally in your favour. Almost every serving problem is a toss problem, so start there.',
+    sections: [
+      { h: 'The toss', p: ['Toss the ball in front of your hitting shoulder, a little higher than you can reach, with no spin. Practise tosses alone: let the ball drop and see if it lands just in front of your front foot.'] },
+      { h: 'Three serves', list: ['**Underhand:** hold the ball low in front, swing your arm like a pendulum and hit it off the heel of your hand. Great for beginners.', '**Overhand float:** short toss, firm wrist, hit the middle of the ball and stop your hand so it does not spin. It wobbles and is hard to pass.', '**Topspin:** higher toss, snap the wrist over the top of the ball so it dips into the court.'] },
+      { h: 'Serve to zones', p: ['Divide the other court into six zones and serve to a named zone. Track how many land in and in the right zone out of 20. Aim deep and at the seams between passers.'] }
+    ],
+    faq: [['How do I get my serve over the net?', 'Toss in front of your hitting shoulder, step with the opposite foot and hit through the middle of the ball. Most misses come from a toss that is too far back or to the side.'],
+      ['What is the easiest serve for beginners?', 'The underhand serve. Move to the overhand float once you land 8 of 10 underhand serves in.'],
+      ['How can I make my serve harder to pass?', 'A float serve with no spin, aimed deep or at the seams between players.']],
+    drills: ['volleyball:toss-consistency', 'volleyball:serve-zones', 'volleyball:serve-receive', 'volleyball:volleyball-warm-up'],
+    programs: ['volleyball-skills']
   }
 ];
