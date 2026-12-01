@@ -188,7 +188,7 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
   // ---------------------------------------------------------------- hub
   const hubTitle = 'Free Training Programs for Athletes: Jump, Speed and More';
   const sportsWithPlans = [...new Set(programs.filter((x) => x.sport !== 'any').map((x) => SPORTS[x.sport].name.toLowerCase()))];
-  const hubDesc = `${programs.length} free 4 to 6 week training programs: first 5K, vertical jump, speed and agility, preseason conditioning, beginner, in-season, and plans for ${sportsWithPlans.slice(0, -1).join(', ')} and ${sportsWithPlans.slice(-1)}. Your AI coach builds every session from the plan.`;
+  const hubDesc = `${programs.length} free 4 to 6 week training programs for 16 sports: vertical jump, speed, home workouts, preseason, basketball shooting and more.`;
   const sportsOf = (x) => x.sport !== 'any' ? x.sport : (x.fits || []).join(' ') || 'all';
   const item = (x) => `                <li class="pg-item" data-sports="${esc(sportsOf(x))}"><a href="${programFile(x)}"><b>${esc(x.name)}</b><span class="pg-hl">${esc(x.headline)}</span><span>${weeksOf(x)} weeks · ${x.perWeek} a week · ${esc(x.level)}${x.sport === 'any' ? '' : ' · ' + esc(SPORTS[x.sport].name)}</span></a></li>`;
   const anyP = programs.filter((x) => x.sport === 'any'), sportP = programs.filter((x) => x.sport !== 'any');
