@@ -175,6 +175,8 @@
         [/soccer/, /touch|control|pass|receiv/, 'soccer-first-touch', 'How to improve your first touch'],
         [/tennis/, /serve/, 'tennis-serve', 'How to serve better in tennis'],
         [/tennis/, /forehand|groundstroke/, 'tennis-forehand', 'How to hit a better forehand'],
+        [/tennis/, /volley|net/, 'tennis-volley', 'How to volley'],
+        [/lacrosse/, /dodg/, 'lacrosse-dodging', 'How to dodge in lacrosse'],
         [/volleyball/, /pass|receive|dig/, 'volleyball-passing', 'How to pass a volleyball'],
         [/pickleball/, /drop|soft|reset/, 'pickleball-third-shot-drop', 'The third-shot drop'],
         [/badminton/, /smash|overhead/, 'badminton-smash', 'How to smash in badminton'],

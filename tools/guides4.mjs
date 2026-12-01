@@ -483,5 +483,50 @@ export default [
       ['Where should I pass the ball?', 'In front of your teammate at chest height, so they run onto it.']],
     drills: ['rugby:wall-spin-pass', 'rugby:hands-up-catch-pass', 'rugby:rugby-handling-warm-up', 'rugby:offload-drill'],
     programs: ['rugby-preseason']
+  },
+  {
+    id: 'lacrosse-dodging', category: 'Sport skills', title: 'How to Dodge in Lacrosse: Split, Roll and Face Dodges',
+    short: 'Lacrosse dodging', desc: 'How to dodge in lacrosse: protecting your stick, changing hands, the split dodge, roll dodge and face dodge, reading the defender, and dodging drills.',
+    lead: 'A dodge is a change of direction that gets you past a defender while protecting your stick. Sell the fake, change hands cleanly and explode away.',
+    sections: [
+      { h: 'Three dodges', steps: ['**Split dodge:** run one way, plant, switch hands in front of your face and burst the other way.', '**Roll dodge:** when the defender pushes into you, plant, roll back around them keeping the stick close.', '**Face dodge:** fake a pass or shot, bring the stick across your face to the other shoulder and go.'] },
+      { h: 'Keys to every dodge', list: ['**Protect the stick:** keep it close to your body, away from the defender.', '**Change of pace:** slow down before the dodge, then accelerate hard.', '**Head up** after the dodge to pass or shoot.'] },
+      { h: 'Practice', list: ['Cradle and switch through cones, both hands.', 'Split dodge 8 each way into a shot.', 'Live 1v1 with a partner at half speed first.'] }
+    ],
+    faq: [['What is the easiest lacrosse dodge to learn?', 'The split dodge. It needs a clean hand switch, so practise cradling with both hands first.'],
+      ['How do I keep the ball when dodging?', 'Keep the stick close and protected, and switch hands in front of your face, not out to the side.'],
+      ['How do I beat a faster defender?', 'Change of pace: slow them down, then a quick dodge and burst.']],
+    drills: ['lacrosse:split-dodge', 'lacrosse:cradle-and-switch', 'lacrosse:shoot-on-the-run', 'lacrosse:lacrosse-warm-up'],
+    programs: ['lacrosse-wall-ball']
+  },
+  {
+    id: 'breathing-while-running', category: 'Sport skills', title: 'How to Breathe When Running',
+    short: 'Breathing when running', desc: 'How to breathe when running: breathing through your nose and mouth, finding a rhythm, slowing down to catch your breath, avoiding side stitches, and simple drills.',
+    lead: 'Feeling out of breath usually means running too fast, not breathing wrong. Run at a pace where you can talk, breathe deeply from your belly and let a rhythm settle in.',
+    sections: [
+      { h: 'The basics', list: ['**Nose and mouth:** breathe through both for enough air on harder runs.', '**Belly breathing:** let your stomach expand, not just your chest.', '**Rhythm:** many runners breathe in for two or three steps and out for two or three.', '**Relax** your face and shoulders.'] },
+      { h: 'Out of breath?', steps: ['Slow down until you can say a short sentence.', 'Take a few long, slow breaths out.', 'Build back up gradually.'] },
+      { h: 'Side stitches', p: ['Slow down, breathe out fully, press gently on the sore spot and keep moving. Avoid big meals in the two hours before running.'] }
+    ],
+    faq: [['Should I breathe through my nose or mouth when running?', 'Both. On easy runs nose breathing alone may be enough; on harder runs use your mouth as well.'],
+      ['Why do I get out of breath so fast?', 'Usually you are running faster than your fitness allows. Slow down; your easy pace will get faster over the weeks.'],
+      ['How do I stop getting a stitch?', 'Start slower, breathe deeply and fully out, and do not eat a big meal shortly before running.']],
+    drills: ['running:running-warm-up', 'running:easy-long-run', 'running:cadence-drill', 'running:fartlek'],
+    programs: ['first-5k']
+  },
+  {
+    id: 'tennis-volley', category: 'Sport skills', title: 'How to Volley in Tennis',
+    short: 'Tennis volley', desc: 'How to hit a tennis volley: continental grip, ready position at the net, short punch, stepping forward, low and high volleys, and volley drills.',
+    lead: 'Volleys are short and simple: no big swing, just a firm punch in front of you while stepping forward. Get to the net and finish points.',
+    sections: [
+      { h: 'Technique', steps: ['**Continental grip** for both forehand and backhand volleys.', '**Ready position:** racket up in front, knees bent, split step as the opponent hits.', '**Short punch,** racket head above the wrist, contact in front.', '**Step forward** with the opposite foot as you hit.'] },
+      { h: 'Low and high volleys', list: ['**Low:** bend your knees, open the racket face a little and play it deep.', '**High:** punch down into the court or angle it away.', '**At your body:** backhand volley in front of your chest.'] },
+      { h: 'Practice', list: ['Wall volleys: quick reactions, 3 x 30 seconds.', 'Volley ladder: move closer to the net with each volley.', 'Partner feeds to both sides, then from the baseline at match pace.'] }
+    ],
+    faq: [['Why do my volleys go into the net?', 'Your racket head drops or you swing. Keep the head up and punch through the ball with a slightly open face.'],
+      ['Which grip should I use?', 'The continental grip, so you do not need to change grips at the net.'],
+      ['How can I practise volleys alone?', 'Wall volleys are excellent: stand close to a wall and keep the ball going.']],
+    drills: ['tennis:volley-ladder', 'tennis:wall-volley-reaction', 'tennis:split-step-recover'],
+    programs: ['tennis-footwork']
   }
 ];
