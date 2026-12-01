@@ -279,7 +279,7 @@ function clearCurrentWorkoutData() {
 function useDefaultWorkout() {
     // short workouts get fewer, longer drills (about 5 minutes each) instead of eight 2-3 minute ones
     const len = Number((document.getElementById('workoutLength') || {}).value) || appState.setup.workoutLength || 60;
-    const shape = len <= 20 ? [0, 1, 1, 2] : len <= 30 ? [0, 1, 1, 1, 2, 3] : [0, 0, 1, 1, 1, 1, 2, 3];
+    const shape = len <= 15 ? [0, 1, 1] : len <= 20 ? [0, 1, 1, 2] : len <= 30 ? [0, 1, 1, 1, 2, 3] : [0, 0, 1, 1, 1, 1, 2, 3];
     appState.setup.timeline = shape.map((section, i) => ({ section, id: 'drill-' + Date.now() + '-' + (i + 1) }));
     appState.setup.timelineAuto = true;   // made for this length: Quick Start may remake it for another length
     renderTimeline();
