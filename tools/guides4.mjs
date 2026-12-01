@@ -396,7 +396,7 @@ export default [
   },
   {
     id: 'swimming-dryland', category: 'Sport skills', title: 'Dryland Training for Swimmers',
-    short: 'Swimming dryland', desc: 'Dryland training for swimmers: core, shoulder health, legs for starts and turns, mobility, and a simple 20-minute dryland routine to do two or three times a week.',
+    short: 'Swimming dryland', desc: 'Dryland training for swimmers: core, shoulder health, legs for starts and turns, mobility, and a simple 20-minute routine for two or three times a week.',
     lead: 'Dryland work makes swimmers stronger in the water and keeps shoulders healthy. Twenty minutes a few times a week is enough.',
     sections: [
       { h: 'What to train', list: ['**Core:** a stable body line for less drag (planks, hollow holds, dead bugs).', '**Shoulders:** band pull-aparts and external rotations to keep them healthy.', '**Legs:** squats and jumps for starts and push-offs.', '**Mobility:** thoracic rotation, shoulder and ankle mobility for a better streamline.'] },

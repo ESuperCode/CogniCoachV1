@@ -202,7 +202,10 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
     const sportWord = sport === 'general' ? 'any sport' : meta.name.toLowerCase();
     const isGeneral = sport === 'general';
     const title = `${d.name}: ${isGeneral ? 'Drill for Any Sport' : meta.name + ' Drill'}, Step by Step | CogniCoachAI`;
-    const desc = `How to do the ${d.name.toLowerCase()}, a free ${isGeneral ? '' : sportWord + ' '}${d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill'}${isGeneral ? ' for any sport' : ''} (${d.min} min, ${d.level.toLowerCase()}): ${d.steps[0].replace(/\.$/, '')}. Steps, coach cues, easier and harder versions.`;
+    const descLong = `How to do the ${d.name.toLowerCase()}, a free ${isGeneral ? '' : sportWord + ' '}${d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill'}${isGeneral ? ' for any sport' : ''} (${d.min} min, ${d.level.toLowerCase()}): ${d.steps[0].replace(/\.$/, '')}. Steps, coach cues, easier and harder versions.`;
+    const descShort = descLong.slice(0, descLong.indexOf('): ') + 1) + ': steps, coach cues, and easier and harder versions.';
+    const descStep = descLong.slice(0, descLong.indexOf('. Steps, coach cues') + 1);   // the first step without the closing line
+    const desc = descLong.length <= 158 ? descLong : descStep.length <= 158 ? descStep : descShort;
     const level = d.level === 'All levels' ? 'for all levels' : 'at ' + d.level.toLowerCase() + ' level';
     const kind = d.phase === 'warmup' ? 'warm-up' : d.phase === 'cooldown' ? 'cool-down' : 'drill';
     const what = d.phase === 'warmup' ? 'gets your body ready to train' : d.phase === 'cooldown' ? 'brings your heart rate down and loosens you up' : 'works on ' + d.focus.toLowerCase();
