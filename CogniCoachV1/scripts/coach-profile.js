@@ -453,7 +453,7 @@
                 '<span class="qp-links"><a class="qp-week" href="dashboard.html#home">See your whole week</a>' +
                 (/ease back/i.test(p.tone) ? '<a class="qp-week" href="guide-coming-back-after-a-break.html">Coming back after a break</a>' :
                     /recovery/i.test(p.tone) ? '<a class="qp-week" href="guide-recovery-after-training.html">How to recover</a>' : '') +
-                (p.program ? '' : '<a class="qp-week" href="programs.html">Follow a program</a>') + '</span></div>' +
+                (p.program ? '' : '<a class="qp-week" href="programs.html' + (sport ? '?sport=' + encodeURIComponent(String(sport).toLowerCase()) : '') + '">Follow a program</a>') + '</span></div>' +
                 '<button type="button" class="btn-chip" data-plan-use aria-pressed="' + (using ? 'true' : 'false') + '">' + (using ? 'Using this plan' : 'Use this plan') + '</button>';
             hostEl._plan = p;
         });

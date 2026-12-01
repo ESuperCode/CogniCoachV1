@@ -345,5 +345,8 @@
             if (count) { count.textContent = shown + ' program' + (shown === 1 ? '' : 's') + (sport ? ' for ' + bar.querySelector('[data-sport="' + sport + '"]').textContent : '') + '.'; }
         }
         bar.addEventListener('click', function (e) { var b = e.target.closest('[data-sport]'); if (b) { apply(b.getAttribute('data-sport')); } });
+        // programs.html?sport=tennis opens filtered to that sport (links from the coach's plan)
+        var want = (new URLSearchParams(location.search).get('sport') || '').toLowerCase();
+        if (want && bar.querySelector('[data-sport="' + want.replace(/[^a-z]/g, '') + '"]')) { apply(want.replace(/[^a-z]/g, '')); }
     })();
 })();
