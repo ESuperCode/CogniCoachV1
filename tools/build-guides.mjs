@@ -142,7 +142,7 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
   const CATS = ['Training', 'Sport skills', 'Game day', 'At home', 'Rest and recovery', 'Nutrition'];
   const CAT_TITLES = { 'Training': 'Training', 'Game day': 'Game day and tryouts', 'At home': 'Training at home', 'Rest and recovery': 'Rest, sleep and recovery', 'Nutrition': 'Food and drink' };
   const hubTitle = 'Training Guides for Athletes: Workouts, Sleep, Food, Game Day';
-  const hubDesc = `${guides.length} free, practical guides for athletes in any sport: jump higher, get faster, home workouts, sleep and rest days, what to eat before and after games, hydration, nerves and tryouts. Ask your coach anything.`;
+  const hubDesc = `${guides.length} free training guides: shooting, serving, dribbling and other skills for 16 sports, plus jumping higher, speed, home workouts, sleep and food.`;
   const hubLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': ORIGIN + 'guides.html', url: ORIGIN + 'guides.html', name: hubTitle, description: hubDesc, inLanguage: 'en',
       isPartOf: { '@type': 'WebSite', '@id': 'https://cognicoachai.com/#website', name: 'CogniCoachAI', url: ORIGIN } },
