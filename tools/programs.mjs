@@ -823,5 +823,38 @@ export default [
             drills: ['basketball:court-warm-up', 'basketball:five-spot-catch-and-shoot', 'basketball:free-throw-cool-down'] }
         ] }
     ]
+  },
+  {
+    id: 'soccer-ball-mastery', tests: ['juggling', 'sprint-10m'], name: 'Soccer Ball Mastery Program', sport: 'soccer', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks to a better first touch, closer dribbling and cleaner finishing',
+    summary: 'Three sessions of 30 to 40 minutes a week with a ball and a wall: first touch, both-feet dribbling, passing and shooting. Built to do on your own, with numbers to beat every week.',
+    who: 'Soccer players of any level who want more time on the ball, at home or at the park.',
+    gear: 'Ball, a wall, 6 to 10 cones; a goal or targets for shooting days',
+    phases: [
+      { name: 'Touch', weeks: 2, about: 'Lots of touches with both feet: control, juggling and passing against a wall.',
+        days: [
+          { title: 'First touch', focus: 'First touch', minutes: 30,
+            work: ['Wall pass, two touch: 4 x 2 min, both feet', 'Juggling: beat your record'],
+            drills: ['soccer:ball-warm-up', 'soccer:wall-pass-two-touch', 'soccer:juggling-ladder'] },
+          { title: 'Close control', focus: 'Dribbling', minutes: 30,
+            work: ['Cone dribble with both feet: 3 laps each way', '1v1 moves against a cone: 10 of each move'],
+            drills: ['soccer:ball-warm-up', 'soccer:cone-dribble-both-feet', 'soccer:one-v-one-moves'] },
+          { title: 'Pass and finish', focus: 'Passing and finishing', minutes: 35,
+            work: ['Passing through gates: count gates in 60 s', 'Shooting for the corners: 20 shots'],
+            drills: ['soccer:rondo-style-warm-up', 'soccer:passing-gates', 'soccer:shooting-placement'] }
+        ] },
+      { name: 'Game speed', weeks: 2, about: 'The same skills faster and on the move, with your weaker foot doing more.',
+        days: [
+          { title: 'Receive and finish', focus: 'Receiving and finishing', minutes: 35,
+            work: ['Receive across the body and finish: 3 x 8', 'Wall pass, one touch: 3 x 1 min'],
+            drills: ['soccer:ball-warm-up', 'soccer:receive-and-finish', 'soccer:wall-pass-two-touch'] },
+          { title: 'Dribble at speed', focus: 'Dribbling at speed', minutes: 35,
+            work: ['Cone shuttle with the ball 5 rounds', 'Cone dribble, weaker foot only, 3 laps'],
+            drills: ['soccer:cone-shuttle', 'soccer:cone-dribble-both-feet', 'soccer:soccer-cool-down'] },
+          { title: 'Test day', focus: 'Ball mastery test', minutes: 35,
+            work: ['Juggling record and 10 m sprint: compare with week 1', 'Shooting for the corners: count hits out of 20'],
+            drills: ['soccer:juggling-ladder', 'soccer:shooting-placement', 'soccer:soccer-cool-down'] }
+        ] }
+    ]
   }
 ];

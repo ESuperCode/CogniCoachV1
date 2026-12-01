@@ -31,7 +31,7 @@ export default [
       ['Does juggling help first touch?', 'Yes, it builds feel and confidence, but combine it with passing drills because games ask for touches on the move.'],
       ['How long until my touch improves?', 'Ten to fifteen minutes a day with both feet makes a clear difference in three to four weeks.']],
     drills: ['soccer:wall-pass-two-touch', 'soccer:receive-and-finish', 'soccer:passing-gates', 'soccer:juggling-ladder', 'soccer:cone-dribble-both-feet'],
-    programs: ['soccer-preseason']
+    programs: ['soccer-ball-mastery', 'soccer-preseason']
   },
   {
     id: 'tennis-serve', category: 'Sport skills', title: 'How to Serve in Tennis: A Better Serve Step by Step',
@@ -377,7 +377,7 @@ export default [
       ['How do I beat a defender?', 'Change of pace and direction. Slow down to make them commit, then accelerate with a simple move.'],
       ['Should I look at the ball?', 'Glance at it, but practise keeping your head up between touches.']],
     drills: ['soccer:cone-dribble-both-feet', 'soccer:one-v-one-moves', 'soccer:juggling-ladder', 'soccer:ball-warm-up'],
-    programs: ['soccer-preseason']
+    programs: ['soccer-ball-mastery', 'soccer-preseason']
   },
   {
     id: 'basketball-defense', category: 'Sport skills', title: 'How to Play Better Defense in Basketball',
