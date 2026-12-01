@@ -134,6 +134,7 @@
                     [f.easy ? f.easy + ' too easy' : '', f.right ? f.right + ' just right' : '', f.hard ? f.hard + ' too hard' : ''].filter(Boolean).join(', ') + '.' : '') + '</p>' : '') +
             '<div class="recap-advice"><span class="recap-advice-label">Coach’s note</span>' + esc(advice(rec)) + '</div>' +
             (window.CogniCoachProfile ? window.CogniCoachProfile.recapHtml() : '') +
+            readNext(rec) +
             '<div class="recap-actions">' +
             '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start new session</button>' +
             '<a class="btn btn-secondary" href="dashboard.html#card">See your Athlete Card</a>' +
@@ -153,6 +154,31 @@
 
     // The clean recap (html.clean): one short screen. Three numbers, at most three highlights,
     // the coach's note, one tap for how hard it was, and the next step.
+    // One training guide that fits the workout just finished (sport skill first, then the kind of work, else recovery).
+    var READ_NEXT = [
+        [/basketball/, /shoot|jump shot|free throw/, 'basketball-shooting-form', 'Basketball shooting form'],
+        [/soccer/, /touch|control|pass|receiv/, 'soccer-first-touch', 'How to improve your first touch'],
+        [/tennis/, /serve/, 'tennis-serve', 'How to serve better in tennis'],
+        [/volleyball/, /pass|receive|dig/, 'volleyball-passing', 'How to pass a volleyball'],
+        [/pickleball/, /./, 'pickleball-for-beginners', 'Pickleball: dinks, drops and the kitchen'],
+        [/badminton/, /./, 'badminton-footwork', 'Badminton footwork'],
+        [/baseball|softball/, /hit|bat|swing/, 'hitting-a-baseball', 'How to hit better'],
+        [/swim/, /tech|stroke|freestyle/, 'freestyle-technique', 'Freestyle technique'],
+        [/golf/, /putt|short game/, 'golf-putting', 'How to putt better'],
+        [/football/, /speed|start|40/, 'faster-40-yard-dash', 'How to run a faster 40'],
+        [/./, /jump|vertical|plyo/, 'how-to-jump-higher', 'How to jump higher'],
+        [/./, /speed|sprint|fast|acceler/, 'how-to-get-faster', 'How to get faster'],
+        [/./, /agil|footwork|quick/, 'agility-training', 'Agility training'],
+        [/./, /condition|endurance|stamina|interval|fitness/, 'how-to-build-stamina', 'How to build stamina'],
+        [/./, /strength|power|core/, 'strength-training-for-young-athletes', 'Strength training for young athletes'],
+        [/./, /recover|mobility|stretch/, 'stretching-and-mobility', 'Stretching and mobility']
+    ];
+    function readNext(rec) {
+        var sp = String(rec.sport || '').toLowerCase(), fo = String(rec.focus || '').toLowerCase();
+        var hit = READ_NEXT.filter(function (r) { return r[0].test(sp) && r[1].test(fo); })[0] || [null, null, 'recovery-after-training', 'How to recover after training'];
+        return '<p class="rc-read">Read next: <a href="guide-' + hit[2] + '.html">' + esc(hit[3]) + '</a></p>';
+    }
+
     function renderClean(card, d) {
         var rec = d.rec, rw = d.rw, E = window.CogniEconomy;
         var hi = [];
@@ -182,6 +208,7 @@
             '<div class="recap-advice"><span class="recap-advice-label">Coach’s note</span>' + esc(advice(rec)) + '</div>' +
             (window.CogniPrograms ? window.CogniPrograms.recapHtml(rec) : '') +
             (window.CogniCoachProfile ? window.CogniCoachProfile.recapHtml() : '') +
+            readNext(rec) +
             '<div class="recap-actions">' +
             '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start next session</button>' +
             '<a class="btn btn-secondary" href="dashboard.html">See your progress</a>' +
