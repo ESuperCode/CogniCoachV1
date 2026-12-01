@@ -1,6 +1,6 @@
 // Quick health check of the built site (no browser needed): node tools/check-site.mjs
 // Checks every CogniCoachV1/*.html page for:
-//   - a <title> (<= 62 characters on indexable pages) and a meta description (70 to 160 characters)
+//   - a <title> (<= 62 characters on indexable pages) and a meta description (70 to 160 characters, not cut off)
 //   - duplicate titles or descriptions between indexable pages
 //   - exactly one <h1> (redirect stubs excepted)
 //   - local links and src files that do not exist, and #anchors that point at a missing id
@@ -37,6 +37,7 @@ for (const p of pages) {
     if (title.length > 62) bad(p, `title is ${title.length} characters (max 62): ${title}`);
     if (!desc) bad(p, 'no meta description');
     else if (desc.length > 160 || desc.length < 70) bad(p, `description is ${desc.length} characters (70 to 160)`);
+    else if (desc.endsWith('\u2026')) bad(p, 'description is cut off (ends with ...): shorten the source text');
     if (titles.has(title)) bad(p, `same title as ${titles.get(title)}`); else titles.set(title, p);
     if (desc && descs.has(desc)) bad(p, `same description as ${descs.get(desc)}`); else if (desc) descs.set(desc, p);
   }
