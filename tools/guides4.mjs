@@ -423,5 +423,65 @@ export default [
       ['How many balls should I bowl in practice?', 'Build up gradually and follow your coach or club guidelines for your age.']],
     drills: ['cricket:run-up-rhythm', 'cricket:target-bowling', 'cricket:yorker-target', 'cricket:cricket-warm-up'],
     programs: ['cricket-skills']
+  },
+  {
+    id: 'pickleball-third-shot-drop', category: 'Sport skills', title: 'The Pickleball Third-Shot Drop: How to Hit It',
+    short: 'Third-shot drop', desc: 'How to hit the pickleball third-shot drop: why it matters, the low-to-high lifting stroke, where to aim, moving forward after it, and drills to make it consistent.',
+    lead: 'The third-shot drop lets the serving team get to the kitchen line. It is a soft, arcing shot that lands in the opponents’ kitchen so they cannot attack it.',
+    sections: [
+      { h: 'The stroke', steps: ['**Ready early:** paddle out in front, knees bent.', '**Lift, do not hit:** a smooth low-to-high swing from the shoulder, wrist firm.', '**Peak on your side** of the net, so the ball drops as it crosses.', '**Aim for the kitchen,** ideally toward the middle or the backhand of the player in front of you.'] },
+      { h: 'After the drop', p: ['Move forward a few steps as your opponents hit; split step when they make contact. If the drop is good, keep moving to the kitchen line. If it sits up, stop and get ready to reset.'] },
+      { h: 'Practice', list: ['Drops from mid-court first, then move back to the baseline.', '20 drops in a row, count the ones landing in the kitchen.', 'Partner volleys anything that sits up, so you feel game pressure.'] }
+    ],
+    faq: [['Why is the third-shot drop important?', 'It gives the serving team time to move from the baseline to the kitchen line, where most points are won.'],
+      ['Why do my drops go into the net?', 'Not enough lift. Swing low to high and let the ball peak before the net.'],
+      ['When should I drive instead of drop?', 'When the return is short or high, a drive can be better. Most of the time, the drop is the safer choice.']],
+    drills: ['pickleball:third-shot-drop', 'pickleball:reset-drill', 'pickleball:dink-rally-warm-up', 'pickleball:wall-dinks'],
+    programs: ['pickleball-fundamentals']
+  },
+  {
+    id: 'badminton-smash', category: 'Sport skills', title: 'How to Smash in Badminton',
+    short: 'Badminton smash', desc: 'How to hit a badminton smash: getting behind the shuttle, the side-on position, a high contact point, forearm rotation, aiming steep and recovering after the smash.',
+    lead: 'A good smash is steep, not just fast. Get behind the shuttle early, hit it at the highest point in front of you and recover straight away.',
+    sections: [
+      { h: 'Technique', steps: ['**Get behind the shuttle** early with quick footwork.', '**Side-on:** non-racket arm pointing up at the shuttle.', '**High contact** slightly in front of your head.', '**Forearm rotation and wrist snap** at contact, hitting down.', '**Recover** to the middle at once; a good smash often comes back fast.'] },
+      { h: 'Where to aim', list: ['Down the sidelines or at the opponent’s hip on the racket side.', 'Steep and into the floor rather than long and flat.', 'Mix smashes with drops so your opponent cannot guess.'] },
+      { h: 'Practice', list: ['Shadow overhead swings with a scissor jump.', 'Smash and recover from a partner’s lifts: 3 x 8.', 'Multi-shuttle feeding to work on getting behind the shuttle.'] }
+    ],
+    faq: [['How do I smash harder?', 'Get behind the shuttle, rotate your body and forearm, and snap the wrist at a high contact point. Timing beats muscle.'],
+      ['Should I jump when I smash?', 'A jump smash adds angle, but master the standing smash and footwork first.'],
+      ['Why does my smash go out?', 'Contact is too far behind your head. Get further behind the shuttle so you hit it in front.']],
+    drills: ['badminton:smash-practice', 'badminton:shadow-overhead', 'badminton:multi-shuttle', 'badminton:clear-rally'],
+    programs: ['badminton-footwork-and-shots']
+  },
+  {
+    id: 'hockey-skating-stride', category: 'Sport skills', title: 'How to Skate Faster in Hockey',
+    short: 'Hockey skating stride', desc: 'How to skate faster in hockey: knee bend, full leg extension, returning the foot under the body, crossovers, first-step quickness, and off-ice drills for skating power.',
+    lead: 'Fast skaters are low, push fully to the side and bring the foot back quickly under the body. Off-ice strength makes every stride more powerful.',
+    sections: [
+      { h: 'The stride', steps: ['**Knee bend:** knees over toes, chest up.', '**Push to the side,** not back, until the leg is fully extended.', '**Recover the foot** back under your body and repeat with the other leg.', '**Arms** swing forward and back, not across the body.'] },
+      { h: 'Starts and crossovers', list: ['**First steps:** short, quick, on the inside edges, like running.', '**Crossovers:** push with the outside leg and the inside leg crossing under.', '**Practise both directions** equally.'] },
+      { h: 'Off-ice power', p: ['Lateral bounds, skater jumps, split squats and sock-slide strides build the same muscles as the stride. Two or three short sessions a week in the off-season make a big difference.'] }
+    ],
+    faq: [['How do I skate faster?', 'Bend your knees more, push fully to the side and recover your foot quickly. Build leg power off the ice with jumps and single-leg strength.'],
+      ['How can I train skating off the ice?', 'Skater jumps, lateral bounds, sock-slide strides on a smooth floor and split squats.'],
+      ['Why do I get tired so fast skating?', 'Often poor knee bend and short strides. Better technique saves energy; conditioning in shifts helps too.']],
+    drills: ['hockey:skater-jumps', 'hockey:sock-slide-strides', 'hockey:crossover-steps', 'hockey:off-ice-agility'],
+    programs: ['hockey-offseason']
+  },
+  {
+    id: 'rugby-passing', category: 'Sport skills', title: 'How to Pass a Rugby Ball: Pop and Spin Passes',
+    short: 'Rugby passing', desc: 'How to pass a rugby ball: hands up as a target, the pop pass, the spin pass, passing off both hands, passing in front of the receiver, and passing drills.',
+    lead: 'Good passing keeps the ball moving faster than defenders can. Show your hands as a target, pass in front of your teammate and practise off both hands.',
+    sections: [
+      { h: 'Catching and the target', list: ['**Hands up** toward the passer, fingers spread.', '**Catch early** with your hands, not your chest.', '**Square up** the shoulders to the defender before passing.'] },
+      { h: 'Two passes', steps: ['**Pop pass:** short, soft, floated into the space in front of a close teammate.', '**Spin pass:** longer and faster; the top hand guides, the bottom hand spins the ball off the fingers.', '**Follow through** with the hands pointing at the target.'] },
+      { h: 'Practice', list: ['Wall spin passes off both hands: 3 x 20 each side.', 'Hands-up catch and pass in a line, at walking then running speed.', 'Pass under pressure with a defender closing.'] }
+    ],
+    faq: [['How do I pass a rugby ball further?', 'Use a spin pass with the bottom hand generating the spin, and transfer weight through your hips.'],
+      ['How do I pass off my weaker side?', 'Lots of wall passes on that side until it feels the same as your strong side.'],
+      ['Where should I pass the ball?', 'In front of your teammate at chest height, so they run onto it.']],
+    drills: ['rugby:wall-spin-pass', 'rugby:hands-up-catch-pass', 'rugby:rugby-handling-warm-up', 'rugby:offload-drill'],
+    programs: ['rugby-preseason']
   }
 ];
