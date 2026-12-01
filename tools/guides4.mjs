@@ -363,5 +363,65 @@ export default [
       ['How high should I tee the ball?', 'About half the ball above the top edge of the driver face.']],
     drills: ['golf:tempo-swings', 'golf:alignment-stick-path', 'golf:pause-at-top', 'golf:range-warm-up'],
     programs: ['golf-short-game']
+  },
+  {
+    id: 'soccer-dribbling', category: 'Sport skills', title: 'How to Dribble Better in Soccer',
+    short: 'Soccer dribbling', desc: 'How to dribble better in soccer: close control with both feet, using all surfaces, changes of pace and direction, simple 1v1 moves and dribbling drills to practise every day.',
+    lead: 'Great dribblers keep the ball close, use every part of both feet and change speed at the right moment. Lots of touches on the ball, every day, is how you get there.',
+    sections: [
+      { h: 'The basics', list: ['**Small touches** so the ball stays within a step of you.', '**All surfaces:** inside, outside, sole and laces, with both feet.', '**Head up** between touches to see space and defenders.', '**Change of pace:** slow to draw the defender in, then explode past.'] },
+      { h: 'Simple moves that work', steps: ['**Step-over:** fake one way, take it the other with the outside of the foot.', '**Scissors:** swing your foot around the ball, then go the other way.', '**Drag-back:** pull the ball back with the sole and turn away.', '**Cut:** a sharp inside or outside cut to change direction.'] },
+      { h: 'Daily drills', list: ['Cone dribble with both feet: 3 laps, each foot only, then both.', 'Toe taps and sole rolls: 30 seconds each.', '1v1 moves against a cone, then a partner.', 'Juggling for feel.'] }
+    ],
+    faq: [['How can I dribble better fast?', 'Ten to fifteen minutes of touches every day with both feet: cone dribbles, sole rolls and moves. Use your weaker foot as much as your strong one.'],
+      ['How do I beat a defender?', 'Change of pace and direction. Slow down to make them commit, then accelerate with a simple move.'],
+      ['Should I look at the ball?', 'Glance at it, but practise keeping your head up between touches.']],
+    drills: ['soccer:cone-dribble-both-feet', 'soccer:one-v-one-moves', 'soccer:juggling-ladder', 'soccer:ball-warm-up'],
+    programs: ['soccer-preseason']
+  },
+  {
+    id: 'basketball-defense', category: 'Sport skills', title: 'How to Play Better Defense in Basketball',
+    short: 'Basketball defense', desc: 'How to play better basketball defense: defensive stance, slides, closeouts, staying in front without fouling, help defense and communication, with defensive drills.',
+    lead: 'Defense is effort plus footwork. A low stance, quick slides and good closeouts keep your player in front of you without fouling.',
+    sections: [
+      { h: 'Stance and slides', list: ['**Low and wide:** feet wider than shoulders, knees bent, back straight, hands active.', '**Slide, do not cross:** push off the trailing foot and keep your feet apart.', '**Stay a step off** so you can react to the drive.'] },
+      { h: 'Closeouts', steps: ['**Sprint** two-thirds of the way to the shooter.', '**Chop your feet** with short steps as you arrive.', '**High hand** to contest the shot, balanced so you can slide if they drive.'] },
+      { h: 'Team defense', list: ['**Talk:** call screens, "ball", "help".', '**See ball and man:** off the ball, point to both.', '**Box out** on every shot.'] }
+    ],
+    faq: [['How can I get better at defense?', 'Work on your stance and slides every day, practise closeouts, and talk to your teammates. Effort is the biggest part.'],
+      ['How do I stop fouling?', 'Move your feet instead of reaching, keep your hands up and slide to stay in front.'],
+      ['How do I guard someone faster than me?', 'Give a little more space, take away their strong hand, and get help from teammates.']],
+    drills: ['basketball:slide-to-closeout', 'basketball:lane-agility-sprints', 'general:lateral-shuffles', 'basketball:rebound-and-outlet'],
+    programs: ['basketball-offseason']
+  },
+  {
+    id: 'swimming-dryland', category: 'Sport skills', title: 'Dryland Training for Swimmers',
+    short: 'Swimming dryland', desc: 'Dryland training for swimmers: core, shoulder health, legs for starts and turns, mobility, and a simple 20-minute dryland routine to do two or three times a week.',
+    lead: 'Dryland work makes swimmers stronger in the water and keeps shoulders healthy. Twenty minutes a few times a week is enough.',
+    sections: [
+      { h: 'What to train', list: ['**Core:** a stable body line for less drag (planks, hollow holds, dead bugs).', '**Shoulders:** band pull-aparts and external rotations to keep them healthy.', '**Legs:** squats and jumps for starts and push-offs.', '**Mobility:** thoracic rotation, shoulder and ankle mobility for a better streamline.'] },
+      { h: 'A 20-minute routine', steps: ['**Warm-up:** arm circles, leg swings, 5 minutes.', '**Core circuit:** plank 30 s, hollow hold 20 s, dead bug 10 per side; 2 rounds.', '**Shoulders:** band pull-aparts and external rotations, 2 x 15.', '**Legs:** squat jumps 3 x 6, streamline jumps 3 x 5.', '**Stretch:** chest, lats and hips.'] },
+      { h: 'When', p: ['Two or three times a week, before or on a different day from hard pool sessions. Keep it light in race weeks.'] }
+    ],
+    faq: [['Does dryland training help swimming?', 'Yes. A stronger core and legs and healthy shoulders help you hold a better body line and push off harder.'],
+      ['How often should swimmers do dryland?', 'Two or three short sessions a week.'],
+      ['Do I need equipment?', 'No. A resistance band helps for shoulders, but everything else uses body weight.']],
+    drills: ['swimming:swim-dryland-core', 'swimming:dryland-activation', 'general:core-stability', 'general:mobility-flow-warm-up'],
+    programs: ['swim-technique-and-speed']
+  },
+  {
+    id: 'cricket-bowling', category: 'Sport skills', title: 'Cricket Bowling Tips: Run-up, Action and Accuracy',
+    short: 'Cricket bowling', desc: 'Cricket bowling tips for young players: a rhythmic run-up, a safe side-on or front-on action, front arm and follow-through, bowling to a target, and how to look after your back.',
+    lead: 'Accurate bowling comes from a repeatable run-up and action. Speed follows rhythm, not effort. Keep your action safe and your workload sensible.',
+    sections: [
+      { h: 'Run-up and action', steps: ['**Same run-up every time:** count your steps and mark your start.', '**Gather:** a balanced jump into your delivery stride.', '**Front arm pulls down** toward your hip as the bowling arm comes over.', '**Follow through** toward the target.'] },
+      { h: 'A safe action', p: ['Keep your hips and shoulders lined up (both side-on or both front-on). A mixed action twists the lower back and is a common cause of injuries in young fast bowlers. Ask a coach to check your action.'] },
+      { h: 'Accuracy and workload', list: ['Bowl at a target on a good length; count hits out of 18 balls.', 'Practise yorkers and slower balls once your stock ball is consistent.', 'Keep workloads sensible for your age and build up gradually before the season.'] }
+    ],
+    faq: [['How do I bowl more accurately?', 'A consistent run-up, a balanced gather and bowling at a target. Count your hits so you know you are improving.'],
+      ['How can I bowl faster?', 'Rhythm and a strong, aligned action. A smooth run-up that builds speed helps more than trying to bowl hard.'],
+      ['How many balls should I bowl in practice?', 'Build up gradually and follow your coach or club guidelines for your age.']],
+    drills: ['cricket:run-up-rhythm', 'cricket:target-bowling', 'cricket:yorker-target', 'cricket:cricket-warm-up'],
+    programs: ['cricket-skills']
   }
 ];

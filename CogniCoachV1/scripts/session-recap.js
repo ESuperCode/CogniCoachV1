@@ -158,6 +158,10 @@
     var READ_NEXT = [
         [/basketball/, /shoot|jump shot|free throw/, 'basketball-shooting-form', 'Basketball shooting form'],
         [/basketball/, /handl|dribbl/, 'basketball-ball-handling', 'How to dribble better'],
+        [/basketball/, /defen/, 'basketball-defense', 'How to play better defense'],
+        [/soccer/, /dribbl|control|1v1/, 'soccer-dribbling', 'How to dribble better in soccer'],
+        [/swim/, /dryland|strength/, 'swimming-dryland', 'Dryland training for swimmers'],
+        [/cricket/, /bowl/, 'cricket-bowling', 'Cricket bowling tips'],
         [/soccer/, /shoot|finish/, 'soccer-shooting', 'How to shoot harder and more accurately'],
         [/volleyball/, /serv/, 'volleyball-serve', 'How to serve a volleyball'],
         [/volleyball/, /set/, 'volleyball-setting', 'How to set a volleyball'],
