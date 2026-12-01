@@ -357,7 +357,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261201za';
+    const v = 'v=20261201zb';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -371,7 +371,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261201za';
+    const v = 'v=20261201zb';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -391,7 +391,7 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/viz3d.js' }   // its stylesheet is linked by each page (tools/viz3d.mjs)
     ];
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261201za';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261201zb';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
@@ -409,6 +409,16 @@ function loadSiteExtras() {
     });
 }
 
+// [data-chip-filter="#list"]: chips (data-val) show only the list items whose data-tags contain that value
+document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-chip-filter] [data-val]');
+    if (!b) return;
+    const bar = b.closest('[data-chip-filter]'), list = document.querySelector(bar.getAttribute('data-chip-filter'));
+    if (!list) return;
+    const v = b.getAttribute('data-val');
+    bar.querySelectorAll('[data-val]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    list.querySelectorAll('li[data-tags]').forEach((li) => { li.hidden = !!v && li.getAttribute('data-tags') !== v; });
+});
 // any [data-print] button prints the page (styles/style.css @media print keeps only the content)
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-print]')) window.print(); });
 

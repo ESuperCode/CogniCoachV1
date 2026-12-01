@@ -164,8 +164,12 @@ ${askBox('Ask your coach', ['What should I do today if my legs are sore?', 'What
 ${CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => `
         <section class="card sport-block" id="${c.toLowerCase().replace(/[^a-z]+/g, '-')}" aria-labelledby="cat${i}">
             <h2 id="cat${i}">${esc(CAT_TITLES[c] || c)}</h2>
-            <ul class="hub-list pg-list">
-${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skills' ? sportOf(g) : '' })).sort((a, b) => a.sp.localeCompare(b.sp)).map(({ g, sp }) => `                <li><a href="${guideFile(g)}">${sp ? `<span class="gd-sport">${esc(sp)}</span>` : ''}<b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
+${c === 'Sport skills' ? `            <div class="pg-filter" data-chip-filter="#skillList" role="group" aria-label="Show sport-skill guides for">
+                <button type="button" class="btn-chip" data-val="" aria-pressed="true">All sports</button>
+${[...new Set(guides.filter((g) => g.category === c).map(sportOf))].sort().map((sp) => `                <button type="button" class="btn-chip" data-val="${esc(sp)}" aria-pressed="false">${esc(sp)}</button>`).join('\n')}
+            </div>
+` : ''}            <ul class="hub-list pg-list"${c === 'Sport skills' ? ' id="skillList"' : ''}>
+${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skills' ? sportOf(g) : '' })).sort((a, b) => a.sp.localeCompare(b.sp)).map(({ g, sp }) => `                <li${sp ? ` data-tags="${esc(sp)}"` : ''}><a href="${guideFile(g)}">${sp ? `<span class="gd-sport">${esc(sp)}</span>` : ''}<b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
             </ul>
         </section>`).join('\n')}
         <section class="card sport-block" aria-labelledby="planTitle">
