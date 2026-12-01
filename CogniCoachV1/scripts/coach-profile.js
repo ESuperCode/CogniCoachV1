@@ -353,6 +353,16 @@
     AREAS['ice hockey'] = AREAS.hockey; AREAS.track = AREAS['track and field'] = AREAS['cross country'] = AREAS.running;
     var GENERIC = ['Skill technique', 'Speed and agility', 'Strength and power', 'Endurance'];
     function words(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3 && w !== 'and'; }); }
+    // the athlete's goals in their own words -> the words the focus areas use ("faster" -> speed, "stronger" -> strength)
+    var GOAL_WORDS = [[/fast|quick|speed|sprint|explosive/, 'speed sprint acceleration'], [/agil|change direction|footwork|cut/, 'agility footwork'],
+        [/strong|strength|power|muscle/, 'strength power'], [/jump|vertical|dunk|spike/, 'jumping jump'], [/stamina|fitness|endurance|tired|last longer|conditioning|cardio/, 'endurance conditioning fitness'],
+        [/shoot|score|scoring|finish/, 'shooting finishing'], [/dribbl|handl/, 'ball handling'], [/serv/, 'serve serving'], [/pass/, 'passing'], [/defen/, 'defense defence defending'],
+        [/hit|bat/, 'hitting batting'], [/throw|pitch/, 'throwing pitching'], [/catch|field/, 'fielding'], [/putt/, 'putting'], [/short game|chip/, 'short'], [/swing|drive/, 'swing'], [/technique|form/, 'technique form']];
+    function goalText(about) {
+        var t = String(about || '').toLowerCase(), extra = [];
+        GOAL_WORDS.forEach(function (g) { if (g[0].test(t)) { extra.push(g[1]); } });
+        return t + ' ' + extra.join(' ');
+    }
     function matches(area, text) { var t = String(text || '').toLowerCase(); return words(area).some(function (w) { return t.indexOf(w.slice(0, 5)) >= 0; }); }
 
     // Today's plan, plus (when a training program is fitted into workouts) the program session it includes.
@@ -396,7 +406,7 @@
         }
         // weak spots, goals and variety
         var recentFoci = hs.slice(-2).map(function (r) { return r.focus || ''; });
-        var about = c.about;
+        var about = goalText(c.about);
         var weak = insights(c).filter(function (i) { return /^hard:focus:/.test(i.id) && same(i.sport, sport); }).map(function (i) { return i.id.split(':')[2]; });
         var scored = areas.map(function (a, idx) {
             var score = 0, why = [];
