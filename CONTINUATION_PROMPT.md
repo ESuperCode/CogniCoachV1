@@ -56,4 +56,5 @@ STATE
 
 WHERE WE LEFT OFF (Nov 30, end of a work(2hrs,"Everything") session)
 - Last pushed: cache tag 20261201n on main, the session's claude/* branch and claude/lucid-turing-6t04xy.
-- That session added: search snippet fitting, 3D arrow keys, faster Workout first paint, drill-page timer/print/prev-next, pickleball + badminton, 11 guides, 5 programs, 45 drills, programs filter, guide jump links, offline-after-one-visit, check-site.mjs, many accessibility fixes (Game day sport picker and chat box, Ask coach focus, Build my own plan keyboard, high contrast, contact form errors, layout shift).
+- That session added (it was paused by a usage limit and resumed Dec 1 to finish the full 2 hours): search snippet fitting, 3D arrow keys, faster Workout first paint, drill-page timer/print/prev-next, pickleball + badminton, 20 guides, 7 programs, 64 drills, programs filter, guide jump links, finish-screen "Read next" guide, goals in plain words for the coach plan, test-result unit check, offline-after-one-visit, check-site.mjs, app shortcuts, many accessibility fixes (Game day picker and chat box, Ask coach and sign-in focus, Build my own plan keyboard, high contrast, contact form errors, layout shift).
+- Known small issue: on some phone sizes the sticky Start button covers part of "Change today's workout" at first load (Lighthouse target-size); it clears on scroll.
