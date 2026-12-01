@@ -133,6 +133,13 @@ function progLinks(sport) {
   if (!list.length) return '';
   return `            <p class="sport-sub">Want a full plan? Free training programs: ${list.map((p) => `<a href="${programFile(p)}">${weeksOf(p)}-week ${esc(p.name.replace(/ Program$/, '').toLowerCase())}</a>`).join(', ')}. <a href="programs.html">All programs</a>.</p>\n`;
 }
+// programs whose sessions use this drill (drill pages say "Used in ...")
+function programsUsing(sport, drill) {
+  const ref = sport + ':' + drill.id;
+  const list = programs.filter((p) => (p.phases || []).some((ph) => (ph.days || []).some((day) => (day.drills || []).includes(ref)))).slice(0, 3);
+  if (!list.length) return '';
+  return `            <p class="sport-sub">Used in ${list.length === 1 ? 'the' : 'these'} free training program${list.length === 1 ? '' : 's'}: ${list.map((p) => `<a href="${programFile(p)}">${esc(p.name)}</a>`).join(', ')}.</p>\n`;
+}
 // training guides that fit a sport or a drill: guides that use its drills first, then ones matched by words
 const GUIDE_WORDS = [
   [/warm-?up/i, 'warm-up-before-a-game'], [/cool-?down|stretch|mobility/i, 'stretching-and-mobility'], [/jump|plyo|pogo|bound/i, 'how-to-jump-higher'],
@@ -306,7 +313,7 @@ ${(() => { const all = lib[sport], i = all.findIndex((x) => x.id === d.id), pv =
 ${related.map((x) => `                <li><a href="${drillFile(sport, x)}"><b>${esc(x.name)}</b><span>${esc(x.focus)} · ${x.min} min · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
             <p class="sport-sub">See ${isGeneral ? 'the free <a href="programs.html">training programs</a> that use it' : `all <a href="${meta.page}#drills">${esc(meta.name.toLowerCase())} drills</a> or the <a href="guides.html">training guides</a>`}, or let your AI coach <a href="index.html${isGeneral ? '' : '?sport=' + encodeURIComponent(meta.name)}">build a whole session</a>.</p>
-${guideLinks(sport, d)}        </section>
+${guideLinks(sport, d)}${programsUsing(sport, d)}        </section>
     </main>
 
     <script src="scripts/icons.js?v=${V0}"></script>
