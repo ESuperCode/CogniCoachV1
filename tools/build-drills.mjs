@@ -159,7 +159,7 @@ function guideLinks(sport, drill) {
   else { score.set('how-to-practice-alone', (score.get('how-to-practice-alone') || 0) + 1); if (drill.phase === 'main') score.set('skill-practice-at-home', (score.get('skill-practice-at-home') || 0) + 0.5); }
   const pick = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => guides.find((g) => g.id === id)).filter(Boolean).slice(0, drill ? 3 : 4);
   if (!pick.length) return '';
-  return `            <p class="sport-sub">Training guides: ${pick.map((g) => `<a href="${guideFile(g)}">${esc(g.short.toLowerCase())}</a>`).join(', ')}.</p>\n`;
+  return `            <p class="sport-sub">Training guides: ${pick.map((g) => `<a href="${guideFile(g)}">${esc(g.short.toLowerCase())}</a>`).join(', ')}.${drill ? '' : ` <a href="guides.html?sport=${sport}#sport-skills">All ${esc(SPORTS[sport].name.toLowerCase())} guides</a>.`}</p>\n`;
 }
 const touched = new Set();
 for (const [sport, meta] of Object.entries(SPORTS)) {
