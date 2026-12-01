@@ -233,7 +233,9 @@
             if (progress()) { return; }
             var sp = mySport();
             var mine = all.filter(function (x) { return x.sport && same(x.sport, sp); });
-            var pick = mine.concat(all.filter(function (x) { return !x.sport; })).slice(0, 3);
+            // any-sport programs that list the sports they fit only show for those sports
+            var fitsMe = function (x) { return !x.fits || !sp || x.fits.some(function (f) { return same(f, sp); }); };
+            var pick = mine.concat(all.filter(function (x) { return !x.sport && fitsMe(x); })).slice(0, 3);
             host.innerHTML =
                 '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Training programs</h2><a class="pgc-view" href="programs.html">See all</a></div>' +
                 '<p class="pgc-meta">Follow a 4 to 6 week plan and your coach builds every session from it.</p>' +

@@ -182,7 +182,7 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
 
   // ---------------------------------------------------------------- data for the app
   fs.writeFileSync(path.join(site, 'data', 'programs.json'), JSON.stringify({ version: today, programs: programs.map((p) => ({
-    id: p.id, name: p.name, sport: sportName(p), level: p.level, weeks: weeksOf(p), perWeek: p.perWeek, headline: p.headline, page: programFile(p)
+    id: p.id, name: p.name, sport: sportName(p), level: p.level, weeks: weeksOf(p), perWeek: p.perWeek, headline: p.headline, page: programFile(p), fits: p.sport === 'any' && p.fits ? p.fits : undefined
   })) }) + '\n');
 
   // ---------------------------------------------------------------- hub
