@@ -243,5 +243,35 @@ export default [
       ['What pace should I run?', 'A pace you can hold for the whole distance: start a little slower than you think and speed up at the end.']],
     drills: ['running:running-warm-up', 'running:easy-long-run', 'running:fartlek', 'running:strides'],
     programs: ['first-5k']
+  },
+  {
+    id: 'cricket-batting', category: 'Sport skills', title: 'Cricket Batting Tips: Stance, Footwork and Shots',
+    short: 'Cricket batting', desc: 'Cricket batting tips for young players: a balanced stance, a straight backlift, moving your feet forward and back, playing straight, and batting drills you can do with a partner.',
+    lead: 'Good batting starts with balance and watching the ball. Get your stance and footwork right and the shots follow.',
+    sections: [
+      { h: 'Stance and backlift', list: ['**Feet shoulder-width apart,** weight on the balls of your feet, knees soft.', '**Head still and level,** eyes on the bowler’s hand.', '**Backlift toward the slips or straight back,** not toward gully, so the bat comes down straight.'] },
+      { h: 'Forward and back', steps: ['**Full ball:** stride forward to the pitch of the ball, head over the front knee, play with a straight bat.', '**Short ball:** step back and across, stay tall, and play down or pull it along the ground.', '**Leave well:** if it is outside off stump and not hitting the stumps, you do not have to play.'] },
+      { h: 'Drills', list: ['Shadow batting in front of a mirror to check a straight bat.', 'Hanging ball drives: a ball in a sock hanging at knee height.', 'Partner throw-downs with a tennis ball: full balls to drive, short ones to pull.', 'Count how many you hit along the ground out of 20.'] }
+    ],
+    faq: [['How can I bat better in cricket?', 'Keep your head still and eyes on the ball, move your feet forward or back early, and play with a straight bat. Throw-downs with a partner are the best practice.'],
+      ['How do I stop getting bowled?', 'Watch the ball from the hand, get your front foot close to the line of the ball and keep the bat coming down straight.'],
+      ['Can I practise batting alone?', 'Yes: shadow batting, hanging ball drives and hitting a ball off a tee into a net.']],
+    drills: ['cricket:shadow-drives', 'cricket:hanging-ball-drives', 'cricket:attack-the-ball', 'cricket:pull-and-hook'],
+    programs: ['cricket-skills']
+  },
+  {
+    id: 'rugby-tackling', category: 'Sport skills', title: 'How to Tackle Safely in Rugby',
+    short: 'Safe rugby tackling', desc: 'How to tackle safely in rugby: the right body position, head on the correct side, shoulder contact, wrapping the arms, leg drive, and how to practise tackling technique without full contact.',
+    lead: 'Safe tackling is good tackling. With the right head position and body height you stop the ball carrier and protect yourself. Learn it slowly before you learn it fast.',
+    sections: [
+      { h: 'The safe tackle', steps: ['**Get low:** bend at the knees and hips, back flat, chest up.', '**Head to the side:** your cheek goes to the ball carrier’s hip or backside, never in front of their body.', '**Shoulder contact** on the thighs or hips.', '**Wrap and squeeze** with both arms.', '**Drive your legs** in short, powerful steps.'] },
+      { h: 'Build it up', list: ['Start on your knees with a partner or a bag, at walking speed.', 'Move to a standing, then a walking, then a jogging tackle on a bag or pad.', 'Only tackle at full speed under a coach’s supervision.'] },
+      { h: 'Get stronger for contact', p: ['A strong neck, shoulders and legs protect you in contact. See [strength training for young athletes](guide-strength-training-for-young-athletes.html). If you get a knock to the head, stop playing and get checked by an adult or a doctor.'] }
+    ],
+    faq: [['How do I tackle without getting hurt?', 'Keep your head up and to the side of the ball carrier, make contact with your shoulder, wrap your arms and drive your legs. Practise slowly first.'],
+      ['Where should I aim when tackling?', 'Around the hips and thighs, with your head on the side of their body, not in front.'],
+      ['Can I practise tackling alone?', 'You can practise body position, footwork and leg drive alone; contact practice should be supervised.']],
+    drills: ['rugby:kneeling-tackle', 'rugby:wall-leg-drive', 'rugby:offload-drill', 'rugby:rugby-warm-up'],
+    programs: ['rugby-preseason']
   }
 ];

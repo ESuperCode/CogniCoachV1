@@ -161,6 +161,8 @@
         [/soccer/, /shoot|finish/, 'soccer-shooting', 'How to shoot harder and more accurately'],
         [/volleyball/, /serv/, 'volleyball-serve', 'How to serve a volleyball'],
         [/hockey/, /stick|handl/, 'hockey-stickhandling', 'How to stickhandle better'],
+        [/cricket/, /bat/, 'cricket-batting', 'Cricket batting tips'],
+        [/rugby/, /tackl|contact/, 'rugby-tackling', 'How to tackle safely'],
         [/lacrosse/, /stick|wall/, 'lacrosse-wall-ball', 'Lacrosse wall ball'],
         [/running|track/, /endurance|5k|distance/, 'run-your-first-5k', 'How to run your first 5K'],
         [/soccer/, /touch|control|pass|receiv/, 'soccer-first-touch', 'How to improve your first touch'],
