@@ -52,6 +52,7 @@ WORKERS AND LOCAL TESTING
 STATE
 - Waiting on the user: paste the latest drill_backend.js into Cloudflare (cues/easier/harder only appear after that); resubmit the sitemap in Search Console (many new pages: pickleball, badminton, drills, 18 programs, 34 guides).
 - Known trade-offs: economy and leagues trust the client; wallet/coach sync newest-copy-wins; coach insights rule-based in the browser.
+- TOP IDEA for next time: the session planner always makes 8 drills whatever the length (20 min = 8 x 3 min, 15 min = 8 x 2 min). Short sessions should get fewer, longer drills (e.g. 4 to 5 for 15 to 20 min). Fix that before adding a 15-minute length chip (the busy-week guide recommends 15-minute sessions).
 - Ideas not done: reminders after missed days, friend streaks/quests, league history, more cosmetics, tour steps for newer features (only if asked), real anatomy model (only with a licence), Unity 3D demo camera angle (inside the compiled build; only rotate postMessages can change it).
 
 WHERE WE LEFT OFF (Dec 1, end of a work(2hrs,"Everything") session)
