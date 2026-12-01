@@ -273,5 +273,50 @@ export default [
       ['Can I practise tackling alone?', 'You can practise body position, footwork and leg drive alone; contact practice should be supervised.']],
     drills: ['rugby:kneeling-tackle', 'rugby:wall-leg-drive', 'rugby:offload-drill', 'rugby:rugby-warm-up'],
     programs: ['rugby-preseason']
+  },
+  {
+    id: 'tennis-forehand', category: 'Sport skills', title: 'How to Hit a Better Tennis Forehand',
+    short: 'Tennis forehand', desc: 'How to hit a better tennis forehand: grip, early unit turn, contact in front, swinging low to high for topspin, a full follow-through, footwork and forehand drills.',
+    lead: 'A reliable forehand comes from an early turn, contact out in front and a relaxed low-to-high swing. Power follows when the timing is right.',
+    sections: [
+      { h: 'Step by step', steps: ['**Grip:** an eastern or semi-western grip for most players.', '**Unit turn:** as soon as you see it is a forehand, turn your shoulders and hips together.', '**Drop the racket head** below the ball.', '**Contact in front** of your front hip, eyes on the contact point.', '**Low to high swing** for topspin, finishing over your opposite shoulder.'] },
+      { h: 'Footwork', list: ['Split step as your opponent hits.', 'Small adjustment steps so the ball arrives at a comfortable distance.', 'Recover to the middle after every shot.'] },
+      { h: 'Drills', list: ['Shadow forehands in front of a mirror: 3 x 10.', 'Drop-feed forehands to crosscourt targets.', 'Wall rallies: count your best streak.', 'Crosscourt rallies with a partner, aiming past the service line.'] }
+    ],
+    faq: [['How do I get more topspin on my forehand?', 'Drop the racket head below the ball and swing low to high with a loose wrist, finishing over your shoulder.'],
+      ['Why do my forehands go long?', 'Usually late contact or an open racket face. Turn earlier, hit in front and add more low-to-high swing.'],
+      ['How can I practise my forehand alone?', 'Shadow swings, wall rallies and drop-feeds to targets all work without a partner.']],
+    drills: ['tennis:shadow-groundstrokes', 'tennis:drop-feed-crosscourt', 'tennis:wall-rally', 'tennis:split-step-recover'],
+    programs: ['tennis-footwork']
+  },
+  {
+    id: 'softball-pitching', category: 'Sport skills', title: 'Softball Pitching for Beginners: Windmill Basics',
+    short: 'Softball pitching', desc: 'Windmill softball pitching for beginners: grip, stance, the arm circle, the stride, brushing the hip, follow-through, the K drill and how to build accuracy safely.',
+    lead: 'Windmill pitching is a whole-body motion: a strong stride, a smooth arm circle and a brush past the hip. Learn it in pieces, then put it together.',
+    sections: [
+      { h: 'The motion', steps: ['**Grip** across the seams with your fingertips, not your palm.', '**Stance:** feet on the rubber, weight on your back foot, shoulders square to the target.', '**Stride** straight at the target with a powerful push from the back leg.', '**Arm circle:** a full, relaxed circle close to your head.', '**Brush and release:** your forearm brushes your hip as you snap the wrist and release.', '**Finish** facing the target, ready to field.'] },
+      { h: 'Learn it in pieces', list: ['**Wrist snaps:** 10 to 15 throws to a partner from close range.', '**K drill:** start with the arm at the top of the circle, then release.', '**Walk-throughs** of the full motion, then full pitches at half speed.'] },
+      { h: 'Accuracy and safety', p: ['Pitch to a target in four zones and count strikes out of 20. Build up the number of pitches over weeks, warm up your shoulder first and stop if anything hurts.'] }
+    ],
+    faq: [['How do I pitch faster in softball?', 'A longer, stronger stride, a fast relaxed arm circle and a sharp wrist snap at the hip. Speed comes from the legs and timing, not just the arm.'],
+      ['How do I throw more strikes?', 'Stride straight at the target, keep your circle in line, and practise pitching to zones with a count.'],
+      ['How many pitches should I throw in practice?', 'Build up gradually and keep pitch counts sensible for your age. More is not better if your arm is tired.']],
+    drills: ['softball:windmill-pitching', 'softball:throwing-warm-up', 'softball:softball-warm-up'],
+    programs: ['softball-preseason']
+  },
+  {
+    id: 'fielding-ground-balls', category: 'Sport skills', title: 'How to Field Ground Balls (Baseball and Softball)',
+    short: 'Fielding ground balls', desc: 'How to field ground balls in baseball and softball: ready position, moving through the ball, glove out front, funneling, footwork to throw and fielding drills.',
+    lead: 'Good infielders are not just quick, they are under control. Get low early, field the ball out in front and move through it into your throw.',
+    sections: [
+      { h: 'The basics', steps: ['**Ready position:** feet wider than your shoulders, weight on the balls of your feet, glove out.', '**Move to the ball:** take a good angle, come in, do not wait for it.', '**Field out front:** glove down early, between and in front of your feet, hands soft.', '**Funnel:** bring the ball into your belly with both hands.', '**Footwork:** right-left (for right-handers) toward the target and throw.'] },
+      { h: 'Drills', list: ['Wall ball fielding: throw against a wall and field the rebound.', 'Short hops: a partner throws short hops; read them and pick them clean.', 'Quick transfers: catch and get the ball to your throwing hand fast.', 'Forehand and backhand picks to each side.'] },
+      { h: 'Common mistakes', list: ['Standing straight up: bend your knees, not your back.', 'Glove too late: show it early.', 'Taking your eyes off the ball before it is in the glove.'] }
+    ],
+    faq: [['How do I stop missing ground balls?', 'Get your glove down early, field the ball in front of you and watch it all the way into the glove.'],
+      ['Can I practise fielding alone?', 'Yes: wall ball fielding is one of the best drills and needs only a ball, a glove and a wall.'],
+      ['Should I field with one hand or two?', 'Two hands on routine balls; backhands and balls on the run often need one.']],
+    drills: ['baseball:wall-ball-fielding', 'baseball:short-hops', 'softball:ground-ball-fielding', 'softball:quick-transfer-throws', 'baseball:double-play-turns'],
+    programs: ['softball-preseason']
   }
 ];
