@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="wl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Landing page for visitors who are not signed in. The app pages (index, dashboard, arena,
+         competition, timer, programs and guides hubs) send signed-out visitors here; see the sign-in
+         gate in tools/page-shell.mjs (GATE) and the copies in the hand-written app pages. -->
+    <title>CogniCoachAI - The AI Coach That Watches You Move</title>
+    <meta name="description" content="CogniCoachAI plans your session in seconds, runs it hands-free and checks your form through your camera. Free AI coaching for 200+ sports.">
+    <link rel="canonical" href="https://cognicoachai.com/CogniCoachV1/welcome.html">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#05070d">
+    <meta name="color-scheme" content="dark">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CogniCoachAI">
+    <meta property="og:url" content="https://cognicoachai.com/CogniCoachV1/welcome.html">
+    <meta property="og:title" content="CogniCoachAI - The AI Coach That Watches You Move">
+    <meta property="og:description" content="Plans in seconds. Runs the session hands-free. Checks your form through your camera. Free for 200+ sports.">
+    <meta property="og:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CogniCoachAI - The AI Coach That Watches You Move">
+    <meta name="twitter:description" content="Plans in seconds. Runs the session hands-free. Checks your form through your camera. Free for 200+ sports.">
+    <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CogniCoachAI","url":"https://cognicoachai.com/CogniCoachV1/welcome.html","applicationCategory":"SportsApplication","operatingSystem":"Web, Android, iOS, Windows, macOS","description":"AI sports coach that plans training sessions, runs them hands-free and checks your form through your camera with an on-device motion engine.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["AI session planning for 200+ sports","Motion engine: any drill turned into a 3D animation","Camera form check with on-device pose tracking","Hands-free Coach Mode","Drills that adapt to how you feel","Leagues, friends and Grit rewards"]}
+    </script>
+    <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="styles/welcome.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/account.css?v=20261201zp" rel="stylesheet">
+</head>
+<body>
+    <a class="wl-skip" href="#main">Skip to content</a>
+    <canvas class="wl-field" id="wlField" aria-hidden="true"></canvas>
+    <div class="wl-glow" aria-hidden="true"></div>
+
+    <header class="wl-top">
+        <a class="wl-brand" href="welcome.html" aria-label="CogniCoachAI home">
+            <img src="logo-192.png" alt="" width="34" height="34">
+            <span>CogniCoach<b>AI</b></span>
+        </a>
+        <nav class="wl-top-links" aria-label="Landing page">
+            <a href="#motion">Motion engine</a>
+            <a href="#edge">Why it wins</a>
+            <a href="#how">How it works</a>
+        </nav>
+        <div class="wl-top-cta">
+            <button type="button" class="wl-link-btn" data-wl="login">Sign in</button>
+            <button type="button" class="wl-btn wl-btn-sm" data-wl="signup">Start free</button>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- 1. hero -->
+        <section class="wl-hero" aria-labelledby="wlHeroTitle">
+            <div class="wl-hero-copy">
+                <p class="wl-kicker"><span class="wl-live" aria-hidden="true"></span> AI coach with a motion engine</p>
+                <h1 id="wlHeroTitle">The coach that <span class="wl-grad">sees you move.</span></h1>
+                <p class="wl-lede">Pick a sport and a time. CogniCoachAI builds the whole session, runs it hands-free and watches your form through your camera.</p>
+                <div class="wl-cta-row">
+                    <button type="button" class="wl-btn" data-wl="signup">Create free account <span aria-hidden="true">&rarr;</span></button>
+                    <button type="button" class="wl-btn wl-btn-ghost" data-wl="login">I have an account</button>
+                </div>
+                <p class="wl-fine">Free. No card. Your camera picture never leaves your device.</p>
+                <ul class="wl-stats" aria-label="CogniCoachAI in numbers">
+                    <li><b data-count="200">200</b><span>+ sports</span></li>
+                    <li><b data-count="236">236</b><span>expert drills</span></li>
+                    <li><b data-count="33">33</b><span>body points tracked</span></li>
+                    <li><b>0</b><span>minutes planning</span></li>
+                </ul>
+            </div>
+            <figure class="wl-scan" aria-label="Illustration: the motion engine tracking a jump">
+                <div class="wl-scan-frame">
+                    <canvas id="wlHeroPose" width="520" height="600"></canvas>
+                    <i class="wl-corner tl"></i><i class="wl-corner tr"></i><i class="wl-corner bl"></i><i class="wl-corner br"></i>
+                    <div class="wl-hud wl-hud-a"><span>TRACKING</span><b>33 pts</b></div>
+                    <div class="wl-hud wl-hud-b"><span>KNEE</span><b id="wlHeroKnee">172&deg;</b></div>
+                    <div class="wl-hud wl-hud-c"><span>PHASE</span><b id="wlHeroPhase">Load</b></div>
+                </div>
+                <figcaption>Motion engine, live</figcaption>
+            </figure>
+        </section>
+
+        <!-- 2. ticker -->
+        <div class="wl-ticker" aria-hidden="true">
+            <div class="wl-ticker-track">
+                <span>Basketball</span><span>Soccer</span><span>Tennis</span><span>Football</span><span>Volleyball</span><span>Baseball</span><span>Softball</span><span>Hockey</span><span>Lacrosse</span><span>Running</span><span>Swimming</span><span>Golf</span><span>Rugby</span><span>Cricket</span><span>Pickleball</span><span>Badminton</span><span>+ any sport you type</span>
+                <span>Basketball</span><span>Soccer</span><span>Tennis</span><span>Football</span><span>Volleyball</span><span>Baseball</span><span>Softball</span><span>Hockey</span><span>Lacrosse</span><span>Running</span><span>Swimming</span><span>Golf</span><span>Rugby</span><span>Cricket</span><span>Pickleball</span><span>Badminton</span><span>+ any sport you type</span>
+            </div>
+        </div>
+
+        <!-- 3. motion engine -->
+        <section class="wl-section wl-motion" id="motion" aria-labelledby="wlMotionTitle">
+            <p class="wl-eyebrow">The motion engine</p>
+            <h2 id="wlMotionTitle">Other apps give you words.<br><span class="wl-grad">We give you motion.</span></h2>
+            <p class="wl-section-lede">Two things no list of drills can do: show you exactly how a move looks, and tell you when yours is off.</p>
+
+            <div class="wl-motion-grid">
+                <article class="wl-panel wl-panel-blue">
+                    <div class="wl-panel-head">
+                        <span class="wl-step">01</span>
+                        <h3>Type any drill.<br>Watch it move.</h3>
+                    </div>
+                    <div class="wl-prompt" aria-hidden="true"><span class="wl-prompt-caret">&gt;</span> <span id="wlPrompt"></span><i class="wl-cursor"></i></div>
+                    <div class="wl-stage">
+                        <canvas id="wlGenPose" width="460" height="300"></canvas>
+                        <span class="wl-stage-tag" id="wlGenTag">Generating&hellip;</span>
+                    </div>
+                    <p>Any drill description becomes a 3D animation you can turn and replay from any side. No video library to search. If you can describe it, you can see it.</p>
+                </article>
+
+                <article class="wl-panel wl-panel-orange">
+                    <div class="wl-panel-head">
+                        <span class="wl-step">02</span>
+                        <h3>Point your camera.<br>Get coached on every rep.</h3>
+                    </div>
+                    <div class="wl-stage wl-stage-cam">
+                        <canvas id="wlFormPose" width="460" height="300"></canvas>
+                        <div class="wl-readout">
+                            <div><span>REPS</span><b id="wlReps">0</b></div>
+                            <div><span>KNEE</span><b id="wlKnee">170&deg;</b></div>
+                            <div><span>DEPTH</span><b id="wlDepth">-</b></div>
+                        </div>
+                        <span class="wl-cue" id="wlCue" aria-hidden="true">Sit back and down</span>
+                    </div>
+                    <p>Form Check tracks 33 points on your body, counts reps, measures angles and calls out fixes while you train. It runs on your device, so the picture never leaves your phone.</p>
+                </article>
+            </div>
+            <p class="wl-note">Your coach remembers the faults it sees and plans your next drills around them.</p>
+        </section>
+
+        <!-- 4. what sets it apart -->
+        <section class="wl-section" id="edge" aria-labelledby="wlEdgeTitle">
+            <p class="wl-eyebrow">What sets it apart</p>
+            <h2 id="wlEdgeTitle">Not a workout list.<br><span class="wl-grad">A coach.</span></h2>
+            <div class="wl-edge">
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">01</span>
+                    <h3>Plans in seconds.</h3>
+                    <p>Pick a sport and how long you have. Warm-up, main work and cool-down, built drill by drill.</p>
+                </article>
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">02</span>
+                    <h3>Runs the session for you.</h3>
+                    <p>Coach Mode reads each drill aloud, counts you in, times it, rests you and moves on. You just train.</p>
+                </article>
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">03</span>
+                    <h3>Adapts while you train.</h3>
+                    <p>Tell it how you feel and rate each drill. The next ones get harder or easier to match you.</p>
+                </article>
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">04</span>
+                    <h3>Any sport. Really.</h3>
+                    <p>16 sports with ready-made programs, drills and guides, and a plan for any other sport you type in.</p>
+                </article>
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">05</span>
+                    <h3>Remembers you.</h3>
+                    <p>Your level, goals, tests and history shape every plan, and sync to every device you sign in on.</p>
+                </article>
+                <article class="wl-card" data-tilt>
+                    <span class="wl-card-num">06</span>
+                    <h3>Makes it a game.</h3>
+                    <p>Earn Grit for every session, climb weekly leagues and train alongside friends in the Arena.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. versus -->
+        <section class="wl-section wl-vs-wrap" aria-labelledby="wlVsTitle">
+            <h2 id="wlVsTitle" class="wl-vs-title">The difference, side by side</h2>
+            <div class="wl-vs">
+                <div class="wl-vs-col wl-vs-them">
+                    <h3>Typical training app</h3>
+                    <ul>
+                        <li>A fixed list of exercises</li>
+                        <li>Text you have to picture yourself</li>
+                        <li>No idea if your form is right</li>
+                        <li>Same plan whether you feel great or wrecked</li>
+                        <li>You watch the clock</li>
+                    </ul>
+                </div>
+                <div class="wl-vs-col wl-vs-us">
+                    <h3>CogniCoach<b>AI</b></h3>
+                    <ul>
+                        <li>A full session built for your sport and time</li>
+                        <li>Every drill as a 3D animation</li>
+                        <li>Live form feedback through your camera</li>
+                        <li>Drills that adjust to how you feel</li>
+                        <li>A hands-free coach runs the clock</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. how it works -->
+        <section class="wl-section" id="how" aria-labelledby="wlHowTitle">
+            <p class="wl-eyebrow">How it works</p>
+            <h2 id="wlHowTitle">Three taps to your <span class="wl-grad">first session.</span></h2>
+            <ol class="wl-how">
+                <li><b>Create your account.</b><span>Pick your main sport. Ten seconds.</span></li>
+                <li><b>Choose your time.</b><span>15 minutes or 2 hours, at home or on the field.</span></li>
+                <li><b>Press Start.</b><span>Your coach takes it from there.</span></li>
+            </ol>
+        </section>
+
+        <!-- 7. final call -->
+        <section class="wl-final" aria-labelledby="wlFinalTitle">
+            <h2 id="wlFinalTitle">Your next session is <span class="wl-grad">already planned.</span></h2>
+            <p>All it needs is you.</p>
+            <div class="wl-cta-row wl-cta-center">
+                <button type="button" class="wl-btn wl-btn-lg" data-wl="signup">Create free account <span aria-hidden="true">&rarr;</span></button>
+            </div>
+            <p class="wl-fine">Already training with us? <button type="button" class="wl-link-btn" data-wl="login">Sign in</button></p>
+        </section>
+    </main>
+
+
+    <footer class="wl-foot">
+        <p>&copy; 2026 CogniCoachAI</p>
+        <nav aria-label="More from CogniCoachAI">
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="basketball-drills.html">Basketball drills</a>
+            <a href="soccer-training.html">Soccer training</a>
+            <a href="tennis-workout.html">Tennis workouts</a>
+            <a href="running-training.html">Running plans</a>
+        </nav>
+    </footer>
+
+    <script src="scripts/brand3d.js?v=20261201zp" defer></script>
+    <script src="scripts/account.js?v=20261201zp" defer></script>
+    <script src="scripts/welcome.js?v=20261201zp" defer></script>
+</body>
+</html>

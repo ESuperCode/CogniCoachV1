@@ -181,6 +181,6 @@ ${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skill
             <p class="sport-sub">See the free <a href="programs.html">training programs</a>, or let <a href="index.html">your AI coach</a> plan today’s session.</p>
         </section>
     </main>`;
-  fs.writeFileSync(path.join(site, 'guides.html'), shell({ file: 'guides.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-guides.jpg', ld: hubLd, main: hubMain + askData, scripts: ASK_SCRIPTS }));
+  fs.writeFileSync(path.join(site, 'guides.html'), shell({ gate: true, file: 'guides.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-guides.jpg', ld: hubLd, main: hubMain + askData, scripts: ASK_SCRIPTS }));
   return { files, count: guides.length };
 }

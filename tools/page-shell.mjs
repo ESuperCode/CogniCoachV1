@@ -1,12 +1,19 @@
 // The page around generated content pages (programs, guides): head with SEO tags and JSON-LD,
 // the site's styles, the nav and animated background, then `main` and the scripts.
-export function pageShell({ ORIGIN, V, esc, mark, file, title, desc, og, ld, main, scripts, ogType = 'website' }) {
+// Sign-in gate for the app pages: a visitor who is not signed in goes to the landing page (welcome.html),
+// which sends them back here (?next=) after signing in. Content pages (guides, drills, sport and program
+// pages) stay open so search engines and visitors from search can read them. If storage is blocked the
+// page is left open (the account could not work there anyway).
+// The same line is in the hand-written app pages: index, dashboard, arena, competition, timer.
+export const GATE = `<script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>`;
+
+export function pageShell({ ORIGIN, V, esc, mark, file, title, desc, og, ld, main, scripts, ogType = 'website', gate = false }) {
   return `<!DOCTYPE html>
 <html lang="en" class="clean shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-    <!-- ${mark} -->
+${gate ? '    ' + GATE + '\n' : ''}    <!-- ${mark} -->
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}">
     <link rel="canonical" href="${ORIGIN}${file}">

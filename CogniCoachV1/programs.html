@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>
     <!-- Built by tools/build-programs.mjs from tools/programs.mjs. Edit those, not this file. -->
     <title>Free Training Programs for Athletes: Jump, Speed and More</title>
     <meta name="description" content="24 free 4 to 6 week training programs for 16 sports: vertical jump, speed, home workouts, preseason, basketball shooting and more.">
@@ -215,11 +216,11 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/nav.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/sport.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/clean.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261201zo" rel="stylesheet">
+    <link href="styles/style.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/nav.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/sport.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/clean.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261201zp" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -320,8 +321,8 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261201zo"></script>
-    <script src="scripts/nav.js?v=20261201zo"></script>
-    <script src="scripts/programs.js?v=20261201zo"></script>
+    <script src="scripts/icons.js?v=20261201zp"></script>
+    <script src="scripts/nav.js?v=20261201zp"></script>
+    <script src="scripts/programs.js?v=20261201zp"></script>
 </body>
 </html>

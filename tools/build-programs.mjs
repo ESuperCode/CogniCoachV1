@@ -233,6 +233,6 @@ ${sportP.map(item).join('\n')}
             <p class="sport-sub">Want something else? Tell <a href="index.html">your coach</a> your goal and it plans each session for you, or read the <a href="guides.html">training guides</a>.</p>
         </section>
     </main>`;
-  fs.writeFileSync(path.join(site, 'programs.html'), shell({ file: 'programs.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-programs.jpg', ld: hubLd, main: hubMain, scripts: ['programs.js'] }));
+  fs.writeFileSync(path.join(site, 'programs.html'), shell({ gate: true, file: 'programs.html', title: hubTitle, desc: hubDesc, og: ORIGIN + 'og-programs.jpg', ld: hubLd, main: hubMain, scripts: ['programs.js'] }));
   return { files, count: programs.length };
 }

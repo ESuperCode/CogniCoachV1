@@ -5,10 +5,10 @@
 //   Google Fonts               stale-while-revalidate
 //   never cached               AI and account services, the bot check, the pose model (assets/pose), POSTs
 // Bump VERSION to drop every saved copy.
-const VERSION = 'cc-20261201zo';
+const VERSION = 'cc-20261201zp';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
-const SHELL = ['./', 'index.html', 'programs.html', 'guides.html', 'timer.html', 'data/drills.json', 'logo-192.png', 'logo-48.webp', 'logo-192.webp', 'manifest.webmanifest'];
+const SHELL = ['./', 'index.html', 'welcome.html', 'programs.html', 'guides.html', 'timer.html', 'data/drills.json', 'logo-192.png', 'logo-48.webp', 'logo-192.webp', 'manifest.webmanifest'];
 
 // Also save the styles, scripts and fonts those pages use (and the extras scripts/nav.js loads), so the app
 // works offline right after the first visit, not only after a second one.

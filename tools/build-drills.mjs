@@ -442,7 +442,7 @@ function fitSnippets(html) {
 for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
   const file = path.join(site, f);
   let html = fs.readFileSync(file, 'utf8');
-  if (!html.includes('</main>')) continue;
+  if (!html.includes('</main>') || f === 'welcome.html') continue;   // the landing page has its own footer
   html = replaceBetween(html, '<!-- FOOTER:START -->', '<!-- FOOTER:END -->', footer, '</main>', 'after');
   if (!html.includes('noindex')) { html = fitSnippets(html); const t = /<title>([^<]*)/.exec(html); if (t && unesc(t[1]).length > 62) console.log('long title:', f, unesc(t[1])); }
   fs.writeFileSync(file, html);
@@ -461,6 +461,9 @@ for (const m of Object.values(SPORTS)) {
 }
 if (!sm.includes(ORIGIN + 'timer.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}timer.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
+}
+if (!sm.includes(ORIGIN + 'welcome.html')) {
+  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}welcome.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`);
 }
 if (!sm.includes(ORIGIN + 'guides.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}guides.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);

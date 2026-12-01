@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>
     <meta name="robots" content="noindex,follow">
     <meta name="description" content="Competition Mode turns your training into short game-day focus notes for each sport, with an assistant you can ask before you compete.">
     <title>Competition Mode | CogniCoachAI</title>
@@ -42,13 +43,13 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/nav.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/profile.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/competition.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/clean.css?v=20261201zo" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261201zo" rel="stylesheet">
+    <link href="styles/style.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/nav.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/profile.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/competition.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/clean.css?v=20261201zp" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261201zp" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -135,17 +136,17 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261201zo"></script>
+    <script src="scripts/icons.js?v=20261201zp"></script>
 
-    <script src="scripts/nav.js?v=20261201zo"></script>
-    <script src="scripts/profile.js?v=20261201zo"></script>
-    <script src="scripts/sport-normalize.js?v=20261201zo"></script>
+    <script src="scripts/nav.js?v=20261201zp"></script>
+    <script src="scripts/profile.js?v=20261201zp"></script>
+    <script src="scripts/sport-normalize.js?v=20261201zp"></script>
     <!-- Invisible bot check for the notes/chat requests on this page — see scripts/competition.js -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <div id="competitionTurnstileContainer" style="display:none;"></div>
-    <script src="scripts/competition.js?v=20261201zo"></script>
-    <script src="scripts/benchmarks.js?v=20261201zo"></script>
-    <script src="scripts/programs.js?v=20261201zo"></script>
-    <script src="scripts/coach-profile.js?v=20261201zo"></script>
+    <script src="scripts/competition.js?v=20261201zp"></script>
+    <script src="scripts/benchmarks.js?v=20261201zp"></script>
+    <script src="scripts/programs.js?v=20261201zp"></script>
+    <script src="scripts/coach-profile.js?v=20261201zp"></script>
 </body>
 </html>

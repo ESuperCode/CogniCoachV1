@@ -254,7 +254,13 @@
         pushTimer = setTimeout(syncNow, PUSH_DELAY);
     }
 
+    // app pages (marked by the sign-in gate in their head) are for signed-in users: go to the landing page
+    function leaveIfGated() {
+        if (document.documentElement.hasAttribute('data-gate')) { setTimeout(function () { location.replace('welcome.html'); }, 700); }
+    }
+
     function signedOutRemotely() {
+        leaveIfGated();
         saveSession(null);
         setStatus('idle');
         render();
@@ -295,6 +301,7 @@
         render();
         window.dispatchEvent(new CustomEvent('cognicoach:account', { detail: { signedIn: false } }));
         toast('Signed out. Your data stays on this device.');
+        leaveIfGated();
     }
 
     async function changePassword(current, next) {
