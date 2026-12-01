@@ -691,5 +691,71 @@ export default [
             drills: ['badminton:badminton-agility', 'badminton:high-serve-targets', 'badminton:clear-rally'] }
         ] }
     ]
+  },
+  {
+    id: 'cricket-skills', tests: ['sprint-20m'], name: 'Cricket Skills Program', sport: 'cricket', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks of better batting, sharper bowling and safer hands',
+    summary: 'Three sessions of 35 to 40 minutes a week: batting technique, target bowling, catching and throwing, plus running between the wickets. Most of it works with a partner and a tennis ball.',
+    who: 'Cricketers of any level getting ready for the season or wanting more structure in their practice.',
+    gear: 'Bat, tennis or cricket balls, stumps or a cone target, a partner for most sessions',
+    phases: [
+      { name: 'Technique', weeks: 2, about: 'Clean, repeatable technique with bat and ball.',
+        days: [
+          { title: 'Straight bat', focus: 'Batting', minutes: 35,
+            work: ['Shadow drives 3 x 10', 'Hanging ball drives 3 x 12'],
+            drills: ['cricket:cricket-warm-up', 'cricket:shadow-drives', 'cricket:hanging-ball-drives'] },
+          { title: 'Line and length', focus: 'Bowling', minutes: 35,
+            work: ['Run-up rhythm 10 run-throughs', 'Target bowling: 3 overs, count hits'],
+            drills: ['cricket:cricket-warm-up', 'cricket:run-up-rhythm', 'cricket:target-bowling'] },
+          { title: 'Safe hands', focus: 'Fielding', minutes: 35,
+            work: ['High catches 20', 'Throw at the stumps 3 x 8', 'Running between the wickets 6 runs'],
+            drills: ['cricket:catching-warm-up', 'cricket:high-catches', 'cricket:throw-at-stumps', 'cricket:running-between-wickets'] }
+        ] },
+      { name: 'Match ready', weeks: 2, about: 'The same skills under pressure and with more variety.',
+        days: [
+          { title: 'Attack the ball', focus: 'Batting against pace', minutes: 40,
+            work: ['Attack the ball drill 3 x 8', 'Pull shot practice 3 x 8'],
+            drills: ['cricket:attack-the-ball', 'cricket:pull-and-hook', 'cricket:cricket-cool-down'] },
+          { title: 'Death bowling', focus: 'Bowling variations', minutes: 40,
+            work: ['Yorker target bowling: 3 overs', 'Target bowling at a good length: 2 overs'],
+            drills: ['cricket:cricket-warm-up', 'cricket:yorker-target', 'cricket:target-bowling'] },
+          { title: 'Fielding test', focus: 'Fielding and running', minutes: 35,
+            work: ['Throw at the stumps: count direct hits from 20', 'Timed 20 m sprint and running between the wickets'],
+            drills: ['cricket:throw-at-stumps', 'cricket:running-between-wickets', 'cricket:high-catches'] }
+        ] }
+    ]
+  },
+  {
+    id: 'rugby-preseason', tests: ['sprint-10m', 'push-ups'], name: 'Rugby Preseason Program', sport: 'rugby', level: 'Intermediate', perWeek: 3,
+    headline: 'Five weeks to be fit, strong in contact and sharp with the ball',
+    summary: 'Three sessions of 40 to 45 minutes a week: handling, tackle technique, leg drive, evasion and rugby conditioning. Build-up first, then game-speed work in the last weeks.',
+    who: 'Rugby players preparing for the season. Contact drills use a pad or bag and are done at a controlled pace first.',
+    gear: 'Ball, tackle bag or pad, cones; a partner for handling and contact work',
+    phases: [
+      { name: 'Build', weeks: 2, about: 'Technique first: safe tackling, passing on both sides and a fitness base.',
+        days: [
+          { title: 'Hands', focus: 'Handling', minutes: 40,
+            work: ['Wall spin pass 3 x 20 each side', 'Hands up catch and pass 4 lengths'],
+            drills: ['rugby:rugby-handling-warm-up', 'rugby:wall-spin-pass', 'rugby:hands-up-catch-pass'] },
+          { title: 'Tackle technique', focus: 'Tackle technique', minutes: 40,
+            work: ['Kneeling tackle 3 x 6 each shoulder', 'Wall leg drive 4 x 10 s'],
+            drills: ['rugby:rugby-warm-up', 'rugby:kneeling-tackle', 'rugby:wall-leg-drive'] },
+          { title: 'Engine', focus: 'Conditioning', minutes: 40,
+            work: ['Rugby shuttles 4 sets', 'Ground ball pickups 3 rounds'],
+            drills: ['rugby:rugby-warm-up', 'rugby:rugby-shuttles', 'rugby:ground-ball-pickups'] }
+        ] },
+      { name: 'Game speed', weeks: 3, about: 'Contact, evasion and fitness at match intensity.',
+        days: [
+          { title: 'Beat a defender', focus: 'Evasion', minutes: 45,
+            work: ['Side-step 8 each way', 'Swerve and accelerate 6 reps'],
+            drills: ['rugby:rugby-warm-up', 'rugby:side-step', 'rugby:swerve-and-accelerate'] },
+          { title: 'Win the contact', focus: 'Contact and offload', minutes: 45,
+            work: ['Contact and offload 10 each side', 'Wall leg drive 4 x 12 s'],
+            drills: ['rugby:offload-drill', 'rugby:wall-leg-drive', 'rugby:rugby-cool-down'] },
+          { title: 'Match fitness', focus: 'Conditioning and kicking', minutes: 45,
+            work: ['Rugby shuttles 5 sets', 'Kicking to space 16 kicks'],
+            drills: ['rugby:rugby-shuttles', 'rugby:kicking-accuracy', 'rugby:rugby-cool-down'] }
+        ] }
+    ]
   }
 ];
