@@ -74,7 +74,10 @@ ${(s.p || []).map((t) => `            <p>${md(t)}</p>`).join('\n')}${s.list ? `\
     const drills = (g.drills || []).map((ref) => { const [sp, id] = ref.split(':'); const d = lib[sp].find((x) => x.id === id); return `                <li><a href="${drillFile(sp, d)}"><b>${esc(d.name)}</b><span>${esc(d.focus)} · ${d.min} min · ${esc(d.level)}</span></a></li>`; });
     const progs = (g.programs || []).map(progOf).map((p) => `                <li><a href="${progFile(p.id)}"><b>${esc(p.name)}</b><span>${weeks(p)} weeks · ${p.perWeek} a week · ${esc(p.level)}</span></a></li>`);
     // more guides: the same topic first, then the rest
-    const others = guides.filter((x) => x.id !== g.id && x.category === g.category).concat(guides.filter((x) => x.id !== g.id && x.category !== g.category)).slice(0, 6);
+    // related guides: same sport first (sport skills), then the same category, then the rest
+    const mySport = g.category === 'Sport skills' ? sportOf(g) : '';
+    const sameSport = mySport ? guides.filter((x) => x.id !== g.id && x.category === 'Sport skills' && sportOf(x) === mySport) : [];
+    const others = [...new Set(sameSport.concat(guides.filter((x) => x.id !== g.id && x.category === g.category && !mySport), guides.filter((x) => x.id !== g.id && x.category !== 'Sport skills' && (!mySport || ['Training', 'At home'].includes(x.category))), guides.filter((x) => x.id !== g.id && x.category === g.category)))].slice(0, 6);
     const ld = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', '@id': url + '#article', headline: g.title, description: g.desc, url, mainEntityOfPage: url, inLanguage: 'en',
         datePublished: g.published || PUBLISHED, dateModified: today, wordCount: words, image: ORIGIN + ogFor(g),
