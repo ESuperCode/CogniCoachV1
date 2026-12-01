@@ -148,7 +148,9 @@
             }
         });
         lines.push('END:VCALENDAR');
-        return lines.join('\r\n') + '\r\n';
+        // RFC 5545: lines longer than 75 characters are folded (CRLF, then a space)
+        var fold = function (l) { var out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = ' ' + l.slice(74); } out.push(l); return out.join('\r\n'); };
+        return lines.map(fold).join('\r\n') + '\r\n';
     }
     function downloadIcs(p) {
         var blob = new Blob([icsText(p)], { type: 'text/calendar;charset=utf-8' });
