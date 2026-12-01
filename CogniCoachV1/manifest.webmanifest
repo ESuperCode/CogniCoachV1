@@ -9,15 +9,76 @@
   "orientation": "any",
   "background_color": "#f6f9ff",
   "theme_color": "#059bff",
-  "categories": ["sports", "fitness", "health", "education"],
+  "categories": [
+    "sports",
+    "fitness",
+    "health",
+    "education"
+  ],
   "icons": [
-    { "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Start training", "short_name": "Train", "url": "./?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] },
-    { "name": "Drill library", "short_name": "Drills", "url": "drills.html?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] },
-    { "name": "Dashboard", "short_name": "Dashboard", "url": "dashboard.html?source=shortcut", "icons": [{ "src": "logo-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Start a workout",
+      "short_name": "Workout",
+      "url": "./?source=shortcut",
+      "icons": [
+        {
+          "src": "logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Training programs",
+      "short_name": "Programs",
+      "url": "programs.html?source=shortcut",
+      "icons": [
+        {
+          "src": "logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Interval timer",
+      "short_name": "Timer",
+      "url": "timer.html?source=shortcut",
+      "icons": [
+        {
+          "src": "logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "dashboard.html?source=shortcut",
+      "icons": [
+        {
+          "src": "logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
