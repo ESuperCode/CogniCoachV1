@@ -129,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         } finally {
             submitBtn.disabled = false;
+            if (!document.activeElement || document.activeElement === document.body) { submitBtn.focus(); }   // the disabled button dropped focus
         }
     });
 });
