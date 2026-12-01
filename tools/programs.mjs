@@ -757,5 +757,38 @@ export default [
             drills: ['rugby:rugby-shuttles', 'rugby:kicking-accuracy', 'rugby:rugby-cool-down'] }
         ] }
     ]
+  },
+  {
+    id: 'baseball-preseason', tests: ['sprint-20m', 'broad-jump'], name: 'Baseball Preseason Program', sport: 'baseball', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks to a sharper swing, a stronger arm and quicker feet',
+    summary: 'Three sessions of 35 to 45 minutes a week: hitting in three zones, a throwing progression, infield footwork and base running. Arm care is built into every session.',
+    who: 'Baseball players getting ready for the season, from beginners to high school.',
+    gear: 'Bat, glove, balls, a tee and a net or field; a partner for throwing and fielding',
+    phases: [
+      { name: 'Groove it', weeks: 2, about: 'Clean mechanics: a balanced swing, an easy throwing build-up and good fielding position.',
+        days: [
+          { title: 'Swing basics', focus: 'Hitting', minutes: 40,
+            work: ['Tee in three zones 3 x 10', 'Load and hold swings 2 x 10'],
+            drills: ['baseball:arm-care-warm-up', 'baseball:tee-three-zones', 'baseball:load-hold-swings'] },
+          { title: 'Arm and glove', focus: 'Throwing and fielding', minutes: 40,
+            work: ['Throwing progression to 30 m', 'Wall ball fielding 3 x 2 min'],
+            drills: ['baseball:throwing-progression-warm-up', 'baseball:wall-ball-fielding', 'baseball:crow-hop-throws'] },
+          { title: 'Speed', focus: 'Base running', minutes: 35,
+            work: ['Home to first 6 sprints', 'Base stealing jumps 6 reps'],
+            drills: ['baseball:arm-care-warm-up', 'baseball:home-to-first', 'baseball:base-stealing-jumps'] }
+        ] },
+      { name: 'Game ready', weeks: 2, about: 'Moving pitches, game-speed fielding and turning double plays.',
+        days: [
+          { title: 'Live swings', focus: 'Hitting moving pitches', minutes: 45,
+            work: ['Soft toss 3 x 10', 'Tee in three zones 2 x 10, game speed'],
+            drills: ['baseball:soft-toss', 'baseball:tee-three-zones', 'baseball:baseball-cool-down'] },
+          { title: 'Infield work', focus: 'Fielding', minutes: 45,
+            work: ['Short hops 3 x 10', 'Double play turns 10 each side'],
+            drills: ['baseball:short-hops', 'baseball:double-play-turns', 'baseball:crow-hop-throws'] },
+          { title: 'Long toss and test', focus: 'Throwing and speed', minutes: 40,
+            work: ['Long toss build-up', 'Timed 20 m sprint and broad jump: compare with week 1'],
+            drills: ['baseball:long-toss', 'baseball:home-to-first', 'baseball:baseball-cool-down'] }
+        ] }
+    ]
   }
 ];
