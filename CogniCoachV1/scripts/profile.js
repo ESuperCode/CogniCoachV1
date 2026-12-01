@@ -509,8 +509,8 @@ function quickStartSession() {
 
     // A one-click Quick Start shouldn't require building a timeline by
     // hand — fall back to the default plan if none exists yet.
-    if (!appState.setup.timeline || appState.setup.timeline.length === 0) {
-        useDefaultWorkout();
+    if (!appState.setup.timeline || appState.setup.timeline.length === 0 || appState.setup.timelineAuto) {
+        useDefaultWorkout();   // (re)made for today's length unless the athlete built their own
     }
 
     startSession();

@@ -277,16 +277,11 @@ function clearCurrentWorkoutData() {
 }
 
 function useDefaultWorkout() {
-    appState.setup.timeline = [
-        { section: 0, id: 'drill-' + Date.now() + '-1' },
-        { section: 0, id: 'drill-' + Date.now() + '-2' },
-        { section: 1, id: 'drill-' + Date.now() + '-3' },
-        { section: 1, id: 'drill-' + Date.now() + '-4' },
-        { section: 1, id: 'drill-' + Date.now() + '-5' },
-        { section: 1, id: 'drill-' + Date.now() + '-6' },
-        { section: 2, id: 'drill-' + Date.now() + '-7' },
-        { section: 3, id: 'drill-' + Date.now() + '-8' }
-    ];
+    // short workouts get fewer, longer drills (about 5 minutes each) instead of eight 2-3 minute ones
+    const len = Number((document.getElementById('workoutLength') || {}).value) || appState.setup.workoutLength || 60;
+    const shape = len <= 20 ? [0, 1, 1, 2] : len <= 30 ? [0, 1, 1, 1, 2, 3] : [0, 0, 1, 1, 1, 1, 2, 3];
+    appState.setup.timeline = shape.map((section, i) => ({ section, id: 'drill-' + Date.now() + '-' + (i + 1) }));
+    appState.setup.timelineAuto = true;   // made for this length: Quick Start may remake it for another length
     renderTimeline();
     saveState();
 }
@@ -332,6 +327,7 @@ function renderDrillBank() {
         square.addEventListener('keydown', (e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
+            appState.setup.timelineAuto = false;
             appState.setup.timeline.push({ section: index, id: 'drill-' + Date.now() + '-' + Math.floor(Math.random() * 10000) });
             renderTimeline();
             saveState();
@@ -361,6 +357,7 @@ function createDrillSquare(drill) {
         if (e.key !== 'Delete' && e.key !== 'Backspace') return;
         e.preventDefault();
         const i = appState.setup.timeline.findIndex((x) => x.id === drill.id);
+        appState.setup.timelineAuto = false;
         appState.setup.timeline = appState.setup.timeline.filter((x) => x.id !== drill.id);
         renderTimeline();
         saveState();
@@ -415,6 +412,7 @@ function drop(ev) {
 // above and the touch drag-and-drop shim below, since touch devices never
 // fire dragstart/dragover/drop at all.
 function performDrop({ data, source, section, clientX, targetEl }) {
+    appState.setup.timelineAuto = false;
     const draggedElement = document.getElementById(data);
     const dropTarget = targetEl.closest('.drill-square');
     const droppedInTimeline = targetEl.id === 'timelineBar' || targetEl.closest('#timelineBar');
