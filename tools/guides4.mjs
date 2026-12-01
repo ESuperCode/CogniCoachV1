@@ -198,5 +198,50 @@ export default [
       ['How can I make my serve harder to pass?', 'A float serve with no spin, aimed deep or at the seams between players.']],
     drills: ['volleyball:toss-consistency', 'volleyball:serve-zones', 'volleyball:serve-receive', 'volleyball:volleyball-warm-up'],
     programs: ['volleyball-skills']
+  },
+  {
+    id: 'hockey-stickhandling', category: 'Sport skills', title: 'How to Stickhandle Better in Hockey',
+    short: 'Hockey stickhandling', desc: 'How to improve your hockey stickhandling: soft hands, puck position, eyes up, wide and narrow moves, toe drags, and off-ice drills you can do at home every day.',
+    lead: 'Great stickhandlers have soft hands and their heads up. Both come from thousands of short, quick touches, which you can get at home with a ball or puck and a smooth floor.',
+    sections: [
+      { h: 'The basics', list: ['**Grip:** top hand firm and in control, bottom hand loose so the stick can roll.', '**Cup the puck:** roll your wrists so the blade covers the puck on each side.', '**Puck in front:** keep it out from your feet, not tight to your skates.', '**Eyes up:** feel the puck and look at the play.'] },
+      { h: 'Daily off-ice routine (15 minutes)', steps: ['**Narrow quick dribbles:** 30 seconds, as fast as you can.', '**Wide dribbles:** 30 seconds, full reach on both sides.', '**Figure eights** around two pucks or cones.', '**Toe drags:** pull the puck in with the toe of the blade, then push it out.', '**Moving:** stickhandle through cones and finish with a shot into a net.'] },
+      { h: 'Make it harder', list: ['Use a heavier puck or a ball that bounces.', 'Keep your eyes on a spot on the wall the whole time.', 'Add obstacles you have to pull the puck around.'] }
+    ],
+    faq: [['How can I get better at stickhandling at home?', 'Ten to fifteen minutes a day with a ball or puck on a smooth surface: quick narrow touches, wide moves, figure eights and toe drags, eyes up.'],
+      ['Should I look at the puck?', 'Glance down as little as possible. Practise keeping your eyes up so you can see passes and defenders in games.'],
+      ['What stick length is best?', 'Usually around chin height on skates, slightly lower for quick hands. A coach can help you fine-tune it.']],
+    drills: ['hockey:stickhandling-warm-up', 'hockey:figure-eight-stickhandling', 'hockey:toe-drag', 'hockey:quick-release'],
+    programs: ['hockey-offseason']
+  },
+  {
+    id: 'lacrosse-wall-ball', category: 'Sport skills', title: 'Lacrosse Wall Ball: A Routine for Better Stick Skills',
+    short: 'Lacrosse wall ball', desc: 'A lacrosse wall ball routine that builds better stick skills with both hands: the throws to do, how many reps, how to use your weak hand and how to make it harder.',
+    lead: 'Wall ball is the single best way to improve your lacrosse stick skills. Twenty minutes a few times a week, with as many reps on your weak hand as your strong one, makes a big difference.',
+    sections: [
+      { h: 'The routine (100 throws)', steps: ['**Overhand:** 20 with each hand from about 5 metres.', '**Quick stick:** catch and throw in one motion, 20 with each hand.', '**Cross-handed:** catch on one side and throw from the other, 10 each side.', '**Sidearm:** 10 with each hand.', '**Catch and switch:** catch strong hand, switch, throw weak hand, 10 each way.'] },
+      { h: 'Good habits', list: ['Hands apart on the stick, top hand near the head.', 'Throw to a target spot on the wall, the size of a stick head.', 'Count drops and try to beat your number next time.', 'Move your feet between throws like in a game.'] },
+      { h: 'Make it harder', p: ['Step closer to the wall, throw harder, add a cradle between catch and throw, or do the routine against the clock. The [Lacrosse Wall Ball Challenge](program-lacrosse-wall-ball.html) program builds it up over four weeks.'] }
+    ],
+    faq: [['How long should I do wall ball?', 'Fifteen to twenty-five minutes, three or four times a week. Short and regular beats long and rare.'],
+      ['How do I get better with my weak hand?', 'Do at least as many wall ball reps with it as with your strong hand. It feels slow at first and catches up within weeks.'],
+      ['What if I do not have a wall?', 'A rebounder net or a partner works too. Always check the wall is safe to throw at and ask first.']],
+    drills: ['lacrosse:wall-ball-routine', 'lacrosse:wall-ball-warm-up', 'lacrosse:quick-stick', 'lacrosse:cradle-and-switch'],
+    programs: ['lacrosse-wall-ball']
+  },
+  {
+    id: 'run-your-first-5k', category: 'Sport skills', title: 'How to Run Your First 5K: Pacing and Training Tips',
+    short: 'Your first 5K', desc: 'How to train for and run your first 5K: building up with run-walk, easy pace, one faster session a week, race-day pacing, and the mistakes to avoid.',
+    lead: 'Almost anyone can run a 5K with a few weeks of steady training. The secrets are mostly easy running, a little faster work once a week, and not starting the race too fast.',
+    sections: [
+      { h: 'Build up', list: ['**Start with run-walk:** for example 1 minute running, 1 minute walking, building up over the weeks.', '**Mostly easy:** you should be able to talk in full sentences on most runs.', '**Three runs a week** with a rest or easy day between them is plenty.', '**One faster session:** strides, a fartlek or short intervals once a week.'] },
+      { h: 'Race day pacing', steps: ['**Warm up:** 5 to 10 minutes of easy jogging and a few strides.', '**First kilometre:** slower than you want. Most beginners start too fast.', '**Middle:** settle into a pace you can hold, breathing hard but controlled.', '**Last kilometre:** speed up if you have something left.'] },
+      { h: 'Plan it', p: ['The free [First 5K program](program-first-5k.html) builds you up week by week. Test your mile in week 1 and at the end and log it in [Your tests](dashboard.html#dashTests).'] }
+    ],
+    faq: [['How long does it take to train for a 5K?', 'Usually six to eight weeks for a complete beginner with three runs a week; less if you already play a running sport.'],
+      ['Is it OK to walk during a 5K?', 'Yes. Run-walk is a smart way to finish strong, especially in your first race.'],
+      ['What pace should I run?', 'A pace you can hold for the whole distance: start a little slower than you think and speed up at the end.']],
+    drills: ['running:running-warm-up', 'running:easy-long-run', 'running:fartlek', 'running:strides'],
+    programs: ['first-5k']
   }
 ];
