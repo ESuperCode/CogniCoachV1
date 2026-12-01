@@ -6,6 +6,7 @@
 //   - local links and src files that do not exist, and #anchors that point at a missing id
 //   - JSON-LD blocks that do not parse
 //   - indexable pages missing from sitemap.xml, and sitemap entries with no page
+//   - og:image files that do not exist
 //   - ?v= cache tags that differ from index.html's (a missed bump), also in scripts/nav.js and sw.js
 // Exits with code 1 when anything is wrong, so it can gate a commit.
 import fs from 'node:fs';
@@ -52,6 +53,9 @@ for (const p of pages) {
     const v = /\?v=(\w+)/.exec(url);
     if (v && tag && v[1] !== tag) bad(p, `old cache tag ${v[1]} on ${file} (current ${tag})`);
   }
+  // share image (og:image) must exist on the site
+  const og = (/<meta property="og:image" content="https:\/\/cognicoachai\.com\/CogniCoachV1\/([^"]+)"/.exec(html) || [])[1];
+  if (og && !fs.existsSync(path.join(site, og))) bad(p, `og:image ${og} does not exist`);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { bad(p, 'JSON-LD does not parse: ' + e.message); }
   }
