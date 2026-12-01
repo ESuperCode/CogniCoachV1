@@ -237,7 +237,7 @@
             var fitsMe = function (x) { return !x.fits || !sp || x.fits.some(function (f) { return same(f, sp); }); };
             var pick = mine.concat(all.filter(function (x) { return !x.sport && fitsMe(x); })).slice(0, 3);
             host.innerHTML =
-                '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Training programs</h2><a class="pgc-view" href="programs.html">See all</a></div>' +
+                '<div class="pgc-head"><h2 class="card-title" id="pgcTitle">Training programs</h2><a class="pgc-view" href="programs.html' + (sp ? '?sport=' + encodeURIComponent(String(sp).toLowerCase()) : '') + '">See all</a></div>' +
                 '<p class="pgc-meta">Follow a 4 to 6 week plan and your coach builds every session from it.</p>' +
                 (pick.length ? '<ul class="pgc-sugg">' + pick.map(function (x) {
                     return '<li><a href="' + esc(x.page) + '"><b>' + esc(x.name) + '</b><span>' + x.weeks + ' weeks · ' + x.perWeek + ' a week · ' + esc(x.level) + '</span></a></li>';

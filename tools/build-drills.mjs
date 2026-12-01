@@ -131,7 +131,7 @@ const sportMore = (sport) => Object.entries(SPORTS).filter(([s]) => s !== 'gener
 function progLinks(sport) {
   const list = programs.filter((p) => p.sport === sport).concat(programs.filter((p) => p.sport === 'any' && fitsSport(p, sport))).slice(0, 4);
   if (!list.length) return '';
-  return `            <p class="sport-sub">Want a full plan? Free training programs: ${list.map((p) => `<a href="${programFile(p)}">${weeksOf(p)}-week ${esc(p.name.replace(/ Program$/, '').toLowerCase())}</a>`).join(', ')}. <a href="programs.html">All programs</a>.</p>\n`;
+  return `            <p class="sport-sub">Want a full plan? Free training programs: ${list.map((p) => `<a href="${programFile(p)}">${weeksOf(p)}-week ${esc(p.name.replace(/ Program$/, '').toLowerCase())}</a>`).join(', ')}. <a href="programs.html?sport=${sport}">All ${esc(SPORTS[sport].name.toLowerCase())} programs</a>.</p>\n`;
 }
 // programs whose sessions use this drill (drill pages say "Used in ...")
 function programsUsing(sport, drill) {
