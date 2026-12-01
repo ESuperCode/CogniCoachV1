@@ -443,11 +443,17 @@ document.addEventListener('DOMContentLoaded', () => {
         try { profile = JSON.parse(localStorage.getItem('cognicoach-profile') || 'null'); } catch (e) { profile = null; }
         let coach = null;
         try { coach = JSON.parse(localStorage.getItem('cognicoach-coach') || 'null'); } catch (e) { coach = null; }
+        const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
         const data = {
             history: loadHistory(),
             settings: loadDashboardSettings(),
             profile,
-            coach
+            coach,
+            // everything else you would not want to lose when moving to a new device
+            tests: read('cognicoach-tests'),
+            program: read('cognicoach-program'),
+            wallet: read('cognicoach-wallet'),
+            competitionNotes: read('cognicoach-competition-notes')
         };
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);

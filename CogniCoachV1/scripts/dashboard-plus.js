@@ -225,6 +225,27 @@
                 if (data.settings && typeof data.settings === 'object') { localStorage.setItem('cognicoach-dashboard', JSON.stringify(data.settings)); }
                 if (data.profile && typeof data.profile === 'object') { localStorage.setItem('cognicoach-profile', JSON.stringify(data.profile)); }
                 if (data.coach && typeof data.coach === 'object') { localStorage.setItem('cognicoach-coach', JSON.stringify(data.coach)); document.dispatchEvent(new CustomEvent('cognicoach:coach')); }
+                var get = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+                // test results: keep both sets (by id), respecting removed ones
+                if (data.tests && typeof data.tests === 'object') {
+                    var cur = get('cognicoach-tests') || { entries: [], custom: [], removed: [] };
+                    var removed = (cur.removed || []).concat(data.tests.removed || []), have = {};
+                    var entries = (cur.entries || []).concat(data.tests.entries || []).filter(function (e) { if (!e || !e.id || have[e.id] || removed.indexOf(e.id) >= 0) { return false; } have[e.id] = 1; return true; });
+                    var cIds = {}, custom = (cur.custom || []).concat(data.tests.custom || []).filter(function (c) { if (!c || cIds[c.id]) { return false; } cIds[c.id] = 1; return true; });
+                    localStorage.setItem('cognicoach-tests', JSON.stringify(Object.assign({}, data.tests, cur, { entries: entries, custom: custom, removed: removed })));
+                }
+                // program: only when this device has none running
+                var curProg = get('cognicoach-program');
+                if (data.program && data.program.id && (!curProg || !curProg.id || curProg.left)) { localStorage.setItem('cognicoach-program', JSON.stringify(data.program)); }
+                // Grit and XP: keep whichever wallet has more XP
+                var curW = get('cognicoach-wallet');
+                if (data.wallet && typeof data.wallet === 'object' && (!curW || (Number(data.wallet.xp) || 0) > (Number(curW.xp) || 0))) { localStorage.setItem('cognicoach-wallet', JSON.stringify(data.wallet)); }
+                // Game day notes: add sports this device does not have yet
+                if (data.competitionNotes && typeof data.competitionNotes === 'object') {
+                    var notes = get('cognicoach-competition-notes') || {};
+                    Object.keys(data.competitionNotes).forEach(function (k) { if (!notes[k]) { notes[k] = data.competitionNotes[k]; } });
+                    localStorage.setItem('cognicoach-competition-notes', JSON.stringify(notes));
+                }
                 refreshAll();
                 toast('Import done - ' + merged.length + ' sessions in your history.', 'ok');
             } catch (e) {
