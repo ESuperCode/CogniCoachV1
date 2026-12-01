@@ -75,7 +75,8 @@ export function buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, to
     const W = weeksOf(p), sp = sportName(p);
     const h1 = `${W}-Week ${p.name}`;
     const title = `Free ${W}-Week ${p.name} (${p.perWeek} Days a Week) | CogniCoachAI`;
-    const desc = `${p.headline}: ${p.summary}`.slice(0, 300);
+    // short enough for search results: the promise, then the plan in one line
+    const desc = `${p.headline}. A free ${W}-week plan, ${p.perWeek} sessions a week, that your AI coach builds for you.`;
     const og = ORIGIN + (p.sport === 'any' ? 'og-programs.jpg' : `og-${p.sport}.jpg`);
     const faq = (p.faq || []).concat(GENERIC_FAQ);
     let wk = 1;
