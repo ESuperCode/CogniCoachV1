@@ -171,6 +171,7 @@ ${c === 'Sport skills' ? `            <div class="pg-filter" data-chip-filter="#
                 <button type="button" class="btn-chip" data-val="" aria-pressed="true">All sports</button>
 ${[...new Set(guides.filter((g) => g.category === c).map(sportOf))].sort().map((sp) => `                <button type="button" class="btn-chip" data-val="${esc(sp)}" aria-pressed="false">${esc(sp)}</button>`).join('\n')}
             </div>
+            <p class="a11y-sr-only" data-chip-count aria-live="polite"></p>
 ` : ''}            <ul class="hub-list pg-list"${c === 'Sport skills' ? ' id="skillList"' : ''}>
 ${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skills' ? sportOf(g) : '' })).sort((a, b) => a.sp.localeCompare(b.sp)).map(({ g, sp }) => `                <li${sp ? ` data-tags="${esc(sp)}"` : ''}><a href="${guideFile(g)}">${sp ? `<span class="gd-sport">${esc(sp)}</span>` : ''}<b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
             </ul>
