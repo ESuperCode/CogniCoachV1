@@ -7,7 +7,7 @@ export default [
   {
     key: 'running', name: 'Running', page: 'running-training.html', app: 'Running',
     title: 'Running Workouts: 11 Free Sprint, Form and Endurance Drills',
-    desc: '11 free running drills and workouts with step-by-step instructions: strides, hill sprints, tempo runs, 400 m repeats, form drills and runner strength, plus a free AI coach that plans your training.',
+    desc: '11 free running drills and workouts, step by step: strides, hill sprints, tempo runs, 400 m repeats, form drills and runner strength, plus a free AI coach.',
     kicker: 'Running and track training', h1: 'Running workouts and drills',
     lead: 'Sprinters, distance runners and athletes who just want to run faster. CogniCoachAI plans form drills, speed work, tempo runs and the strength that keeps runners healthy, sized to your level and the time you have.',
     cta: 'Build my running session',
@@ -21,7 +21,7 @@ export default [
   {
     key: 'hockey', name: 'Hockey', page: 'hockey-training.html', app: 'Hockey',
     title: 'Hockey Drills: 11 Free Stickhandling and Shooting Drills',
-    desc: '11 free ice hockey drills with step-by-step instructions for stickhandling, shooting, skating power and conditioning, most of them off ice, plus a free AI coach that plans your training.',
+    desc: '11 free ice hockey drills, step by step, for stickhandling, shooting, skating power and conditioning, most of them off ice, plus a free AI coach.',
     kicker: 'Ice hockey training', h1: 'Hockey training drills, on and off the ice',
     lead: 'Most improvement happens away from practice. CogniCoachAI plans stickhandling, shooting and the off-ice power and conditioning behind a stronger stride, in your garage, driveway or gym.',
     cta: 'Build my hockey session',
@@ -35,7 +35,7 @@ export default [
   {
     key: 'lacrosse', name: 'Lacrosse', page: 'lacrosse-drills.html', app: 'Lacrosse',
     title: 'Lacrosse Drills: 11 Free Wall Ball and Shooting Drills',
-    desc: '11 free lacrosse drills with step-by-step instructions: wall ball, quick stick, shooting, dodging, ground balls and conditioning, plus a free AI coach that plans your practice.',
+    desc: '11 free lacrosse drills with step-by-step instructions: wall ball, quick stick, shooting, dodging, ground balls and conditioning, plus a free AI coach.',
     kicker: 'Lacrosse training', h1: 'Lacrosse drills and practice plans',
     lead: 'Stick skills win games. CogniCoachAI plans wall ball, shooting, dodging and ground balls with both hands, plus the speed and conditioning to use them for four quarters.',
     cta: 'Build my lacrosse session',
@@ -49,7 +49,7 @@ export default [
   {
     key: 'softball', name: 'Softball', page: 'softball-practice.html', app: 'Softball',
     title: 'Softball Drills: 11 Free Hitting, Pitching and Fielding Drills | CogniCoachAI',
-    desc: '11 free softball drills with step-by-step instructions for hitting, bunting, windmill pitching, fielding, throwing and base running, plus a free AI coach that plans your practice.',
+    desc: '11 free softball drills, step by step, for hitting, bunting, windmill pitching, fielding, throwing and base running, plus a free AI coach.',
     kicker: 'Softball training', h1: 'Softball drills and practice plans',
     lead: 'Fastpitch practice with a plan. CogniCoachAI builds hitting, pitching, fielding and base-running work for your position and level, so every rep counts.',
     cta: 'Build my softball session',
@@ -63,7 +63,7 @@ export default [
   {
     key: 'pickleball', name: 'Pickleball', page: 'pickleball-drills.html', app: 'Pickleball',
     title: 'Pickleball Drills: 11 Free Dink, Drop and Serve Drills',
-    desc: '11 free pickleball drills with step-by-step instructions for dinks, third-shot drops, serves, returns, volleys, resets and footwork, plus a free AI coach that plans your practice.',
+    desc: '11 free pickleball drills, step by step, for dinks, third-shot drops, serves, returns, volleys, resets and footwork, plus a free AI coach.',
     kicker: 'Pickleball training', h1: 'Pickleball drills and practice plans',
     lead: 'Win more points at the kitchen line. CogniCoachAI builds dinking, third-shot drop, serve and footwork practice for your level, solo against a wall or with a partner.',
     cta: 'Build my pickleball session',
@@ -77,7 +77,7 @@ export default [
   {
     key: 'badminton', name: 'Badminton', page: 'badminton-drills.html', app: 'Badminton',
     title: 'Badminton Drills: 11 Free Footwork, Serve and Smash Drills',
-    desc: '11 free badminton drills with step-by-step instructions for footwork, serves, clears, net shots, drops, smashes and defence, plus a free AI coach that plans your practice.',
+    desc: '11 free badminton drills, step by step, for footwork, serves, clears, net shots, drops, smashes and defence, plus a free AI coach.',
     kicker: 'Badminton training', h1: 'Badminton drills and practice plans',
     lead: 'Faster around the court and cleaner shots. CogniCoachAI builds footwork, serve, overhead, net and defence practice for your level, with a partner or on your own.',
     cta: 'Build my badminton session',

@@ -69,7 +69,7 @@ export default [
   },
   {
     id: 'off-season-training', category: 'Training', title: 'Off-Season Training: How to Use the Break',
-    short: 'Off-season training', desc: 'How athletes should use the off-season: rest first, then build strength, speed and skills in phases, with a sample weekly plan and how to peak for the next season.',
+    short: 'Off-season training', desc: 'How athletes should use the off-season: rest first, then build strength, speed and skills in phases, with a sample week and how to peak for the season.',
     lead: 'The off-season is where players make their biggest jumps. Use it in three parts: recover, build, then sharpen for the new season.',
     sections: [
       { h: '1. Recover (1 to 3 weeks)', p: ['Take real time off from your sport. Stay active with other activities you enjoy, sleep, and let small aches heal. You come back hungrier and fresher.'] },

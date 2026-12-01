@@ -138,7 +138,7 @@ export default [
   },
   {
     id: 'eat-after-training', category: 'Nutrition', title: 'What to Eat After Training',
-    short: 'What to eat after training', desc: 'What to eat after training or a game to recover: protein and carbohydrates within a couple of hours, easy post-workout meal and snack ideas, and drinking enough.',
+    short: 'What to eat after training', desc: 'What to eat after training or a game: protein and carbohydrates within a couple of hours, easy meal and snack ideas, and drinking enough.',
     lead: 'After training, your body needs fuel to refill its energy and protein to repair muscle. A normal meal within a couple of hours does the job.',
     sections: [
       { h: 'The basics', list: ['**Carbohydrates** refill your energy: rice, pasta, bread, potatoes, fruit.', '**Protein** repairs muscle: eggs, milk and yoghurt, chicken, fish, meat, beans, lentils.', '**Water** replaces what you sweated out.'] },

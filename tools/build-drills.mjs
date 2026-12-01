@@ -423,6 +423,9 @@ function fitDesc(d) {
   const cut = d.slice(0, MAX + 1);
   const dot = Math.max(cut.lastIndexOf('. '), cut.endsWith('.') ? MAX : -1);
   if (dot >= 100) return d.slice(0, dot + 1);
+  // a list: end it at the last comma that leaves room for " and more."
+  const comma = d.slice(0, MAX - 9).lastIndexOf(', ');
+  if (comma >= 90) return d.slice(0, comma) + ' and more.';
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;(-]+$/, '') + '…';
 }
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
