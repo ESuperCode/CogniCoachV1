@@ -15,7 +15,7 @@ export default [
       ['Should I use one hand or two?', 'Shoot with one hand; the other only steadies the ball. Practising one-hand form shots close in is the quickest way to fix a thumb-flick from the guide hand.'],
       ['How many shots should I take a day?', 'Quality beats quantity: 100 to 300 game-like shots at game speed, tracked, are worth more than 500 lazy ones.']],
     drills: ['basketball:form-shooting-ladder', 'basketball:five-spot-catch-and-shoot', 'basketball:one-dribble-pull-up', 'basketball:mikan-drill', 'basketball:free-throw-cool-down'],
-    programs: ['basketball-offseason']
+    programs: ['basketball-shooting', 'basketball-offseason']
   },
   {
     id: 'soccer-first-touch', category: 'Sport skills', title: 'How to Improve Your First Touch in Soccer',

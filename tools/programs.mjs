@@ -790,5 +790,38 @@ export default [
             drills: ['baseball:long-toss', 'baseball:home-to-first', 'baseball:baseball-cool-down'] }
         ] }
     ]
+  },
+  {
+    id: 'basketball-shooting', tests: ['free-throws', 'five-spot'], name: 'Basketball Shooting Program', sport: 'basketball', level: 'All levels', perWeek: 3,
+    headline: 'Four weeks to a more reliable jump shot and better finishing',
+    summary: 'Three sessions of 30 to 40 minutes a week: form shooting, catch-and-shoot, pull-ups, free throws and finishing at the rim. Count every make so you can see your percentage climb.',
+    who: 'Basketball players of any level with a ball and a hoop. Most sessions work alone; a rebounder or partner helps.',
+    gear: 'Basketball, a hoop; a partner or rebounder helps for catch-and-shoot',
+    phases: [
+      { name: 'Form and touch', weeks: 2, about: 'Build one repeatable shot close to the rim, then move out.',
+        days: [
+          { title: 'Form first', focus: 'Shooting form', minutes: 30,
+            work: ['Form shooting ladder: 10 makes per spot', 'Free throws: 2 x 10, count makes'],
+            drills: ['basketball:court-warm-up', 'basketball:form-shooting-ladder', 'basketball:free-throw-cool-down'] },
+          { title: 'Finish strong', focus: 'Finishing', minutes: 30,
+            work: ['Mikan drill 3 x 30 s', 'Two-side layups: 10 each side'],
+            drills: ['basketball:ball-handling-warm-up', 'basketball:mikan-drill', 'basketball:layup-lines'] },
+          { title: 'Catch and shoot', focus: 'Catch-and-shoot', minutes: 35,
+            work: ['Five-spot catch-and-shoot: 5 shots per spot, count makes', 'Free throws 10'],
+            drills: ['basketball:court-warm-up', 'basketball:five-spot-catch-and-shoot', 'basketball:free-throw-cool-down'] }
+        ] },
+      { name: 'Game shots', weeks: 2, about: 'Shots off the dribble, at game speed and when tired.',
+        days: [
+          { title: 'Pull-ups', focus: 'Shooting off the dribble', minutes: 35,
+            work: ['One-dribble pull-up series: 10 each way', 'Form shooting 20 makes to reset'],
+            drills: ['basketball:ball-handling-warm-up', 'basketball:one-dribble-pull-up', 'basketball:form-shooting-ladder'] },
+          { title: 'Tired shooting', focus: 'Shooting under fatigue', minutes: 40,
+            work: ['Lane agility sprints then 2 free throws, 5 rounds', 'Five-spot catch-and-shoot'],
+            drills: ['basketball:lane-agility-sprints', 'basketball:free-throw-cool-down', 'basketball:five-spot-catch-and-shoot'] },
+          { title: 'Test day', focus: 'Shooting test', minutes: 35,
+            work: ['Five-spot test: 25 shots, count makes and compare with week 1', 'Free throw test: 20 shots'],
+            drills: ['basketball:court-warm-up', 'basketball:five-spot-catch-and-shoot', 'basketball:free-throw-cool-down'] }
+        ] }
+    ]
   }
 ];
