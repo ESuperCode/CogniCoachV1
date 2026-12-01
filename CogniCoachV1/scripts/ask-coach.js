@@ -41,7 +41,13 @@
             host.setAttribute('aria-busy', 'true');
             var sp = sport(), athlete = '';
             try { athlete = window.CogniCoachProfile ? window.CogniCoachProfile.context(sp) : ''; } catch (e) {}
-            var opts = options();
+            // the Worker reads at most 30 options: send the 30 that fit this question and sport best
+            var qWords = (q + ' ' + sp).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; });
+            var opts = options().map(function (o, i) {
+                var t = String(o.title || '').toLowerCase() + ' ' + String(o.id || '').replace(/-/g, ' ');
+                var sc = qWords.reduce(function (n, w) { return n + (t.indexOf(w.slice(0, 5)) >= 0 ? 1 : 0); }, 0);
+                return { o: o, sc: sc, i: i };
+            }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; }).slice(0, 30).map(function (x) { return x.o; });
             var ctrl = window.AbortController ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 12000);
             fetch(API + '/ask', {
