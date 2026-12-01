@@ -20,7 +20,7 @@
         { id: 'dash-40yd', name: '40-yard dash', kind: 'time', better: 'lower', group: 'Speed', how: 'Three-point or two-point start, 40 yards, timed from your first movement. Best of 2.' },
         { id: 'pro-agility', name: '5-10-5 shuttle', kind: 'time', better: 'lower', group: 'Agility', how: 'Start on the middle line, sprint 5 yards one way, 10 back, 5 to the middle. Touch each line. Best of 2, one each way.' },
         { id: 'lane-agility', name: 'Lane agility (basketball)', kind: 'time', better: 'lower', group: 'Agility', how: 'Around the key: sprint, slide, backpedal, slide, then back the other way. Best of 2.' },
-        { id: 'spider', name: 'Spider drill (tennis)', kind: 'time', better: 'lower', group: 'Agility', how: 'From the middle of the baseline, touch the five lines of your half (corners, T and middle) and come back after each. Best of 2.' },
+        { id: 'spider', name: 'Spider drill (court sprint)', kind: 'time', better: 'lower', group: 'Agility', how: 'From the middle of the baseline, touch the five lines of your half (corners, T and middle) and come back after each. Best of 2.' },
         { id: 'mile', name: '1 mile run', kind: 'duration', better: 'lower', group: 'Endurance', how: 'Four laps of a 400 m track (or 1.6 km) at your best steady pace.' },
         { id: 'push-ups', name: 'Push-ups in a row', kind: 'reps', unit: 'reps', better: 'higher', group: 'Strength', how: 'Chest to a fist-height from the floor, body straight. Stop when your form breaks.' },
         { id: 'plank', name: 'Plank hold', kind: 'duration', better: 'higher', group: 'Strength', how: 'Forearms down, body in a straight line. Stop when your hips sag or lift.' },
