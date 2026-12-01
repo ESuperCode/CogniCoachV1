@@ -9,7 +9,7 @@ HARD RULES
 - Cloudflare FREE plan only (Workers 10 ms CPU/request; heavy work client-side; SQLite Durable Objects fine; requests under 10 s).
 - Deploys: motion and accounts Workers deploy through GitHub Actions (.github/workflows/deploy-cognicoach-motion.yml, deploy-cognicoach-accounts.yml, on push to main touching their folder). Repo secrets: CLOUDFLARE_API_TOKEN, OPENAI_API_KEY, MOTION_DEV_CODE. Cloudflare account 00ed78486159dbce2f059215aeee83e9. The Cloudflare token in this environment is invalid.
 - The DRILL BACKEND (live `cognicoach-backend` Worker: /api/drill, /api/contact, /api/normalize-sport, /api/competition-notes, /api/competition-chat) is NOT deployed by Actions. Source: tests/CogniCoachVisualization(3D)/worker/drill_backend.js. To change it: edit, test locally (import in Node, stub Turnstile siteverify, real OpenAI through the proxy), commit, and SendUserFile it so the user pastes it into the Cloudflare dashboard. Stay backward compatible both ways.
-- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261201f); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
+- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261201g); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
 - No emoji anywhere: icons via scripts/icons.js (CogniIcons.svg(name, {size}) / <i data-icon="name">). The top nav has no icons. Unicode arrows in CSS content use `content: 'x' / ''` so screen readers skip them.
 - The currency is "Grit" everywhere users see it (code/data keep wallet.coins).
 - Keep it simple: one thing at a time (tabs), one-line explanations, rare controls behind "Change"/"Edit". No visible keyword clutter.
@@ -55,5 +55,5 @@ STATE
 - Ideas not done: reminders after missed days, friend streaks/quests, league history, more cosmetics, tour steps for newer features (only if asked), real anatomy model (only with a licence), Unity 3D demo camera angle (inside the compiled build; only rotate postMessages can change it).
 
 WHERE WE LEFT OFF (Nov 30, end of a work(2hrs,"Everything") session)
-- Last pushed: cache tag 20261201f on main, the session's claude/* branch and claude/lucid-turing-6t04xy.
+- Last pushed: cache tag 20261201g on main, the session's claude/* branch and claude/lucid-turing-6t04xy.
 - That session added: search snippet fitting, 3D arrow keys, faster Workout first paint, drill-page timer/print/prev-next, pickleball + badminton, 11 guides, 5 programs, 45 drills, programs filter, guide jump links, offline-after-one-visit, check-site.mjs, many accessibility fixes (Game day sport picker and chat box, Ask coach focus, Build my own plan keyboard, high contrast, contact form errors, layout shift).

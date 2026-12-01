@@ -430,7 +430,9 @@
         }
     }
 
+    var modalOpener = null;
     function openModal(mode) {
+        if (!document.getElementById('accountModal')) { modalOpener = document.activeElement; }   // focus goes back here on close
         closeMenu();
         var existing = document.getElementById('accountModal');
         if (existing) { existing.remove(); }
@@ -612,6 +614,8 @@
         } finally {
             btn.disabled = false;
             wrap.classList.remove('busy');
+            // the disabled button dropped keyboard focus out of the window: put it back so Tab and Escape keep working
+            if (document.getElementById('accountModal') && (!document.activeElement || document.activeElement === document.body)) { btn.focus(); }
         }
     }
 
@@ -620,6 +624,11 @@
         if (!m) { return; }
         m.classList.remove('show');
         setTimeout(function () { m.remove(); }, 250);
+        // back to the button that opened it (or, if a menu re-render removed it, the account button in the nav)
+        var back = modalOpener && modalOpener.isConnected && modalOpener !== document.body ? modalOpener :
+            document.querySelector('site-nav [class*="acct"] button, site-nav button[class*="acct"], site-nav [class*="account"] button');
+        modalOpener = null;
+        if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
     }
 
     function closeMenu() { if (menuOpen) { menuOpen = false; render(); } }
