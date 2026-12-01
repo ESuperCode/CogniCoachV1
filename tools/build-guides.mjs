@@ -13,6 +13,14 @@ const PUBLISHED = '2026-11-29';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // share image: a sport-skill guide uses its sport's image (og-<sport>.jpg) when there is one, others the guides image
+// the sport a sport-skill guide is about (from its first drill), for sorting and labelling on the hub
+const SPORT_NAMES = { basketball: 'Basketball', soccer: 'Soccer', tennis: 'Tennis', football: 'Football', baseball: 'Baseball', volleyball: 'Volleyball', swimming: 'Swimming', cricket: 'Cricket',
+  rugby: 'Rugby', golf: 'Golf', running: 'Running', hockey: 'Hockey', lacrosse: 'Lacrosse', softball: 'Softball', pickleball: 'Pickleball', badminton: 'Badminton' };
+function sportOf(g) {
+  const sp = g.drills && g.drills[0] ? g.drills[0].split(':')[0] : '';
+  if (g.id === 'hitting-a-baseball' || g.id === 'fielding-ground-balls') return 'Baseball and softball';
+  return SPORT_NAMES[sp] || 'Any sport';
+}
 let SITE_DIR = '';
 function ogFor(g) {
   const sp = g.category === 'Sport skills' && g.drills && g.drills[0] ? g.drills[0].split(':')[0] : '';
@@ -157,7 +165,7 @@ ${CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => `
         <section class="card sport-block" id="${c.toLowerCase().replace(/[^a-z]+/g, '-')}" aria-labelledby="cat${i}">
             <h2 id="cat${i}">${esc(CAT_TITLES[c] || c)}</h2>
             <ul class="hub-list pg-list">
-${guides.filter((g) => g.category === c).map((g) => `                <li><a href="${guideFile(g)}"><b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
+${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skills' ? sportOf(g) : '' })).sort((a, b) => a.sp.localeCompare(b.sp)).map(({ g, sp }) => `                <li><a href="${guideFile(g)}">${sp ? `<span class="gd-sport">${esc(sp)}</span>` : ''}<b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
             </ul>
         </section>`).join('\n')}
         <section class="card sport-block" aria-labelledby="planTitle">

@@ -240,3 +240,5 @@ html.a11y-reduce-motion .it-ring-fg { transition: none; }
 @media (max-width: 420px) { .dp-pn { grid-template-columns: 1fr; } .dp-pn-next { text-align: left; align-items: flex-start; } }
 @media print { .dp-pn { display: none !important; } }
 .ask-go[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+
+.gd-sport { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8a3f05; margin-bottom: 2px; }
