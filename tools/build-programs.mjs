@@ -211,7 +211,7 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
             <p class="pg-status pg-hub-on" data-program-hub hidden></p>
         </section>
 
-        <div class="pg-filter" data-pg-filter role="group" aria-label="Show programs for" hidden>
+        <div class="pg-filter" data-pg-filter role="group" aria-label="Show programs for">
             <button type="button" class="btn-chip" data-sport="" aria-pressed="true">All sports</button>
 ${[...new Set(sportP.map((x) => x.sport))].map((sp) => `            <button type="button" class="btn-chip" data-sport="${sp}" aria-pressed="false">${esc(SPORTS[sp].name)}</button>`).join('\n')}
         </div>
