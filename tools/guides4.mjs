@@ -318,5 +318,50 @@ export default [
       ['Should I field with one hand or two?', 'Two hands on routine balls; backhands and balls on the run often need one.']],
     drills: ['baseball:wall-ball-fielding', 'baseball:short-hops', 'softball:ground-ball-fielding', 'softball:quick-transfer-throws', 'baseball:double-play-turns'],
     programs: ['softball-preseason']
+  },
+  {
+    id: 'catch-a-football', category: 'Sport skills', title: 'How to Catch a Football: Hands, Eyes and Routes',
+    short: 'Catching a football', desc: 'How to catch a football like a receiver: hand position (diamond and basket), watching the ball in, catching away from the body, tucking it, and catching drills you can do with a partner.',
+    lead: 'Good receivers catch with their hands, not their body. Watch the ball all the way in, make a target with your hands and tuck it away before you run.',
+    sections: [
+      { h: 'Hand position', list: ['**Above the chest:** thumbs together, fingers spread in a diamond.', '**Below the waist:** pinkies together, like a basket.', '**Over the shoulder:** pinkies together, hands relaxed, look the ball in.'] },
+      { h: 'Catch, then run', steps: ['**Eyes on the ball** until it is in your hands (see the tip).', '**Catch away from the body** with soft hands that give a little.', '**Tuck it** high and tight before you turn upfield.'] },
+      { h: 'Drills', list: ['Hands drill: quick throws from 5 metres, diamond and basket catches.', 'Route tree: run each route and catch at the break.', 'One-hand catches and tennis-ball catches for hand-eye skills.', 'Count drops out of 20 and beat it next time.'] }
+    ],
+    faq: [['How do I stop dropping passes?', 'Watch the ball all the way into your hands, catch it away from your body and tuck it before you run. Lots of short, quick catches build it.'],
+      ['Should I catch with my body?', 'No, use your hands. The body trap is less reliable and slows you down after the catch.'],
+      ['How can I practise catching alone?', 'Throw a ball against a wall at different heights, or toss it up and catch it at the highest point.']],
+    drills: ['football:hands-drill', 'football:route-tree', 'football:ball-security', 'football:football-warm-up'],
+    programs: ['football-combine']
+  },
+  {
+    id: 'volleyball-setting', category: 'Sport skills', title: 'How to Set a Volleyball: Hands, Feet and Accuracy',
+    short: 'Volleyball setting', desc: 'How to set a volleyball: getting under the ball, the hand shape, using your legs, squaring to the target, back sets, and setting drills to practise alone or with a partner.',
+    lead: 'A good set comes from your feet first: get under the ball early, face your target and push the ball up with your whole body, not just your arms.',
+    sections: [
+      { h: 'Technique', steps: ['**Get there early** and stop, so the ball comes down above your forehead.', '**Hand shape:** hands like a triangle above your forehead, thumbs and index fingers making a window.', '**Contact with the finger pads,** not the palms, wrists bent back.', '**Extend legs and arms together** toward the target.', '**Square to the target:** shoulders facing where the ball should go.'] },
+      { h: 'Drills', list: ['Wall setting: 1 minute without a miss.', 'Self-set to a target: set yourself, then set to a hoop or box.', 'Partner sets: front sets and back sets on the call.'] },
+      { h: 'Common mistakes', list: ['Letting the ball drop too low: get under it early.', 'Slapping or double contact: soft, quick hands with the finger pads.', 'Arms only: use your legs for height and distance.'] }
+    ],
+    faq: [['How do I set a volleyball higher?', 'Use your legs as well as your arms, and contact the ball above your forehead with bent wrists.'],
+      ['Why do I get called for double contact?', 'Your hands are contacting the ball at different times. Form the triangle early and contact it with both hands at once.'],
+      ['Can I practise setting alone?', 'Yes: wall sets and self-sets are the best solo drills.']],
+    drills: ['volleyball:wall-setting', 'volleyball:self-set-target', 'volleyball:pepper-warm-up'],
+    programs: ['volleyball-skills']
+  },
+  {
+    id: 'golf-driver', category: 'Sport skills', title: 'How to Hit Your Driver Straighter',
+    short: 'Golf driver', desc: 'How to hit a golf driver straighter: tee height, ball position, a wider stance, a smooth tempo, a full turn, swinging up on the ball, and range drills to cure the slice.',
+    lead: 'Most wild drives come from swinging too hard and too steep. A good setup, a full turn and a smooth tempo send the ball straighter, and often further.',
+    sections: [
+      { h: 'Setup', list: ['**Tee height:** about half the ball above the top of the driver face.', '**Ball position:** inside your front heel.', '**Wider stance** than for irons, a little weight on your back foot.', '**Aim:** pick a target and line your feet and shoulders up parallel to it.'] },
+      { h: 'The swing', steps: ['**Start smooth:** the first move is slow; speed comes at the bottom.', '**Full shoulder turn** with your back to the target.', '**Swing up** on the ball (a slight upward strike).', '**Hold your finish** in balance for three seconds.'] },
+      { h: 'Fix the slice', p: ['A slice usually comes from an open club face or an out-to-in path. Practise with an alignment stick to swing from inside, check your grip is not too weak, and use the [tempo and balance swings](drill-golf-tempo-swings.html) drill.'] }
+    ],
+    faq: [['How can I stop slicing my driver?', 'Check your grip and aim, swing from the inside with a full turn, and slow your tempo. An alignment stick drill helps your path.'],
+      ['How hard should I swing?', 'About 80 percent. Center contact matters more than effort for distance.'],
+      ['How high should I tee the ball?', 'About half the ball above the top edge of the driver face.']],
+    drills: ['golf:tempo-swings', 'golf:alignment-stick-path', 'golf:pause-at-top', 'golf:range-warm-up'],
+    programs: ['golf-short-game']
   }
 ];
