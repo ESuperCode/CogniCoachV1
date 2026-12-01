@@ -101,7 +101,7 @@ ${body}
             <p class="sport-note">This guide is general advice for healthy athletes. Stop if anything hurts and ask a coach or doctor.</p>
         </article>
 
-${askBox('Ask your coach about ' + g.short.toLowerCase(), g.examples || [])}
+${askBox('Ask your coach about ' + g.short.toLowerCase(), g.examples || (g.faq || []).map((f) => f[0]).filter((q) => q.length <= 60).slice(0, 3))}
 ${progs.length ? `
         <section class="card sport-block" aria-labelledby="planTitle">
             <h2 id="planTitle">Follow a plan</h2>
