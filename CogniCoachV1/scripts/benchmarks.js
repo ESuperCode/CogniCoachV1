@@ -11,6 +11,9 @@
 // ==========================================================================
 (function () {
     'use strict';
+    // usual ranges in stored units (cm, seconds, counts), only for a gentle "check the unit" note
+    var USUAL = { 'vertical-jump': [8, 110], 'broad-jump': [50, 360], 'sprint-10m': [1.4, 4], 'sprint-20m': [2.5, 6], 'dash-40yd': [4, 10],
+        'pro-agility': [3.8, 9], 'lane-agility': [9, 20], 'spider': [12, 30], 'mile': [240, 1200], 'push-ups': [0, 150], 'plank': [5, 900] };
     var KEY = 'cognicoach-tests';
     var TESTS = [
         { id: 'vertical-jump', name: 'Vertical jump', kind: 'length', better: 'higher', group: 'Power', how: 'Stand side-on to a wall and mark your standing reach. Jump from both feet and touch as high as you can. The gap is your jump. Best of 3.' },
@@ -259,6 +262,13 @@
             if (t.kind === 'length' && unitEl) { s.units.length = unitEl.value; }
             var v = parse(t, val.value, s.units.length);
             if (!isFinite(v)) { err.textContent = t.kind === 'duration' ? 'Type the time like 6:45.' : 'Type a number, like ' + (t.kind === 'time' ? '1.92' : '50') + '.'; val.focus(); return; }
+            // a value far outside what athletes usually score is most often the wrong unit: say so once, Save again keeps it
+            var R = USUAL[tid];
+            if (R && (v < R[0] || v > R[1]) && dlg.getAttribute('data-checked') !== tid + ':' + val.value) {
+                dlg.setAttribute('data-checked', tid + ':' + val.value);
+                err.textContent = 'That is outside the usual range for this test' + (t.kind === 'length' ? ' - check cm or inches' : '') + '. Press Save again to keep it.';
+                val.focus(); return;
+            }
             var before = summary(tid, s);
             var dateVal = dlg.querySelector('#tstDate').value || today();
             var at = new Date(dateVal + 'T12:00:00').toISOString();
