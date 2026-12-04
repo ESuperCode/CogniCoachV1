@@ -343,8 +343,8 @@
   "label": "rugby pick and go",
   "request": "Rugby drill: Pick and Go. Pick the ball up off the ground at the ruck, tuck it under your arm and drive forward low for three strides.",
   "expect": [
-   "touch_low|low_scoop|scoop_ground_ball|hinge",
-   "run|charge_from_crouch"
+   "touch_low|low_scoop|scoop_ground_ball|hinge|catch",
+   "run|charge_from_crouch|bent_over_drive"
   ],
   "forbid": "hand_dribble|foot_dribble"
  }

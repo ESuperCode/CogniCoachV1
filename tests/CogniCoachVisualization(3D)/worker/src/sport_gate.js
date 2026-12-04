@@ -88,6 +88,7 @@ const SWAP = {
   // punching the hands into a blocker (football) is a drive block; a rugby fend is a stiff arm
   overhand_punch: { football: "push_block", rugby: "stiff_arm" },
   two_fist_punch: { football: "push_block", rugby: "stiff_arm" },
+  hitting_stance: { cricket: "side_on_batting_stance" },
   // a soccer or basketball turn is a plain turn, not a swimming wall turn
   open_turn: { "*": "turn" },
   flip_turn: { "*": "turn" },
@@ -95,7 +96,7 @@ const SWAP = {
 
 // On the ice nobody runs or plants a running cut: skating versions (a dryland hockey drill names no ice).
 const ICE = /\b(ice|skat\w*|rink|puck|blue line|red line|crease)\b/;
-const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride" };
+const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride", stop_and_stick: "hockey_stop" };
 
 // Generic motions that are wrong in one sport: a bat swing is not a golf swing, a throw is not a racket
 // stroke. Applied only when every sport the request names is one of these.

@@ -73,8 +73,8 @@ export function check(p, script) {
   for (const [name, nth, want] of p.sides || []) {
     const occ = seq.filter((x) => new RegExp(`^(?:${name})$`).test(x.name))[nth];
     if (!occ) { problems.push(`no ${name} #${nth + 1} for side ${want}`); continue; }
-    const left = (occ.args.side === "left") !== (occ.args.direction === "left");
-    const got = want === "default" ? (occ.args.side || occ.args.direction ? "set" : "default") : left ? "left" : "right";
+    // the side it is done to, from the motion's own side (a boxing hook is the lead, left hand) and mirroring
+    const got = want === "default" ? (occ.args.side || occ.args.direction ? "set" : "default") : E.sideOf(occ.name, occ.args);
     if (got !== want) problems.push(`${name} #${nth + 1} should be ${want}, is ${got}`);
   }
   for (const [name, min] of p.count || []) {

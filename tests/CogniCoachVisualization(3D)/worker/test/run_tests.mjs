@@ -221,6 +221,18 @@ expect("catch it: the catch is shown before the pass", clean("run(pace=run)\ncut
 expect("the start position comes before the first action", clean("run(pace=run)\nlow_scoop + fielder_ready\nstride_step + overhand_throw", "Baseball drill: Start in your fielding ready position. Charge the ground ball, field it and throw."),
   "fielder_ready(hold=0.5)\nrun(pace=run)\nlow_scoop + fielder_ready\nstride_step + overhand_throw");
 expect("named: burst off the line, sprint a single", nm("Football drill: Burst off the line for three steps. Cricket: sprint a quick single."), "run");
+expect("shuffle right, then return: the second shuffle comes back", E.fixSides("goalkeeper_set\nshuffle(times=2)\nside_dive\nget_up_from_floor\nshuffle(times=2) + goalkeeper_set(hold=1)",
+  "Soccer drill: Dive and Recover. Shuffle two steps to your right, dive to your right, get back up quickly, and return to the set position."),
+  "goalkeeper_set\nshuffle(times=2)\nside_dive\nget_up_from_floor\nshuffle(times=2, side=left) + goalkeeper_set(hold=1)");
+expect("one touch is not a warm-up leg swing", clean("foot_trap + ready_arms\nleg_swing(times=1) + ready_arms\ninstep_kick", "Soccer drill: Cobra Strike. Receive a pass, take one touch to set the ball, and strike it low."),
+  "foot_trap + ready_arms\nready_arms\ninstep_kick");
+expect("one swing named once is shown once", clean("hitting_stance(hold=0.6) + ready_arms\nlevel_two_hand_swing(delay=0.2)\nstride_step + level_two_hand_swing\nswing_finish + hands_on_hips(hold=0.5)\nrun(pace=sprint)",
+  "Baseball drill: Load, Swing, Run. Set up in your batting stance, load your hands back, take a short stride and swing level through the zone. Drop the bat and sprint toward first base."),
+  "hitting_stance(hold=0.6) + ready_arms\nstride_step + level_two_hand_swing\nswing_finish\nrun(pace=sprint)");
+expect("triple jump: no second jump", clean("run(times=2)\ntriple_jump\nlong_jump\nstop_and_stick(hold=1)", "Athletics drill: Triple Jump Phases. Run in, hop, step and jump into the pit."), "run(times=2)\ntriple_jump\nstop_and_stick(hold=1)");
+expect("the end position replaces the model's guess", clean("stance(depth=0.3)\nstride_step + windmill_throw\nstop_and_stick(hold=0.5)\nlow_scoop(hold=0.8)",
+  "Softball drill: Windmill. Take your stride and whip the ball around in a windmill circle. Follow through and get into fielding position."),
+  "stance(depth=0.3)\nstride_step + windmill_throw\nstop_and_stick(hold=0.5)\nfielder_ready(hold=0.5)");
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)
