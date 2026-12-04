@@ -1,9 +1,10 @@
 // Text -> motion script -> frames. A port of the script pipeline in motion_engine.py:
 // instant phrases, request-specific catalog retrieval, ONE gpt-5-mini call, then the compiler.
-import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, RECIPES } from "./db.js";
+import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIASES, RECIPES } from "./db.js";
 import { compileScript, ScriptError } from "./script.js";
+import { sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker2`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker3`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
@@ -41,6 +42,9 @@ const cmpDesc = (a, b) => {
 const RECIPE_INDEX = RECIPES.map(([sport, phrase, script]) => ({
   pw: contentWords(phrase),
   sw: new Set(alphaWords(sport).map(rstripS)),
+  sport: sport.split(" ")[0].toLowerCase(),
+  phrase,
+  script,
   line: `${sport.split(" ")[0].toLowerCase()} ${phrase}: ${script.replace(/\n/g, " / ")}`,
 }));
 
@@ -164,6 +168,16 @@ THE MOTION LANGUAGE
   have good form. Never turn a cue into its own motion: an "arm swing" cue in a sprint is the run's own
   arm action, never arm_swings. Rest, recovery and transitions are never animated (no stand or
   hands_on_hips lines for resting).
+- ONE skill per line: never put two swings, strokes, throws, shots or passes on the same line, and never
+  two leg or whole-body movements (no high_knees + run, no run + sprint_start). A skill motion already
+  contains its whole stroke - set-up, contact, follow-through and finish (forehand_swing finishes over the
+  left shoulder, jumping_overhead_serve has its own jump) - so never add a second swing or a finish pose
+  for the follow-through. swing_top and swing_finish are only for two-hand club or bat swings (golf,
+  baseball, cricket); low_two_hand_swing is only a golf club or stick swing.
+- Racket sports (tennis, badminton, pickleball, squash, padel, table tennis) use the racket motions:
+  forehand_swing, one_hand_backhand, two_hand_backhand, punch_volley, backhand_block, drop_shot (drop,
+  dink, net shot), lob_shot (lob, lift), overhead_arm_strike (smash, overhead clear; with jump for a
+  jump smash), underhand_serve (pickleball serve, badminton high serve). Never a golf, bat or stick swing.
 - Choose motions by what the body does in THIS sport, not by shared words: a motion from another
   activity is wrong even if its name matches (crow_pose is a yoga pose, not a baseball crow hop; a
   swimming "catch" is part of the stroke, not a ball catch; guard is a boxing guard; chest_trap is a
@@ -316,15 +330,30 @@ export function tidyModelScript(script) {
     .replace(/(\s[x*]\s*)(\d+)\s*$/gm, (m, x, n) => (Number(n) > 2 ? `${x}2` : m));
 }
 
+const TWO_HAND_SWING = /\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|bat|bats|batting|batter|baseball|softball|cricket)\b/;
+const CLUB_SWING = /\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|chip|pitch shot|hockey|stick|hurling|hurley|camogie|shinty|croquet|slapshot|slap shot|scythe)\b/;
+
 // Motions that only make sense in one context. The fast model sometimes picks them by a shared word
 // ("crow hop" -> crow_pose, an approach's "arm swing" -> arm_swings); they stay only when the request
 // itself calls for that context. A replacement (or null = drop) is used otherwise.
 const CONTEXT_MOTIONS = {
-  arm_swings: { ok: /\barm (swings?|circles?)\b|\bwarm.?up\b.*\barms?\b/, use: null },
+  // "arm swing" is also the spike or jump arm action: the warm-up exercise needs a warm-up
+  arm_swings: { ok: /\barm circles?\b|\b(warm.?up|loosen|mobility|dynamic)\b.*\barm swings?\b|\barm swings?\b.*\b(warm.?up|loosen|mobility|dynamic)\b/, use: null },
+  goalkeeper_set: { ok: /\bgoal.?keep|\bkeeper\b|\bgoalie\b|\bsaves?\b/, use: null },
+  tip_off_ready: { ok: /\btip.?off\b|\bjump ball\b|\btip.?in\b/, use: null },
   crow_pose: { ok: /\byoga\b|\bcrow pose\b/, use: (t) => (/\bcrow.?hop/.test(t) ? "stride_step" : null) },
   chest_trap: { ok: /\bchest (trap|control)|\btrap\b.*\bchest\b|\bchest\b.*\b(soccer|football)\b/, use: null },
   guard: { ok: /\b(box|boxing|fight|fighting|kickbox|martial|mma|muay|karate|taekwondo|guard)\b/, use: null },
   high_v: { ok: /\bcheer|\bhigh v\b/, use: null },
+  // two-hand club / bat poses and the club swing: never in a racket sport (a tennis "finish over the
+  // shoulder" is part of forehand_swing)
+  swing_top: { ok: TWO_HAND_SWING, use: null },
+  swing_finish: { ok: TWO_HAND_SWING, use: null },
+  low_two_hand_swing: { ok: CLUB_SWING, use: null },
+  // the CrossFit wall ball shot; lacrosse "wall ball" is throwing and catching with the stick
+  wall_ball: { ok: /\b(medicine|med ball|crossfit|squat|thruster|wod)\b/, use: (t) => (/\blacrosse|\bstick\b/.test(t) ? "overhand_throw" : null) },
+  six_step: { ok: /\bbreak.?danc|\bb.?boy|\bsix.?step\b/, use: null },
+  shoulder_stand: { ok: /\byoga\b|\bshoulder.?stand\b|\bcandle\b/, use: null },
 };
 
 export function contextFilter(script, requestText) {
@@ -347,9 +376,159 @@ export function contextFilter(script, requestText) {
   return out.join("\n");
 }
 
+// Two skills on one line both drive the same limbs; the compiler would play the second right after the
+// first (a tennis forehand followed by a golf swing, high knees followed by a run). The model means ONE
+// movement there, so the extra one goes: a generic building block (run, jump, stance ...) gives way to
+// the specific skill, otherwise the first one written stays. Poses are left to the compiler (a guard
+// under a jab is fine), and two motions that only share the trunk can play together.
+const CORE_GENERIC = new Set(MOTION_NAMES.slice(0, CORE));
+const TRUNK = new Set(["spine", "neck"]);
+const motionOf = (name) => MOTIONS[name] || MOTIONS[(NAME_ALIASES[name] || "").split("(")[0]];
+
+export function oneSkillPerLine(script) {
+  return script.split("\n").map((line) => {
+    const tail = (line.match(/\s+[x*]\s*\d+\s*$/) || [""])[0];
+    const body = tail ? line.slice(0, -tail.length) : line;
+    const items = body.split("+").map((x) => x.trim()).filter(Boolean);
+    if (items.length < 2) return line;
+    const info = items.map((it) => {
+      const name = (it.match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1];
+      const m = motionOf(name);
+      return { it, name, m, hard: new Set(m ? m.parts : []), skill: !!m && m.kind !== "pose" };
+    });
+    const drop = new Set();
+    for (let i = 0; i < info.length; i++) {
+      for (let j = i + 1; j < info.length; j++) {
+        const a = info[i], b = info[j];
+        if (drop.has(i) || drop.has(j) || !a.skill || !b.skill) continue;
+        const shared = [...a.hard].filter((p) => b.hard.has(p));
+        if (!shared.length || shared.every((p) => TRUNK.has(p))) continue;
+        const ga = CORE_GENERIC.has(a.name), gb = CORE_GENERIC.has(b.name);
+        drop.add(ga && !gb ? i : j);
+      }
+    }
+    if (!drop.size) return line;
+    return info.filter((x, i) => !drop.has(i)).map((x) => x.it).join(" + ") + tail;
+  }).join("\n");
+}
+
+// Names the model invents: the compiler would read them as the closest spelling, which is often another
+// movement (forward_lean -> forward_roll put a roll into hill sprints; one_hand_overhead_throw -> a
+// two-hand throw). Here a made-up name keeps only a near-identical spelling (a typo, at most two letters
+// apart) or a known rename; anything else is dropped from its line.
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const KEYWORDS = new Set(["loop"]);
+const LOOSE_ARGS = /([a-z_][a-z0-9_]*)(?:\(([^)]*)\))?((?:\s+(?:side|speed|times|hold|delay|start|end)\s*=\s*[\w.]+)+)/g;
+export function resolveNames(script) {
+  const out = [];
+  for (const raw of script.split("\n")) {
+    // the model sometimes adds notes ("# used to ...") or writes "stance(depth=0.2) hold=0.5"
+    const line = raw.replace(/\s*(#|\/\/).*$/, "").replace(LOOSE_ARGS, (m, name, args, loose) => {
+      const extra = loose.trim().split(/\s+(?=[a-z]+\s*=)/).map((a) => a.replace(/\s+/g, ""));
+      return `${name}(${[...(args ? [args.trim()] : []), ...extra].filter(Boolean).join(", ")})`;
+    });
+    const tail = (line.match(/\s+[x*]\s*\d+\s*$/) || [""])[0];
+    const body = tail ? line.slice(0, -tail.length) : line;
+    const items = body.split("+").map((x) => x.trim()).filter(Boolean);
+    const kept = [];
+    for (const it of items) {
+      const name = (it.match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1];
+      if (!name || KEYWORDS.has(name) || MOTIONS[name] || NAME_ALIASES[name]) { if (name) kept.push(it); continue; }
+      let to = MOTIONS[name.replace(/s$/, "")] ? name.replace(/s$/, "") : null;
+      if (!to) {
+        let best = 3;
+        for (const n of MOTION_NAMES) {
+          const d = editDistance(name, n);
+          if (d < best) { best = d; to = n; }
+        }
+      }
+      if (to) kept.push(to + it.slice(name.length));
+    }
+    if (kept.length) out.push(kept.join(" + ") + tail);
+  }
+  return out.join("\n");
+}
+
+// "Drill: <name>. <what the athlete does>" - the site's request format.
+// The site sends "<Sport> drill: <name>. ..." when it knows the session's sport.
+export function drillName(text) {
+  const m = String(text).match(/^\s*(?:[a-z][a-z -]{1,30} )?drill:\s*([^.!?\n]{2,60})[.!?\n]/i);
+  return m ? m[1].trim() : "";
+}
+
+// A drill whose name IS a known movement ("High knees", "Jump squats") gets its stored script at once.
+// Strict: every word of the name belongs to the phrase (no extra words, no numbers), so "Wall ball 100"
+// (lacrosse) or "Wall ball fielding" (baseball) never become the CrossFit wall ball shot.
+const NAME_FILLER = new Set(["drill", "drills", "technique", "practice", "basic", "simple", "proper"]);
+export function nameScript(name) {
+  if (!name || /\d/.test(name)) return null;
+  const words = alphaWords(name.replace(/-/g, " ")).filter((w) => !NAME_FILLER.has(w));
+  const keys = [];
+  for (const ws of [words, words.filter((w) => w.length > 2)]) {
+    const k = ws.join(" ");
+    keys.push(k, k.replace(/s$/, ""), ws.map((w) => w.replace(/s$/, "")).join(" "));
+  }
+  const key = keys.find((k) => k && ALIASES.has(k));
+  if (!key) return null;
+  return { canonical_name: key, steps: [], title: titleCase(name), coaching_cues: [], camera_view: "three_quarter",
+    script: ALIASES.get(key), exact: true };
+}
+
+// A held pose is the whole drill only when the description does not move on from it ("Standing starts:
+// lean until you have to step, then sprint" is a start, not a stance).
+const MOVES_ON = /\b(sprint|run|jog|jump|hop|bound|throw|swing|shoot|kick|step|accelerate|drive out|explode)/i;
+function nameShortcut(movement) {
+  const named = nameScript(drillName(movement));
+  if (!named) return null;
+  const poseOnly = !named.script.includes("\n") && named.script.split("+").every((it) => {
+    const m = motionOf((it.trim().match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1]);
+    return m && m.kind === "pose";
+  });
+  return poseOnly && MOVES_ON.test(movement.replace(/^\s*(?:[a-z][a-z -]{1,30} )?drill:[^.]*\./i, "")) ? null : named;
+}
+
+// When the model cannot answer: the best stored recipe of the request's own sport (never another
+// sport's skill), else a neutral athletic ready stance - never a loose word match from another activity
+// (a golf swing drill once fell back to boxing jabs).
+const SPORT_WORDS = ["basketball", "soccer", "tennis", "football", "baseball", "softball", "volleyball", "swimming", "cricket",
+  "rugby", "golf", "hockey", "lacrosse", "pickleball", "badminton", "track", "gymnastics", "martial", "wrestling", "yoga"];
+const fbStem = (w) => rstripS(w.length >= 7 && w.endsWith("ing") ? w.slice(0, -3) : w);
+const fbWords = (text) => new Set(alphaWords(text).filter((w) => !STOP.has(w) && w.length > 2).map(fbStem));
+export function recipeFallback(text) {
+  const words = fbWords(text);
+  const nameWords = fbWords(drillName(text));
+  const sports = SPORT_WORDS.filter((s) => words.has(rstripS(s)) || words.has(s));
+  let best = null, bestScore = 0;
+  for (const r of RECIPE_INDEX) {
+    const pw = new Set([...r.pw].map(fbStem));
+    const hit = overlap(words, pw);
+    if (!hit) continue;
+    if (sports.length && !sports.includes(r.sport) && !(r.sport === "warm-ups" && hit >= pw.size)) continue;
+    // words of the drill's own name count most; a phrase matched in full beats a partial match
+    const score = 2 * hit + (hit === pw.size ? 1 : 0) + 3 * overlap(nameWords, pw) + (sports.includes(r.sport) ? 3 : 0);
+    if (score > bestScore) { best = r; bestScore = score; }
+  }
+  if (!best || bestScore < 3) return null;
+  return { canonical_name: best.phrase, steps: [], title: titleCase(best.phrase), coaching_cues: [], camera_view: "three_quarter",
+    script: best.script, exact: false };
+}
+const READY = { canonical_name: "ready stance", steps: [], coaching_cues: [], camera_view: "three_quarter",
+  script: "stance(width=wide, depth=0.4) + ready_arms(hold=1)" };
+
 const SCRIPT_EFFORT = "minimal";
-const SCRIPT_TIMEOUT_S = 10;    // whole request budget (distill + script); the local fallback answers after it
-const DISTILL_TIMEOUT_S = 4.5;
+// Whole request budget (distill + script); the fallback answers after it. Waiting costs nothing on the
+// free plan (only CPU time counts), and a slower right answer beats a fast wrong one.
+const SCRIPT_TIMEOUT_S = 15;
+const DISTILL_TIMEOUT_S = 6;
 
 // ---------------------------------------------------------------------------
 // Call 1 (drill descriptions only): description -> the plain sequence of body movements to animate.
@@ -409,6 +588,8 @@ export async function planScript(env, movement, extra = "") {
   if (local && local.exact && !extra.trim()) {
     return [local, [{ stage: "local", seconds: Math.round(elapsed() * 100) / 100, script: local.script }]];
   }
+  const named = extra.trim() ? null : nameShortcut(movement);
+  if (named) return [named, [{ stage: "local-name", seconds: Math.round(elapsed() * 100) / 100, script: named.script }]];
   const timeout = Number(env.MOTION_SCRIPT_TIMEOUT || SCRIPT_TIMEOUT_S);
   const calls = [];
   let subject = movement.trim();
@@ -435,7 +616,8 @@ export async function planScript(env, movement, extra = "") {
       const [raw, meta] = await callModel(env, scriptInstructions(subject + " " + extra), request, {
         effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: budget * 1000,
       });
-      raw.script = contextFilter(tidyModelScript(raw.script || ""), movement + " " + subject + " " + extra);
+      const context = movement + " " + subject + " " + extra;
+      raw.script = oneSkillPerLine(sportGate(contextFilter(resolveNames(tidyModelScript(raw.script || "")), context), context));
       compileScript(raw.script, { validateOnly: true });   // lenient: only fails if nothing usable is left
       if (distilled && distilled.title) raw.title = distilled.title;
       return [raw, [{ stage: attempt ? "script-retry" : "script", ...meta, script: raw.script }, ...calls]];
@@ -444,8 +626,8 @@ export async function planScript(env, movement, extra = "") {
       lastExc = exc;
     }
   }
-  const fallback = local || { canonical_name: "stance", steps: [], title: movement.trim().slice(0, 60), coaching_cues: [],
-    camera_view: "three_quarter", script: "stance(depth=0.3) + ready_arms" };
+  const fallback = (local && local.exact ? local : null) || (distilled && nameScript(distilled.title)) ||
+    recipeFallback(`${movement} ${subject} ${extra}`) || { ...READY, title: (drillName(movement) || movement.trim()).slice(0, 60) };
   const reason = lastExc ? `${lastExc.name === "AbortError" ? "Timeout" : lastExc.name}: ${String(lastExc.message).slice(0, 120)}` : "no time left";
   return [fallback, [{ stage: "local-fallback", seconds: Math.round(elapsed() * 10) / 10, reason, script: fallback.script }, ...calls]];
 }

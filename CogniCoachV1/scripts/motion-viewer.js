@@ -8,7 +8,10 @@
     var VIEWER_PATH = '/tests/CogniCoachVisualization(3D)/RagdollTest_AI.html';
     var MAX_PROMPT = 2000;
     var SPLASH_MS = 3200;
-    var SAVED_KEY = 'cognicoach-motion-saved';   // drill -> generated plan, so a reload shows it again
+    // drill -> generated plan, so a reload shows it again. v2: plans from the engine before it learned to keep
+    // every motion in the drill's own sport are dropped, so a misread drill is planned again.
+    var SAVED_KEY = 'cognicoach-motion-saved-v2';
+    try { localStorage.removeItem('cognicoach-motion-saved'); } catch (e) { /* storage blocked */ }
     var SAVED_MAX = 40;   // the Unity build shows its "Made with Unity" splash right after it starts
     var LOADING_STEPS = [
         'Reading the drill',
@@ -36,7 +39,7 @@
     }
 
     // The drill description minus the reasons it helps: only what the athlete does goes to the engine.
-    function motionTextFor(name, descriptionHtml) {
+    function motionTextFor(name, descriptionHtml, sport) {
         var text = textFromHtml(descriptionHtml);
         var sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
         var kept = sentences.map(function (s) { return s.trim(); }).filter(function (s) {
@@ -44,7 +47,10 @@
         });
         var body = (kept.length ? kept : sentences).join(' ').replace(/\s+/g, ' ').trim();
         var title = (name || '').trim();
-        var out = title && !/^(drill|loading\.*)$/i.test(title) ? 'Drill: ' + title + '. ' + body : body;
+        // "Lacrosse drill: Shoot the four corners. ..." - without the sport, a shooting drill can read as soccer
+        var sp = String(sport || '').replace(/[^A-Za-z \-]/g, '').trim().slice(0, 30);
+        var lead = sp && !/^(general|any|other|none|fitness)$/i.test(sp) ? sp.charAt(0).toUpperCase() + sp.slice(1) + ' drill: ' : 'Drill: ';
+        var out = title && !/^(drill|loading\.*)$/i.test(title) ? lead + title + '. ' + body : body;
         return out.slice(0, MAX_PROMPT);
     }
 
@@ -78,7 +84,7 @@
     function currentDrill() {
         var nameEl = document.getElementById('drillName');
         var descEl = document.getElementById('drillDescription');
-        return { name: nameEl ? nameEl.textContent : '', html: descEl ? descEl.innerHTML : '' };
+        return { name: nameEl ? nameEl.textContent : '', html: descEl ? descEl.innerHTML : '', sport: nameEl ? nameEl.dataset.sport || '' : '' };
     }
 
     function viewerSrc() {
@@ -147,7 +153,7 @@
 
     function generate() {
         var drill = currentDrill();
-        var description = motionTextFor(drill.name, drill.html);
+        var description = motionTextFor(drill.name, drill.html, drill.sport);
         if (description.length < 3) { showError('This drill has no description to animate yet.'); return; }
         state.generating = true;
         state.hasAnimation = false;

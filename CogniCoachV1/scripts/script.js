@@ -1159,7 +1159,10 @@ function renderDrill(drill, drillData) {
 
     document.getElementById('currentDrill').textContent = appState.session.currentDrillIndex + 1;
     document.getElementById('totalDrills').textContent = appState.session.drills.length;
-    document.getElementById('drillName').textContent = drillData.name || 'Drill';
+    const drillNameEl = document.getElementById('drillName');
+    drillNameEl.textContent = drillData.name || 'Drill';
+    // the 3D animation request names the sport, so a drill is never read as another sport's movement
+    drillNameEl.dataset.sport = appState.setup.sport || '';
     // This is innerHTML so <br> tags within the description are used as newlines instead of displaying <br> tags in the text
     document.getElementById('drillDescription').innerHTML = drillData.description || 'No description provided.';
     document.getElementById('drillFocus').textContent = 'Focus: ' + (drillData.focus || appState.setup.focus);

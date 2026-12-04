@@ -61,6 +61,59 @@ if (existsSync(refPath)) {
   console.log("no test/reference.json - run: python worker/test/make_reference.py (from the 3D folder)");
 }
 
+// Script clean-up after the model and the no-model paths (drill names, fallback): cases that went wrong.
+const expect = (what, got, want) => {
+  if (got !== want) { failures++; console.log(`CLEAN-UP MISMATCH ${what}\n  got:  ${JSON.stringify(got)}\n  want: ${JSON.stringify(want)}`); }
+};
+const one = E.oneSkillPerLine;
+expect("high knees + run", one("high_knees(times=2) + run(pace=run, times=2)"), "high_knees(times=2)");
+expect("forehand + golf swing", one("forehand_swing + low_two_hand_swing(delay=0.35)"), "forehand_swing");
+expect("jump + full serve", one("jump(height=high) + jumping_overhead_serve"), "jumping_overhead_serve");
+expect("guard under a jab stays", one("fighting_stance + guard + jab x2"), "fighting_stance + guard + jab x2");
+expect("jump shot stays", one("jump + one_hand_set_shot(delay=0.35)"), "jump + one_hand_set_shot(delay=0.35)");
+expect("trunk-only share stays", one("skating_stride + wrist_shot"), "skating_stride + wrist_shot");
+expect("tennis finish is part of the forehand",
+  E.contextFilter("unit_turn_right(hold=0.3)\nforehand_swing\nswing_finish(hold=1)", "tennis forehand: finish over the opposite shoulder"),
+  "unit_turn_right(hold=0.3)\nforehand_swing");
+expect("golf keeps its finish", E.contextFilter("stance + low_two_hand_swing\nswing_finish(hold=1)", "golf full swing, hold the finish"),
+  "stance + low_two_hand_swing\nswing_finish(hold=1)");
+expect("lacrosse wall ball", E.contextFilter("stance + wall_ball", "lacrosse wall ball: throw and catch with the stick"), "stance + overhand_throw");
+expect("drill name", E.drillName("Drill: High knees. Run in place ..."), "High knees");
+expect("name shortcut", (E.nameScript("High knees") || {}).script, "high_knees(times=4)");
+expect("name with a number", E.nameScript("Wall ball 100"), null);
+expect("name with an extra word", E.nameScript("Easy wall ball"), null);
+expect("sport word kept", E.nameScript("Swimming sprints"), null);
+const fb = (t) => (E.recipeFallback(t) || {}).script || "";
+if (/jab|cross|guard|fighting/.test(fb("Drill: Tempo and balance swings. golf: take a controlled backswing, swing through"))) {
+  failures++; console.log("FALLBACK: golf drill fell back to boxing");
+}
+if (!/punch_volley|backhand_block|forehand_swing/.test(fb("Drill: Fast drive rally. badminton: step into forehand drive"))) {
+  failures++; console.log("FALLBACK: badminton drive did not use a racket motion:", fb("Drill: Fast drive rally. badminton: step into forehand drive"));
+}
+
+expect("invented name is dropped, not read as a roll", E.resolveNames("run(pace=sprint, times=2) + forward_lean(delay=0)\nwalk"), "run(pace=sprint, times=2)\nwalk");
+expect("a typo is fixed", E.resolveNames("stance + overhand_arm_strike(delay=0.2)"), "stance + overhead_arm_strike(delay=0.2)");
+expect("one hand is not two hands", E.resolveNames("stance + one_hand_overhead_throw"), "stance");
+expect("notes and loose params are cleaned", E.resolveNames("stance(depth=0.2) hold=0.5\nknee_drive times=1  # one rep\nstand"), "stance(depth=0.2, hold=0.5)\nknee_drive(times=1)\nstand");
+expect("sport-led drill name", E.drillName("Lacrosse drill: Shoot the four corners. Hang targets ..."), "Shoot the four corners");
+expect("loop line stays", E.resolveNames("run(times=2)\nloop"), "run(times=2)\nloop");
+
+expect("putting drill falls back to a putt", fb("Drill: Lag putting ladder. golf: address ball over putt, stroke putt toward hole, walk to next tee"),
+  "stance(width=normal, depth=0.2) + putt");
+
+// The sport gate never touches a stored recipe or instant phrase, and moves wrong-sport picks home.
+for (const [sport, phrase, script] of E.RECIPES) expect(`recipe passes the gate: ${sport} ${phrase}`, E.sportGate(script, `${sport} ${phrase}`), script);
+for (const [phrase, script] of E.ALIASES) expect(`phrase passes the gate: ${phrase}`, E.sportGate(script, phrase), script);
+const gate = E.sportGate;
+expect("soccer turn is not a swim turn", gate("foot_dribble(times=3)\nopen_turn\nfoot_dribble", "soccer: dribble to the cone, turn"), "foot_dribble(times=3)\nturn\nfoot_dribble");
+expect("soccer scissors are not lying scissor kicks", gate("foot_dribble\nscissor_kicks(times=2)", "soccer: step-over and scissors"), "foot_dribble");
+expect("tennis spider drill has no blocks", gate("blocks_on_your_marks(hold=0.8)\nrun(pace=sprint)", "tennis: sprint to each marker"), "run(pace=sprint)");
+expect("hockey stickhandling, not a basketball dribble", gate("stance + hand_dribble(times=3)", "hockey: quick hands"), "stance + stickhandling(times=3)");
+expect("golf swing, not a bat swing", gate("stance + level_two_hand_swing", "golf: feet together swings"), "stance + low_two_hand_swing");
+expect("rugby tackle has no dumbbell row or forward roll", gate("one_knee_hands_ready + one_arm_row\nforward_roll", "rugby: kneeling tackle, roll to the side"), "one_knee_hands_ready");
+expect("the verb track is not the sport", [...E.sportFamilies("softball: Track how many hit the zone")].join(), "bat");
+expect("no sport named: nothing gated by sport", gate("fighting_stance + guard\nhand_dribble", "warm-up circuit"), "fighting_stance + guard\nhand_dribble");
+
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)
 const timing = ["stance(width=wide, depth=0.5) + forehand\nfighting_stance + guard + jab", "run(pace=sprint, times=3)",
   "stance + ready_arms\nshuffle(times=3)\nrun(pace=sprint)\nbackpedal(times=2)\njump + shoot(delay=0.35)"];

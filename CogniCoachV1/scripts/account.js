@@ -24,7 +24,7 @@
     var SESSION_KEY = 'cognicoach-account';
     var META_KEY = 'cognicoach-sync-meta';
     var SYNC_KEYS = { 'cognicoach-profile': 'profile', 'cognicoach-history': 'history', 'cognicoach-dashboard': 'dashboard',
-        'cognicoach-competition-notes': 'competition', 'cognicoach-motion-saved': 'animations', 'cognicoach-wallet': 'wallet',
+        'cognicoach-competition-notes': 'competition', 'cognicoach-motion-saved-v2': 'animations2', 'cognicoach-wallet': 'wallet',
         'cognicoach-coach': 'coach', 'cognicoach-program': 'program', 'cognicoach-tests': 'tests' };
     var MAX_DOC_CHARS = 240000;   // the server accepts 256 KB per account
     var PUSH_DELAY = 2500;
@@ -75,7 +75,7 @@
             program: readJSON('cognicoach-program', null), programAt: m.programAt || 0,
             tests: readJSON('cognicoach-tests', null), testsAt: m.testsAt || 0,
             competition: readJSON('cognicoach-competition-notes', {}),
-            animations: readJSON('cognicoach-motion-saved', {})
+            animations2: readJSON('cognicoach-motion-saved-v2', {})
         };
     }
 
@@ -96,7 +96,7 @@
 
     // keep the synced document under the server's size limit: drop the oldest saved animations first
     function fitSize(doc) {
-        var anims = doc.animations || {};
+        var anims = doc.animations2 || {};
         var ids = Object.keys(anims).sort(function (a, b) { return animTime(anims[b]) - animTime(anims[a]); });
         while (JSON.stringify(doc).length > MAX_DOC_CHARS && ids.length) { delete anims[ids.pop()]; }
         return doc;
@@ -124,12 +124,12 @@
             if (!seen[k]) { seen[k] = 1; hist.push(r); }
         });
         hist.sort(function (r1, r2) { return new Date(r1.date) - new Date(r2.date); });
-        var anims = mergeMap(a.animations, b.animations, animTime);
+        var anims = mergeMap(a.animations2, b.animations2, animTime);
         var ids = Object.keys(anims).sort(function (i, j) { return animTime(anims[j]) - animTime(anims[i]); });
         ids.slice(40).forEach(function (id) { delete anims[id]; });
         return fitSize({ profile: p[0], profileAt: p[1], dashboard: d[0], dashboardAt: d[1], wallet: wl[0], walletAt: wl[1], coach: co[0], coachAt: co[1], program: pg[0], programAt: pg[1], tests: ts[0], testsAt: ts[1], history: hist,
             historyAt: Math.max(a.historyAt || 0, b.historyAt || 0),
-            competition: mergeMap(a.competition, b.competition, noteTime), animations: anims });
+            competition: mergeMap(a.competition, b.competition, noteTime), animations2: anims });
     }
 
     // test results (scripts/benchmarks.js): every result from both sides, minus the ones removed on either
@@ -157,7 +157,7 @@
             if (doc.program) { writeRaw('cognicoach-program', JSON.stringify(doc.program)); }
             if (doc.tests) { writeRaw('cognicoach-tests', JSON.stringify(doc.tests)); }
             if (doc.competition && Object.keys(doc.competition).length) { writeRaw('cognicoach-competition-notes', JSON.stringify(doc.competition)); }
-            if (doc.animations && Object.keys(doc.animations).length) { writeRaw('cognicoach-motion-saved', JSON.stringify(doc.animations)); }
+            if (doc.animations2 && Object.keys(doc.animations2).length) { writeRaw('cognicoach-motion-saved-v2', JSON.stringify(doc.animations2)); }
             var m = meta();
             m.profileAt = doc.profileAt || m.profileAt || 0;
             m.historyAt = doc.historyAt || m.historyAt || 0;
@@ -276,7 +276,7 @@
         if (d.profile && d.profile.onboarded) { parts.push('your profile'); }
         var c = Object.keys(d.competition || {}).length;
         if (c) { parts.push('Competition notes for ' + c + ' sport' + (c === 1 ? '' : 's')); }
-        var a = Object.keys(d.animations || {}).length;
+        var a = Object.keys(d.animations2 || {}).length;
         if (a) { parts.push(a + ' saved animation' + (a === 1 ? '' : 's')); }
         if (!parts.length) { return ''; }
         return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];

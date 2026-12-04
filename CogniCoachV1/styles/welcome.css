@@ -187,6 +187,7 @@ h1, h2, h3 { margin: 0; }
 .wl-clip { margin: 0; padding: 10px; border-radius: 22px; background: rgba(13, 17, 27, 0.85); border: 1px solid var(--line-w); }
 .wl-clip video { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; background: #ff6d05; object-fit: cover; }
 .wl-clip figcaption { padding: 12px 6px 4px; font-family: 'Space Mono', monospace; font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.wl-clip figcaption b { display: block; margin-bottom: 4px; font-weight: 700; color: var(--text); }
 .wl-note { margin: 28px 0 0; color: var(--muted); }
 .wl-note b { color: var(--text); }
 

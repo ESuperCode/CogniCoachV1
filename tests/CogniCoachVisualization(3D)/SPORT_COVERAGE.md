@@ -191,6 +191,44 @@ Each phrase is also an instant request (no model call). Regenerate: `python spor
 | practice swing | `stance(width=wide, depth=0.2) + low_two_hand_swing` | 3.2 |
 | golf warm-up rotation | `stance(depth=0.1) + torso_twist(times=2)` | 3.6 |
 
+## Badminton
+
+| Movement | Script | Seconds |
+|---|---|---|
+| ready position | `stance(width=wide, depth=0.5, bounce=on) + ready_arms(hold=1)` | 1.4 |
+| split step | `split_step` | 1.2 |
+| overhead clear | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
+| smash | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
+| jump smash | `overhead_ready(hold=0.2) / jump + overhead_arm_strike(delay=0.2)` | 2.7 |
+| overhead drop shot | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + drop_shot` | 2.1 |
+| net shot | `lunge + drop_shot(delay=0.3)` | 2.9 |
+| net lift | `lunge + lob_shot(delay=0.3)` | 2.9 |
+| forehand drive | `stance(width=wide, depth=0.4) + punch_volley` | 1.6 |
+| backhand drive | `stance(width=wide, depth=0.4) + backhand_block` | 1.6 |
+| high serve | `stance(width=normal, depth=0.2) + underhand_serve` | 1.8 |
+| low serve | `stance(width=normal, depth=0.3) + backhand_block(speed=0.7)` | 2.1 |
+| defensive block | `stance(width=wide, depth=0.6) + backhand_block` | 1.6 |
+| lunge to the net | `split_step / lunge + ready_arms` | 3.7 |
+
+## Pickleball
+
+| Movement | Script | Seconds |
+|---|---|---|
+| ready position | `stance(width=wide, depth=0.5, bounce=on) + ready_arms(hold=1)` | 1.4 |
+| split step | `split_step` | 1.2 |
+| dink | `stance(width=wide, depth=0.6) + drop_shot` | 1.5 |
+| third shot drop | `stance(width=wide, depth=0.4) + drop_shot` | 1.5 |
+| reset | `stance(width=wide, depth=0.6) + drop_shot` | 1.5 |
+| serve | `stance(width=normal, depth=0.2) + underhand_serve` | 1.8 |
+| return of serve | `stance(width=wide, depth=0.4) + forehand_swing` | 2.0 |
+| drive | `stance(width=wide, depth=0.4) + forehand_swing` | 2.0 |
+| backhand drive | `stance(width=wide, depth=0.4) + two_hand_backhand` | 2.0 |
+| forehand volley | `stance(width=wide, depth=0.4) + punch_volley` | 1.6 |
+| backhand volley | `stance(width=wide, depth=0.4) + backhand_block` | 1.6 |
+| lob | `stance(width=wide, depth=0.4) + lob_shot` | 1.8 |
+| overhead smash | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
+| kitchen line shuffle | `shuffle(times=2) + ready_arms` | 1.33 |
+
 ## Warm-ups (all sports)
 
 | Movement | Script | Seconds |
@@ -353,6 +391,12 @@ Each phrase is also an instant request (no model call). Regenerate: `python spor
 | goalie butterfly save | `goalkeeper_set / butterfly_block(hold=1)` | 2.0 |
 | skating | `skating_stride(times=3)` | 4.0 |
 | slapshot | `stance(width=wide, depth=0.3) + two_hand_ground_strike` | 1.9 |
+| backhand shot | `stance(width=wide, depth=0.5) + backhand_stick_pass` | 1.5 |
+| saucer pass | `stance(width=wide, depth=0.5) + saucer_pass` | 1.5 |
+| crossovers | `crossover_skating(times=2)` | 2.4 |
+| backward skating | `backward_skating(times=2)` | 2.4 |
+| hockey stop | `skating_stride / hockey_stop` | 2.4 |
+| toe drag | `stance(width=wide, depth=0.6) + stickhandling(times=2)` | 1.8 |
 
 ## Lacrosse positions
 
@@ -360,6 +404,12 @@ Each phrase is also an instant request (no model call). Regenerate: `python spor
 |---|---|---|
 | cradling | `run(pace=jog) + stick_cradle` | 1.17 |
 | shot | `stride_step + overhand_throw(delay=0.2)` | 2.2 |
+| pass | `stance(depth=0.3) + overhand_throw` | 2.0 |
+| catch | `stance(depth=0.3) + catch` | 1.6 |
+| wall ball | `stance(depth=0.3) + overhand_throw / stance(depth=0.3) + catch` | 3.2 |
+| ground ball | `run / scoop_ground_ball` | 2.07 |
+| face off | `faceoff(hold=1)` | 1.4 |
+| split dodge | `run + stick_cradle / cutting_step + stick_cradle / run + stick_cradle` | 2.63 |
 
 ## Track and field positions
 

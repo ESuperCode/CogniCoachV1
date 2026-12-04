@@ -2134,6 +2134,16 @@ THE MOTION LANGUAGE
   have good form. Never turn a cue into its own motion: an "arm swing" cue in a sprint is the run's own
   arm action, never arm_swings. Rest, recovery and transitions are never animated (no stand or
   hands_on_hips lines for resting).
+- ONE skill per line: never put two swings, strokes, throws, shots or passes on the same line, and never
+  two leg or whole-body movements (no high_knees + run, no run + sprint_start). A skill motion already
+  contains its whole stroke - set-up, contact, follow-through and finish (forehand_swing finishes over the
+  left shoulder, jumping_overhead_serve has its own jump) - so never add a second swing or a finish pose
+  for the follow-through. swing_top and swing_finish are only for two-hand club or bat swings (golf,
+  baseball, cricket); low_two_hand_swing is only a golf club or stick swing.
+- Racket sports (tennis, badminton, pickleball, squash, padel, table tennis) use the racket motions:
+  forehand_swing, one_hand_backhand, two_hand_backhand, punch_volley, backhand_block, drop_shot (drop,
+  dink, net shot), lob_shot (lob, lift), overhead_arm_strike (smash, overhead clear; with jump for a
+  jump smash), underhand_serve (pickleball serve, badminton high serve). Never a golf, bat or stick swing.
 - Choose motions by what the body does in THIS sport, not by shared words: a motion from another
   activity is wrong even if its name matches (crow_pose is a yoga pose, not a baseball crow hop; a
   swimming "catch" is part of the stroke, not a ball catch; guard is a boxing guard; chest_trap is a
@@ -2300,14 +2310,31 @@ def tidy_model_script(script: str) -> str:
     return re.sub(r"(\s[x*]\s*)(\d+)\s*$", lambda m: m.group(1) + "2" if int(m.group(2)) > 2 else m.group(0), script, flags=re.M)
 
 
+_TWO_HAND_SWING = r"\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|bat|bats|batting|batter|baseball|softball|cricket)\b"
+_CLUB_SWING = (r"\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|chip|pitch shot|hockey|stick|hurling|hurley|"
+               r"camogie|shinty|croquet|slapshot|slap shot|scythe)\b")
+
+
 # Motions that only make sense in one context (picked by a shared word otherwise); kept only when the
 # request calls for that context. Same rules as worker/src/engine.js contextFilter.
 CONTEXT_MOTIONS = {
-    "arm_swings": (r"\barm (swings?|circles?)\b|\bwarm.?up\b.*\barms?\b", lambda t: None),
+    "arm_swings": (r"\barm circles?\b|\b(warm.?up|loosen|mobility|dynamic)\b.*\barm swings?\b|\barm swings?\b.*\b(warm.?up|loosen|mobility|dynamic)\b",
+                   lambda t: None),
+    "goalkeeper_set": (r"\bgoal.?keep|\bkeeper\b|\bgoalie\b|\bsaves?\b", lambda t: None),
+    "tip_off_ready": (r"\btip.?off\b|\bjump ball\b|\btip.?in\b", lambda t: None),
     "crow_pose": (r"\byoga\b|\bcrow pose\b", lambda t: "stride_step" if re.search(r"\bcrow.?hop", t) else None),
     "chest_trap": (r"\bchest (trap|control)|\btrap\b.*\bchest\b|\bchest\b.*\b(soccer|football)\b", lambda t: None),
     "guard": (r"\b(box|boxing|fight|fighting|kickbox|martial|mma|muay|karate|taekwondo|guard)\b", lambda t: None),
     "high_v": (r"\bcheer|\bhigh v\b", lambda t: None),
+    # two-hand club / bat poses and the club swing: never in a racket sport
+    "swing_top": (_TWO_HAND_SWING, lambda t: None),
+    "swing_finish": (_TWO_HAND_SWING, lambda t: None),
+    "low_two_hand_swing": (_CLUB_SWING, lambda t: None),
+    # the CrossFit wall ball shot; lacrosse "wall ball" is throwing and catching with the stick
+    "wall_ball": (r"\b(medicine|med ball|crossfit|squat|thruster|wod)\b",
+                  lambda t: "overhand_throw" if re.search(r"\blacrosse|\bstick\b", t) else None),
+    "six_step": (r"\bbreak.?danc|\bb.?boy|\bsix.?step\b", lambda t: None),
+    "shoulder_stand": (r"\byoga\b|\bshoulder.?stand\b|\bcandle\b", lambda t: None),
 }
 
 

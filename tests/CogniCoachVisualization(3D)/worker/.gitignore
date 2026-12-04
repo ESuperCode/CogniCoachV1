@@ -4,3 +4,5 @@ node_modules/
 test/reference.json
 test/.bundle.mjs
 test/.server.mjs
+test/.review-entry.js
+test/.review-lib.mjs
