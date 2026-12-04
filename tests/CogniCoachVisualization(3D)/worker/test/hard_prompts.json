@@ -1,231 +1,738 @@
 [
- {"label": "bb cone gauntlet",
+ {
+  "label": "bb cone gauntlet",
   "request": "Basketball drill: Cone Crossover Gauntlet. Set five cones in a line two meters apart. Start at the baseline in an athletic stance with the ball. Dribble toward the first cone with your right hand, cross the ball over to your left hand at the cone, go between the legs at the second cone and behind the back at the third. After the last cone, take two hard dribbles and finish with a right-hand layup. Jog back and repeat until the timer ends, resting when needed.",
-  "expect": ["crossover_dribble", "between_legs_dribble", "behind_back_dribble", "running_lay_up"],
-  "forbid": "foot_dribble|stickhandling|stick_cradle|jump_rope"},
- {"label": "bb closeout",
+  "expect": [
+   "crossover_dribble",
+   "between_legs_dribble",
+   "behind_back_dribble",
+   "running_lay_up"
+  ],
+  "forbid": "foot_dribble|stickhandling|stick_cradle|jump_rope"
+ },
+ {
+  "label": "bb closeout",
   "request": "Basketball drill: Closeout Contest. Start under the basket in a help-side stance. Sprint toward the shooter at the wing, chop your feet to break down, and contest with a high hand. When the shooter drives, slide twice to your left to cut them off, then turn and box out. Repeat until the timer ends.",
-  "expect": ["run", "arms_up_block|one_arm_up|hands_up_ready", "shuffle", "box_out"],
-  "sides": [["shuffle", 0, "left"]],
-  "forbid": "carioca|jump_rope|foot_dribble"},
- {"label": "bb catch and shoot",
+  "expect": [
+   "run",
+   "arms_up_block|one_arm_up|hands_up_ready",
+   "shuffle",
+   "box_out"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "left"
+   ]
+  ],
+  "forbid": "carioca|jump_rope|foot_dribble"
+ },
+ {
+  "label": "bb catch and shoot",
   "request": "Basketball drill: Catch and Shoot Relocation. Catch a pass at the wing in triple threat, rise into a jump shot, then sprint to the corner, catch another pass and shoot again. Repeat until the timer ends.",
-  "expect": ["catch|ball_hold_hip|two_hand_catch_high", "one_hand_set_shot", "run", "one_hand_set_shot"],
-  "forbid": "chest_pass|bounce_pass|overhand_throw"},
- {"label": "bb defensive slides",
+  "expect": [
+   "catch|ball_hold_hip|two_hand_catch_high",
+   "one_hand_set_shot",
+   "run",
+   "one_hand_set_shot"
+  ],
+  "forbid": "chest_pass|bounce_pass|overhand_throw"
+ },
+ {
+  "label": "bb defensive slides",
   "request": "Basketball drill: Defensive Slides. Get in a low defensive stance with your hands up and active. Slide three steps to your right, then three steps to your left, without crossing your feet or jumping.",
-  "expect": ["shuffle", "shuffle"],
-  "sides": [["shuffle", 0, "right"], ["shuffle", 1, "left"]],
-  "forbid": "^jump$|carioca|crossover_step|tuck_jump"},
- {"label": "soccer one-two",
+  "expect": [
+   "shuffle",
+   "shuffle"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "right"
+   ],
+   [
+    "shuffle",
+    1,
+    "left"
+   ]
+  ],
+  "forbid": "^jump$|carioca|crossover_step|tuck_jump"
+ },
+ {
+  "label": "soccer one-two",
   "request": "Soccer drill: One-Two Finisher. Dribble toward a partner at the edge of the box, pass with the inside of your right foot, and sprint past the defender cone. Take the return pass with one touch to set the ball, then shoot low with your laces. Walk back and repeat.",
-  "expect": ["foot_dribble", "inside_foot_kick", "run", "foot_trap|foot_dribble|thigh_trap", "instep_kick"],
-  "forbid": "hand_dribble|chest_pass|overhand_throw|^catch$"},
- {"label": "soccer keeper dive",
+  "expect": [
+   "foot_dribble",
+   "inside_foot_kick",
+   "run",
+   "foot_trap|foot_dribble|thigh_trap",
+   "instep_kick"
+  ],
+  "forbid": "hand_dribble|chest_pass|overhand_throw|^catch$"
+ },
+ {
+  "label": "soccer keeper dive",
   "request": "Soccer drill: Dive and Recover. Stand on your line in the goalkeeper set position. Shuffle two steps to your right, dive to your right to save a low shot, get back up quickly, and return to the set position for the next shot.",
-  "expect": ["goalkeeper_set", "shuffle", "side_dive", "goalkeeper_set"],
-  "sides": [["shuffle", 0, "right"], ["side_dive", 0, "right"]],
-  "forbid": "start_dive|pike_dive|back_dive|forward_roll"},
- {"label": "soccer superman cuts",
+  "expect": [
+   "goalkeeper_set",
+   "shuffle",
+   "side_dive",
+   "goalkeeper_set"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "right"
+   ],
+   [
+    "side_dive",
+    0,
+    "right"
+   ]
+  ],
+  "forbid": "start_dive|pike_dive|back_dive|forward_roll"
+ },
+ {
+  "label": "soccer superman cuts",
   "request": "Soccer drill: Superman Speed Cuts. Sprint to the first cone, plant your outside foot and cut sharply to the right, sprint to the next cone and cut to the left, then accelerate through the finish line.",
-  "expect": ["run", "cutting_step", "run", "cutting_step", "run"],
-  "sides": [["cutting_step", 0, "right"], ["cutting_step", 1, "left"]],
-  "forbid": "superman|foot_dribble"},
- {"label": "soccer cobra strike",
+  "expect": [
+   "run",
+   "cutting_step",
+   "run",
+   "cutting_step",
+   "run"
+  ],
+  "sides": [
+   [
+    "cutting_step",
+    0,
+    "right"
+   ],
+   [
+    "cutting_step",
+    1,
+    "left"
+   ]
+  ],
+  "forbid": "superman|foot_dribble"
+ },
+ {
+  "label": "soccer cobra strike",
   "request": "Soccer drill: Cobra Strike Finishing. Receive a pass across your body, take one touch to set the ball, and strike it low into the far corner. Jog back and repeat until the timer ends.",
-  "expect": ["foot_trap|foot_dribble|inside_foot_kick", "instep_kick"],
-  "forbid": "cobra|^catch$"},
- {"label": "tennis serve volley",
+  "expect": [
+   "foot_trap|foot_dribble|inside_foot_kick",
+   "instep_kick"
+  ],
+  "forbid": "cobra|^catch$"
+ },
+ {
+  "label": "tennis serve volley",
   "request": "Tennis drill: Serve and Volley Rush. Hit a first serve, run forward toward the net, split step as your opponent hits the return, then punch a forehand volley into the open court. Walk back to the baseline and repeat.",
-  "expect": ["jumping_overhead_serve|overhead_arm_strike", "run", "split_step", "punch_volley"],
-  "forbid": "level_two_hand_swing|low_two_hand_swing|overhand_throw|^catch$|forearm_platform"},
- {"label": "tennis inside-out",
+  "expect": [
+   "jumping_overhead_serve|overhead_arm_strike",
+   "run",
+   "split_step",
+   "punch_volley"
+  ],
+  "forbid": "level_two_hand_swing|low_two_hand_swing|overhand_throw|^catch$|forearm_platform"
+ },
+ {
+  "label": "tennis inside-out",
   "request": "Tennis drill: Inside-Out Forehand. Start in the middle of the baseline in a ready position. Shuffle three steps to your left to run around a ball hit to your backhand, set your feet and hit an inside-out forehand. Recover with a shuffle back to the middle.",
-  "expect": ["shuffle", "forehand_swing", "shuffle"],
-  "sides": [["shuffle", 0, "left"], ["shuffle", 1, "right"]],
-  "forbid": "one_hand_backhand|two_hand_backhand|level_two_hand_swing"},
- {"label": "volleyball dig set hit",
+  "expect": [
+   "shuffle",
+   "forehand_swing",
+   "shuffle"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "left"
+   ],
+   [
+    "shuffle",
+    1,
+    "right"
+   ]
+  ],
+  "forbid": "one_hand_backhand|two_hand_backhand|level_two_hand_swing"
+ },
+ {
+  "label": "volleyball dig set hit",
   "request": "Volleyball drill: Dig, Set, Hit. Start low in a ready position and dig a hard-driven ball with your forearm platform. Move under the ball and set it high with two hands. Then take a three-step approach, jump and spike the ball.",
-  "expect": ["forearm_platform", "overhead_two_hand_set", "stride_step|run", "jump", "overhead_arm_strike"],
-  "forbid": "jumping_overhead_serve|overhand_throw"},
- {"label": "volleyball swing block",
+  "expect": [
+   "forearm_platform",
+   "overhead_two_hand_set",
+   "stride_step|run",
+   "jump",
+   "overhead_arm_strike"
+  ],
+  "forbid": "jumping_overhead_serve|overhand_throw"
+ },
+ {
+  "label": "volleyball swing block",
   "request": "Volleyball drill: Swing Block Footwork. Stand at the net with your hands up at shoulder height. Take a crossover step to your right along the net, plant, and jump straight up, pushing both hands over the net to block. Land softly and return.",
-  "expect": ["crossover_step", "jump", "arms_up_block"],
-  "forbid": "overhead_arm_strike|spike"},
- {"label": "volleyball receive attack",
+  "expect": [
+   "crossover_step",
+   "jump",
+   "arms_up_block"
+  ],
+  "forbid": "overhead_arm_strike|spike"
+ },
+ {
+  "label": "volleyball receive attack",
   "request": "Volleyball drill: Serve Receive to Attack. Pass the serve with your forearms to the setter, then transition off the net with two backpedal steps, approach and hit.",
-  "expect": ["forearm_platform", "backpedal", "stride_step|run", "jump", "overhead_arm_strike"],
-  "forbid": "jumping_overhead_serve|overhead_two_hand_set"},
- {"label": "football slant",
+  "expect": [
+   "forearm_platform",
+   "backpedal",
+   "stride_step|run",
+   "jump",
+   "overhead_arm_strike"
+  ],
+  "forbid": "jumping_overhead_serve|overhead_two_hand_set"
+ },
+ {
+  "label": "football slant",
   "request": "Football drill: Slant and Catch. Start in a two-point stance at the line. Burst off the line for three steps, plant your outside foot and cut inside at 45 degrees, catch the ball with your hands away from your body, tuck it and run upfield.",
-  "expect": ["two_point_stance", "run|charge_from_crouch", "cutting_step", "catch|two_hand_catch_high|over_shoulder_catch", "ball_carry"],
-  "forbid": "overhand_throw|center_snap|three_point_stance"},
- {"label": "football five-step drop",
+  "expect": [
+   "two_point_stance",
+   "run|charge_from_crouch",
+   "cutting_step",
+   "catch|two_hand_catch_high|over_shoulder_catch",
+   "ball_carry"
+  ],
+  "forbid": "overhand_throw|center_snap|three_point_stance"
+ },
+ {
+  "label": "football five-step drop",
   "request": "Football drill: Five-Step Drop. Start under center, take five quick drop steps back, set your feet, step toward your target and throw a spiral.",
-  "expect": ["backpedal|walk|run", "overhand_throw"],
-  "forbid": "center_snap|three_point_stance|chest_pass"},
- {"label": "football kick slide",
+  "expect": [
+   "backpedal|walk|run|drop_step",
+   "overhand_throw"
+  ],
+  "forbid": "center_snap|three_point_stance|chest_pass"
+ },
+ {
+  "label": "football kick slide",
   "request": "Football drill: Pass Pro Kick Slide. From a three-point stance, kick-slide back twice into pass protection, punch your hands out to stop the rusher, and anchor.",
-  "expect": ["three_point_stance", "pass_block_set|backpedal|shuffle", "push_block"],
-  "forbid": "overhand_throw|jab|cross"},
- {"label": "baseball grounder",
+  "expect": [
+   "three_point_stance",
+   "pass_block_set|backpedal|shuffle",
+   "push_block"
+  ],
+  "forbid": "overhand_throw|jab|cross"
+ },
+ {
+  "label": "baseball grounder",
   "request": "Baseball drill: Grounder to First. Start in your fielding ready position. Charge the ground ball, field it out in front with both hands, crow hop toward first base and make a strong throw.",
-  "expect": ["fielder_ready", "run", "low_scoop", "stride_step", "overhand_throw"],
-  "forbid": "crow_pose|windmill_throw"},
- {"label": "baseball load swing run",
+  "expect": [
+   "fielder_ready",
+   "run",
+   "low_scoop",
+   "stride_step",
+   "overhand_throw"
+  ],
+  "forbid": "crow_pose|windmill_throw"
+ },
+ {
+  "label": "baseball load swing run",
   "request": "Baseball drill: Load, Swing, Run. Set up in your batting stance, load your hands back, take a short stride and swing level through the zone. Drop the bat and sprint out of the box toward first base.",
-  "expect": ["hitting_stance", "level_two_hand_swing", "run"],
-  "forbid": "low_two_hand_swing|vertical_two_hand_swing|forehand_swing"},
- {"label": "softball windmill",
+  "expect": [
+   "hitting_stance",
+   "level_two_hand_swing",
+   "run"
+  ],
+  "forbid": "low_two_hand_swing|vertical_two_hand_swing|forehand_swing"
+ },
+ {
+  "label": "softball windmill",
   "request": "Softball drill: Windmill Wind-Up. Stand on the rubber with the ball in your glove, take your stride toward home and whip the ball around in a full windmill circle, releasing at your hip. Follow through and get into fielding position.",
-  "expect": ["windmill_throw", "fielder_ready"],
-  "forbid": "kb_windmill|arm_circles|overhand_throw"},
- {"label": "boxing slip and rip",
+  "expect": [
+   "windmill_throw",
+   "fielder_ready"
+  ],
+  "forbid": "kb_windmill|arm_circles|overhand_throw"
+ },
+ {
+  "label": "boxing slip and rip",
   "request": "Boxing drill: Slip and Rip. From your fighting stance with your hands up, throw two jabs and a right cross, slip to your left, then throw a left hook. Return to your guard.",
-  "expect": ["fighting_stance", "jab", "cross", "slip", "hook"],
-  "sides": [["slip", 0, "left"], ["hook", 0, "default"]],
-  "count": [["jab", 2]],
-  "forbid": "uppercut|bob_and_weave"},
- {"label": "boxing duck under",
+  "expect": [
+   "fighting_stance",
+   "jab",
+   "cross",
+   "slip",
+   "hook"
+  ],
+  "sides": [
+   [
+    "slip",
+    0,
+    "left"
+   ],
+   [
+    "hook",
+    0,
+    "default"
+   ]
+  ],
+  "count": [
+   [
+    "jab",
+    2
+   ]
+  ],
+  "forbid": "uppercut|bob_and_weave"
+ },
+ {
+  "label": "boxing duck under",
   "request": "Boxing drill: Duck Under. In your stance, bob and weave under a hook, come up and throw a right uppercut, then a left hook.",
-  "expect": ["bob_and_weave", "uppercut", "hook"],
-  "sides": [["uppercut", 0, "default"], ["hook", 0, "default"]],
-  "forbid": "^jab$|^cross$"},
- {"label": "kickboxing jab cross kick",
+  "expect": [
+   "bob_and_weave",
+   "uppercut",
+   "hook"
+  ],
+  "sides": [
+   [
+    "uppercut",
+    0,
+    "default"
+   ],
+   [
+    "hook",
+    0,
+    "default"
+   ]
+  ],
+  "forbid": "^jab$|^cross$"
+ },
+ {
+  "label": "kickboxing jab cross kick",
   "request": "Kickboxing drill: Jab, Cross, Kick. From your stance throw a jab, a right cross, and finish with a left roundhouse kick to the body. Reset your guard.",
-  "expect": ["jab", "cross", "roundhouse_kick"],
-  "sides": [["roundhouse_kick", 0, "left"]],
-  "forbid": "front_kick|side_kick"},
- {"label": "wrestling shot sprawl",
+  "expect": [
+   "jab",
+   "cross",
+   "roundhouse_kick"
+  ],
+  "sides": [
+   [
+    "roundhouse_kick",
+    0,
+    "left"
+   ]
+  ],
+  "forbid": "front_kick|side_kick"
+ },
+ {
+  "label": "wrestling shot sprawl",
   "request": "Wrestling drill: Shot and Sprawl. Start in your stance, change levels and shoot a double-leg, return to your stance, then sprawl as your partner shoots. Get back to your feet.",
-  "expect": ["level_change_shot", "sprawl"],
-  "forbid": "burpee|push_up"},
- {"label": "karate front kick combo",
+  "expect": [
+   "level_change_shot",
+   "sprawl"
+  ],
+  "forbid": "burpee|push_up"
+ },
+ {
+  "label": "karate front kick combo",
   "request": "Karate drill: Front Kick Combo. From a front stance, throw a front kick with the right leg, land forward, then throw a reverse punch with the right hand.",
-  "expect": ["front_kick", "karate_punch_kata|cross|overhand_punch"],
-  "forbid": "roundhouse_kick|side_kick"},
- {"label": "swim breakout",
+  "expect": [
+   "front_kick",
+   "karate_punch_kata|cross|overhand_punch"
+  ],
+  "forbid": "roundhouse_kick|side_kick"
+ },
+ {
+  "label": "swim breakout",
   "request": "Swimming drill: Underwater Breakout. Push off the wall in a tight streamline, do four fast dolphin kicks underwater, then break out into freestyle for six strokes.",
-  "expect": ["streamline", "dolphin_kick", "front_crawl"],
-  "forbid": "start_dive|^jump$|butterfly_stroke"},
- {"label": "swim flip turn",
+  "expect": [
+   "streamline",
+   "dolphin_kick",
+   "front_crawl"
+  ],
+  "forbid": "start_dive|^jump$|butterfly_stroke"
+ },
+ {
+  "label": "swim flip turn",
   "request": "Swimming drill: Flip Turn Approach. Swim freestyle into the wall, tuck into a flip turn, push off on your back in a streamline and kick out.",
-  "expect": ["front_crawl", "flip_turn", "streamline"],
-  "forbid": "forward_roll|start_dive"},
- {"label": "track hurdles",
+  "expect": [
+   "front_crawl",
+   "flip_turn",
+   "streamline"
+  ],
+  "forbid": "forward_roll|start_dive"
+ },
+ {
+  "label": "track hurdles",
   "request": "Track drill: Three-Hurdle Rhythm. Start from a crouched start, sprint to the first hurdle, clear it with your lead leg, and take three steps between each of the three hurdles.",
-  "expect": ["sprint_start|blocks_set|blocks_on_your_marks|two_point_stance", "run", "hurdle_step"],
-  "count": [["hurdle_step", 2]],
-  "forbid": "tuck_jump|long_jump"},
- {"label": "triple jump",
+  "expect": [
+   "sprint_start|blocks_set|blocks_on_your_marks|two_point_stance",
+   "run",
+   "hurdle_step"
+  ],
+  "count": [
+   [
+    "hurdle_step",
+    2
+   ]
+  ],
+  "forbid": "tuck_jump|long_jump"
+ },
+ {
+  "label": "triple jump",
   "request": "Athletics drill: Triple Jump Phases. Run in with a short approach, hop off your take-off leg, step onto the other leg, and jump into the pit.",
-  "expect": ["run", "triple_jump"],
-  "forbid": "single_leg_hop|tuck_jump"},
- {"label": "golf chip putt",
+  "expect": [
+   "run",
+   "triple_jump"
+  ],
+  "forbid": "single_leg_hop|tuck_jump"
+ },
+ {
+  "label": "golf chip putt",
   "request": "Golf drill: Chip and Putt. Address the ball off the green, hit a short chip shot onto the green, walk to the ball and roll a putt into the hole.",
-  "expect": ["chip_swing", "walk", "putt"],
-  "forbid": "level_two_hand_swing|forehand_swing|chip_kick"},
- {"label": "hockey skate and snipe",
+  "expect": [
+   "chip_swing",
+   "walk",
+   "putt"
+  ],
+  "forbid": "level_two_hand_swing|forehand_swing|chip_kick"
+ },
+ {
+  "label": "hockey skate and snipe",
   "request": "Hockey drill: Skate and Snipe. Skate hard up the ice while stickhandling the puck, cut to the middle, and finish with a quick wrist shot to the top corner.",
-  "expect": ["skating_stride", "stickhandling", "wrist_shot"],
-  "forbid": "^run$|hand_dribble|foot_dribble|cutting_step"},
- {"label": "hockey bridge breakaway",
+  "expect": [
+   "skating_stride",
+   "stickhandling",
+   "wrist_shot"
+  ],
+  "forbid": "^run$|hand_dribble|foot_dribble|cutting_step"
+ },
+ {
+  "label": "hockey bridge breakaway",
   "request": "Hockey drill: Bridge to Breakaway. Skate backward from the blue line, pivot forward at the red line, pick up the puck and skate in on a breakaway, finishing with a backhand shot.",
-  "expect": ["backward_skating", "skating_stride", "backhand_stick_pass|reverse_stick"],
-  "forbid": "glute_bridge|back_bridge|wheel_pose|^run$|one_hand_backhand"},
- {"label": "hockey butterfly",
+  "expect": [
+   "backward_skating",
+   "skating_stride",
+   "backhand_stick_pass|reverse_stick"
+  ],
+  "forbid": "glute_bridge|back_bridge|wheel_pose|^run$|one_hand_backhand"
+ },
+ {
+  "label": "hockey butterfly",
   "request": "Hockey drill: Butterfly Save Series. Start in your goalie stance, shuffle to the left post, drop into the butterfly to save a low shot, recover to your feet and shuffle back to the middle.",
-  "expect": ["goalie_stance", "shuffle", "butterfly_block", "shuffle"],
-  "sides": [["shuffle", 0, "left"], ["shuffle", 1, "right"]],
-  "forbid": "butterfly_stroke|butterfly_stretch|reclined_butterfly"},
- {"label": "lacrosse split dodge",
+  "expect": [
+   "goalie_stance",
+   "shuffle",
+   "butterfly_block",
+   "shuffle"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "left"
+   ],
+   [
+    "shuffle",
+    1,
+    "right"
+   ]
+  ],
+  "forbid": "butterfly_stroke|butterfly_stretch|reclined_butterfly"
+ },
+ {
+  "label": "lacrosse split dodge",
   "request": "Lacrosse drill: Split Dodge Finish. Run at the defender while cradling the ball, plant and split dodge to your left, sprint toward the goal and shoot overhand.",
-  "expect": ["stick_cradle", "cutting_step", "overhand_throw"],
-  "sides": [["cutting_step", 0, "left"]],
-  "forbid": "instep_kick|hand_dribble|one_hand_set_shot"},
- {"label": "rugby catch step pass",
+  "expect": [
+   "stick_cradle",
+   "cutting_step",
+   "overhand_throw"
+  ],
+  "sides": [
+   [
+    "cutting_step",
+    0,
+    "left"
+   ]
+  ],
+  "forbid": "instep_kick|hand_dribble|one_hand_set_shot"
+ },
+ {
+  "label": "rugby catch step pass",
   "request": "Rugby drill: Catch, Step, Pass. Run onto the ball, catch it at chest height with your hands out, sidestep off your right foot, and spin pass to your left.",
-  "expect": ["run", "catch", "cutting_step|crossover_step", "two_hand_side_pass"],
-  "forbid": "chest_pass|overhand_throw"},
- {"label": "cricket defend run",
+  "expect": [
+   "run",
+   "catch",
+   "cutting_step|crossover_step",
+   "two_hand_side_pass"
+  ],
+  "forbid": "chest_pass|overhand_throw"
+ },
+ {
+  "label": "cricket defend run",
   "request": "Cricket drill: Defend and Run. Take your batting stance, step forward and play a forward defensive shot, then call and sprint a quick single.",
-  "expect": ["forward_defense", "run"],
-  "forbid": "level_two_hand_swing|forehand_swing"},
- {"label": "cricket run-up bowl",
+  "expect": [
+   "forward_defense",
+   "run"
+  ],
+  "forbid": "level_two_hand_swing|forehand_swing"
+ },
+ {
+  "label": "cricket run-up bowl",
   "request": "Cricket drill: Run-Up and Deliver. Take a short run-up, jump into your delivery stride, and bowl with a straight arm, following through toward the batter.",
-  "expect": ["run", "straight_arm_bowl"],
-  "forbid": "overhand_throw|windmill_throw|underhand_roll"},
- {"label": "badminton net kill",
+  "expect": [
+   "run",
+   "straight_arm_bowl"
+  ],
+  "forbid": "overhand_throw|windmill_throw|underhand_roll"
+ },
+ {
+  "label": "badminton net kill",
   "request": "Badminton drill: Net Kill Sequence. Split step at the middle of the court, lunge forward to the net and play a net shot, push back to the middle, then jump and smash.",
-  "expect": ["split_step", "lunge", "drop_shot", "jump", "overhead_arm_strike"],
-  "forbid": "overhand_throw|level_two_hand_swing"},
- {"label": "pickleball dink drop",
+  "expect": [
+   "split_step",
+   "lunge",
+   "drop_shot",
+   "jump",
+   "overhead_arm_strike"
+  ],
+  "forbid": "overhand_throw|level_two_hand_swing"
+ },
+ {
+  "label": "pickleball dink drop",
   "request": "Pickleball drill: Dink and Drop. Stand at the kitchen line in a low ready stance, dink the ball softly cross-court twice, then step back and hit a third-shot drop.",
-  "expect": ["drop_shot"],
-  "count": [["drop_shot", 2]],
-  "forbid": "overhead_arm_strike|level_two_hand_swing"},
- {"label": "burpee tuck",
+  "expect": [
+   "drop_shot"
+  ],
+  "count": [
+   [
+    "drop_shot",
+    2
+   ]
+  ],
+  "forbid": "overhead_arm_strike|level_two_hand_swing"
+ },
+ {
+  "label": "burpee tuck",
   "request": "Drill: Burpee Tuck Combo. Drop into a burpee, jump back to your feet, then explode into a tuck jump, landing softly. Repeat until the timer ends.",
-  "expect": ["burpee", "tuck_jump"],
-  "forbid": "push_up|plank"},
- {"label": "squat to press",
+  "expect": [
+   "burpee",
+   "tuck_jump"
+  ],
+  "forbid": "push_up|plank"
+ },
+ {
+  "label": "squat to press",
   "request": "Drill: Squat to Press. Hold dumbbells at your shoulders, squat down until your thighs are parallel, drive up and press the weights overhead in one motion.",
-  "expect_any": [["thruster"], ["squat|goblet_squat|front_rack", "overhead_press|push_press"]],
-  "forbid": "deadlift|bench_press"},
- {"label": "bear to crab",
+  "expect_any": [
+   [
+    "thruster"
+   ],
+   [
+    "squat|goblet_squat|front_rack",
+    "overhead_press|push_press"
+   ]
+  ],
+  "forbid": "deadlift|bench_press"
+ },
+ {
+  "label": "bear to crab",
   "request": "Drill: Bear to Crab. Bear crawl forward four steps, turn over, and crab walk back to the start.",
-  "expect": ["bear_crawl", "crab_walk"],
-  "forbid": "push_up|bridge"},
- {"label": "reverse lunge knee drive",
+  "expect": [
+   "bear_crawl",
+   "crab_walk"
+  ],
+  "forbid": "push_up|bridge"
+ },
+ {
+  "label": "reverse lunge knee drive",
   "request": "Drill: Reverse Lunge Knee Drive. Step back with your left leg into a reverse lunge, then drive the left knee up to hip height as you stand.",
-  "expect": ["reverse_lunge", "knee_drive"],
-  "sides": [["knee_drive", 0, "left"]],
-  "forbid": "high_knees|^lunge$"},
- {"label": "sun salutation",
+  "expect": [
+   "reverse_lunge",
+   "knee_drive"
+  ],
+  "sides": [
+   [
+    "knee_drive",
+    0,
+    "left"
+   ]
+  ],
+  "forbid": "high_knees|^lunge$"
+ },
+ {
+  "label": "sun salutation",
   "request": "Yoga drill: Sun Salutation A. From mountain pose sweep your arms overhead, fold forward, step back to plank, lower down, lift into cobra, and press back to downward dog.",
-  "expect": ["mountain_pose|stand", "arms_overhead", "hamstring_stretch|standing_forward_fold", "plank", "cobra", "downward_dog"],
-  "forbid": "seated_forward_fold|push_up"},
- {"label": "t-drill",
+  "expect": [
+   "mountain_pose|stand",
+   "arms_overhead",
+   "hamstring_stretch|standing_forward_fold",
+   "plank",
+   "cobra",
+   "downward_dog"
+  ],
+  "forbid": "seated_forward_fold|push_up"
+ },
+ {
+  "label": "t-drill",
   "request": "Drill: T-Drill. Sprint forward ten yards to the middle cone, shuffle five yards to the left, shuffle ten yards to the right, shuffle back to the middle, then backpedal to the start.",
-  "expect": ["run", "shuffle", "shuffle", "backpedal"],
-  "sides": [["shuffle", 0, "left"], ["shuffle", 1, "right"]],
-  "forbid": "carioca"},
- {"label": "ladder to sprint",
+  "expect": [
+   "run",
+   "shuffle",
+   "shuffle",
+   "backpedal"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "left"
+   ],
+   [
+    "shuffle",
+    1,
+    "right"
+   ]
+  ],
+  "forbid": "carioca"
+ },
+ {
+  "label": "ladder to sprint",
   "request": "Drill: Ladder to Sprint. Run through the agility ladder with quick in-in-out-out steps, then burst out of the ladder into a ten-yard sprint.",
-  "expect": ["ladder_quick_feet", "run"],
-  "forbid": "high_knees|jump_rope"},
- {"label": "warrior ladder sprints",
+  "expect": [
+   "ladder_quick_feet",
+   "run"
+  ],
+  "forbid": "high_knees|jump_rope"
+ },
+ {
+  "label": "warrior ladder sprints",
   "request": "Drill: Warrior Ladder Sprints. Sprint forward to the first line, touch it with your hand, turn and sprint back to the start, then sprint to the second line and back.",
-  "expect": ["run", "touch_low", "turn", "run"],
-  "forbid": "warrior|ladder_quick_feet"},
- {"label": "push squat sit",
+  "forbid": "warrior|ladder_quick_feet",
+  "expect_any": [
+   [
+    "run",
+    "touch_low",
+    "turn|pivot_turn",
+    "run"
+   ],
+   [
+    "run",
+    "shuttle_touch",
+    "run"
+   ]
+  ]
+ },
+ {
+  "label": "push squat sit",
   "request": "Drill: Push, Squat, Sit. Do ten push-ups, stand up and do ten bodyweight squats, then lie down and do ten sit-ups.",
-  "expect": ["push_up", "squat", "sit_up"],
-  "forbid": "burpee|crunch"},
- {"label": "grapevine clap",
+  "expect": [
+   "push_up",
+   "squat",
+   "sit_up"
+  ],
+  "forbid": "burpee|crunch"
+ },
+ {
+  "label": "grapevine clap",
   "request": "Dance drill: Grapevine and Clap. Grapevine four steps to the right, clap, then grapevine four steps back to the left and clap.",
-  "expect": ["grapevine", "clap", "grapevine", "clap"],
-  "sides": [["grapevine", 0, "right"], ["grapevine", 1, "left"]],
-  "forbid": "carioca|jumping_jack"},
- {"label": "free: jump x3 then sprint",
+  "expect": [
+   "grapevine",
+   "clap",
+   "grapevine",
+   "clap"
+  ],
+  "sides": [
+   [
+    "grapevine",
+    0,
+    "right"
+   ],
+   [
+    "grapevine",
+    1,
+    "left"
+   ]
+  ],
+  "forbid": "carioca|jumping_jack"
+ },
+ {
+  "label": "free: jump x3 then sprint",
   "request": "jump forward three times, then sprint",
-  "expect": ["broad_jump", "run"],
-  "count": [["broad_jump", 3]],
-  "forbid": "tuck_jump|single_leg_hop"},
- {"label": "free: hop left then right",
+  "expect": [
+   "broad_jump",
+   "run"
+  ],
+  "count": [
+   [
+    "broad_jump",
+    3
+   ]
+  ],
+  "forbid": "tuck_jump|single_leg_hop"
+ },
+ {
+  "label": "free: hop left then right",
   "request": "hop on your left leg four times, then switch and hop on your right leg four times",
-  "expect": ["single_leg_hop", "single_leg_hop"],
-  "sides": [["single_leg_hop", 0, "left"], ["single_leg_hop", 1, "right"]],
-  "forbid": "pogo_hops|broad_jump"},
- {"label": "free: athletic combo",
+  "expect": [
+   "single_leg_hop",
+   "single_leg_hop"
+  ],
+  "sides": [
+   [
+    "single_leg_hop",
+    0,
+    "left"
+   ],
+   [
+    "single_leg_hop",
+    1,
+    "right"
+   ]
+  ],
+  "forbid": "pogo_hops|broad_jump"
+ },
+ {
+  "label": "free: athletic combo",
   "request": "Start in an athletic stance, sprint forward five yards, drop and do one push-up, get up, shuffle to the right, then jump as high as you can.",
-  "expect": ["stance|two_point_stance", "run", "push_up", "shuffle", "jump"],
-  "sides": [["shuffle", 0, "right"]],
-  "forbid": "burpee|tuck_jump"},
- {"label": "free: wave and clap",
+  "expect": [
+   "stance|two_point_stance",
+   "run",
+   "push_up",
+   "shuffle",
+   "jump"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "right"
+   ]
+  ],
+  "forbid": "burpee|tuck_jump"
+ },
+ {
+  "label": "free: wave and clap",
   "request": "wave with your left hand, then clap three times",
-  "expect": ["wave", "clap"],
-  "sides": [["wave", 0, "left"]],
-  "count": [["clap", 3]],
-  "forbid": "high_five|jumping_jack"}
+  "expect": [
+   "wave",
+   "clap"
+  ],
+  "sides": [
+   [
+    "wave",
+    0,
+    "left"
+   ]
+  ],
+  "count": [
+   [
+    "clap",
+    3
+   ]
+  ],
+  "forbid": "high_five|jumping_jack"
+ }
 ]

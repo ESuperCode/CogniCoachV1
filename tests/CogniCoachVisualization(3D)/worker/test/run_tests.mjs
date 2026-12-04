@@ -114,6 +114,38 @@ expect("rugby tackle has no dumbbell row or forward roll", gate("one_knee_hands_
 expect("the verb track is not the sport", [...E.sportFamilies("softball: Track how many hit the zone")].join(), "bat");
 expect("no sport named: nothing gated by sport", gate("fighting_stance + guard\nhand_dribble", "warm-up circuit"), "fighting_stance + guard\nhand_dribble");
 
+// Hard prompts (test/hard_prompts.json, test/check_prompts.mjs): the clean-up rules they needed.
+const clean = E.cleanScript;
+expect("a quarterback takes the snap, he does not snap", clean("center_snap + ball_carry\nbackpedal(times=3)\nstride_step + overhand_throw(delay=0.2)",
+  "Football drill: Five-Step Drop. Start under center, take five quick drop steps back and throw."), "ball_carry\nbackpedal(times=3)\nstride_step + overhand_throw(delay=0.2)");
+expect("renames become the real motion", clean("sprint(pace=sprint, times=1)\nkick", "sprint, then shoot"), "run(pace=sprint, times=1)\ninstep_kick");
+expect("an athletic stance is not a boxing stance", clean("fighting_stance(bounce=on, hold=0.6)\nrun", "Start in an athletic stance, sprint"), "stance(bounce=on, hold=0.6)\nrun");
+expect("a boxing stance stays in boxing", clean("fighting_stance + guard\nfighting_stance + guard + uppercut", "uppercut"), "fighting_stance + guard\nfighting_stance + guard + uppercut");
+expect("no box step-up after a catch", clean("cutting_step\ncatch + step_up\nrun + ball_carry", "Football drill: Slant and catch. Cut inside, catch the ball, tuck it and run."), "cutting_step\ncatch\nrun + ball_carry");
+expect("knee drive, not an aerobics step", clean("reverse_lunge\nknee_up_step(side=left)", "Drill: Reverse lunge knee drive. Step back, then drive the left knee up."), "reverse_lunge\nknee_drive(side=left)");
+expect("jump forward is a broad jump", clean("long_jump(times=3)\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump(times=3)\nrun(pace=sprint)");
+expect("contest with a high hand", clean("run\nstop_and_stick + hands_target", "Basketball drill: Closeout. Sprint out and contest with a high hand."), "run\nstop_and_stick + one_arm_up");
+expect("three times stays three", clean("broad_jump x3", "jump forward three times"), "broad_jump x3");
+expect("a hockey goalie is not a soccer keeper", clean("goalkeeper_set\nshuffle(side=left)\nbutterfly_block", "Hockey drill: Butterfly save series."), "goalie_stance\nshuffle(side=left)\nbutterfly_block");
+expect("on the ice: skating, not running", clean("run + stickhandling\ncutting_step + stickhandling", "Hockey drill: Skate up the ice stickhandling the puck, cut to the middle."), "skating_stride + stickhandling\ncrossover_skating + stickhandling");
+expect("football: a hand punch is a block", clean("three_point_stance\nshuffle + overhand_punch", "Football drill: Pass pro. Punch your hands out at the rusher."), "three_point_stance\npush_block");
+expect("a sprint drill without blocks has no blocks, whatever the model guessed the sport was",
+  clean("blocks_on_your_marks(hold=0.8)\nrun(pace=sprint)", "Drill: Warrior ladder sprints. Sprint to the line and back.", "track sprinting: sprint, then turn"), "run(pace=sprint)");
+expect("no yoga warrior in a sprint drill", clean("warrior_pose\nrun(pace=sprint)", "Drill: Warrior ladder sprints. Sprint to the line."), "run(pace=sprint)");
+expect("volleyball attack hits in the air", clean("forearm_platform\nbackpedal(times=2)\nstride_step\njump_load(hold=0.25) + overhead_arm_strike",
+  "Volleyball drill: Serve receive to attack. Pass the serve, backpedal, approach and hit."),
+  "forearm_platform\nbackpedal(times=2)\nstride_step\njump(height=high) + overhead_arm_strike(delay=0.1)");
+expect("an overhand serve stays on the ground", clean("stance(depth=0.2) + overhead_arm_strike", "Volleyball drill: Overhand serve. Toss and hit the serve."),
+  "stance(depth=0.2) + overhead_arm_strike");
+expect("defensive slides go both ways", E.ALIASES.get("defensive slide"), "wide_defensive_stance\nshuffle(times=2)\nshuffle(side=left, times=2)");
+const nm = (t) => E.namedMotions(t).join(", ");
+expect("named: triple jump", nm("Athletics drill: Triple Jump Phases. Run in, hop, step and jump into the pit."), "triple_jump");
+expect("named: push-ups and sit-ups", nm("Drill: Push, Squat, Sit. Do ten push-ups, then ten sit-ups."), "push_up, sit_up");
+expect("named: no ten-pin bowling in cricket", nm("Cricket drill: Target bowling. Bowl at a cone."), "");
+expect("named: no swim stroke in a hockey butterfly", nm("Hockey drill: Butterfly Save Series. Drop into the butterfly."), "");
+expect("named: a tennis volley is not a soccer volley", nm("Tennis drill: Volley ladder. Volley at the net."), "");
+expect("named: words across a comma are not a motion", nm("Football drill: Form tackling fit. Cheek to the side, chest up."), "");
+
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)
 const timing = ["stance(width=wide, depth=0.5) + forehand\nfighting_stance + guard + jab", "run(pace=sprint, times=3)",
   "stance + ready_arms\nshuffle(times=3)\nrun(pace=sprint)\nbackpedal(times=2)\njump + shoot(delay=0.35)"];

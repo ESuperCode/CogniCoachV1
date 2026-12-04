@@ -2123,7 +2123,9 @@ THE MOTION LANGUAGE
   sprint_start begins in the blocks, three_point_stance, catcher_crouch ...). Do not put a separate
   setup or "stand" line before or with them, and never put a pose on the same line as a motion that
   drives the same body parts.
-- Start straight into the movement (a short ready stance is fine before a sport skill). Never insert
+- Start straight into the movement (a short ready stance is fine before a sport skill). When the
+  request starts from a named position (goalkeeper set, fielding ready position, goalie stance, help-side
+  stance, batting stance, two- or three-point stance), the first line is that pose. Never insert
   a pose from a different activity (no plank before swimming, no stance before a swim stroke).
 - Use the fewest motions that show the request; usually 1-5 lines and under 8 seconds. For a drill
   that is not in the catalog, chain catalog motions that match its steps.
@@ -2159,7 +2161,13 @@ THE MOTION LANGUAGE
   ball catch, a block, a punch, a swing).
 - Match the described action exactly: a swimming push-off from the wall is streamline + a kick (not
   start_dive, which is a dive from the blocks); a crow hop before a throw is stride_step then
-  overhand_throw; a volleyball approach is stride_step lines then jump + the arm swing.
+  overhand_throw; a volleyball approach is stride_step lines then jump + the arm swing; charging a
+  ground ball is run, then low_scoop; contesting a shot is one_arm_up or arms_up_block (hands_target
+  only calls for a pass); getting up from the ground is get_up_from_floor (never a push_up); a rugby
+  or football sidestep is cutting_step; a football kick slide is pass_block_set then backpedal, and
+  punching the hands into a blocker is push_block; tucking the ball and running is run + ball_carry;
+  stride_step is only the stride of a throw, pitch, crow hop or approach (burst steps are run); a
+  hurdle rhythm drill shows two hurdles with the run between them.
 
 Syntax examples:
 stance(width=wide, depth=0.5) + ready_arms

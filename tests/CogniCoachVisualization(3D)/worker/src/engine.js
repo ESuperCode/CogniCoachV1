@@ -157,7 +157,9 @@ THE MOTION LANGUAGE
   sprint_start begins in the blocks, three_point_stance, catcher_crouch ...). Do not put a separate
   setup or "stand" line before or with them, and never put a pose on the same line as a motion that
   drives the same body parts.
-- Start straight into the movement (a short ready stance is fine before a sport skill). Never insert
+- Start straight into the movement (a short ready stance is fine before a sport skill). When the
+  request starts from a named position (goalkeeper set, fielding ready position, goalie stance, help-side
+  stance, batting stance, two- or three-point stance), the first line is that pose. Never insert
   a pose from a different activity (no plank before swimming, no stance before a swim stroke).
 - Use the fewest motions that show the request; usually 1-5 lines and under 8 seconds. For a drill
   that is not in the catalog, chain catalog motions that match its steps.
@@ -193,7 +195,13 @@ THE MOTION LANGUAGE
   ball catch, a block, a punch, a swing).
 - Match the described action exactly: a swimming push-off from the wall is streamline + a kick (not
   start_dive, which is a dive from the blocks); a crow hop before a throw is stride_step then
-  overhand_throw; a volleyball approach is stride_step lines then jump + the arm swing.
+  overhand_throw; a volleyball approach is stride_step lines then jump + the arm swing; charging a
+  ground ball is run, then low_scoop; contesting a shot is one_arm_up or arms_up_block (hands_target
+  only calls for a pass); getting up from the ground is get_up_from_floor (never a push_up); a rugby
+  or football sidestep is cutting_step; a football kick slide is pass_block_set then backpedal, and
+  punching the hands into a blocker is push_block; tucking the ball and running is run + ball_carry;
+  stride_step is only the stride of a throw, pitch, crow hop or approach (burst steps are run); a
+  hurdle rhythm drill shows two hurdles with the run between them.
 
 Syntax examples:
 stance(width=wide, depth=0.5) + ready_arms
@@ -333,10 +341,12 @@ export function tidyModelScript(script) {
   return script
     .replace(/\btimes\s*=\s*(\d+)/g, (m, n) => (Number(n) > 3 ? "times=3" : m))
     .replace(/\bhold\s*=\s*(\d+(?:\.\d+)?)/g, (m, n) => (Number(n) > 1.5 ? "hold=1.5" : m))
-    .replace(/(\s[x*]\s*)(\d+)\s*$/gm, (m, x, n) => (Number(n) > 2 ? `${x}2` : m));
+    .replace(/(\s[x*]\s*)(\d+)\s*$/gm, (m, x, n) => (Number(n) > 3 ? `${x}3` : m));
 }
 
-const TWO_HAND_SWING = /\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|bat|bats|batting|batter|baseball|softball|cricket)\b/;
+const TWO_HAND_SWING = /\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|bat|bats|batting|batter|hitting|hitter|swings?|swinging|drives?|pull shot|cut shot|sweep shot)\b/;
+const COMBAT = /\b(box|boxing|boxer|fight|fighting|fighter|kickbox\w*|martial|mma|muay|karate|taekwondo|sparring|shadow ?box\w*|punch\w*|guard|jabs?|uppercuts?|hooks?|combos?|heavy bag|double end|speed bag|slips?|parry|bob and weave|clinch|elbow strikes?|roundhouse|one two|1 2)\b/;
+const YOGA = /\b(yoga|pose|poses|stretch\w*|flow|cool.?down|mobility|flexibility|salutation|vinyasa|pilates|balance hold|warrior (one|two|three|[123]|i{1,3})|lotus|cross.?legged|bound angle|half moon|asana)\b/;
 const CLUB_SWING = /\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|chip|pitch shot|hockey|stick|hurling|hurley|camogie|shinty|croquet|slapshot|slap shot|scythe)\b/;
 
 // Motions that only make sense in one context. The fast model sometimes picks them by a shared word
@@ -349,7 +359,7 @@ const CONTEXT_MOTIONS = {
   tip_off_ready: { ok: /\btip.?off\b|\bjump ball\b|\btip.?in\b/, use: null },
   crow_pose: { ok: /\byoga\b|\bcrow pose\b/, use: (t) => (/\bcrow.?hop/.test(t) ? "stride_step" : null) },
   chest_trap: { ok: /\bchest (trap|control)|\btrap\b.*\bchest\b|\bchest\b.*\b(soccer|football)\b/, use: null },
-  guard: { ok: /\b(box|boxing|fight|fighting|kickbox|martial|mma|muay|karate|taekwondo|guard)\b/, use: null },
+  guard: { ok: COMBAT, use: null },
   high_v: { ok: /\bcheer|\bhigh v\b/, use: null },
   // two-hand club / bat poses and the club swing: never in a racket sport (a tennis "finish over the
   // shoulder" is part of forehand_swing)
@@ -360,7 +370,44 @@ const CONTEXT_MOTIONS = {
   wall_ball: { ok: /\b(medicine|med ball|crossfit|squat|thruster|wod)\b/, use: (t) => (/\blacrosse|\bstick\b/.test(t) ? "overhand_throw" : null) },
   six_step: { ok: /\bbreak.?danc|\bb.?boy|\bsix.?step\b/, use: null },
   shoulder_stand: { ok: /\byoga\b|\bshoulder.?stand\b|\bcandle\b/, use: null },
+  // the center snaps the ball; a quarterback "under center" takes the snap
+  center_snap: { ok: /\b(long.?snap\w*|snapper|snap(s|ping)? the ball|hikes? the ball|hiking the ball|center snaps?)\b/, use: null },
+  // a box step-up and the step-aerobics steps need a box, bench or step
+  step_up: { ok: /\b(box|bench|step.?ups?|stairs?|platform|onto (a|the) step)\b/, use: null },
+  knee_up_step: { ok: /\b(aerobic|step class|on the step|onto the step|step platform|stepper)\b/, use: () => "knee_drive" },
+  basic_step: { ok: /\b(aerobic|step class|on the step|onto the step|step platform|stepper)\b/, use: null },
+  v_step: { ok: /\b(aerobic|step class|on the step|onto the step|step platform|stepper)\b/, use: null },
+  repeater_step: { ok: /\b(aerobic|step class|on the step|onto the step|step platform|stepper)\b/, use: null },
+  // a running long jump needs a runway or pit; "jump forward" is a standing broad jump
+  long_jump: { ok: /\b(long.?jump\w*|pit|sand|runway|run.?up|approach|triple jump)\b/, use: () => "broad_jump" },
+  precision_jump_landing: { ok: /\b(parkour|precision)\b/, use: null },
+  // a boxing stance only in combat sports; an "athletic stance" is stance
+  fighting_stance: { ok: COMBAT, use: () => "stance" },
+  // a crouched track start only when the request starts from a crouch or blocks
+  sprint_start: { ok: /\b(sprint starts?|crouch\w*|blocks?|starting position|on your marks|three.point|four.point|falling starts?|block starts?|drive phase|low start)\b/, use: null },
+  // hands up as a passing target is not a high hand contesting a shot
+  hands_target: { ok: /^(?![\s\S]*\b(contest\w*|high hand|closeout|close out|hand up)\b)/, use: () => "one_arm_up" },
+  overhead_two_hand_strike: { ok: /\b(kendo|axe|chop\w*|sledge\w*|hammer|wood)\b/, use: null },
+  lateral_bound: { ok: /\b(bound\w*|skater|lateral jumps?|leap\w*|lateral hops?)\b/, use: null },
+  balance_point: { ok: /\b(balance point|pitch\w*|throw\w*|leg lift|knee lift|wind.?up)\b/, use: null },
+  kick_save: { ok: /\b(kick save|pad save|leg pad|stack the pads)\b/, use: null },
+  kb_windmill: { ok: /\b(kettlebell|kb|dumbbell)\b/, use: null },
+  // yoga poses by a shared word ("Warrior Sprints", "Cobra Strike", "Tree drill") are not yoga
+  warrior_pose: { ok: YOGA, use: null }, warrior_one: { ok: YOGA, use: null }, warrior_three: { ok: YOGA, use: null },
+  reverse_warrior: { ok: YOGA, use: null }, tree_pose: { ok: YOGA, use: null }, triangle_pose: { ok: YOGA, use: null },
+  chair_pose: { ok: YOGA, use: () => "squat" }, eagle_pose: { ok: YOGA, use: null }, dancer_pose: { ok: YOGA, use: null },
+  half_moon: { ok: YOGA, use: null }, mountain_pose: { ok: YOGA, use: () => "stand" }, downward_dog: { ok: /\b(yoga|pose|stretch\w*|flow|cool.?down|mobility|flexibility|salutation|vinyasa|pilates|down.?dog|inchworm|bear)\b/, use: null },
+  butterfly_stretch: { ok: YOGA, use: null }, reclined_butterfly: { ok: YOGA, use: null }, lotus_pose: { ok: YOGA, use: null },
 };
+
+// The arguments of a replaced motion that the replacement also takes (counts, holds, side, shared params).
+const GENERIC_ARGS = new Set(["side", "speed", "times", "hold", "delay", "start", "end"]);
+function keptArgs(item, to) {
+  const params = (MOTIONS[to] || {}).params || {};
+  const args = ((item.match(/\(([^)]*)\)/) || [])[1] || "").split(",").map((a) => a.trim())
+    .filter((a) => { const k = a.split("=")[0].trim(); return a.includes("=") && (GENERIC_ARGS.has(k) || k in params); });
+  return args.length ? `(${args.join(", ")})` : "";
+}
 
 export function contextFilter(script, requestText) {
   const text = requestText.toLowerCase();
@@ -375,7 +422,7 @@ export function contextFilter(script, requestText) {
       const rule = CONTEXT_MOTIONS[names[i]];
       if (!rule || rule.ok.test(text)) { kept.push(it); return; }
       const rep = rule.use && rule.use(text);
-      if (rep && !names.includes(rep)) kept.push(rep);
+      if (rep && !names.includes(rep)) kept.push(rep + keptArgs(it, rep));
     });
     if (kept.length || !items.length) out.push(kept.length ? kept.join(" + ") + tail : line);
   }
@@ -433,6 +480,20 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 const KEYWORDS = new Set(["loop"]);
+const argMap = (text) => {
+  const out = new Map();
+  for (const a of String(text || "").split(",")) {
+    const eq = a.indexOf("=");
+    if (eq > 0) out.set(a.slice(0, eq).trim(), a.slice(eq + 1).trim());
+  }
+  return out;
+};
+function mergeAlias(target, rest) {
+  const [, to, targs] = target.match(/^([a-z_][a-z0-9_]*)(?:\(([^)]*)\))?/);
+  const args = argMap(targs);
+  for (const [k, v] of argMap((rest.match(/^\s*\(([^)]*)\)/) || [])[1])) args.set(k, v);
+  return to + (args.size ? `(${[...args].map(([k, v]) => `${k}=${v}`).join(", ")})` : "");
+}
 const LOOSE_ARGS = /([a-z_][a-z0-9_]*)(?:\(([^)]*)\))?((?:\s+(?:side|speed|times|hold|delay|start|end)\s*=\s*[\w.]+)+)/g;
 export function resolveNames(script) {
   const out = [];
@@ -448,7 +509,10 @@ export function resolveNames(script) {
     const kept = [];
     for (const it of items) {
       const name = (it.match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1];
-      if (!name || KEYWORDS.has(name) || MOTIONS[name] || NAME_ALIASES[name]) { if (name) kept.push(it); continue; }
+      if (!name || KEYWORDS.has(name) || MOTIONS[name]) { if (name) kept.push(it); continue; }
+      // a known rename becomes the database motion here, so every later step sees the real name
+      // (sprint(times=2) -> run(pace=sprint, times=2), kick -> instep_kick)
+      if (NAME_ALIASES[name]) { kept.push(mergeAlias(NAME_ALIASES[name], it.slice(name.length))); continue; }
       let to = MOTIONS[name.replace(/s$/, "")] ? name.replace(/s$/, "") : null;
       if (!to) {
         let best = 3;
@@ -489,12 +553,86 @@ export function nameScript(name) {
     script: ALIASES.get(key), exact: true };
 }
 
+// Motions the request names outright ("tuck jump", "knee drive", "triple jump", "uppercut", "push-ups"):
+// the script must show each of them. Found from motion names written out in the text and from stored
+// phrases that stand for one specific motion; generic building blocks (run, jump, stance, catch ...) and
+// motions the sport / context rules would not allow in this request are left out.
+const NOT_NAMED = new Set(["stand", "stance", "ready_arms", "arms_hang", "guard", "arms_overhead", "arms_out", "hands_on_hips",
+  "run", "walk", "turn", "jump", "catch", "get_up_from_floor", "stop_and_stick", "stride_step", "touch_low", "hinge",
+  "hands_target", "ball_hold_hip", "ball_carry", "wave", "point", "clap"]);
+// distinctive one-word motion names; common words (squat, lunge, catch, hook, dodge, attitude ...) are not enough
+const ONE_WORD = new Set(["backpedal", "shuffle", "carioca", "burpee", "deadlift", "uppercut", "breaststroke", "streamline",
+  "inchworm", "handstand", "headstand", "cartwheel", "sprawl", "thruster", "pirouette", "sidestroke", "grapevine", "moonwalk",
+  "stickhandling", "putt", "bunt", "dunk", "sculling"]);
+const stemS = (w) => w.replace(/s$/, "");
+const PHRASE_MOTION = (() => {
+  const out = [];
+  for (const n of MOTION_NAMES) {
+    if (NOT_NAMED.has(n) || !(n.includes("_") || ONE_WORD.has(n))) continue;
+    const ph = n.replace(/_/g, " ");
+    out.push([` ${ph} `, n], [` ${ph}s `, n]);
+  }
+  // stored phrases for one motion that spell its name a little differently ("push ups", "forward defense")
+  for (const [phrase, script] of ALIASES) {
+    const acts = [...new Set((script.match(/[a-z_][a-z0-9_]*(?=\s*(\(|\+|$|\n| x))/gm) || []))]
+      .filter((n) => MOTIONS[n] && MOTIONS[n].kind !== "pose" && !NOT_NAMED.has(n));
+    if (acts.length !== 1 || !acts[0].includes("_")) continue;
+    const pw = new Set(phrase.split(/\s+/).map(stemS));
+    if (acts[0].split("_").every((w) => pw.has(stemS(w)))) out.push([` ${phrase} `, acts[0]]);
+  }
+  return out;
+})();
+export function namedMotions(text) {
+  // phrases never run across punctuation ("cheek to the side, chest up" does not name side_chest)
+  const flat = ` ${String(text).toLowerCase().replace(/-/g, " ").split(/[.,;:!?()]+/)
+    .map((c) => alphaWords(c).join(" ")).join(" | ")} `;
+  const found = [];
+  for (const [ph, n] of PHRASE_MOTION) {
+    if (!found.includes(n) && flat.includes(ph) && contextFilter(n, text) === n && sportGate(n, text) === n) found.push(n);
+  }
+  return found;
+}
+
+// A spike, attack or jump smash is hit in the air: the arm strike gets its jump (the model sometimes put
+// the strike after a crouch, or the jump on the line before, so the hit came after the landing).
+const ATTACK = /\b(spik\w*|jump smash\w*|jump(s|ing)? and (hit|smash|spike|attack)\w*|approach\w*|attack\w*|kill)\b/;
+export function attackJump(script, requestText) {
+  const text = requestText.toLowerCase();
+  if (!ATTACK.test(text) || (/\bserv\w*/.test(text) && !/\b(approach\w*|spik\w*|attack\w*|jump smash)/.test(text))) return script;
+  const lines = script.split("\n");
+  const out = [];
+  for (const line of lines) {
+    if (!/\boverhead_arm_strike\b/.test(line) || /\b(jump|jumping_overhead_serve)\b/.test(line.replace(/\bjump_load\b/g, ""))) { out.push(line); continue; }
+    const prev = out.length ? out[out.length - 1].trim() : "";
+    if (/^jump(\([^)]*\))?$/.test(prev)) out.pop();
+    const strike = (line.match(/overhead_arm_strike(\([^)]*\))?/) || ["overhead_arm_strike"])[0];
+    out.push(`jump(height=high) + ${/delay\s*=/.test(strike) ? strike : strike.replace(/^overhead_arm_strike(\(([^)]*)\))?/, (m, a, args) => `overhead_arm_strike(${args ? args + ", " : ""}delay=0.1)`)}`);
+  }
+  return out.join("\n");
+}
+
+const scriptNames = (script) => new Set((script.match(/(?:^|\+)\s*([a-z_][a-z0-9_]*)/gm) || []).map((x) => x.replace(/[+\s]/g, "")));
+export const missingNamed = (script, must) => { const have = scriptNames(script); return must.filter((n) => !have.has(n)); };
+
+/** The clean-up chain after the script model. requestText = what the request says; guessText = the model's own
+ * summary of it (only used to tell the sport when the request names none). */
+export function cleanScript(script, requestText, guessText = "") {
+  let s = resolveNames(tidyModelScript(script || ""));
+  s = contextFilter(s, requestText);
+  s = sportGate(s, requestText, guessText);
+  s = attackJump(s, requestText);
+  return oneSkillPerLine(s);
+}
+
 // A held pose is the whole drill only when the description does not move on from it ("Standing starts:
 // lean until you have to step, then sprint" is a start, not a stance).
 const MOVES_ON = /\b(sprint|run|jog|jump|hop|bound|throw|swing|shoot|kick|step|accelerate|drive out|explode)/i;
-function nameShortcut(movement) {
-  const named = nameScript(drillName(movement));
+// A description that names a side or a further phase ("slide right, then left") needs the model; the stored
+// script of the name is then given to it as a hint.
+const ADDS_PHASES = /\b(left|right|then|after|followed by|finish(es|ing)? with|before|into an?)\b/i;
+function nameShortcut(movement, named = nameScript(drillName(movement))) {
   if (!named) return null;
+  if (ADDS_PHASES.test(movement.replace(/^\s*(?:[a-z][a-z -]{1,30} )?drill:[^.]*\./i, ""))) return null;
   const poseOnly = !named.script.includes("\n") && named.script.split("+").every((it) => {
     const m = motionOf((it.trim().match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1]);
     return m && m.kind === "pose";
@@ -594,7 +732,8 @@ export async function planScript(env, movement, extra = "") {
   if (local && local.exact && !extra.trim()) {
     return [local, [{ stage: "local", seconds: Math.round(elapsed() * 100) / 100, script: local.script }]];
   }
-  const named = extra.trim() ? null : nameShortcut(movement);
+  const nameHit = extra.trim() ? null : nameScript(drillName(movement));
+  const named = nameHit && nameShortcut(movement, nameHit);
   if (named) return [named, [{ stage: "local-name", seconds: Math.round(elapsed() * 100) / 100, script: named.script }]];
   const timeout = Number(env.MOTION_SCRIPT_TIMEOUT || SCRIPT_TIMEOUT_S);
   const calls = [];
@@ -611,22 +750,52 @@ export async function planScript(env, movement, extra = "") {
         reason: `${exc.name === "AbortError" ? "Timeout" : exc.name}: ${String(exc.message).slice(0, 80)}` });
     }
   }
-  let request = `Request: ${subject}` + (extra.trim() ? `\nNotes: ${extra.trim()}` : "");
+  // The distilled steps lose the drill's name: a named skill ("Triple jump phases", "Split dodge finish")
+  // must still reach the model, and so must every motion the request names outright.
+  const original = `${movement} ${extra}`;
+  const title = drillName(movement) || (distilled && distilled.title) || "";
+  const must = namedMotions(original);
+  let request = (distilled && title ? `Drill name: ${title} (a name can be a nickname: animate what the athlete does)\n` : "") +
+    `Request: ${subject}` + (extra.trim() ? `\nNotes: ${extra.trim()}` : "");
+  if (must.length) request += `\nThe request names these motions; the script must use each of them: ${must.join(", ")}`;
+  if (nameHit) request += `\nStored script for "${nameHit.canonical_name}" (use it for that movement):\n${nameHit.script}`;
   const hints = relevantRecipes(subject + " " + extra);
   if (hints.length) request += "\n\nMost relevant recipes for this request (adapt them):\n" + hints.join("\n");
+  const catalogFor = `${subject} ${distilled ? title : ""} ${must.map((n) => n.replace(/_/g, " ")).join(" ")} ${extra}`;
   let lastExc = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const budget = timeout - elapsed();
     if (attempt && budget < 4) break;
     try {
-      const [raw, meta] = await callModel(env, scriptInstructions(subject + " " + extra), request, {
+      const [raw, meta] = await callModel(env, scriptInstructions(catalogFor), request, {
         effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: budget * 1000,
       });
-      const context = movement + " " + subject + " " + extra;
-      raw.script = oneSkillPerLine(sportGate(contextFilter(resolveNames(tidyModelScript(raw.script || "")), context), context));
+      raw.script = cleanScript(raw.script, original, subject);
       compileScript(raw.script, { validateOnly: true });   // lenient: only fails if nothing usable is left
+      let stage = attempt ? "script-retry" : "script";
+      // A motion the request names outright is missing: one more call with the draft and what it left out
+      // (when there is time; the draft stands otherwise or if the second answer is not better).
+      const missing = missingNamed(raw.script, must);
+      if (missing.length && timeout - elapsed() >= 5) {
+        try {
+          const note = `\n\nA first draft of the script was:\n${raw.script}\nIt leaves out ${missing.join(", ")}, which the ` +
+            "request names. Write the whole script again, showing every step of the request in order.";
+          const [fixed, meta2] = await callModel(env, scriptInstructions(catalogFor), request + note, {
+            effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: (timeout - elapsed()) * 1000,
+          });
+          fixed.script = cleanScript(fixed.script, original, subject);
+          compileScript(fixed.script, { validateOnly: true });
+          if (missingNamed(fixed.script, must).length < missing.length) {
+            Object.assign(raw, fixed);
+            stage += "-fixed";
+            meta.seconds = Math.round((meta.seconds + meta2.seconds) * 10) / 10;
+          }
+        } catch (exc) {
+          if (exc.status === 503) throw exc;
+        }
+      }
       if (distilled && distilled.title) raw.title = distilled.title;
-      return [raw, [{ stage: attempt ? "script-retry" : "script", ...meta, script: raw.script }, ...calls]];
+      return [raw, [{ stage, ...meta, script: raw.script }, ...calls]];
     } catch (exc) {
       if (exc.status === 503) throw exc;
       lastExc = exc;

@@ -3282,7 +3282,7 @@ _POS_ALIASES2 = {
     "hockey stance": "stick_ready(hold=1.5)", "field hockey stance": "stick_ready(hold=1.5)", "stickhandling": "stance(width=wide, depth=0.6) + stickhandling(times=3)",
     "puck handling": "stance(width=wide, depth=0.6) + stickhandling(times=3)", "wrist shot": "stance(width=wide, depth=0.5) + wrist_shot",
     "sweep shot": "stance(width=wide, depth=0.5) + wrist_shot", "butterfly save": "goalkeeper_set\nbutterfly_block(hold=1.5)",
-    "goalie butterfly": "goalkeeper_set\nbutterfly_block(hold=1.5)", "skating": "skating_stride(times=3)", "ice skating": "skating_stride(times=3)",
+    "goalie butterfly": "goalie_stance\nbutterfly_block(hold=1.5)", "skating": "skating_stride(times=3)", "ice skating": "skating_stride(times=3)",
     "speed skating": "skating_stride(times=3)", "cradle": "run(pace=jog) + stick_cradle", "lacrosse cradle": "run(pace=jog) + stick_cradle",
     "on your marks": "blocks_on_your_marks(hold=1.5)", "sprint blocks": "blocks_on_your_marks(hold=1)\nblocks_set(hold=0.8)\nsprint_start",
     "block start": "blocks_on_your_marks(hold=1)\nblocks_set(hold=0.8)\nsprint_start", "long jump": "long_jump", "high jump": "back_arch_flight(hold=1)",
@@ -7335,7 +7335,7 @@ ALIASES: Dict[str, str] = {
     "high knees": "high_knees(times=4)", "butt kicks": "butt_kicks(times=4)", "frisbee forehand": "stance(depth=0.2) + frisbee_forehand",
     "frisbee backhand": "stance(depth=0.2) + frisbee_backhand", "volleyball spike": "jump(height=high) + spike_arms(delay=0.1)",
     "volleyball block": "jump + block_arms", "jumping header": "jump + header(delay=0.3)",
-    "lateral shuffle": "shuffle(times=3)", "defensive slide": "defensive_stance\nshuffle(times=3)",
+    "lateral shuffle": "shuffle(times=3)", "defensive slide": "defensive_stance\nshuffle(times=2)\nshuffle(side=left, times=2)",
 }
 
 

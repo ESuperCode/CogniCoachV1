@@ -6,3 +6,4 @@ test/.bundle.mjs
 test/.server.mjs
 test/.review-entry.js
 test/.review-lib.mjs
+test/.t*.mjs

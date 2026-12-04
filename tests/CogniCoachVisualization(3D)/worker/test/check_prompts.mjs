@@ -95,18 +95,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     while (next < jobs.length) {
       const { p, r } = jobs[next++];
       const t0 = Date.now();
-      let script = "", stage = "", err = null, dur = 0, issues = [];
+      let script = "", stage = "", err = null, dur = 0, issues = [], distilled = null;
       try {
         const [raw, calls] = await E.planScript(env, p.request);
         script = raw.script;
         stage = calls[0].stage + (calls[0].reason ? ` (${calls[0].reason})` : "");
+        const dc = calls.find((c) => c.stage.startsWith("distill"));
+        distilled = dc ? dc.movements || dc.reason : null;
         const c = E._c(script, {});
         dur = c.duration_seconds;
         issues = c.report.issues || [];
       } catch (e) { err = String(e.message || e); }
       const problems = err ? [`error: ${err}`] : check(p, script);
       for (const i of issues) problems.push(`compile issue: ${i}`);
-      results.push({ label: p.label, run: r, stage, script, duration: dur, problems, seconds: (Date.now() - t0) / 1000 });
+      results.push({ label: p.label, run: r, stage, distilled, script, duration: dur, problems, seconds: (Date.now() - t0) / 1000 });
     }
   }
   await Promise.all(Array.from({ length: Number(process.env.CONC || 6) }, worker));

@@ -23,7 +23,7 @@ Each phrase is also an instant request (no model call). Regenerate: `python spor
 | rebound | `jump(height=high) + two_hand_catch_high(delay=0.3)` | 2.13 |
 | box out | `box_out(hold=1.5)` | 1.9 |
 | defensive stance | `wide_defensive_stance(bounce=on, hold=1.5)` | 1.9 |
-| defensive slide | `wide_defensive_stance / shuffle(times=3)` | 2.37 |
+| defensive slide | `wide_defensive_stance / shuffle(times=2) / shuffle(side=left, times=2)` | 2.87 |
 | closeout | `run(times=2) / stop_and_stick + arms_up_block` | 2.93 |
 | block a shot | `jump(height=high) + arms_up_block(delay=0.2)` | 2.13 |
 | pivot | `pivot_turn` | 1.2 |
@@ -388,7 +388,7 @@ Each phrase is also an instant request (no model call). Regenerate: `python spor
 | ready stance | `stick_ready(hold=1)` | 1.4 |
 | stickhandling | `stance(width=wide, depth=0.6) + stickhandling(times=3)` | 2.5 |
 | wrist shot | `stance(width=wide, depth=0.5) + wrist_shot` | 1.7 |
-| goalie butterfly save | `goalkeeper_set / butterfly_block(hold=1)` | 2.0 |
+| goalie butterfly save | `goalie_stance / butterfly_block(hold=1)` | 2.0 |
 | skating | `skating_stride(times=3)` | 4.0 |
 | slapshot | `stance(width=wide, depth=0.3) + two_hand_ground_strike` | 1.9 |
 | backhand shot | `stance(width=wide, depth=0.5) + backhand_stick_pass` | 1.5 |

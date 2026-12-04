@@ -35,29 +35,32 @@ const SPORT_FAMILY = {
 // family -> motions it owns (a motion owned by several families lists them all)
 const OWNED = {
   basketball: "hand_dribble crossover_dribble between_legs_dribble behind_back_dribble one_hand_set_shot running_lay_up hook_shot " +
-    "post_up set_screen tip_off_ready box_out",
+    "post_up set_screen tip_off_ready box_out take_a_charge",
   soccer: "foot_dribble inside_foot_kick outside_foot_flick chip_kick foot_trap thigh_trap step_over head_strike jockey_stance " +
-    "instep_kick goalkeeper_set box_out",
+    "instep_kick goalkeeper_set box_out side_volley_kick chip_kick",
   football: "three_point_stance four_point_stance charge_from_crouch pass_block_set ball_carry stiff_arm instep_kick center_snap",
   rugby: "jackal_position play_the_ball ball_carry stiff_arm instep_kick",
   bat: "hitting_stance set_position fielder_ready windmill_throw",
   cricket: "forward_defense backlift side_on_batting_stance sweep_shot straight_arm_bowl slip_catch_stance",
   golf: "chip_swing putt low_two_hand_swing",
   hockey: "stickhandling wrist_shot stick_ready skating_stride crossover_skating backward_skating hockey_stop butterfly_block " +
-    "saucer_pass backhand_stick_pass push_pass two_hand_ground_strike reverse_stick goalie_stance faceoff goalkeeper_set low_two_hand_swing",
+    "saucer_pass backhand_stick_pass push_pass two_hand_ground_strike reverse_stick goalie_stance faceoff kick_save low_two_hand_swing",
   lacrosse: "stick_cradle scoop_ground_ball goalie_stance faceoff stick_ready",
   volleyball: "forearm_platform platform_ready overhead_two_hand_set trophy_position",
   racket: "forehand_swing one_hand_backhand two_hand_backhand slice_backhand punch_volley backhand_block drop_shot lob_shot " +
     "unit_turn_right unit_turn_left overhead_ready trophy_position",
   track: "discus_spin push_throw hurdle_step long_arm_throw",
   combat: "fighting_stance jab cross hook uppercut front_stance horse_stance front_kick roundhouse_kick side_kick high_block " +
-    "clinch_hold hip_throw",
+    "clinch_hold hip_throw overhand_punch karate_punch_kata elbow_strike knee_strike bob_and_weave slip parry",
   board: "board_stance carving_turns snowplough ollie downhill_tuck double_pole",
   bowling: "bowling_stance_approach underhand_roll",
   tumbling: "forward_roll cartwheel round_off front_handspring back_handspring back_walkover front_tuck_flip",
   parkour: "precision_jump_landing vault_over wall_run_climb",
 };
 const HOME = new Map();
+OWNED.swimming = "breaststroke streamline flutter_kick dolphin_kick back_dolphin_kick tread_water flip_turn start_dive " +
+  "backstroke_start on_the_blocks sculling open_turn sidestroke elementary_backstroke dog_paddle survival_float " +
+  "freestyle_sighting breaststroke_pullout front_crawl butterfly_stroke back_crawl duck_dive";
 for (const [fam, list] of Object.entries(OWNED)) {
   for (const name of list.split(/\s+/)) {
     if (!HOME.has(name)) HOME.set(name, new Set());
@@ -80,7 +83,18 @@ const SWAP = {
   hockey_stop: { "*": "stop_and_stick" },
   discus_spin: { bat: "windmill_throw" },
   precision_jump_landing: { "*": "broad_jump" },
+  // a hockey or lacrosse goalie has a goalie stance; a soccer keeper's set is not it
+  goalkeeper_set: { hockey: "goalie_stance", lacrosse: "goalie_stance" },
+  // punching the hands into a blocker (football) is a drive block; a rugby fend is a stiff arm
+  overhand_punch: { football: "push_block", rugby: "stiff_arm" },
+  // a soccer or basketball turn is a plain turn, not a swimming wall turn
+  open_turn: { "*": "turn" },
+  flip_turn: { "*": "turn" },
 };
+
+// On the ice nobody runs or plants a running cut: skating versions (a dryland hockey drill names no ice).
+const ICE = /\b(ice|skat\w*|rink|puck|blue line|red line|crease)\b/;
+const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride" };
 
 // Generic motions that are wrong in one sport: a bat swing is not a golf swing, a throw is not a racket
 // stroke. Applied only when every sport the request names is one of these.
@@ -129,6 +143,7 @@ export function sportFamilies(text) {
   for (const w of t.match(/[a-z]+/g) || []) {
     if (SPORT_FAMILY[w]) fams.add(SPORT_FAMILY[w]);
   }
+  if (fams.has("cricket")) fams.delete("bowling");   // a cricket bowler bowls the ball
   return fams;
 }
 
@@ -137,11 +152,18 @@ function swapItem(item, name, to) {
   return to + (args.length ? `(${args.join(", ")})` : "");
 }
 
-/** Drops (or swaps) motions that belong to another sport or need a setting the request does not have. */
-export function sportGate(script, requestText) {
+/**
+ * Drops (or swaps) motions that belong to another sport or need a setting the request does not have.
+ * requestText is what the athlete's request says; guessText (the model's own summary, e.g. its sport
+ * guess "track sprinting") only names the sport when the request names none - a setting such as sprint
+ * blocks, water or a mat must be in the request itself.
+ */
+export function sportGate(script, requestText, guessText = "") {
   const text = String(requestText).toLowerCase();
   const flat = ` ${text.replace(/[^a-z]+/g, " ").trim()} `;
-  const fams = sportFamilies(text);
+  let fams = sportFamilies(text);
+  if (!fams.size && guessText) fams = sportFamilies(guessText);
+  const onIce = fams.has("hockey") && ICE.test(text);
   const out = [];
   for (const line of script.split("\n")) {
     const tail = (line.match(/\s+[x*]\s*\d+\s*$/) || [""])[0];
@@ -156,6 +178,7 @@ export function sportGate(script, requestText) {
         const swap = SWAP[name] || {};
         to = [...fams].map((f) => swap[f]).find(Boolean) || swap["*"] || null;
       }
+      if (onIce && ON_ICE[to]) to = ON_ICE[to];
       const wrong = to && WRONG_IN[to];
       if (wrong && fams.size && [...fams].every((f) => f in wrong)) to = [...fams].map((f) => wrong[f]).find(Boolean) || null;
       const need = to && NEEDS.get(to);
