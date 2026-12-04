@@ -141,11 +141,12 @@ expect("defensive slides go both ways", E.ALIASES.get("defensive slide"), "wide_
 const nm = (t) => E.namedMotions(t).join(", ");
 expect("named: triple jump", nm("Athletics drill: Triple Jump Phases. Run in, hop, step and jump into the pit."), "triple_jump");
 expect("named: push-ups and sit-ups", nm("Drill: Push, Squat, Sit. Do ten push-ups, then ten sit-ups."), "push_up, sit_up");
-expect("named: no ten-pin bowling in cricket", nm("Cricket drill: Target bowling. Bowl at a cone."), "");
+expect("named: cricket bowling is the straight-arm bowl, not ten-pin", nm("Cricket drill: Target bowling. Bowl at a cone."), "straight_arm_bowl");
+expect("named: a spin bowler is not a seam bowler", nm("Cricket drill: Spin bowling. Spin bowl at the stumps."), "spin_bowl");
 expect("named: no swim stroke in a hockey butterfly", nm("Hockey drill: Butterfly Save Series. Drop into the butterfly."), "");
 expect("named: a tennis volley is not a soccer volley", nm("Tennis drill: Volley ladder. Volley at the net."), "");
 expect("named: words across a comma are not a motion", nm("Football drill: Form tackling fit. Cheek to the side, chest up."), "");
-expect("named: a forward defensive shot", nm("Cricket drill: Defend and Run. Step forward and play a forward defensive shot, then sprint a single."), "forward_defense");
+expect("named: a forward defensive shot", nm("Cricket drill: Defend and Run. Step forward and play a forward defensive shot, then sprint a single."), "forward_defense, run");
 expect("named: a sprint forward is a run", nm("Drill: T-Drill. Sprint forward ten yards, shuffle five yards to the left."), "shuffle, run");
 expect("named: no run on the ice", nm("Hockey drill: Sprint forward ten feet on the ice."), "");
 
@@ -208,6 +209,18 @@ expect("football: a two-fist punch is a block", gate("three_point_stance\npass_b
 expect("windmill pitch: no second overhand throw", clean("stance\nstride_step + windmill_throw\noverhand_throw(delay=0.0) + stride_step\nstop_and_stick", "Softball drill: take your stride and whip the ball around in a windmill circle, releasing at your hip."),
   "stance\nstride_step + windmill_throw\nstop_and_stick");
 expect("named: a reverse punch and a run to the corner", nm("Karate drill: front kick, then a reverse punch. Then sprint to the corner."), "front_kick, cross, run");
+expect("named: a pull-up jump shot is not a bar pull-up", nm("Basketball drill: Spin Move to Pull-Up. Spin back to your right, then rise into a pull-up jump shot."), "spin_move");
+expect("turn over from bear to crab: no roll, no push-up", clean("bear_crawl\nforward_roll\npush_up\ncrab_walk", "Drill: Bear to Crab. Bear crawl forward four steps, turn over, and crab walk back to the start."),
+  "bear_crawl\ncrab_walk");
+expect("drop and do one push-up: no burpee", clean("stance\nrun(pace=sprint)\nburpee\npush_up\nstand", "Start in an athletic stance, sprint forward, drop and do one push-up, get up."),
+  "stance\nrun(pace=sprint)\npush_up\nstand");
+expect("an athletic stance is not a defensive stance", clean("wide_defensive_stance(hold=1)\nrun(pace=sprint)", "Start in an athletic stance, sprint forward five yards."), "stance(hold=1)\nrun(pace=sprint)");
+expect("a contest is one high hand", clean("run(pace=sprint)\ntwo_hand_catch_high + stance(width=wide)", "Basketball drill: sprint at the shooter and contest with a high hand."), "run(pace=sprint)\none_arm_up + stance(width=wide)");
+expect("catch it: the catch is shown before the pass", clean("run(pace=run)\ncutting_step(side=left)\ntwo_hand_side_pass", "Rugby drill: Run onto the ball, catch it at chest height, sidestep off your right foot, and spin pass to your left."),
+  "run(pace=run)\nstance(depth=0.3) + catch\ncutting_step(side=left)\ntwo_hand_side_pass");
+expect("the start position comes before the first action", clean("run(pace=run)\nlow_scoop + fielder_ready\nstride_step + overhand_throw", "Baseball drill: Start in your fielding ready position. Charge the ground ball, field it and throw."),
+  "fielder_ready(hold=0.5)\nrun(pace=run)\nlow_scoop + fielder_ready\nstride_step + overhand_throw");
+expect("named: burst off the line, sprint a single", nm("Football drill: Burst off the line for three steps. Cricket: sprint a quick single."), "run");
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)

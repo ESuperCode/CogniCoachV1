@@ -1,0 +1,351 @@
+[
+ {
+  "label": "bb euro step",
+  "request": "Basketball drill: Euro Step Finish. Start at the wing with the ball, take two dribbles toward the lane with your right hand, pick up the ball, step left with your first step, then step right around the defender and finish with a right-hand layup. Jog back to the wing.",
+  "expect": [
+   "hand_dribble|crossover_dribble",
+   "euro_step"
+  ],
+  "forbid": "foot_dribble|stickhandling|stick_cradle"
+ },
+ {
+  "label": "bb spin pull-up",
+  "request": "Basketball drill: Spin Move to Pull-Up. Dribble at the defender with your right hand, plant your left foot and spin back to your right, take one more dribble, then rise into a pull-up jump shot.",
+  "expect": [
+   "hand_dribble|crossover_dribble",
+   "spin_move",
+   "one_hand_set_shot|fadeaway_jump"
+  ],
+  "forbid": "foot_dribble|stickhandling"
+ },
+ {
+  "label": "soccer step-over shot",
+  "request": "Soccer drill: Step-Over and Shoot. Dribble toward the defender, do a step-over with your right foot, push the ball out to your left with the outside of your left foot, then strike the ball with your laces into the far corner.",
+  "expect": [
+   "foot_dribble",
+   "step_over",
+   "instep_kick"
+  ],
+  "forbid": "hand_dribble|stickhandling|crossover_dribble"
+ },
+ {
+  "label": "soccer header",
+  "request": "Soccer drill: Jump and Head. Start on the edge of the six-yard box, take two quick steps, jump off one foot and head the cross toward goal, land on both feet and backpedal to the start.",
+  "expect": [
+   "head_strike",
+   "backpedal"
+  ],
+  "forbid": "flip_turn|stickhandling|hand_dribble"
+ },
+ {
+  "label": "tennis serve split",
+  "request": "Tennis drill: Serve and Split. Stand sideways at the baseline, toss the ball up and serve, then take two steps into the court and split step, ready for the return.",
+  "expect": [
+   "jumping_overhead_serve|overhead_arm_strike",
+   "split_step"
+  ],
+  "forbid": "overhand_throw|underhand_serve"
+ },
+ {
+  "label": "tennis backhand recovery",
+  "request": "Tennis drill: Backhand Recovery. Shuffle three steps to your left, hit a two-handed backhand, then shuffle back to the center mark and split step.",
+  "expect": [
+   "shuffle",
+   "two_hand_backhand",
+   "shuffle",
+   "split_step"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "left"
+   ],
+   [
+    "shuffle",
+    1,
+    "right"
+   ]
+  ]
+ },
+ {
+  "label": "volleyball block shuffle",
+  "request": "Volleyball drill: Double Block Shuffle. Start at the middle of the net with your hands up, shuffle two steps to your right, jump and block with both hands over the net, land, then shuffle back to the middle.",
+  "expect": [
+   "shuffle",
+   "arms_up_block",
+   "shuffle"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "right"
+   ],
+   [
+    "shuffle",
+    1,
+    "left"
+   ]
+  ]
+ },
+ {
+  "label": "football comeback",
+  "request": "Football drill: Comeback Route. From a two-point stance, sprint ten yards upfield, sink your hips, plant your outside foot and turn back toward the quarterback, catch the ball at chest height, then turn upfield and run.",
+  "expect": [
+   "two_point_stance",
+   "run",
+   "catch|two_hand_catch_high",
+   "run"
+  ]
+ },
+ {
+  "label": "football form tackle",
+  "request": "Football drill: Form Tackle. Start in a two-point stance, shuffle to mirror the ball carrier, break down with short choppy steps, then drive through with a form tackle, wrapping both arms.",
+  "expect": [
+   "two_point_stance",
+   "shuffle",
+   "form_tackle"
+  ]
+ },
+ {
+  "label": "baseball stretch pitch",
+  "request": "Baseball drill: Pitch from the Stretch. Start in the set position with the ball in your glove, lift your front knee to the balance point, stride toward home and throw the pitch, then finish in fielding position.",
+  "expect": [
+   "set_position",
+   "balance_point",
+   "overhand_throw",
+   "fielder_ready"
+  ],
+  "forbid": "windmill_throw|straight_arm_bowl"
+ },
+ {
+  "label": "baseball bunt",
+  "request": "Baseball drill: Sacrifice Bunt. Set up in your batting stance, square around to face the pitcher, bunt the ball down the third base line, then drop the bat and run to first.",
+  "expect": [
+   "hitting_stance",
+   "bunt",
+   "run"
+  ],
+  "forbid": "drop_step|level_two_hand_swing"
+ },
+ {
+  "label": "boxing four punch",
+  "request": "Boxing drill: Four-Punch Combo. From your stance throw a jab, a right cross, a left hook and a right uppercut, then slip to your right and reset your guard.",
+  "expect": [
+   "jab",
+   "cross",
+   "hook",
+   "uppercut",
+   "slip"
+  ],
+  "sides": [
+   [
+    "slip",
+    0,
+    "right"
+   ],
+   [
+    "hook",
+    0,
+    "left"
+   ],
+   [
+    "uppercut",
+    0,
+    "right"
+   ]
+  ]
+ },
+ {
+  "label": "kickboxing teep low kick",
+  "request": "Kickboxing drill: Teep and Low Kick. From your stance, push the opponent away with a front teep using your left leg, then throw a right low kick to the thigh and return to your guard.",
+  "expect": [
+   "front_kick",
+   "low_kick"
+  ],
+  "sides": [
+   [
+    "front_kick",
+    0,
+    "left"
+   ]
+  ]
+ },
+ {
+  "label": "swim dive start",
+  "request": "Swimming drill: Dive Start. Stand on the block, dive in, hold a tight streamline under water, do three dolphin kicks and break out into freestyle.",
+  "expect": [
+   "start_dive",
+   "streamline",
+   "dolphin_kick",
+   "front_crawl"
+  ],
+  "count": [
+   [
+    "dolphin_kick",
+    3
+   ]
+  ],
+  "forbid": "run|walk"
+ },
+ {
+  "label": "golf tee shot",
+  "request": "Golf drill: Tee Shot. Address the ball in your stance with a driver, take the club back to the top of the backswing, swing through and hold the finish.",
+  "expect": [
+   "low_two_hand_swing|swing_top",
+   "swing_finish|low_two_hand_swing"
+  ],
+  "forbid": "level_two_hand_swing|forehand_swing|vertical_two_hand_swing"
+ },
+ {
+  "label": "hockey one-timer",
+  "request": "Hockey drill: One-Timer. Skate into position at the faceoff dot, open your stance toward the passer, receive the pass and shoot a wrist shot in one motion, then skate to the net.",
+  "expect": [
+   "skating_stride|crossover_skating",
+   "wrist_shot",
+   "skating_stride"
+  ],
+  "forbid": "^(run|walk|shuffle)$"
+ },
+ {
+  "label": "lacrosse roll dodge",
+  "request": "Lacrosse drill: Roll Dodge. Cradle the ball while running at the defender, plant your left foot, roll back to your right around the defender while protecting your stick, then shoot overhand on goal.",
+  "expect": [
+   "stick_cradle",
+   "pivot_turn|turn|spin_move|cutting_step",
+   "overhand_throw"
+  ],
+  "forbid": "hand_dribble|foot_dribble"
+ },
+ {
+  "label": "badminton rear clear",
+  "request": "Badminton drill: Rear-Court Clear. From your base in the middle of the court, move back to your right rear corner, jump and hit an overhead clear, then return to the base and split step.",
+  "expect": [
+   "shuffle|backpedal|run|crossover_step",
+   "overhead_arm_strike|jumping_overhead_serve",
+   "split_step"
+  ]
+ },
+ {
+  "label": "yoga warrior flow",
+  "request": "Yoga drill: Warrior Flow. From mountain pose, step your left foot back into warrior one, open into warrior two, then reverse warrior, and finish in triangle pose.",
+  "expect": [
+   "mountain_pose|stand",
+   "warrior_one",
+   "warrior_pose",
+   "reverse_warrior",
+   "triangle_pose"
+  ]
+ },
+ {
+  "label": "strength circuit",
+  "request": "Drill: Strength Circuit. Do five kettlebell swings, then three goblet squats, then two burpees, finishing with a ten-second plank.",
+  "expect": [
+   "kettlebell_swing",
+   "goblet_squat",
+   "burpee",
+   "plank|forearm_plank"
+  ],
+  "count": [
+   [
+    "kettlebell_swing",
+    3
+   ],
+   [
+    "goblet_squat",
+    3
+   ],
+   [
+    "burpee",
+    2
+   ]
+  ]
+ },
+ {
+  "label": "box drill",
+  "request": "Drill: Box Drill. Sprint forward to the first cone, shuffle right to the second cone, backpedal to the third cone, and carioca left back to the start.",
+  "expect": [
+   "run",
+   "shuffle",
+   "backpedal",
+   "carioca"
+  ],
+  "sides": [
+   [
+    "shuffle",
+    0,
+    "right"
+   ],
+   [
+    "carioca",
+    0,
+    "left"
+   ]
+  ]
+ },
+ {
+  "label": "plyo combo",
+  "request": "Drill: Plyo Combo. Do two broad jumps forward, then three lateral bounds left and right, finishing with a tuck jump.",
+  "expect": [
+   "broad_jump",
+   "lateral_bound",
+   "tuck_jump"
+  ],
+  "count": [
+   [
+    "broad_jump",
+    2
+   ]
+  ]
+ },
+ {
+  "label": "crawl and jacks",
+  "request": "Bear crawl forward, then crab walk back, then stand up and do five jumping jacks.",
+  "expect": [
+   "bear_crawl",
+   "crab_walk",
+   "jumping_jack"
+  ],
+  "count": [
+   [
+    "jumping_jack",
+    3
+   ]
+  ]
+ },
+ {
+  "label": "cricket pull shot",
+  "request": "Cricket drill: Pull Shot. From your batting stance, step back and across with your back foot, swing the bat horizontally and pull the short ball to leg side, then run a single.",
+  "expect": [
+   "side_on_batting_stance",
+   "level_two_hand_swing|vertical_two_hand_swing|sweep_shot|low_two_hand_swing",
+   "run"
+  ],
+  "forbid": "forehand_swing|bunt"
+ },
+ {
+  "label": "free: left foot kick",
+  "request": "Kick a ball with your left foot, then jog after it.",
+  "expect": [
+   "instep_kick|inside_foot_kick",
+   "run"
+  ],
+  "sides": [
+   [
+    "instep_kick|inside_foot_kick",
+    0,
+    "left"
+   ]
+  ]
+ },
+ {
+  "label": "rugby pick and go",
+  "request": "Rugby drill: Pick and Go. Pick the ball up off the ground at the ruck, tuck it under your arm and drive forward low for three strides.",
+  "expect": [
+   "touch_low|low_scoop|scoop_ground_ball|hinge",
+   "run|charge_from_crouch"
+  ],
+  "forbid": "hand_dribble|foot_dribble"
+ }
+]

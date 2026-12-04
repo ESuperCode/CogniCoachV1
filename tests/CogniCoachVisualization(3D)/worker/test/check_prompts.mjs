@@ -71,7 +71,7 @@ export function check(p, script) {
   }
   if (p.expect_any && !p.expect_any.some((alt) => !inOrder(seq, alt).length)) problems.push(`none of: ${p.expect_any.map((a) => a.join(" > ")).join(" | ")}`);
   for (const [name, nth, want] of p.sides || []) {
-    const occ = seq.filter((x) => x.name === name)[nth];
+    const occ = seq.filter((x) => new RegExp(`^(?:${name})$`).test(x.name))[nth];
     if (!occ) { problems.push(`no ${name} #${nth + 1} for side ${want}`); continue; }
     const left = (occ.args.side === "left") !== (occ.args.direction === "left");
     const got = want === "default" ? (occ.args.side || occ.args.direction ? "set" : "default") : left ? "left" : "right";
