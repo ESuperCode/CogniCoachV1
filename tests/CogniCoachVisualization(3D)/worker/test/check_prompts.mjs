@@ -47,15 +47,17 @@ export function items(script) {
   return out;
 }
 
+// motions on one line play together, so their order among themselves does not count
 function inOrder(seq, steps) {
-  let i = 0;
+  let line = -1;
+  const used = new Set();
   const missing = [];
   for (const s of steps) {
     const re = new RegExp(`^(?:${s})$`);
-    let j = i;
-    while (j < seq.length && !re.test(seq[j].name)) j++;
-    if (j >= seq.length) { missing.push(s); continue; }
-    i = j + 1;
+    const j = seq.findIndex((x, k) => !used.has(k) && x.line >= line && re.test(x.name));
+    if (j < 0) { missing.push(s); continue; }
+    used.add(j);
+    line = seq[j].line;
   }
   return missing;
 }

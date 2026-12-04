@@ -36,7 +36,7 @@ const SPORT_FAMILY = {
 const OWNED = {
   basketball: "hand_dribble crossover_dribble between_legs_dribble behind_back_dribble one_hand_set_shot running_lay_up hook_shot " +
     "post_up set_screen tip_off_ready box_out take_a_charge",
-  soccer: "foot_dribble inside_foot_kick outside_foot_flick chip_kick foot_trap thigh_trap step_over head_strike jockey_stance " +
+  soccer: "two_fist_punch foot_dribble inside_foot_kick outside_foot_flick chip_kick foot_trap thigh_trap step_over head_strike jockey_stance " +
     "instep_kick goalkeeper_set box_out side_volley_kick chip_kick",
   football: "three_point_stance four_point_stance charge_from_crouch pass_block_set ball_carry stiff_arm instep_kick center_snap",
   rugby: "jackal_position play_the_ball ball_carry stiff_arm instep_kick",
@@ -87,6 +87,7 @@ const SWAP = {
   goalkeeper_set: { hockey: "goalie_stance", lacrosse: "goalie_stance" },
   // punching the hands into a blocker (football) is a drive block; a rugby fend is a stiff arm
   overhand_punch: { football: "push_block", rugby: "stiff_arm" },
+  two_fist_punch: { football: "push_block", rugby: "stiff_arm" },
   // a soccer or basketball turn is a plain turn, not a swimming wall turn
   open_turn: { "*": "turn" },
   flip_turn: { "*": "turn" },
@@ -94,7 +95,7 @@ const SWAP = {
 
 // On the ice nobody runs or plants a running cut: skating versions (a dryland hockey drill names no ice).
 const ICE = /\b(ice|skat\w*|rink|puck|blue line|red line|crease)\b/;
-const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride" };
+const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride" };
 
 // Generic motions that are wrong in one sport: a bat swing is not a golf swing, a throw is not a racket
 // stroke. Applied only when every sport the request names is one of these.

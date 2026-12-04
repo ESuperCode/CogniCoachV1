@@ -145,6 +145,70 @@ expect("named: no ten-pin bowling in cricket", nm("Cricket drill: Target bowling
 expect("named: no swim stroke in a hockey butterfly", nm("Hockey drill: Butterfly Save Series. Drop into the butterfly."), "");
 expect("named: a tennis volley is not a soccer volley", nm("Tennis drill: Volley ladder. Volley at the net."), "");
 expect("named: words across a comma are not a motion", nm("Football drill: Form tackling fit. Cheek to the side, chest up."), "");
+expect("named: a forward defensive shot", nm("Cricket drill: Defend and Run. Step forward and play a forward defensive shot, then sprint a single."), "forward_defense");
+expect("named: a sprint forward is a run", nm("Drill: T-Drill. Sprint forward ten yards, shuffle five yards to the left."), "shuffle, run");
+expect("named: no run on the ice", nm("Hockey drill: Sprint forward ten feet on the ice."), "");
+
+// Sides, start positions, counts and order are set from the request, not left to the model.
+expect("sides follow the request: left, right, back", clean("run(pace=sprint, times=2)\nshuffle(times=1)\nshuffle(side=left, times=1)\nshuffle(times=1)\nbackpedal(times=2)",
+  "Drill: T-Drill. Sprint forward ten yards to the middle cone, shuffle five yards to the left, shuffle ten yards to the right, shuffle back to the middle, then backpedal to the start."),
+  "run(pace=sprint, times=2)\nshuffle(times=1, side=left)\nshuffle(times=1)\nshuffle(times=1, side=left)\nbackpedal(times=2)");
+expect("hop left, then right", clean("single_leg_hop(times=3)\nstance\nsingle_leg_hop(side=left, times=3)", "hop on your left leg three times, then on your right leg"),
+  "single_leg_hop(times=3, side=left)\nstance\nsingle_leg_hop(times=3)");
+expect("a left roundhouse", clean("jab\ncross\nroundhouse_kick + guard", "Kickboxing drill: From your stance throw a jab, a right cross, and finish with a left roundhouse kick."),
+  "jab\ncross\nroundhouse_kick(side=left) + guard");
+expect("one slide named twice is split", E.fixSides("shuffle(times=2)", "slide to your left, then to your right"), "shuffle(times=2, side=left)\nshuffle(times=2)");
+expect("the named start position comes first", clean("low_scoop + hands_target\nstride_step + overhand_throw(delay=0.2)",
+  "Baseball drill: Grounder to First. Start in your fielding ready position. Charge the ground ball, field it, crow hop toward first and throw."),
+  "fielder_ready(hold=0.5)\nrun(pace=run)\nlow_scoop + hands_target\nstride_step + overhand_throw(delay=0.2)");
+expect("two jabs", clean("fighting_stance + guard\njab + guard\ncross", "Boxing drill: From your fighting stance throw two jabs and a right cross."),
+  "fighting_stance + guard\njab(times=2) + guard\ncross");
+expect("line repeats count", clean("drop_step x3\nstride_step + overhand_throw", "Football drill: take five quick drop steps back and throw."), "drop_step x3\nstride_step + overhand_throw");
+expect("hurdles: two hurdles with the run between", clean("run(pace=sprint, times=2)\nhurdle_step\nrun(pace=sprint, times=3)", "Track drill: sprint out and clear the hurdles."),
+  "run(pace=sprint, times=2)\nhurdle_step\nrun(pace=sprint, times=3)\nhurdle_step");
+expect("volleyball: the approach stays, the hit is in the air", clean("overhead_two_hand_set\nstride_step + overhead_arm_strike(delay=0.1)", "Volleyball drill: set it high, then take a three-step approach, jump and spike."),
+  "overhead_two_hand_set\nstride_step\njump(height=high) + overhead_arm_strike(delay=0.1)");
+expect("volleyball: an attack is not a jump serve", clean("backpedal(times=2)\nstride_step\njump_load(hold=0.2) + jumping_overhead_serve(delay=0.1)", "Volleyball drill: pass the serve, backpedal, approach and hit."),
+  "backpedal(times=2)\nstride_step\njump(height=high) + overhead_arm_strike(delay=0.1)");
+expect("football: carry after the catch", clean("two_point_stance\nrun(times=3)\ncutting_step + ball_carry\ncatch\nrun(pace=sprint)", "Football drill: cut inside, catch the ball, tuck it and run upfield."),
+  "two_point_stance\nrun(times=3)\ncutting_step\ncatch\nrun(pace=sprint) + ball_carry");
+expect("three strides off the line are a run", clean("two_point_stance\nstride_step + stance x3\ncutting_step", "Football drill: burst off the line for three steps, then cut inside."),
+  "two_point_stance\nrun(pace=sprint, times=3)\ncutting_step");
+expect("drop the bat and run", clean("hitting_stance\nlevel_two_hand_swing + drop_step\nrun(pace=sprint)", "Baseball drill: swing level, drop the bat and sprint to first."),
+  "hitting_stance\nlevel_two_hand_swing\nrun(pace=sprint)");
+expect("gym variants become the plain exercise", clean("plank_to_push_up\ngoblet_squat\ngrappling_stance", "Do ten push-ups, ten bodyweight squats, then get in an athletic stance."),
+  "push_up(times=3)\nsquat(times=3)\nstance");
+expect("a jab step is a jab in boxing", clean("stance + ready_arms\njab_step\ncross", "Kickboxing drill: throw a jab and a cross."), "stance + ready_arms\njab\ncross");
+expect("forward defence: no second stride, the grip is held", clean("side_on_batting_stance\nstride_step\nforward_defense\nrun", "Cricket drill: play a forward defensive shot, then run."),
+  "side_on_batting_stance\nforward_defense\nrun");
+expect("on the ice a stride is a skating stride", clean("crossover_skating + stickhandling\nstride_step + stickhandling", "Hockey drill: skate up the ice stickhandling the puck."),
+  "crossover_skating + stickhandling\nskating_stride + stickhandling");
+expect("jump forward three times: a repeated line repeats more", clean("broad_jump + arms_out x2\nrun(pace=sprint, times=3)", "jump forward three times, then sprint"),
+  "broad_jump + arms_out x3\nrun(pace=sprint, times=3)");
+expect("return to the set position", clean("goalkeeper_set(hold=0.5)\nshuffle(times=2)\nside_dive\nget_up_from_floor",
+  "Soccer drill: Dive and Recover. Stand on your line in the goalkeeper set position. Shuffle two steps to your right, dive to your right, get back up quickly, and return to the set position for the next shot."),
+  "goalkeeper_set(hold=0.5)\nshuffle(times=2)\nside_dive\nget_up_from_floor\ngoalkeeper_set(hold=0.5)");
+expect("finish in fielding position", clean("stance(depth=0.3) + ball_hold_hip\nstride_step\nwindmill_throw",
+  "Softball drill: Windmill. Take your stride toward home and whip the ball around. Follow through and get into fielding position."),
+  "stance(depth=0.3) + ball_hold_hip\nstride_step\nwindmill_throw\nfielder_ready(hold=0.5)");
+expect("contest the shot with a high hand", clean("run(pace=sprint, times=2)\nwide_defensive_stance(hold=0.6)\nshuffle(times=2, side=left)",
+  "Basketball drill: Closeout. Sprint toward the shooter and contest with a high hand. Slide twice to your left."),
+  "run(pace=sprint, times=2)\nwide_defensive_stance(hold=0.6) + one_arm_up\nshuffle(times=2, side=left)");
+expect("tuck it: a carry after the catch", clean("run(pace=sprint, times=3)\ncutting_step\ncatch\nrun(pace=sprint)", "Football drill: cut inside, catch the ball, tuck it and run upfield."),
+  "run(pace=sprint, times=3)\ncutting_step\ncatch\nrun(pace=sprint) + ball_carry");
+expect("named: a sidestep and a kick slide", nm("Rugby drill: sidestep off your right foot. Football drill: kick-slide back twice."), "cutting_step, pass_block_set");
+expect("a slide named once: every slide goes that way", E.fixSides("run\nshuffle(times=1) + arms_up_block\nshuffle(side=left, times=2)\nbox_out", "Sprint out, contest, then slide twice to your left and box out."),
+  "run\nshuffle(times=1, side=left) + arms_up_block\nshuffle(times=2, side=left)\nbox_out");
+expect("a movement split over lines keeps one side", E.fixSides("grapevine + clap\ngrapevine\ngrapevine\nclap\ngrapevine(side=left)", "Grapevine four steps to the right, clap, then grapevine four steps back to the left and clap."),
+  "grapevine + clap\ngrapevine\ngrapevine\nclap\ngrapevine(side=left)");
+expect("the tuck jump the model wrote as a jump", clean("burpee + arms_hang\njump(height=high)", "Drill: Burpee Tuck Combo. Drop into a burpee, then explode into a tuck jump."), "burpee + arms_hang\ntuck_jump");
+expect("named order: kick slide, then the punch", clean("three_point_stance\npush_block\npass_block_set(hold=1)", "Football drill: Pass Pro Kick Slide. From a three-point stance, kick-slide back twice into pass protection, punch your hands out, and anchor."),
+  "three_point_stance\npass_block_set(hold=1)\npush_block");
+expect("football: a two-fist punch is a block", gate("three_point_stance\npass_block_set + two_fist_punch", "Football drill: punch your hands out."), "three_point_stance\npass_block_set + push_block");
+expect("windmill pitch: no second overhand throw", clean("stance\nstride_step + windmill_throw\noverhand_throw(delay=0.0) + stride_step\nstop_and_stick", "Softball drill: take your stride and whip the ball around in a windmill circle, releasing at your hip."),
+  "stance\nstride_step + windmill_throw\nstop_and_stick");
+expect("named: a reverse punch and a run to the corner", nm("Karate drill: front kick, then a reverse punch. Then sprint to the corner."), "front_kick, cross, run");
+expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)
 const timing = ["stance(width=wide, depth=0.5) + forehand\nfighting_stance + guard + jab", "run(pace=sprint, times=3)",

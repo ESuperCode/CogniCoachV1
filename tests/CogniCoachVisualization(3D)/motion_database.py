@@ -6606,7 +6606,7 @@ def _duck_walk():
     return [kk(0.0, a, arms, spine=S(25), pelvis=P(10, -8)), kk(0.6, b, pelvis=P(10, 8))]
 
 
-@motion("grapevine", "Grapevine: step the right foot out to the side, cross the left foot behind it, step right again, "
+@motion("grapevine", "Grapevine (one grapevine is these four steps): step the right foot out to the side, cross the left foot behind it, step right again, "
         "then tap the left foot beside it (repeat to the other side by mirroring).", "action", LEGS + ["pelvis"], ARMS + ["spine"])
 def _grapevine():
     arms = {"right_arm": A(30, 50, 0, 80), "left_arm": A(30, 50, 0, 80)}
@@ -7277,6 +7277,10 @@ def _pole_carry():
 
 
 _MORE_ALIASES4 = {
+    "forward defensive": "side_on_batting_stance(hold=0.6)\nforward_defense", "forward defensive shot": "side_on_batting_stance(hold=0.6)\nforward_defense",
+    "forward defence": "side_on_batting_stance(hold=0.6)\nforward_defense", "front foot defence": "side_on_batting_stance(hold=0.6)\nforward_defense",
+    "front foot defense": "side_on_batting_stance(hold=0.6)\nforward_defense", "fielding ready position": "fielder_ready(hold=1.5)",
+    "fielding ready": "fielder_ready(hold=1.5)", "fielder ready position": "fielder_ready(hold=1.5)",
     "archery shot": "archery_shot", "shoot an arrow": "archery_shot", "archery release": "archery_shot", "bow and arrow": "archery_shot",
     "six step": "six_step(times=2)", "6 step": "six_step(times=2)", "breakdance six step": "six_step(times=2)", "breakdance footwork": "six_step(times=2)",
     "breakdancing": "six_step(times=2)", "breakdance": "six_step(times=2)", "breaking footwork": "six_step(times=2)",
@@ -7350,7 +7354,7 @@ SIDE_HINTS: Dict[str, str] = {
     "pivot_turn": "pivots on the left foot", "two_point_stance": "left foot forward", "half_kneel": "left knee down",
     "reverse_lunge": "the right foot steps back", "curtsy_lunge": "the right foot steps back and across",
     "euro_step": "first step to the right", "behind_back_dribble": "right hand to the left",
-    "drop_step": "the right foot steps back", "step_up": "the right foot steps up first", "grapevine": "travels to the RIGHT",
+    "drop_step": "the right foot steps back", "step_up": "the right foot steps up first", "grapevine": "travels to the RIGHT; four steps",
     "chasse": "travels to the right", "crossover_skating": "turns to the left, the right leg crossing over",
     "shuttle_touch": "the right hand touches", "level_change_shot": "steps in on the left leg", "long_jump": "takes off from the left foot",
     "triple_jump": "hops on the right foot", "front_stance": "left leg forward", "board_stance": "left foot forward",
