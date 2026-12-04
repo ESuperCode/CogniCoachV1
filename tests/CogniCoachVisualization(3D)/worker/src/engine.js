@@ -143,6 +143,12 @@ THE MOTION LANGUAGE
 - Add " x3" at the end of a line to repeat the whole line. A final line "loop" makes the clip loop
   (continuous drills: running, swimming, skipping, shuffles).
 - The athlete is right-handed (the engine mirrors everything for left-handers).
+- LEFT AND RIGHT: a motion goes to the athlete's right or uses the right hand / leg unless its catalog
+  line says otherwise (cutting_step cuts to the right, two_hand_side_pass passes to the left, jab and
+  hook are the left hand). When a step names the other side (cut left, slide left, left leg, a left
+  roundhouse, pass to the right), mirror that motion with side=left (slip uses direction=left); a
+  motion already on the named side needs no side. A drill that goes one way and comes back (shuffle
+  left, then back to the middle) uses the other side for the way back.
 - Motions already contain their natural supporting action as SOFT parts: soccer_kick has calm balance
   arms, run pumps the arms, jump swings the arms, stance leans the trunk. Do NOT add an arm motion on
   top of a kick, run or jump unless the request needs a specific arm action (guard, dribble, shoot,

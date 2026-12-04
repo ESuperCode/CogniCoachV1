@@ -7339,6 +7339,54 @@ ALIASES: Dict[str, str] = {
 }
 
 
+# Which way a one-sided motion goes when nothing is mirrored. The catalog shows only the first sentence of
+# each description, so "cutting_step ... Change of direction cut" never said it cuts to the RIGHT and the
+# model could not tell when a "cut to the left" needed side=left. Motions not listed here get the first
+# clause of their description that names a side.
+SIDE_HINTS: Dict[str, str] = {
+    "fighting_stance": "left foot forward", "stride_step": "strides out on the left foot (right-handed thrower)",
+    "sprint_start": "left foot forward", "hurdle_step": "right lead leg", "two_hand_side_pass": "passes to the LEFT",
+    "handoff": "hands off to the right", "cutting_step": "plants the left foot and cuts to the RIGHT",
+    "pivot_turn": "pivots on the left foot", "two_point_stance": "left foot forward", "half_kneel": "left knee down",
+    "reverse_lunge": "the right foot steps back", "curtsy_lunge": "the right foot steps back and across",
+    "euro_step": "first step to the right", "behind_back_dribble": "right hand to the left",
+    "drop_step": "the right foot steps back", "step_up": "the right foot steps up first", "grapevine": "travels to the RIGHT",
+    "chasse": "travels to the right", "crossover_skating": "turns to the left, the right leg crossing over",
+    "shuttle_touch": "the right hand touches", "level_change_shot": "steps in on the left leg", "long_jump": "takes off from the left foot",
+    "triple_jump": "hops on the right foot", "front_stance": "left leg forward", "board_stance": "left foot forward",
+    "stick_ready": "blade on the right", "wrist_shot": "blade on the right", "saucer_pass": "blade on the right",
+    "backhand_stick_pass": "blade on the LEFT", "reverse_stick": "stick on the left side", "stick_cradle": "top hand by the right ear",
+    "two_hand_ground_strike": "backswing over the right shoulder", "level_two_hand_swing": "right-handed batter",
+    "vertical_two_hand_swing": "right-handed batter", "hitting_stance": "right-handed batter", "swing_top": "right-handed",
+    "swing_finish": "right-handed", "backlift": "right-handed batter", "balance_point": "left knee lifted (right-handed thrower)",
+    "delivery_stride": "right-handed", "trophy_position": "right hitting arm", "overhead_ready": "right hitting arm",
+    "one_hand_set_shot": "right hand", "overhead_arm_strike": "right arm", "hook_shot": "right hand",
+    "one_hand_backhand": "right-handed", "slice_backhand": "right-handed", "backhand_block": "right-handed",
+    "underhand_serve": "right arm", "backhand_disc_throw": "right hand", "sidearm_flick_throw": "right hand",
+    "goalkeeper_throw": "right hand", "foot_dribble": "right foot", "step_over": "right foot", "block_tackle": "right foot",
+    "side_volley_kick": "right leg", "punt_kick": "right leg", "thigh_trap": "right thigh", "juggle_ball": "right foot",
+    "drag_back_turn": "right foot", "slide_tackle": "right leg", "feet_first_slide": "right leg out",
+    "three_point_stance": "right hand down", "stiff_arm": "left arm", "swim_move": "right arm over", "jab_step": "right foot",
+    "kick_save": "right leg", "knee_strike": "right knee", "low_kick": "right leg", "axe_kick": "right leg",
+    "spinning_back_kick": "right leg", "spinning_hook_kick": "right leg", "high_block": "left forearm", "parry": "right hand",
+    "leg_swing": "right leg", "lateral_leg_swing": "right leg", "straight_leg_kick": "right leg", "knee_hug": "right knee",
+    "quad_stretch": "right heel pulled up", "arm_cross_stretch": "right arm across", "tree_pose": "stands on the left leg",
+}
+
+
+def side_hint(name: str, comment: str, desc: str, shown: str) -> str:
+    if name in SIDE_HINTS:
+        return SIDE_HINTS[name]
+    if re.search(r"\b(right|left)\b", shown, re.I) or not re.search(r"\b(right|left)\b", comment, re.I):
+        return ""
+    rest = comment[len(desc):]
+    for clause in re.split(r"[,;:.]\s|\s(?:then|while|and then)\s", rest):
+        if re.search(r"\b(right|left)\b", clause, re.I):
+            clause = clause.strip(" ,;:.-")
+            return clause if len(clause) <= 60 else clause[:57].rsplit(" ", 1)[0] + "..."
+    return ""
+
+
 def catalog_text() -> str:
     """Compact catalog for the language model: name(params) kind parts - short description."""
     abbrev = {"body": "body", "pelvis": "hips", "spine": "trunk", "neck": "head", "right_arm": "Rarm", "left_arm": "Larm",
@@ -7361,8 +7409,9 @@ def catalog_text() -> str:
                           else abbrev[p] for p in m["parts"] if not (p == "left_arm" and "right_arm" in parts)
                           and not (p == "left_leg" and "right_leg" in parts)) or "soft"
         desc = re.split(r"(?<=[a-z\)])[:.] ", m["comment"])[0]
-        desc = desc if len(desc) <= 110 else desc[:107].rsplit(" ", 1)[0] + "..."
-        lines.append(f"- {sig} [{m['kind'][0]}; {pc}] {desc}")
+        short = desc if len(desc) <= 110 else desc[:107].rsplit(" ", 1)[0] + "..."
+        hint = side_hint(name, m["comment"], desc, short)
+        lines.append(f"- {sig} [{m['kind'][0]}; {pc}] {short}" + (f" ({hint})" if hint else ""))
     return "\n".join(lines)
 
 
