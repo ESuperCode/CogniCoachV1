@@ -415,13 +415,23 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   expect("a chip with a putting-style stroke is a chip", fill("stance(width=narrow, depth=0.1)\nputt(hold=1)", P4["golf chip"]), "stance(width=narrow, depth=0.1)\nchip_swing(hold=1)");
   expect("take the ball on your chest: a chest trap, and no run in a drill that does not move", fill("ready_arms\nrun\nside_volley_kick", P6["soccer chest trap volley"]), "ready_arms\nchest_trap\nside_volley_kick");
   expect("take the snap: a catch", fill("crouch_hands_low(hold=0.8)\nrun(pace=run)\nstride_step + overhand_throw(delay=0.15)", P6["football qb rollout"]).split("\n").some((l) => /\bcatch\b/.test(l)), true);
-  expect("cricket pull: batting stance, a step, one stroke", fill("stance(width=wide, depth=0.3)\nrun + level_two_hand_swing\nstride_step\nstop_and_stick + level_two_hand_swing(hold=0.8)", P6["cricket pull shot"]),
-    "side_on_batting_stance\nstride_step + side_on_batting_stance\nstop_and_stick + level_two_hand_swing(hold=0.8)");
+  expect("cricket pull: batting stance, a step back, one stroke", fill("stance(width=wide, depth=0.3)\nrun + level_two_hand_swing\nstride_step\nstop_and_stick + level_two_hand_swing(hold=0.8)", P6["cricket pull shot"]),
+    "side_on_batting_stance\nbackpedal(times=1)\nstop_and_stick + level_two_hand_swing(hold=0.8)");
   expect("two jabs, a right cross: one cross (the title's double is the jab's)", fill("guard\njab(times=2)\ncross(times=2)\nslip(direction=left)\nhook", P6["boxing double jab cross hook"]), "guard\njab(times=2)\ncross\nslip(direction=left)\nhook");
   expect("crunches are crunches; stand up is not a roll-up", fill("push_up(times=3)\nbicycle_crunch(times=3)\nstand + roll_up\njumping_jack(times=3)", P6["gym superset"]), "push_up(times=3)\ncrunch(times=3)\nstand\njumping_jack(times=3)");
   expect("a pilates criss cross stays", E.cleanScript("bicycle_crunch", "pilates criss cross"), "bicycle_crunch");
   expect("twist your body is a torso twist; standing up is not a reverse lunge", fill("lunge + ready_arms\nturn(deg=45) + lunge\nreverse_lunge\narms_overhead(hold=1)", P6["free: lunge twist reach"]),
     "lunge + ready_arms\ntorso_twist + lunge\nstand\narms_overhead(hold=1)");
+  expect("go up strong with two hands at the basket is a shot, not an outlet throw", fill("post_up(hold=0.8)\ndrop_step\nrun(pace=run, times=1) + hand_dribble(times=1)\njump + two_hand_overhead_throw(delay=0.05)", P6["bb drop step power"]).split("\n").pop(), "jump + one_hand_set_shot(delay=0.05)");
+  expect("poke the ball away is a lunge", fill("jockey_stance(hold=0.8)\nbackpedal(times=2) + ready_arms", P6["soccer jockey tackle"]).split("\n").pop(), "lunge");
+  expect("one form tackle (a two-point stance is not a count)", fill("two_point_stance(hold=1)\nshuffle(times=1) + stance(bounce=on)\nform_tackle\nform_tackle(hold=0.8)", P6["football lb shed"]), "two_point_stance(hold=1)\nshuffle(times=1) + stance(bounce=on)\nform_tackle");
+  expect("bunt, then run", fill("hitting_stance(hold=0.5)\npivot_turn(deg=45)\nstance(width=wide, depth=0.4)\nbunt + run(pace=sprint)", P6["baseball bunt"]).split("\n").slice(-2).join("\n"), "bunt\nrun(pace=sprint)");
+  expect("no T-pose with a hockey stick", fill("stance(width=wide, depth=0.5) + skating_stride(times=2) + stickhandling(times=2)\nstance(width=wide, depth=0.5) + wrist_shot\nhockey_stop + arms_out(delay=0.0)", P6["hockey wrist shot"]).split("\n").pop(), "hockey_stop");
+  expect("an umpire's wide signal keeps its arms out", E.cleanScript("stand + arms_out(hold=1)", "cricket umpire wide signal"), "stand + arms_out(hold=1)");
+  expect("go to ground and get up: no throw, no jackal", fill("run(pace=run) + ball_carry(delay=0.4)\nside_dive\ntwo_hand_overhead_throw(delay=0.35, times=0)\njackal_position(hold=1)\nget_up_from_floor", P6["rugby ruck present"]),
+    "run(pace=run) + ball_carry(delay=0.4)\nside_dive\nget_up_from_floor");
+  expect("the clean: pulled from the floor and caught in the rack, no ball catch", fill("stance(depth=0.3) + catch\ndeadlift + front_rack(hold=0.6)\nsplit_jerk", P6["gym clean and jerk"]), "stance(depth=0.3)\npower_clean + front_rack(hold=0.6)\nsplit_jerk");
+  expect("hop on the left foot, then turn right: no hop on the right", fill("single_leg_hop(times=3, side=left)\nsingle_leg_hop(times=3)\nturn(deg=90)\nrun(pace=sprint)", P6["free: hop turn sprint"]), "single_leg_hop(times=3, side=left)\nturn(deg=90)\nrun(pace=sprint)");
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
