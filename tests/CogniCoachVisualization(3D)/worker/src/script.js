@@ -569,8 +569,16 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
   let first = true;
   for (const { tracks, repeat, no, owners } of built) {
     const L = lineLength(tracks);
+    // a line on its feet (both legs owned, the body not) is upright: a tilt, height or air left from a lying,
+    // bent-over or airborne line before it goes (warrior three, then eagle pose; a crab walk, then stand)
+    const upright = !owners.has("body") && owners.has("right_leg") && owners.has("left_leg");
     for (let r = 0; r < repeat; r++) {
-      const startPose = copyPose(pose);
+      let startPose = copyPose(pose);
+      let blendFrom = startPose;
+      if (upright) {
+        blendFrom = copyPose(pose);
+        startPose.body = { ...startPose.body, pitch: NEUTRAL.body.pitch, roll: NEUTRAL.body.roll, root: NEUTRAL.body.root, air: NEUTRAL.body.air };
+      }
       const n = Math.max(1, me.pyRound(L * fps));
       for (let i = 0; i < n; i++) {
         const t = i / fps;
@@ -578,7 +586,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         const sampled = new Map(tracks.map((tr) => [tr, tr.sample(t)]));
         for (const [part, [tr]] of owners) cur[part] = sampled.get(tr)[part];
         const w = first ? 1 : smooth(Math.min(1, t / BLEND_SECONDS));
-        samples.push([cur, { w, start: startPose }]);
+        samples.push([cur, { w, start: blendFrom }]);
       }
       const last = copyPose(startPose);
       const endSamples = new Map();

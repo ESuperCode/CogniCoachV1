@@ -281,15 +281,15 @@ expect("arms out when asked", clean("single_leg_hop + arms_out", "hop on one leg
     "catcher_crouch + catch\nstride_step + overhand_throw");
   expect("a fielder throws overarm", clean("run\nlow_scoop\nstand + two_hand_overhead_throw", P["cricket long barrier"]), "run\nlow_scoop\nstand + overhand_throw");
   expect("running straight at a defender is not a cut", clean("run + ball_carry\nstance(depth=0.3) + catch\ncutting_step + ball_carry\ntwo_hand_side_pass", P["rugby draw and pass"]),
-    "run + ball_carry\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
-  expect("a spin pass does not turn the body", clean("run + ball_carry\ncatch + run\npivot_turn(deg=-90)\ntwo_hand_side_pass", P["rugby draw and pass"]), "run + ball_carry\ncatch + run\ntwo_hand_side_pass");
+    "run\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
+  expect("a spin pass does not turn the body", clean("run + ball_carry\ncatch + run\npivot_turn(deg=-90)\ntwo_hand_side_pass", P["rugby draw and pass"]), "run\ncatch + run\ntwo_hand_side_pass");
   expect("one box step is shown once", clean("waltz_box_step\nwaltz_box_step\nwaltz_box_step\npirouette\narms_overhead(hold=1)", P["dance box and spin"]), "waltz_box_step\npirouette\narms_overhead(hold=1)");
   expect("moving forward to the line is not a shuffle", clean("stance + drop_shot\nshuffle(times=2) + ready_arms\nstance + ready_arms(hold=1)", P["pickleball third shot"]), "stance + drop_shot\nrun(times=2)\nstance + ready_arms(hold=1)");
   expect("named: explode off the ball, swim over the blocker, sprint", nm(P["football swim rush"]), "three_point_stance, swim_move, charge_from_crouch, run");
   expect("the charge comes before the swim move; no spin move nobody asked for", clean("three_point_stance(hold=1.2)\nswim_move\nspin_move\nrun(pace=sprint, times=2)", P["football swim rush"]),
     "three_point_stance(hold=1.2)\nswim_move\nrun(pace=sprint, times=2)");
   expect("a run with the ball between the catch and the pass", clean("run(pace=run, times=2) + ball_carry\nstance(depth=0.3) + catch\ntwo_hand_side_pass", P["rugby draw and pass"]),
-    "run(pace=run, times=2) + ball_carry\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
+    "run(pace=run, times=2)\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
   expect("a lineman explodes off the ball in a charge", clean("three_point_stance\nsprint_start\nswim_move\nrun(pace=sprint)", P["football swim rush"]), "three_point_stance\ncharge_from_crouch\nswim_move\nrun(pace=sprint)");
   expect("on the ice a pivot is a skating turn", clean("backward_skating\npivot_turn(deg=180)\ncrossover_skating", P["hockey backward pivot"]), "backward_skating\nturn\ncrossover_skating");
   expect("no second spin before a spinning kick", clean("fighting_stance + guard\nroundhouse_kick\npivot_turn(deg=270)\nspinning_back_kick", P["taekwondo combo"]), "fighting_stance + guard\nroundhouse_kick\nspinning_back_kick");
@@ -368,6 +368,27 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   expect("jump and hit the serve: the jump serve, after the approach, with no second jump", clean("jumping_overhead_serve\nstride_step\njump(height=high)", P5["volleyball jump serve"]), "stride_step\njumping_overhead_serve");
   expect("a ball caught at its highest point is not over the shoulder", clean("backpedal(times=3)\nrun(pace=run, times=2) + over_shoulder_catch", P5["football backpedal break"]), "backpedal(times=3)\nrun(pace=run, times=2) + two_hand_catch_high");
   expect("the step-up exercise stays where asked", [E.cleanScript("step_up", "step up"), E.cleanScript("step_up x3", "Do three step-ups onto a bench")].join(" | "), "step_up | step_up x3");
+}
+{
+  const L = (f) => Object.fromEntries(JSON.parse(readFileSync(path.join(here, f), "utf8")).map((p) => [p.label, p.request]));
+  const P4 = L("hard_prompts4.json"), P5 = L("hard_prompts5.json");
+  const fill = (script, req) => { const must = E.namedMotions(req); const s = E.cleanScript(script, req, "", must);
+    return E.missingNamed(s, must).length ? E.cleanScript(E.insertMissing(s, req, must), req, "", must) : s; };
+  expect("one punt, after the catch; the snap is not the punter's", fill("center_snap\nwalk(times=2)\nstance(depth=0.3) + catch\npunt_kick\nstop_and_stick(hold=1)", P4["football punt"]),
+    "stance(depth=0.3) + catch\nwalk(times=2)\npunt_kick\nstop_and_stick(hold=1)");
+  expect("a punt said once is kicked once", fill("stance(depth=0.3) + catch\nwalk(times=2)\npunt_kick\npunt_kick", P4["football punt"]), "stance(depth=0.3) + catch\nwalk(times=2)\npunt_kick");
+  expect("a library name keeps its reps", E.cleanScript("squat\nsquat", "squats"), "squat\nsquat");
+  expect("no ball before the pass is caught", fill("walk + ball_hold_hip\ncutting_step\nstance(depth=0.3) + hands_target(hold=0.6)\nstance(depth=0.3) + catch", P4["bb v-cut"]),
+    "walk\ncutting_step\nstance(depth=0.3) + hands_target(hold=0.6)\nstance(depth=0.3) + catch");
+  expect("a first catch drawn as triple threat keeps the ball", E.cleanScript("stance(depth=0.5) + ball_hold_hip(hold=1)\njump + one_hand_set_shot(delay=0.35)\nrun(pace=sprint, times=2)\nstance(depth=0.5) + catch\njump + one_hand_set_shot(delay=0.35)",
+    "Basketball drill: Catch and Shoot Relocation. Catch a pass at the wing in triple threat, rise into a jump shot, then sprint to the corner, catch another pass and shoot again. Repeat until the timer ends.").split("\n")[0], "stance(depth=0.5) + ball_hold_hip(hold=1)");
+  expect("prepare as if for a clear: the clear is a feint, not a shot", fill("stance(width=wide, depth=0.3) + overhead_ready(hold=0.3)\nlunge\noverhead_arm_strike\ndrop_shot\nlob_shot(delay=0.15)\nsplit_step + stance(width=wide, depth=0.3) + ready_arms", P5["badminton deceptive drop"]),
+    "stance(width=wide, depth=0.3) + overhead_ready(hold=0.3)\nlunge\ndrop_shot\nsplit_step + stance(width=wide, depth=0.3) + ready_arms");
+  expect("the jump into the delivery stride is one jump", fill("run(pace=run, times=3)\nrun(pace=run)\ndelivery_stride + jump(height=low, times=3) (hold=0.2)\nstraight_arm_bowl(hold=1)", P5["cricket fast bowling"]),
+    "run(pace=run, times=3)\nrun(pace=run)\ndelivery_stride + jump(height=low, hold=0.2)\nstraight_arm_bowl(hold=1)");
+  // an upright move after a floor or tilted one stands the body back up
+  const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
+  expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
 }
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 

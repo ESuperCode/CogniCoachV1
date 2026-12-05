@@ -40,7 +40,7 @@ const OWNED = {
     "instep_kick goalkeeper_set box_out side_volley_kick chip_kick",
   football: "three_point_stance four_point_stance charge_from_crouch pass_block_set ball_carry stiff_arm instep_kick center_snap",
   rugby: "jackal_position play_the_ball ball_carry stiff_arm instep_kick",
-  bat: "hitting_stance set_position fielder_ready windmill_throw",
+  bat: "hitting_stance set_position fielder_ready windmill_throw bunt",
   cricket: "forward_defense backlift side_on_batting_stance sweep_shot straight_arm_bowl slip_catch_stance",
   golf: "chip_swing putt low_two_hand_swing",
   hockey: "stickhandling wrist_shot stick_ready skating_stride crossover_skating backward_skating hockey_stop butterfly_block " +
@@ -107,6 +107,7 @@ const WRONG_IN = {
   level_two_hand_swing: { golf: "low_two_hand_swing", racket: "forehand_swing" },
   overhand_throw: { racket: "overhead_arm_strike" },
   overhead_arm_strike: { lacrosse: "overhand_throw" },
+  wide_defensive_stance: { soccer: "jockey_stance" },
   two_hand_overhead_throw: { volleyball: "overhead_two_hand_set" },
   vertical_two_hand_swing: { golf: "low_two_hand_swing", racket: "overhead_arm_strike", volleyball: "overhead_arm_strike", bat: "level_two_hand_swing" },
   two_hand_side_pass: { lacrosse: "overhand_throw", hockey: "push_pass", volleyball: null },

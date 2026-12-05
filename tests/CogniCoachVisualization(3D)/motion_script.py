@@ -605,8 +605,17 @@ def compile_script(script: str, db: Dict[str, Dict[str, Any]], dominant_side: st
     first = True
     for tracks, repeat, no, owners in built:
         L = _line_length(tracks)
+        # a line on its feet (both legs owned, the body not) is upright: a tilt, height or air left from a lying,
+        # bent-over or airborne line before it goes (warrior three, then eagle pose; a crab walk, then stand)
+        upright = "body" not in owners and "right_leg" in owners and "left_leg" in owners
         for _ in range(repeat):
             start_pose = {p: dict(v) for p, v in pose.items()}
+            if upright:
+                start_pose = {**start_pose, "body": {**start_pose["body"], "pitch": NEUTRAL["body"]["pitch"], "roll": NEUTRAL["body"]["roll"],
+                                                     "root": NEUTRAL["body"]["root"], "air": NEUTRAL["body"]["air"]}}
+                blend_from = {p: dict(v) for p, v in pose.items()}
+            else:
+                blend_from = start_pose
             n = max(1, int(round(L * fps)))
             for i in range(n):
                 t = i / fps
@@ -615,7 +624,7 @@ def compile_script(script: str, db: Dict[str, Dict[str, Any]], dominant_side: st
                 for part, (tr, _) in owners.items():
                     cur[part] = sampled[id(tr)][part]
                 w = 1.0 if first else _smooth(min(1.0, t / BLEND_SECONDS))
-                samples.append((cur, {"w": w, "start": start_pose}))
+                samples.append((cur, {"w": w, "start": blend_from}))
             last = {p: dict(v) for p, v in start_pose.items()}
             for part, (tr, _) in owners.items():
                 last[part] = tr.sample(L - 1e-6, L)[part]

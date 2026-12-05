@@ -7,3 +7,4 @@ test/.server.mjs
 test/.review-entry.js
 test/.review-lib.mjs
 test/.t*.mjs
+test/.rig_bundle.mjs

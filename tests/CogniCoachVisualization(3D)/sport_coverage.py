@@ -62,7 +62,7 @@ COVERAGE = {
         "goalkeeper ready stance": "stance(width=wide, depth=0.6, bounce=on) + ready_arms(hold=1)",
         "goalkeeper dive": "side_dive", "goalkeeper high catch": "jump + two_hand_catch_high(delay=0.25)",
         "goalkeeper scoop": "low_scoop", "goal kick": "instep_kick", "goalkeeper punt": "punt_kick",
-        "sprint": "run(pace=sprint, times=3)", "cut": "cutting_step", "jockeying": "wide_defensive_stance\nbackpedal(times=3)",
+        "sprint": "run(pace=sprint, times=3)", "cut": "cutting_step", "jockeying": "jockey_stance\nbackpedal(times=3)",
     },
     "Tennis": {
         "forehand": "stance(width=wide, depth=0.4) + forehand_swing",
