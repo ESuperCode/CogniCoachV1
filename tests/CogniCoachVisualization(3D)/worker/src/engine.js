@@ -697,7 +697,10 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ (explod|burst|fir)\w* (off|out of|out from) (the )?(ball|snap)/, "charge_from_crouch"],
   [/ lay ?ups? /, "running_lay_up"], [/ (the |a |do the |for the )hundreds? /, "pilates_hundred"], [/ side volley/, "side_volley_kick"],
   [/ windmill (pitch\w*|throw\w*|delivery|motion)| whip(s|ping)? the ball (around )?in a (full )?circle/, "windmill_throw"],
-  [/ net kill| kill(s|ing)? (it|the shuttle)| tap(s|ping)? (the shuttle|it) down/, "punch_volley"], [/ cradl\w* /, "stick_cradle"],
+  [/ kill(s|ing)? (it|the shuttle)| tap(s|ping)? (the shuttle|it) down/, "punch_volley"],
+  // a net shot is the soft drop at the net; "set it high with two hands" is the volleyball set
+  [/ (play|hit|plays|hits|playing|hitting) (a |the )?(soft |tight |spinning )?net shot/, "drop_shot"],
+  [/ set(s|ting)? (it|the ball) (high|up high|to the (setter|hitter|target|outside|middle|attacker))| set(s|ting)? (it |the ball )?with (two hands|your fingertips|your fingers|fingertips)/, "overhead_two_hand_set"], [/ cradl\w* /, "stick_cradle"],
   [/ (shoot|shoots|shooting|throw|throws|throwing|pass|passes|passing) (it )?overhand\b| overhand (shot|throw|pass)\b/, "overhand_throw"],
   // a spike, or an approach and hit: the attack's arm strike (attackJump gives it its jump)
   [/ spik(e|es|ing)\b|(?<= approach(es|ing)? and) (hit|attack|spike|swing)\b/, "overhead_arm_strike"],
