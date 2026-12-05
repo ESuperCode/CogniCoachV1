@@ -1436,6 +1436,26 @@ export function playOrder(script, requestText) {
     const said = drillSteps(text).match(new RegExp(`\\b${verb}\\w*`, "g")) || [];
     return !(said.length === 1 && /\btimes\s*=\s*[2-9]/.test(lines[i - 1]) && /\b(two|three|four|five|six|2|3|4|5|6|twice) times\b|\btwice\b/.test(drillSteps(text)));
   });
+  // "get back up and set again": a kneel nobody asked for does not stay under the standing set position
+  if (!/\b(kneel\w*|knees?|half.?kneel\w*|lunge\w*)\b/.test(text)) {
+    lines = lines.map((l) => {
+      const n = names(l);
+      if (!n.some((x) => /^(kneel|half_kneel|one_knee_hands_ready)$/.test(x)) || !n.some((x) => /^(goalkeeper_set|stance|ready_arms|hands_up_ready|fighting_stance|stand|guard)$/.test(x))) return l;
+      return l.split("+").map((x) => x.trim()).filter((x) => !/^(kneel|half_kneel|one_knee_hands_ready)$/.test(itemName(x))).join(" + ");
+    });
+  }
+  // a dance's "right turn" is a full turn (a quarter or half turn says so)
+  if (/\b(danc\w*|salsa|waltz|ballet|jazz|hip.?hop|tango|ballroom|cha.?cha|bachata|merengue|foxtrot|swing dance|line dance|choreo\w*)\b/.test(text)
+    && /\b((a|one) (right|left|full|spin|outside|inside) turn|turn (to the )?(right|left))\b/.test(text) && !/\b(quarter|half|90|180|45|270|face (the|your))\b/.test(text)) {
+    lines = lines.map((l) => l.replace(/\bturn\(([^)]*)\bdeg\s*=\s*(\d+)/, (m, pre, d) => (Number(d) < 360 ? `turn(${pre}deg=360` : m)));
+  }
+  // a move that goes one way then the other by itself ("a carving turn to the left, then one to the right"): one cycle
+  lines = lines.filter((l, i) => {
+    const n = names(l);
+    if (!i || n.length !== 1 || l.trim() !== lines[i - 1].trim() || !MOTIONS[n[0]] || !/\b(then the other|one side then|alternat\w*)\b/.test(MOTIONS[n[0]].comment || "")) return true;
+    const word = n[0].split("_")[0];
+    return (drillSteps(text).match(new RegExp(`\\b${word}\\w*`, "g")) || []).length > 2 || /\b(\d+|three|four|five|six|several|times|reps?|until|series)\b/.test(drillSteps(text));
+  });
   // the same plain pose written twice in a row ("stand / stand") is one pose
   lines = lines.filter((l, i) => !(i && l.trim() === lines[i - 1].trim() && names(l).every((n) => MOTIONS[n] && MOTIONS[n].kind === "pose") && !/hold\s*=/.test(l)));
   // the jump serve has its own jump: no second jump when the request's only jump is the serve's

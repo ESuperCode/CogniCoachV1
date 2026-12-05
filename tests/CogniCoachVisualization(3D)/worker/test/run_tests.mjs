@@ -432,6 +432,10 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
     "run(pace=run) + ball_carry(delay=0.4)\nside_dive\nget_up_from_floor");
   expect("the clean: pulled from the floor and caught in the rack, no ball catch", fill("stance(depth=0.3) + catch\ndeadlift + front_rack(hold=0.6)\nsplit_jerk", P6["gym clean and jerk"]), "stance(depth=0.3)\npower_clean + front_rack(hold=0.6)\nsplit_jerk");
   expect("hop on the left foot, then turn right: no hop on the right", fill("single_leg_hop(times=3, side=left)\nsingle_leg_hop(times=3)\nturn(deg=90)\nrun(pace=sprint)", P6["free: hop turn sprint"]), "single_leg_hop(times=3, side=left)\nturn(deg=90)\nrun(pace=sprint)");
+  expect("get back up and set again: no kneel under the set position", fill("goalkeeper_set(hold=1)\nside_dive(side=left) + hands_up_ready\none_knee_hands_ready\nkneel + goalkeeper_set", P5["soccer keeper dive"]),
+    "goalkeeper_set(hold=1)\nside_dive(side=left) + hands_up_ready\none_knee_hands_ready\ngoalkeeper_set");
+  expect("a salsa right turn is a full turn", fill("salsa_basic(times=1)\nsalsa_basic(side=left, times=1)\nturn(deg=90)\narms_out(hold=1)", P5["dance salsa turn"]).split("\n")[2], "turn(deg=360)");
+  expect("a carving turn left, then right, is one carving cycle", fill("carving_turns(times=1)\ncarving_turns(times=1)\ncarving_turns(times=1)", P4["ski carve"]), "carving_turns(times=1)");
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
