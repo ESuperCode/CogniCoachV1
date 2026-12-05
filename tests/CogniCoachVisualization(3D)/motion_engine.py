@@ -2321,7 +2321,17 @@ def tidy_model_script(script: str) -> str:
     """Model scripts sometimes copy the plan's full counts: the clip shows one rep and loops."""
     script = re.sub(r"\btimes\s*=\s*(\d+)", lambda m: "times=3" if int(m.group(1)) > 3 else m.group(0), script)
     script = re.sub(r"\bhold\s*=\s*(\d+(?:\.\d+)?)", lambda m: "hold=1.5" if float(m.group(1)) > 1.5 else m.group(0), script)
-    return re.sub(r"(\s[x*]\s*)(\d+)\s*$", lambda m: m.group(1) + "2" if int(m.group(2)) > 2 else m.group(0), script, flags=re.M)
+    script = re.sub(r"(\s[x*]\s*)(\d+)\s*$", lambda m: m.group(1) + "2" if int(m.group(2)) > 2 else m.group(0), script, flags=re.M)
+    # a repeat marker in the middle of a line ("grapevine x1 + clap") cannot be read: it repeats the line
+    out = []
+    for line in script.split("\n"):
+        reps = [int(k) for k in re.findall(r"\s+[x*]\s*(\d+)\s*(?=\+)", line)]
+        if reps:
+            line = re.sub(r"\s+[x*]\s*(\d+)\s*(?=\+)", " ", line)
+            if max(reps) > 1 and not re.search(r"\s[x*]\s*\d+\s*$", line):
+                line = f"{line.rstrip()} x{min(max(reps), 2)}"
+        out.append(line)
+    return "\n".join(out)
 
 
 _TWO_HAND_SWING = r"\b(golf|club|clubs|tee|iron|driver|wedge|bunker|fairway|bat|bats|batting|batter|baseball|softball|cricket)\b"

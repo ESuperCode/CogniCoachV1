@@ -5,6 +5,6 @@ export { compileScript as _c } from "../src/script.js";
 export { tidyModelScript } from "../src/engine.js";
 export { contextFilter } from "../src/engine.js";
 export { DISTILL_INSTRUCTIONS, needsDistill } from "../src/engine.js";
-export { oneSkillPerLine, nameScript, drillName, recipeFallback, resolveNames, namedMotions, attackJump, cleanScript, fixSides, requestSides, startPose, namedCounts, hurdleRhythm, playOrder, specialize, namedOrder, inTextOrder, sideOf, drillSteps } from "../src/engine.js";
+export { oneSkillPerLine, nameScript, drillName, recipeFallback, resolveNames, namedMotions, attackJump, cleanScript, fixSides, requestSides, startPose, namedCounts, hurdleRhythm, missingNamed, insertMissing, playOrder, specialize, namedOrder, inTextOrder, sideOf, drillSteps } from "../src/engine.js";
 export { sportGate, sportFamilies } from "../src/sport_gate.js";
 export { RECIPES, ALIASES } from "../src/db.js";

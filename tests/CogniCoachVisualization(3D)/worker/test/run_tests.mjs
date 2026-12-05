@@ -233,6 +233,38 @@ expect("triple jump: no second jump", clean("run(times=2)\ntriple_jump\nlong_jum
 expect("the end position replaces the model's guess", clean("stance(depth=0.3)\nstride_step + windmill_throw\nstop_and_stick(hold=0.5)\nlow_scoop(hold=0.8)",
   "Softball drill: Windmill. Take your stride and whip the ball around in a windmill circle. Follow through and get into fielding position."),
   "stance(depth=0.3)\nstride_step + windmill_throw\nstop_and_stick(hold=0.5)\nfielder_ready(hold=0.5)");
+expect("a repeat marker mid-line repeats the line", E.tidyModelScript("grapevine(times=1) x1 + clap\njab x2 + slip"), "grapevine(times=1) + clap\njab + slip x2");
+{
+  const sun = "Yoga drill: Sun Salutation A. From mountain pose sweep your arms overhead, fold forward, step back to plank, lower down, lift into cobra, and press back to downward dog.";
+  expect("yoga: a fold is not a squat, lowering down is the low plank", clean("mountain_pose\nsquat(depth=1.0, hold=0.4)\nplank(hold=0.4)\npush_up(hold=0.2)\ncobra", sun),
+    "mountain_pose\nstanding_forward_fold(hold=0.4)\nplank(hold=0.4)\nlow_plank(hold=0.2)\ncobra\ndownward_dog(hold=0.5)");
+  expect("push-ups stay in a burpee", clean("burpee\npush_up", "do a burpee with a push-up"), "burpee\npush_up");
+  const gv = "Dance drill: Grapevine and Clap. Grapevine four steps to the right, clap, then grapevine four steps back to the left and clap.";
+  expect("a clap after each move", clean("grapevine(times=1) + clap\ngrapevine(times=1, side=left) + clap\nloop\nclap", gv), "grapevine(times=1)\nclap\ngrapevine(times=1, side=left)\nclap\nloop");
+  expect("a clap after each move (one left out)", clean("grapevine(times=1) + arms_hang\ngrapevine(times=1, side=left) + arms_hang\nclap", gv), "grapevine(times=1) + arms_hang\nclap\ngrapevine(times=1, side=left) + arms_hang\nclap");
+  expect("hop left, then right: a surplus line goes", clean("single_leg_hop(times=3) + arms_out\nsingle_leg_hop(side=left, times=3) + arms_out\nsingle_leg_hop(times=3) + arms_out",
+    "hop on your left leg four times, then switch and hop on your right leg four times"), "single_leg_hop(times=3, side=left) + arms_out\nsingle_leg_hop(times=3) + arms_out");
+  const qb = "Football drill: Five-Step Drop. Start under center, take five quick drop steps back, set your feet, step toward your target and throw a spiral.";
+  expect("a quarterback sets in a stance, not a pass block set", clean("crouch_hands_low\ndrop_step(times=3)\npass_block_set(hold=0.25)\nstride_step + overhand_throw", qb), "crouch_hands_low\ndrop_step(times=3)\nstance(hold=0.25)\nstride_step + overhand_throw");
+  expect("a named motion the script still lacks goes in where the request puts it", E.insertMissing("crouch_hands_low\npass_block_set + stride_step\noverhand_throw", qb, E.namedMotions(qb)),
+    "crouch_hands_low\ndrop_step\npass_block_set + stride_step\noverhand_throw");
+  expect("dumbbells at the shoulders: a plain squat, shown once", clean("stand + front_rack\nsquat(depth=0.9) + front_rack(hold=0.5)\nback_squat + front_rack\npush_press",
+    "Drill: Squat to Press. Hold dumbbells at your shoulders, squat down until your thighs are parallel, drive up and press the weights overhead in one motion."),
+    "stand + front_rack\nfront_rack(hold=0.5)\nsquat(depth=0.9) + front_rack\npush_press");
+}
+{
+  const ws = "Wrestling drill: Shot and Sprawl. Start in your stance, change levels and shoot a double-leg, return to your stance, then sprawl as your partner shoots. Get back to your feet.";
+  expect("a missing motion goes after the line the request names before it", E.insertMissing("level_change_shot", ws, ["sprawl"]), "level_change_shot\nsprawl");
+  const cs = "Basketball drill: Catch and Shoot Relocation. Catch a pass at the wing in triple threat, rise into a jump shot, then sprint to the corner, catch another pass and shoot again.";
+  expect("one phrase anchors one line", E.insertMissing("stance(depth=0.3) + catch\njump + one_hand_set_shot\nstop_and_stick\njump + one_hand_set_shot", cs, ["run"]),
+    "stance(depth=0.3) + catch\njump + one_hand_set_shot\nrun(pace=sprint)\nstop_and_stick\njump + one_hand_set_shot");
+  expect("burst off the line: a run before the cut", clean("two_point_stance(hold=1)\ncutting_step\nstance(depth=0.3) + two_hand_catch_high\nrun(pace=sprint) + ball_carry",
+    "Football drill: Slant and Catch. Start in a two-point stance at the line. Burst off the line for three steps, plant your outside foot and cut inside at 45 degrees, catch the ball with your hands away from your body, tuck it and run upfield."),
+    "two_point_stance(hold=1)\nrun(pace=sprint)\ncutting_step\nstance(depth=0.3) + two_hand_catch_high\nrun(pace=sprint) + ball_carry");
+  expect("an athletic stance is not the wide defensive one", clean("wide_defensive_stance(hold=1)\nrun(pace=sprint)\nshuffle", "Start in an athletic stance, sprint forward five yards, then shuffle to the right."),
+    "stance(hold=1)\nrun(pace=sprint)\nshuffle");
+  expect("named: break out into freestyle", nm("Swimming drill: Dive Start. Dive in, hold a streamline, do three dolphin kicks and break out into freestyle."), "streamline, dolphin_kick, start_dive, front_crawl");
+}
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)
