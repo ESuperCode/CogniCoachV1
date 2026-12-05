@@ -282,13 +282,34 @@ expect("arms out when asked", clean("single_leg_hop + arms_out", "hop on one leg
   expect("a fielder throws overarm", clean("run\nlow_scoop\nstand + two_hand_overhead_throw", P["cricket long barrier"]), "run\nlow_scoop\nstand + overhand_throw");
   expect("running straight at a defender is not a cut", clean("run + ball_carry\nstance(depth=0.3) + catch\ncutting_step + ball_carry\ntwo_hand_side_pass", P["rugby draw and pass"]),
     "run + ball_carry\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
+  expect("a spin pass does not turn the body", clean("run + ball_carry\ncatch + run\npivot_turn(deg=-90)\ntwo_hand_side_pass", P["rugby draw and pass"]), "run + ball_carry\ncatch + run\ntwo_hand_side_pass");
+  expect("one box step is shown once", clean("waltz_box_step\nwaltz_box_step\nwaltz_box_step\npirouette\narms_overhead(hold=1)", P["dance box and spin"]), "waltz_box_step\npirouette\narms_overhead(hold=1)");
+  expect("moving forward to the line is not a shuffle", clean("stance + drop_shot\nshuffle(times=2) + ready_arms\nstance + ready_arms(hold=1)", P["pickleball third shot"]), "stance + drop_shot\nrun(times=2)\nstance + ready_arms(hold=1)");
+  expect("named: explode off the ball, swim over the blocker, sprint", nm(P["football swim rush"]), "three_point_stance, swim_move, charge_from_crouch, run");
+  expect("the charge comes before the swim move; no spin move nobody asked for", clean("three_point_stance(hold=1.2)\nswim_move\nspin_move\nrun(pace=sprint, times=2)", P["football swim rush"]),
+    "three_point_stance(hold=1.2)\nswim_move\nrun(pace=sprint, times=2)");
+  expect("a run with the ball between the catch and the pass", clean("run(pace=run, times=2) + ball_carry\nstance(depth=0.3) + catch\ntwo_hand_side_pass", P["rugby draw and pass"]),
+    "run(pace=run, times=2) + ball_carry\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
   expect("a lineman explodes off the ball in a charge", clean("three_point_stance\nsprint_start\nswim_move\nrun(pace=sprint)", P["football swim rush"]), "three_point_stance\ncharge_from_crouch\nswim_move\nrun(pace=sprint)");
-  expect("no pivot on the ice", clean("backward_skating\npivot_turn(deg=180)\ncrossover_skating", P["hockey backward pivot"]), "backward_skating\ncrossover_skating");
+  expect("on the ice a pivot is a skating turn", clean("backward_skating\npivot_turn(deg=180)\ncrossover_skating", P["hockey backward pivot"]), "backward_skating\nturn\ncrossover_skating");
+  expect("no second spin before a spinning kick", clean("fighting_stance + guard\nroundhouse_kick\npivot_turn(deg=270)\nspinning_back_kick", P["taekwondo combo"]), "fighting_stance + guard\nroundhouse_kick\nspinning_back_kick");
   expect("the side comes from the steps, not the drill name", clean("help_side_stance\nrun\nshuffle(times=2)\nstop_and_stick\nshuffle(times=3)", P["bb closeout slide"]).split("\n").filter((l) => l.startsWith("shuffle")).join(" / "),
     "shuffle(times=2, side=left) / shuffle(times=3, side=left)");
   expect("a pass the script leaves out goes where the request says pass", E.insertMissing("run + stick_ready\nscoop_ground_ball\nstick_cradle + run(pace=sprint)", P["lacrosse ground ball"], ["run", "overhand_throw"]),
     "run + stick_ready\nscoop_ground_ball\nstick_cradle + run(pace=sprint)\noverhand_throw");
 }
+expect("the smash is hit once, in the jump", clean("shuffle(times=2) + ready_arms\nhands_target(hold=0.2)\noverhead_arm_strike(delay=0.15)\njump(height=high) + overhead_arm_strike(hold=0.5)",
+  "Tennis drill: Overhead Smash. Shuffle back under the lob, then jump and smash it down into the court."), "shuffle(times=2) + ready_arms\nhands_target(hold=0.2)\njump(height=high) + overhead_arm_strike(hold=0.5)");
+expect("a quarterback drops back, not forward", clean("pivot_turn(deg=90) + handoff\nrun(pace=run, times=1) + ball_carry\nstance(hold=0.5)\nstride_step + overhand_throw",
+  "Football drill: Play Action Pass. From under center, reverse pivot and fake the handoff, then drop back three steps, set your feet and throw a deep pass."),
+  "pivot_turn(deg=90) + handoff\nbackpedal(times=1) + ball_carry\nstance(hold=0.5)\nstride_step + overhand_throw");
+expect("a catch at chest height is not overhead", clean("goalkeeper_set\nstance(depth=0.2) + two_hand_catch_high", "Soccer drill: Keeper Catch. From the set position, catch a shot at chest height."), "goalkeeper_set\nstance(depth=0.2) + catch");
+expect("a slipped jab is not thrown, and a hook needs no pivot", clean("fighting_stance + guard\nslip(direction=left) + guard\njab + cross\npivot_turn(deg=-90) + body_hook\nuppercut",
+  "Boxing drill: Slip and Counter. From your guard, slip to the left of a jab, come back with a right cross, a left hook to the body and finish with a right uppercut."),
+  "fighting_stance + guard\nslip(direction=left) + guard\ncross\nbody_hook\nuppercut");
+expect("named: cut to the right, agility ladder, turn and sprint back, overhead clear", [nm("Soccer drill: Sprint to the cone and cut sharply to the right."), nm("Drill: Run through the agility ladder, then sprint."),
+  nm("Drill: Sprint to the line, touch it with your hand, turn and sprint back."), nm("Badminton drill: Move back, jump and hit an overhead clear.")].join(" | "), "cutting_step, run | ladder_quick_feet, run | touch_low, turn, run | overhead_arm_strike");
+expect("an overhead clear: the strike, not just the ready pose", clean("jump(height=high) + overhead_ready(hold=0.3)\nsplit_step", "Badminton drill: Move back, jump and hit an overhead clear, then split step."), "jump(height=high) + overhead_arm_strike\nsplit_step");
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)

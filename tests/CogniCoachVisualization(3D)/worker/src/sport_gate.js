@@ -97,7 +97,7 @@ const SWAP = {
 // On the ice nobody runs or plants a running cut: skating versions (a dryland hockey drill names no ice).
 const ICE = /\b(ice|skat\w*|rink|puck|blue line|red line|crease)\b/;
 const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride", stop_and_stick: "hockey_stop",
-  pivot_turn: null };
+  pivot_turn: "turn" };
 
 // Generic motions that are wrong in one sport: a bat swing is not a golf swing, a throw is not a racket
 // stroke. Applied only when every sport the request names is one of these.
