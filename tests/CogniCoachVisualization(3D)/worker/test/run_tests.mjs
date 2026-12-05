@@ -260,7 +260,7 @@ expect("a repeat marker mid-line repeats the line", E.tidyModelScript("grapevine
     "stance(depth=0.3) + catch\njump + one_hand_set_shot\nrun(pace=sprint)\nstop_and_stick\njump + one_hand_set_shot");
   expect("burst off the line: a run before the cut", clean("two_point_stance(hold=1)\ncutting_step\nstance(depth=0.3) + two_hand_catch_high\nrun(pace=sprint) + ball_carry",
     "Football drill: Slant and Catch. Start in a two-point stance at the line. Burst off the line for three steps, plant your outside foot and cut inside at 45 degrees, catch the ball with your hands away from your body, tuck it and run upfield."),
-    "two_point_stance(hold=1)\nrun(pace=sprint)\ncutting_step\nstance(depth=0.3) + two_hand_catch_high\nrun(pace=sprint) + ball_carry");
+    "two_point_stance(hold=1)\nrun(pace=sprint)\ncutting_step\nstance(depth=0.3) + catch\nrun(pace=sprint) + ball_carry");
   expect("an athletic stance is not the wide defensive one", clean("wide_defensive_stance(hold=1)\nrun(pace=sprint)\nshuffle", "Start in an athletic stance, sprint forward five yards, then shuffle to the right."),
     "stance(hold=1)\nrun(pace=sprint)\nshuffle");
   expect("named: break out into freestyle", nm("Swimming drill: Dive Start. Dive in, hold a streamline, do three dolphin kicks and break out into freestyle."), "streamline, dolphin_kick, start_dive, front_crawl");
@@ -345,6 +345,27 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
     "shuffle(side=left, times=1) + overhead_ready(hold=0.2)\njump + overhead_arm_strike(delay=0.15)\nrun(pace=run, times=1)\nsplit_step");
   expect("named: walk your defender, take two steps and", [E.namedMotions(P4["bb v-cut"]), E.namedMotions(P4["football punt"])].join(" | "), "walk,cutting_step | walk");
   expect("explode into a tuck jump does not end on a run", E.endTravel("burpee\ntuck_jump", "Drill: Burpee Tuck Combo. Drop into a burpee, jump back to your feet, then explode into a tuck jump."), "burpee\ntuck_jump");
+}
+{
+  const P5 = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts5.json"), "utf8")).map((p) => [p.label, p.request]));
+  const fill = (script, req) => { const must = E.namedMotions(req); const s = E.cleanScript(script, req, "", must);
+    return E.missingNamed(s, must).length ? E.cleanScript(E.insertMissing(s, req, must), req, "", must) : s; };
+  expect("the bounce pass caught is someone else's pass", fill("set_screen(hold=1)\nrun(times=2) + stance(depth=0.3) + bounce_pass\nrunning_lay_up", P5["bb pick and roll"]),
+    "set_screen(hold=1)\nrun(times=2) + stance(depth=0.3) + catch\nrunning_lay_up");
+  expect("a euro step is one move; lay it in is the layup", fill("run(pace=run) + hand_dribble(times=2)\nstance(depth=0.2) + ball_hold_hip\neuro_step\neuro_step", P5["bb euro step"]),
+    "run(pace=run) + hand_dribble(times=2)\nstance(depth=0.2) + ball_hold_hip\neuro_step\nrunning_lay_up");
+  expect("a fadeaway jumper is named; a post catch is not overhead", fill("two_hand_catch_high + post_up\npivot_turn(deg=120)\nstop_and_stick", P5["bb post fadeaway"]),
+    "catch + post_up\npivot_turn(deg=120)\nstop_and_stick\nfadeaway_jump");
+  expect("a title-case name starting with a verb is the name", E.drillSteps(P5["volleyball jump serve"]).trim().slice(0, 4), "Toss");
+  expect("the jump serve: the toss is not an underhand serve, the approach comes first", fill("jump_load(hold=0.3) + underhand_serve(delay=0)\njumping_overhead_serve", P5["volleyball jump serve"]),
+    "jump_load(hold=0.3)\nstride_step\njumping_overhead_serve");
+  expect("shotgun: the snap is caught first, nothing carried before it, no box step-up", fill("ball_carry\nbackpedal(times=3) + ball_carry\nstance(depth=0.3) + catch\nstep_up\nstride_step + overhand_throw(delay=0.15)", P5["football shotgun pass"]),
+    "stance(depth=0.3) + catch\nbackpedal(times=3) + ball_carry\nstride_step + overhand_throw(delay=0.15)");
+  expect("baseball: no vertical swing", fill("hitting_stance(hold=0.5)\nstride_step + level_two_hand_swing(hold=0.4)\nvertical_two_hand_swing + swing_finish(hold=0.8)", P5["baseball load and swing"]),
+    "hitting_stance(hold=0.5)\nstride_step + hitting_stance\nlevel_two_hand_swing(hold=0.4) + swing_finish(hold=0.8)");
+  expect("finish with your arms out is not overhead", fill("salsa_basic(times=2)\nsalsa_basic + turn(deg=360)\nstance(depth=0.2) + arms_overhead", P5["dance salsa turn"]),
+    "salsa_basic(times=2)\nsalsa_basic + turn(deg=360)\nstance(depth=0.2) + arms_out");
+  expect("the step-up exercise stays where asked", [E.cleanScript("step_up", "step up"), E.cleanScript("step_up x3", "Do three step-ups onto a bench")].join(" | "), "step_up | step_up x3");
 }
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
