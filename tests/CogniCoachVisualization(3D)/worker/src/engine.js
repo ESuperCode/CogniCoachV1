@@ -391,6 +391,9 @@ const CONTEXT_MOTIONS = {
   center_snap: { ok: { test: (t) => /\b(snapper|snap(s|ping)? the ball|hikes? the ball|hiking the ball|center snaps?)\b/.test(t)
     || (/\blong.?snap\w*/.test(t) && !/\b(catch\w*|receiv\w*|tak\w*|field\w*|get\w*|secur\w*|handl\w*) (the |a )?(long )?snap\b/.test(t)) }, use: null },
   // a box step-up and the step-aerobics steps need a box, bench or step
+  // the over-the-shoulder catch is for a ball dropping in from behind
+  over_shoulder_catch: { ok: /\b(over (the|your) (shoulder|head)|deep|fades?|go route|streak|fly route|bomb|behind (you|your)|running away|downfield|post route|wheel route|corner route)\b/,
+    use: (t) => (HIGH_BALL.test(t) && !CHEST_CATCH.test(t) ? "two_hand_catch_high" : "catch") },
   // the toss of a jump or overhead serve is not an underhand serve
   underhand_serve: { ok: { test: (t) => /\b(underhand|under.?arm)\b/.test(t) || !/\b(toss\w*|jump\w*|overhead|overhand)\b/.test(t) }, use: null },
   // "step up in the pocket" is a step forward, not the box step-up
@@ -720,6 +723,7 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ fadeaway( jump\w*| shot)?\b/, "fadeaway_jump"],
   [/ (two|three|four|2|3|4) step approach/, "stride_step"],
   [/ (finish|finishes|finishing|end|ends|ending) (with|in) (a pose with )?(your |both )?arms (out|wide|spread|out wide|to the sides?)\b/, "arms_out"],
+  [/ jump(s|ing)? and (hit|strike|contact) the serve| jump serv(e|es|ing)\b/, "jumping_overhead_serve"],
   // a spike, or an approach and hit: the attack's arm strike (attackJump gives it its jump)
   [/ spik(e|es|ing)\b|(?<= approach(es|ing)? and) (hit|attack|spike|swing)\b/, "overhead_arm_strike"],
   [/(?<!\b(under|of|from|against|slip\w*|duck\w*|block\w*|parr\w*|avoid\w*|evad\w*|catch\w*|dodg\w*|roll\w*|weav\w*)) (throw(s|ing)? |fire(s|ing)? |land(s|ing)? |double |a |the |left |lead |quick |snappy )jabs?(?! step)( |$)/, "jab"],
@@ -1296,6 +1300,12 @@ export function playOrder(script, requestText) {
       const p = i ? names(lines[i - 1]).filter((x) => MOTIONS[x] && MOTIONS[x].kind !== "pose") : [];
       return !(n.length === 1 && /^(euro_step|spin_move|drag_back_turn|step_over|drop_step)$/.test(n[0]) && p.includes(n[0]));
     });
+  }
+  // the jump serve has its own jump: no second jump when the request's only jump is the serve's
+  const stepsLow = drillSteps(text);
+  if (lines.some((l) => names(l).includes("jumping_overhead_serve"))
+    && (stepsLow.match(/\bjump\w*/g) || []).length <= Math.max(1, (stepsLow.match(/\bjump(s|ing)? (and (hit|strike|contact) the serve|serv\w*)/g) || []).length)) {
+    lines = lines.filter((l) => !(names(l).includes("jump") && names(l).every((n) => n === "jump" || (MOTIONS[n] && MOTIONS[n].kind === "pose"))));
   }
   // the windmill pitch is the whole throw: no overhand throw, arm circle or second stride after it
   // the model's overhand throw for a named windmill pitch is the pitch

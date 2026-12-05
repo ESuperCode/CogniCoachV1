@@ -365,6 +365,8 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
     "hitting_stance(hold=0.5)\nstride_step + hitting_stance\nlevel_two_hand_swing(hold=0.4) + swing_finish(hold=0.8)");
   expect("finish with your arms out is not overhead", fill("salsa_basic(times=2)\nsalsa_basic + turn(deg=360)\nstance(depth=0.2) + arms_overhead", P5["dance salsa turn"]),
     "salsa_basic(times=2)\nsalsa_basic + turn(deg=360)\nstance(depth=0.2) + arms_out");
+  expect("jump and hit the serve: the jump serve, after the approach, with no second jump", clean("jumping_overhead_serve\nstride_step\njump(height=high)", P5["volleyball jump serve"]), "stride_step\njumping_overhead_serve");
+  expect("a ball caught at its highest point is not over the shoulder", clean("backpedal(times=3)\nrun(pace=run, times=2) + over_shoulder_catch", P5["football backpedal break"]), "backpedal(times=3)\nrun(pace=run, times=2) + two_hand_catch_high");
   expect("the step-up exercise stays where asked", [E.cleanScript("step_up", "step up"), E.cleanScript("step_up x3", "Do three step-ups onto a bench")].join(" | "), "step_up | step_up x3");
 }
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
