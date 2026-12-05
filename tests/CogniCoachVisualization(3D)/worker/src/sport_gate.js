@@ -53,7 +53,7 @@ const OWNED = {
   combat: "fighting_stance jab cross hook uppercut front_stance horse_stance front_kick roundhouse_kick side_kick high_block " +
     "clinch_hold hip_throw overhand_punch karate_punch_kata elbow_strike knee_strike bob_and_weave slip parry",
   board: "board_stance carving_turns snowplough ollie downhill_tuck double_pole",
-  bowling: "bowling_stance_approach underhand_roll",
+  bowling: "bowling_stance_approach",
   tumbling: "forward_roll cartwheel round_off front_handspring back_handspring back_walkover front_tuck_flip",
   parkour: "precision_jump_landing vault_over wall_run_climb",
 };
@@ -96,7 +96,8 @@ const SWAP = {
 
 // On the ice nobody runs or plants a running cut: skating versions (a dryland hockey drill names no ice).
 const ICE = /\b(ice|skat\w*|rink|puck|blue line|red line|crease)\b/;
-const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride", stop_and_stick: "hockey_stop" };
+const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backpedal: "backward_skating", walk: "skating_stride", stride_step: "skating_stride", stop_and_stick: "hockey_stop",
+  pivot_turn: null };
 
 // Generic motions that are wrong in one sport: a bat swing is not a golf swing, a throw is not a racket
 // stroke. Applied only when every sport the request names is one of these.
@@ -104,6 +105,7 @@ const WRONG_IN = {
   level_two_hand_swing: { golf: "low_two_hand_swing", racket: "forehand_swing" },
   overhand_throw: { racket: "overhead_arm_strike" },
   vertical_two_hand_swing: { golf: "low_two_hand_swing", racket: "overhead_arm_strike" },
+  two_hand_side_pass: { lacrosse: "overhand_throw", hockey: "push_pass" },
 };
 
 // Motions that need a setting the request has to mention. "use" replaces the motion (or drops it).
@@ -180,7 +182,7 @@ export function sportGate(script, requestText, guessText = "") {
         const swap = SWAP[name] || {};
         to = [...fams].map((f) => swap[f]).find(Boolean) || swap["*"] || null;
       }
-      if (onIce && ON_ICE[to]) to = ON_ICE[to];
+      if (onIce && to && Object.prototype.hasOwnProperty.call(ON_ICE, to)) to = ON_ICE[to];
       const wrong = to && WRONG_IN[to];
       if (wrong && fams.size && [...fams].every((f) => f in wrong)) to = [...fams].map((f) => wrong[f]).find(Boolean) || null;
       const need = to && NEEDS.get(to);

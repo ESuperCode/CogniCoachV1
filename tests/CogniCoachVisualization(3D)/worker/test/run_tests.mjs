@@ -185,7 +185,7 @@ expect("forward defence: no second stride, the grip is held", clean("side_on_bat
 expect("on the ice a stride is a skating stride", clean("crossover_skating + stickhandling\nstride_step + stickhandling", "Hockey drill: skate up the ice stickhandling the puck."),
   "crossover_skating + stickhandling\nskating_stride + stickhandling");
 expect("jump forward three times: a repeated line repeats more", clean("broad_jump + arms_out x2\nrun(pace=sprint, times=3)", "jump forward three times, then sprint"),
-  "broad_jump + arms_out x3\nrun(pace=sprint, times=3)");
+  "broad_jump x3\nrun(pace=sprint, times=3)");
 expect("return to the set position", clean("goalkeeper_set(hold=0.5)\nshuffle(times=2)\nside_dive\nget_up_from_floor",
   "Soccer drill: Dive and Recover. Stand on your line in the goalkeeper set position. Shuffle two steps to your right, dive to your right, get back up quickly, and return to the set position for the next shot."),
   "goalkeeper_set(hold=0.5)\nshuffle(times=2)\nside_dive\nget_up_from_floor\ngoalkeeper_set(hold=0.5)");
@@ -243,7 +243,7 @@ expect("a repeat marker mid-line repeats the line", E.tidyModelScript("grapevine
   expect("a clap after each move", clean("grapevine(times=1) + clap\ngrapevine(times=1, side=left) + clap\nloop\nclap", gv), "grapevine(times=1)\nclap\ngrapevine(times=1, side=left)\nclap\nloop");
   expect("a clap after each move (one left out)", clean("grapevine(times=1) + arms_hang\ngrapevine(times=1, side=left) + arms_hang\nclap", gv), "grapevine(times=1) + arms_hang\nclap\ngrapevine(times=1, side=left) + arms_hang\nclap");
   expect("hop left, then right: a surplus line goes", clean("single_leg_hop(times=3) + arms_out\nsingle_leg_hop(side=left, times=3) + arms_out\nsingle_leg_hop(times=3) + arms_out",
-    "hop on your left leg four times, then switch and hop on your right leg four times"), "single_leg_hop(times=3, side=left) + arms_out\nsingle_leg_hop(times=3) + arms_out");
+    "hop on your left leg four times, then switch and hop on your right leg four times"), "single_leg_hop(times=3, side=left)\nsingle_leg_hop(times=3)");
   const qb = "Football drill: Five-Step Drop. Start under center, take five quick drop steps back, set your feet, step toward your target and throw a spiral.";
   expect("a quarterback sets in a stance, not a pass block set", clean("crouch_hands_low\ndrop_step(times=3)\npass_block_set(hold=0.25)\nstride_step + overhand_throw", qb), "crouch_hands_low\ndrop_step(times=3)\nstance(hold=0.25)\nstride_step + overhand_throw");
   expect("a named motion the script still lacks goes in where the request puts it", E.insertMissing("crouch_hands_low\npass_block_set + stride_step\noverhand_throw", qb, E.namedMotions(qb)),
@@ -264,6 +264,30 @@ expect("a repeat marker mid-line repeats the line", E.tidyModelScript("grapevine
   expect("an athletic stance is not the wide defensive one", clean("wide_defensive_stance(hold=1)\nrun(pace=sprint)\nshuffle", "Start in an athletic stance, sprint forward five yards, then shuffle to the right."),
     "stance(hold=1)\nrun(pace=sprint)\nshuffle");
   expect("named: break out into freestyle", nm("Swimming drill: Dive Start. Dive in, hold a streamline, do three dolphin kicks and break out into freestyle."), "streamline, dolphin_kick, start_dive, front_crawl");
+}
+expect("a run pumps its arms: no held arm pose", clean("stance + ready_arms\nrun(pace=sprint) + arms_hang\nbroad_jump + arms_out", "sprint, then jump forward"), "stance + ready_arms\nrun(pace=sprint)\nbroad_jump");
+expect("arms out when asked", clean("single_leg_hop + arms_out", "hop on one leg with your arms out for balance"), "single_leg_hop + arms_out");
+{
+  const P = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts3.json"), "utf8")).map((p) => [p.label, p.request]));
+  expect("named: roll it out underarm, take two steps forward", nm(P["soccer keeper distribute"]), "underhand_roll, walk");
+  expect("named: spin into a back kick", nm(P["taekwondo combo"]), "fighting_stance, roundhouse_kick, spinning_back_kick");
+  expect("named: pass to a teammate (lacrosse)", nm(P["lacrosse ground ball"]), "run, overhand_throw");
+  expect("named: touch the floor", nm(P["free: shuffle touch sprint"]), "shuffle, touch_low, run");
+  expect("named: finish with the arms overhead", nm(P["dance box and spin"]), "pirouette, waltz_box_step, arms_overhead");
+  expect("a turn, then a kick, is the spinning kick", clean("fighting_stance\nroundhouse_kick + fighting_stance\npivot_turn(deg=360) + fighting_stance\nside_kick", P["taekwondo combo"]),
+    "fighting_stance\nroundhouse_kick + fighting_stance\nfighting_stance + spinning_back_kick");
+  expect("getting up from a sprawl is not a push-up", clean("sprawl\npush_up\nget_up_from_floor\njab\ncross", P["mma sprawl counter"]), "sprawl\nget_up_from_floor\njab\ncross");
+  expect("a catcher catches the pitch in front, and does not surf", clean("catcher_crouch + two_hand_catch_high\npop_up\nstride_step + overhand_throw", P["baseball catcher throw"]),
+    "catcher_crouch + catch\nstride_step + overhand_throw");
+  expect("a fielder throws overarm", clean("run\nlow_scoop\nstand + two_hand_overhead_throw", P["cricket long barrier"]), "run\nlow_scoop\nstand + overhand_throw");
+  expect("running straight at a defender is not a cut", clean("run + ball_carry\nstance(depth=0.3) + catch\ncutting_step + ball_carry\ntwo_hand_side_pass", P["rugby draw and pass"]),
+    "run + ball_carry\nstance(depth=0.3) + catch\nrun + ball_carry\ntwo_hand_side_pass");
+  expect("a lineman explodes off the ball in a charge", clean("three_point_stance\nsprint_start\nswim_move\nrun(pace=sprint)", P["football swim rush"]), "three_point_stance\ncharge_from_crouch\nswim_move\nrun(pace=sprint)");
+  expect("no pivot on the ice", clean("backward_skating\npivot_turn(deg=180)\ncrossover_skating", P["hockey backward pivot"]), "backward_skating\ncrossover_skating");
+  expect("the side comes from the steps, not the drill name", clean("help_side_stance\nrun\nshuffle(times=2)\nstop_and_stick\nshuffle(times=3)", P["bb closeout slide"]).split("\n").filter((l) => l.startsWith("shuffle")).join(" / "),
+    "shuffle(times=2, side=left) / shuffle(times=3, side=left)");
+  expect("a pass the script leaves out goes where the request says pass", E.insertMissing("run + stick_ready\nscoop_ground_ball\nstick_cradle + run(pace=sprint)", P["lacrosse ground ball"], ["run", "overhand_throw"]),
+    "run + stick_ready\nscoop_ground_ball\nstick_cradle + run(pace=sprint)\noverhand_throw");
 }
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
