@@ -271,7 +271,7 @@ expect("arms out when asked", clean("single_leg_hop + arms_out", "hop on one leg
   const P = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts3.json"), "utf8")).map((p) => [p.label, p.request]));
   expect("named: roll it out underarm, take two steps forward", nm(P["soccer keeper distribute"]), "underhand_roll, walk");
   expect("named: spin into a back kick", nm(P["taekwondo combo"]), "fighting_stance, roundhouse_kick, spinning_back_kick");
-  expect("named: pass to a teammate (lacrosse)", nm(P["lacrosse ground ball"]), "run, overhand_throw");
+  expect("named: pass to a teammate (lacrosse)", nm(P["lacrosse ground ball"]), "stick_cradle, run, overhand_throw");
   expect("named: touch the floor", nm(P["free: shuffle touch sprint"]), "shuffle, touch_low, run");
   expect("named: finish with the arms overhead", nm(P["dance box and spin"]), "pirouette, waltz_box_step, arms_overhead");
   expect("a turn, then a kick, is the spinning kick", clean("fighting_stance\nroundhouse_kick + fighting_stance\npivot_turn(deg=360) + fighting_stance\nside_kick", P["taekwondo combo"]),
@@ -310,6 +310,42 @@ expect("a slipped jab is not thrown, and a hook needs no pivot", clean("fighting
 expect("named: cut to the right, agility ladder, turn and sprint back, overhead clear", [nm("Soccer drill: Sprint to the cone and cut sharply to the right."), nm("Drill: Run through the agility ladder, then sprint."),
   nm("Drill: Sprint to the line, touch it with your hand, turn and sprint back."), nm("Badminton drill: Move back, jump and hit an overhead clear.")].join(" | "), "cutting_step, run | ladder_quick_feet, run | touch_low, turn, run | overhead_arm_strike");
 expect("an overhead clear: the strike, not just the ready pose", clean("jump(height=high) + overhead_ready(hold=0.3)\nsplit_step", "Badminton drill: Move back, jump and hit an overhead clear, then split step."), "jump(height=high) + overhead_arm_strike\nsplit_step");
+{
+  const Q = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts4.json"), "utf8")).map((p) => [p.label, p.request]));
+  const P3 = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts3.json"), "utf8")).map((p) => [p.label, p.request]));
+  expect("named: layup, the hundred, faceoff, side volley, windmill, net kill, cradle, jab and cross",
+    [nm(P3["bb drop step finish"]), nm(Q["pilates core series"]), nm(Q["hockey faceoff"]), nm(Q["soccer side volley"]), nm(Q["softball windmill"]), nm(Q["badminton net kill"]), nm(P3["lacrosse ground ball"]), nm(P3["mma sprawl counter"])].join(" | "),
+    "post_up, drop_step, running_lay_up | roll_up, pilates_hundred | faceoff, skating_stride | side_volley_kick | windmill_throw | punch_volley | stick_cradle, run, overhand_throw | sprawl, jab, cross");
+  expect("a soccer cross is not a punch", nm("Soccer drill: A cross comes in from the right, take a touch and shoot."), "");
+  expect("named: accelerate away", nm(Q["soccer cruyff"]).includes("run"), true);
+  expect("a described drill is not cut short to its name", [Q["bb v-cut"], Q["football punt"]].map((t) => E.drillName(t)).join(" | "), "V-Cut | Punt");
+  expect("a stray repeat of a skill named once goes", clean("post_up(hold=0.8)\npost_up + drop_step\ndrop_step + hand_dribble(times=1)\ndrop_step\nrunning_lay_up", P3["bb drop step finish"]),
+    "post_up(hold=0.8)\npost_up + drop_step\nhand_dribble(times=1)\nrunning_lay_up");
+  expect("a catcher catches the pitch, and has no pitcher's leg lift", clean("catcher_crouch + ready_arms\nbalance_point(delay=0.15)\nstride_step + overhand_throw(delay=0.2)", P3["baseball catcher throw"]),
+    "catcher_crouch + ready_arms\nstance(depth=0.3) + catch\nstride_step + overhand_throw(delay=0.2)");
+  expect("soccer: the set position is the keeper's", clean("stance(depth=0.3) + catch\nwalk(times=2)\nunderhand_roll", P3["soccer keeper distribute"]).split("\n")[0], "goalkeeper_set(hold=0.5)");
+}
+{
+  const L = (f) => Object.fromEntries(JSON.parse(readFileSync(path.join(here, f), "utf8")).map((p) => [p.label, p.request]));
+  const P1 = L("hard_prompts.json"), P2 = L("hard_prompts2.json"), P4 = L("hard_prompts4.json");
+  const fill = (script, req) => { const must = E.namedMotions(req); const s = E.cleanScript(script, req, "", must);
+    return E.missingNamed(s, must).length ? E.cleanScript(E.insertMissing(s, req, must), req, "", must) : s; };
+  expect("the hook ducked under is the opponent's: the thrown hook comes after the uppercut",
+    fill("bob_and_weave + guard\nhook + guard\nuppercut + bob_and_weave(delay=0.15)", P1["boxing duck under"]), "bob_and_weave + guard\nuppercut + bob_and_weave(delay=0.15)\nhook + guard");
+  expect("volleyball: approach and hit ends the drill; no side pass", fill("stance(width=wide, depth=0.6) + forearm_platform\ntwo_hand_side_pass\nbackpedal(times=2)\nstride_step\njump_load(hold=0.2)", P1["volleyball receive attack"]),
+    "stance(width=wide, depth=0.6) + forearm_platform\nbackpedal(times=2)\nstride_step\njump_load(hold=0.2)\njump(height=high) + overhead_arm_strike(delay=0.1)");
+  expect("a burpee has its own plank and gets up by itself", fill("burpee + plank(delay=0.0)\npush_up\nsquat(depth=0.6)\ntuck_jump\nstop_and_stick", P1["burpee tuck"]), "burpee\nsquat(depth=0.6)\ntuck_jump\nstop_and_stick");
+  expect("turn and accelerate away: the run at the end, not before the dribble", fill("run(pace=sprint)\nfoot_dribble(times=3)\npump_fake + stance(depth=0.3)\ndrag_back_turn", P4["soccer cruyff"]),
+    "foot_dribble(times=3)\npump_fake + stance(depth=0.3)\ndrag_back_turn\nrun(pace=sprint)");
+  expect("then skate to the net: a skate at the end", fill("skating_stride(pace=run, times=2) + stick_ready\nstance(width=wide, depth=0.5, stagger=left) + stick_ready(hold=0.3)\nwrist_shot", P2["hockey one-timer"]).split("\n").pop(), "skating_stride");
+  expect("the faceoff dot is a place", E.namedMotions(P2["hockey one-timer"]).includes("faceoff"), false);
+  expect("the windmill pitch: the model's overhand throw is the pitch, no arm circles", fill("delivery_stride + ready_arms\nstride_step + delivery_stride(delay=0.1)\narm_circles(times=1) + stride_step\noverhand_throw(delay=0.35)\nstand", P4["softball windmill"]),
+    "delivery_stride + ready_arms\nstride_step + delivery_stride(delay=0.1)\nstride_step\nwindmill_throw(delay=0.35)\nstand");
+  expect("of two split steps, the one out of the request's order goes", fill("split_step\nshuffle(side=left, times=1) + overhead_ready(hold=0.2)\njump + overhead_arm_strike(delay=0.15)\nrun(pace=run, times=1)\nsplit_step", P2["badminton rear clear"]),
+    "shuffle(side=left, times=1) + overhead_ready(hold=0.2)\njump + overhead_arm_strike(delay=0.15)\nrun(pace=run, times=1)\nsplit_step");
+  expect("named: walk your defender, take two steps and", [E.namedMotions(P4["bb v-cut"]), E.namedMotions(P4["football punt"])].join(" | "), "walk,cutting_step | walk");
+  expect("explode into a tuck jump does not end on a run", E.endTravel("burpee\ntuck_jump", "Drill: Burpee Tuck Combo. Drop into a burpee, jump back to your feet, then explode into a tuck jump."), "burpee\ntuck_jump");
+}
 expect("frog jumps only when asked", clean("frog_jump x3\nrun(pace=sprint)", "jump forward three times, then sprint"), "broad_jump x3\nrun(pace=sprint)");
 
 // timing (CPU budget on the Workers free plan is tight: keep compiles fast)

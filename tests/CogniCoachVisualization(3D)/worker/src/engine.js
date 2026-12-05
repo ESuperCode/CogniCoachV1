@@ -400,7 +400,6 @@ const CONTEXT_MOTIONS = {
   hands_target: { ok: /^(?![\s\S]*\b(contest\w*|high hand|closeout|close out|hand up)\b)/, use: () => "one_arm_up" },
   overhead_two_hand_strike: { ok: /\b(kendo|axe|chop\w*|sledge\w*|hammer|wood|swords?|katana|two.?hand(ed)? strikes?)\b/, use: null },
   lateral_bound: { ok: /\b(bound\w*|skater|lateral jumps?|leap\w*|lateral hops?)\b/, use: null },
-  balance_point: { ok: /\b(balance point|pitch\w*|throw\w*|leg lift|knee lift|wind.?up)\b/, use: null },
   kick_save: { ok: /\b(kick save|pad save|leg pad|stack the pads)\b/, use: null },
   kb_windmill: { ok: /\b(kettlebell|kb|dumbbell)\b/, use: null },
   // hands on hips is a rest, and rest is not animated
@@ -437,15 +436,18 @@ const CONTEXT_MOTIONS = {
     .test(t.replace(/\b(spin|spiral|screw) pass\w*|\bspin(s|ning)? (on )?the ball\b|\bbackspin|\btopspin/g, "")) }, use: null },
   // a spin move needs a spin (or a roll dodge) in the request
   spin_move: { ok: /\b(spin\w*|roll(s|ing)? (back|dodge|off)|roll dodges?|360|whirl\w*|reverse pivot)\b/, use: null },
+  // the pitcher's balance point (leg lift); a catcher pops straight up to throw
+  balance_point: { ok: /\b(pitcher|pitching|windup|wind up|balance point|leg lift|knee lift|mound|rubber|deliver\w*|bowl\w*|single.?leg balance|balance on one)\b/, use: null },
   hands_on_hips: { ok: /\b(hands? on (your |the )?hips|akimbo|hip circles?)\b/, use: null },
   // the warm-up leg swings, not a touch on the ball or a kick's back swing
   leg_swing: { ok: /\b(leg swings?|swing (your|the|each) legs?|warm.?ups?|dynamic|mobility|loosen\w*|hip opener\w*)\b/, use: null },
   lateral_leg_swing: { ok: /\b(leg swings?|swing (your|the|each) legs?|warm.?ups?|dynamic|mobility|loosen\w*|hip opener\w*)\b/, use: null },
   // a push-up, burpee or roll only when the request asks for one (not to get up, turn over or drop for a push-up)
   // in a yoga flow "step back to plank, lower down" is the low plank (chaturanga), not a push-up
-  push_up: { ok: { test: (t) => /\b(push.?ups?|press.?ups?|pushups?)\b/.test(t) || (/\b(burpees?|plank\w*|sprawl\w*|up.?downs?|down.?ups?)\b/.test(t) && !YOGA.test(t)
-    && !/\b(back up to (your|the) feet|up to (your|the) feet|get\w* (back )?up|stand\w* (back )?up|pop\w* (back )?up)\b/.test(t)) },
-    use: (t) => (/\b(get\w* (back )?up|to (your )?feet|recover\w*|stand\w* (back )?up|pop\w* up)\b/.test(t) ? "get_up_from_floor" : YOGA.test(t) && /\b(lower\w*|chaturanga)\b/.test(t) ? "low_plank" : null) },
+  push_up: { ok: { test: (t) => /\b(push.?ups?|press.?ups?|pushups?)\b/.test(t) || (/\b(plank\w*|sprawl\w*|up.?downs?|down.?ups?)\b/.test(t) && !YOGA.test(t)
+    && !/\b(back up to (your|the) feet|up to (your|the) feet|(jump|hop|spring|come|return)\w* (back )?to (your|the) feet|get\w* (back )?up|stand\w* (back )?up|pop\w* (back )?up)\b/.test(t)) },
+    // a burpee gets back up by itself
+    use: (t) => (/\bburpees?\b/.test(t) && !/\b(plank\w*|sprawl\w*)\b/.test(t) ? null : /\b(get\w* (back )?up|to (your )?feet|recover\w*|stand\w* (back )?up|pop\w* up)\b/.test(t) ? "get_up_from_floor" : YOGA.test(t) && /\b(lower\w*|chaturanga)\b/.test(t) ? "low_plank" : null) },
   burpee: { ok: { test: (t) => /\b(burpees?|sprawl\w*|up.?downs?|down.?ups?|squat thrusts?)\b/.test(t) || !/\b(push.?ups?|press.?ups?|pushups?)\b/.test(t) }, use: null },
   forward_roll: { ok: /\b(forward rolls?|roll\w* forward|somersault\w*|tumbl\w*|gymnast\w*|judo|break.?fall\w*|parkour|shoulder rolls?|dive rolls?)\b/, use: null },
   // a basketball defensive stance only in a defensive drill; an athletic stance is stance
@@ -459,6 +461,11 @@ const CONTEXT_MOTIONS = {
   // chaturanga and plank jacks are not the plank of a burpee
   low_plank: { ok: /\b(chaturanga|low plank|yoga|vinyasa|salutation|flow)\b/, use: (t) => (/\bplank\b/.test(t) ? "plank" : null) },
   plank_jacks: { ok: /\bplank.?jacks?\b/, use: null },
+  // the faceoff dot is a place on the ice, not the faceoff
+  faceoff: { ok: { test: (t) => !/\bface.?offs? (dots?|circles?|spots?|lines?)\b/.test(t) || /\bface.?offs?\b(?! (dots?|circles?|spots?|lines?))/.test(t) }, use: null },
+  arm_circles: { ok: /\b(arm circles?|circl\w* (your|the|both) arms|arms? in (small |big |large )?circles|warm\w*|mobility|loosen\w*|shoulder\w*)\b/, use: null },
+  // a burpee has its own plank
+  plank: { ok: { test: (t) => /\bplank/.test(t) || !/\bburpees?\b/.test(t) }, use: null },
   // a basketball "pull-up jump shot" is a shot off the dribble, not the bar exercise
   pull_up: { ok: { test: (t) => !/\b(jump ?shots?|jumpers?|shoot\w*|basketball|dribbl\w*|hoop)\b/.test(t) || /\b(bar|chin|hang\w*|lats?)\b/.test(t) }, use: () => "one_hand_set_shot" },
   // gym and sport variants the model picks for the plain exercise
@@ -644,7 +651,7 @@ const NOT_NAMED = new Set(["stand", "stance", "ready_arms", "arms_hang", "guard"
 // distinctive one-word motion names; common words (squat, lunge, catch, hook, dodge, attitude ...) are not enough
 const ONE_WORD = new Set(["backpedal", "shuffle", "carioca", "burpee", "deadlift", "uppercut", "breaststroke", "streamline",
   "inchworm", "handstand", "headstand", "cartwheel", "sprawl", "thruster", "pirouette", "sidestroke", "grapevine", "moonwalk",
-  "stickhandling", "putt", "bunt", "dunk", "sculling"]);
+  "stickhandling", "putt", "bunt", "dunk", "sculling", "faceoff"]);
 const stemS = (w) => w.replace(/ce$/, "se").replace(/(ive|e|s)$/, "");
 const PHRASE_MOTION = (() => {
   const out = [];
@@ -675,12 +682,21 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ spin(s|ning)? (into |with |and )?(a |throw a |into a )?back kick| (spinning|turning) back kick| back kick /, "spinning_back_kick"],
   [/ touch(es|ing)? (the )?(floor|ground|line|cone|deck|grass|turf|mat) | touch(es|ing)? it (with|down|and)/, "touch_low"],
   [/ (finish|end|hold|pose|stand|reach|sweep|raise|lift|stretch)\w* (\w+ ){0,4}(arms|hands) (up )?(overhead|above your head|over your head) /, "arms_overhead"],
-  [/ take (two|three|a few|a couple of|2|3|one|a) (small |short |big |quick )?steps? (forward|in|toward|towards|up|ahead) /, "walk"],
+  [/ take (two|three|a few|a couple of|2|3|one|a) (small |short |big |quick )?steps? (forward|in|toward|towards|up|ahead|and|then) /, "walk"],
+  [/ walk(s|ing)? (your|the|a) (defender|man|opponent|marker|player) /, "walk"],
   [/ cut(s|ting)? (sharply |hard |quickly |back |across |off )?(to the |to your |left|right|inside|outside|in |back |upfield)/, "cutting_step"],
   [/ (agility|speed|footwork) ladder| (through|into|in|along|down|up) the ladder| in in out out| ickey /, "ladder_quick_feet"],
   [/ turn(s|ing)? (around |back )?(and|to) (sprint|run|jog|go|come|head|face|race|drive|shuffle)| turn(s|ing)? around /, "turn"],
   [/ (hit|hits|hitting|play|plays|playing) (a |an |the )?(high |deep |hard )?(overhead|smash)| overhead (clear|smash)/, "overhead_arm_strike"],
   [/ (explod|burst|fir)\w* (off|out of|out from) (the )?(ball|snap)/, "charge_from_crouch"],
+  [/ lay ?ups? /, "running_lay_up"], [/ (the |a |do the |for the )hundreds? /, "pilates_hundred"], [/ side volley/, "side_volley_kick"],
+  [/ windmill (pitch\w*|throw\w*|delivery|motion)| whip(s|ping)? the ball (around )?in a (full )?circle/, "windmill_throw"],
+  [/ net kill| kill(s|ing)? (it|the shuttle)| tap(s|ping)? (the shuttle|it) down/, "punch_volley"], [/ cradl\w* /, "stick_cradle"],
+  // a spike, or an approach and hit: the attack's arm strike (attackJump gives it its jump)
+  [/ spik(e|es|ing)\b|(?<= approach(es|ing)? and) (hit|attack|spike|swing)\b/, "overhead_arm_strike"],
+  [/(?<!\b(under|of|from|against|slip\w*|duck\w*|block\w*|parr\w*|avoid\w*|evad\w*|catch\w*|dodg\w*|roll\w*|weav\w*)) (throw(s|ing)? |fire(s|ing)? |land(s|ing)? |double |a |the |left |lead |quick |snappy )jabs?(?! step)( |$)/, "jab"],
+  [/(?<!\b(under|of|from|against|slip\w*|duck\w*|block\w*|parr\w*|avoid\w*|evad\w*|catch\w*|dodg\w*|roll\w*|weav\w*)) (throw(s|ing)? |fire(s|ing)? |land(s|ing)? |a |the |right |rear |straight )cross(?! (body|over|court|field|step|trainer|country|the|it))( |$)/, "cross"],
+  [/(?<!\b(under|of|from|against|slip\w*|duck\w*|block\w*|parr\w*|avoid\w*|evad\w*|catch\w*|dodg\w*|roll\w*|weav\w*)) (throw(s|ing)? |fire(s|ing)? |land(s|ing)? |a |the |left |lead )hooks?(?! shot)( to the (head|body))?( |$)/, "hook"],
   [/ swim(s|ming)? (move |your arm )?(over|past|through|by|under) (the |a |your |his |her )?(blocker|defender|tackle|guard|lineman|linemen|man|arm|block|offensive)/, "swim_move"]];
 const SPORT_PASS = { lacrosse: "overhand_throw", rugby: "two_hand_side_pass", basketball: "chest_pass", soccer: "inside_foot_kick", hockey: "push_pass", football: "overhand_throw" };
 export function namedMotions(text) {
@@ -692,11 +708,12 @@ export function namedMotions(text) {
     if (!found.includes(n) && flat.includes(ph) && contextFilter(n, text) === n && sportGate(n, text) === n) found.push(n);
   }
   // words for one motion that are not its name ("sidestep off your right foot", "kick-slide back")
-  for (const [re, n] of EXTRA_NAMED) if (!found.includes(n) && re.test(flat) && contextFilter(n, text) === n && sportGate(n, text) === n) found.push(n);
+  for (const [re, n] of EXTRA_NAMED) if (!found.includes(n) && re.test(flat) && contextFilter(n, text) === n && sportGate(n, text) === n
+    && (!/^(jab|cross|hook)$/.test(n) || COMBAT.test(String(text).toLowerCase()))) found.push(n);
   // "sprint forward ten yards", "jog 20 meters": a run (not in the water, on ice or on a bike)
   if ((/\b(sprint|run|jog)(s|ning)? (forward|ahead|upfield|downfield|to|toward|towards|back|out|across|around|down|up|straight|at|hard|flat out|full speed|through|away|past|into|after|\d+|five|ten|fifteen|twenty|thirty|forty)\b/.test(flat)
     || /\b(sprint|run|jog)\w* (a |the )?(quick |short )?(single|two|three|bye|lap|shuttle)s?\b/.test(flat)
-    || /\b(burst\w*|explod\w*|accelerat\w*) (off|out|forward|ahead|upfield) (of )?(the )?(line|block|blocks|stance)?/.test(flat))
+    || /\b(burst\w*|explod\w*|accelerat\w*) (off|out|forward|ahead|upfield|away|past) (of )?(the )?(line|block|blocks|stance)?/.test(flat))
     && !/\b(swim\w*|pool|lap|skat\w*|ice|bike|cycl\w*|row\w*)\b/.test(flat.replace(/ swim(s|ming)? (moves?|over|past|through|by|under|across) /g, " ")) && sportGate("run", text) === "run") found.push("run");
   // "pass to a teammate": that sport's own pass
   const pass = SPORT_PASS[[...sportFamilies(text)].find((f) => SPORT_PASS[f])];
@@ -1068,6 +1085,7 @@ export function cleanScript(script, requestText, guessText = "", must = namedMot
   s = hurdleRhythm(s, requestText);
   s = namedCounts(s, requestText, must);
   s = playOrder(s, requestText);
+  s = endTravel(s, requestText);
   s = specialize(s, must);
   s = namedOrder(s, requestText, must);
   return fixSides(s, requestText);
@@ -1083,7 +1101,7 @@ const STAND_INS = { standing_forward_fold: /^(hamstring_stretch|forward_fold)$/,
 const ANCHOR_SKIP = new Set(["one", "two", "hand", "hands", "set", "high", "low", "left", "right", "hold", "arm", "arms", "leg", "legs", "side",
   "ready", "back", "front", "over", "under", "step", "the", "and", "with", "stand", "stance"]);
 /** the last script line whose motion words the request names before motion n (-1: none) */
-function wordAnchor(lines, requestText, n) {
+function wordAnchor(lines, requestText, n, info = {}) {
   const flat = ` ${drillSteps(requestText).toLowerCase().replace(/-/g, " ").replace(/[^a-z0-9]+/g, " ")} `;
   const words = flat.split(" ").filter(Boolean);
   const idxOf = (stem, from) => words.findIndex((w, i) => i > from && w.startsWith(stem));
@@ -1092,6 +1110,11 @@ function wordAnchor(lines, requestText, n) {
   const named = inTextOrder(requestText, [n], true, true)[0];
   const nPos = named ? flat.slice(0, named[1][0]).split(" ").filter(Boolean).length : Math.min(...target.map((w) => idxOf(w, -1)).filter((i) => i >= 0));
   if (!Number.isFinite(nPos)) return -1;
+  // nothing comes after it in the request: no further clause ("..., then sprint to the corner, catch another pass")
+  const toks = drillSteps(requestText).toLowerCase().replace(/-/g, " ").replace(/[,;.!?]+/g, " | ").replace(/[^a-z0-9|]+/g, " ").split(" ").filter(Boolean);
+  const after = toks.filter((t) => t !== "|").length > nPos ? toks.slice(toks.findIndex((t, i) => toks.slice(0, i + 1).filter((x) => x !== "|").length > nPos)) : [];
+  const cut = after.findIndex((t) => t === "|" || t === "then" || t === "and");
+  info.final = cut < 0 || !after.slice(cut + 1).some((t) => t.length >= 3 && t !== "then" && t !== "and");
   let pos = -1, best = -1;
   lines.forEach((l, li) => {
     const stems = l.replace(/\s+[x*]\s*\d+\s*$/, "").split("+").flatMap((it) => itemName(it.trim()).split("_"))
@@ -1101,6 +1124,7 @@ function wordAnchor(lines, requestText, n) {
     // a line takes the words of its own phrase ("jump shot"): the next line looks after them
     const first = Math.min(...hits);
     if (first < nPos) best = li;
+    info.lastHit = li;
     pos = Math.max(...hits.filter((i) => i - first <= 3));
   });
   return best;
@@ -1111,17 +1135,25 @@ export function insertMissing(script, requestText, must) {
   const has = (n) => lines.some((l) => names(l).some((x) => x === n || (STAND_INS[n] && STAND_INS[n].test(x))));
   const order = inTextOrder(requestText, must);
   const placed = inTextOrder(requestText, must, true).filter((m) => m !== "run");   // named in a known place
+  const last = inTextOrder(requestText, must, true).pop();
   for (const n of order) {
     if (has(n) || !MOTIONS[n]) continue;
     const k = placed.indexOf(n);
     const before = k >= 0 ? placed.slice(0, k).reverse().find(has) : null, after = k >= 0 ? placed.slice(k + 1).find(has) : null;
     const lineOf = (m, last) => { const idx = lines.map((l, i) => (names(l).includes(m) ? i : -1)).filter((i) => i >= 0); return last ? idx[idx.length - 1] : idx[0]; };
-    const word = wordAnchor(lines, requestText, n);
+    const info = {};
+    const word = wordAnchor(lines, requestText, n, info);
     let at;
     if (before && lineOf(before, true) !== undefined) at = Math.max(lineOf(before, true), word) + 1;
     else if (word >= 0) at = word + 1;
     else if (after && lineOf(after, false) !== undefined) at = lineOf(after, false);
     else { at = 0; while (at < lines.length && names(lines[at]).every((x) => !MOTIONS[x] || MOTIONS[x].kind === "pose")) at++; }
+    // the last thing the request names, with no line after its place that the request puts later ("two backpedal
+    // steps, approach and hit" over "backpedal / stride_step / jump_load"): it ends the drill, before a finishing pose
+    if (word >= 0 && info.lastHit === word && info.final && !(after && has(after)) && last === n) {
+      at = lines.length;
+      while (at > 0 && (lines[at - 1].trim() === "loop" || names(lines[at - 1]).every((x) => MOTIONS[x] && MOTIONS[x].kind === "pose" && !/load|ready|set|stance|crouch|grip|address|guard/.test(x)))) at--;
+    }
     if (at >= lines.length && lines.length && lines[lines.length - 1].trim() === "loop") at = lines.length - 1;
     lines.splice(at, 0, n === "run" ? "run(pace=sprint)" : n);
   }
@@ -1194,10 +1226,49 @@ export function namedOrder(script, requestText, must) {
 const SELF_SPIN = new Set(["spinning_back_kick", "spinning_hook_kick", "spin_move", "pirouette", "discus_spin", "camel_spin", "sit_spin", "drag_back_turn"]);
 const CATCHES = /^(catch|two_hand_catch_high|over_shoulder_catch|high_mark|alley_oop_catch)$/;
 const GRIP_POSES = new Set(["side_on_batting_stance", "backlift", "hitting_stance"]);
+// "..., turn and accelerate away", "then skate to the net": the request ends on the move away, and the script
+// stops before it (the model put its only run at the start, or left it out): the run goes at the end. A run at the
+// start, right before the dribble the request starts with, was that same run in the wrong place.
+const END_MOVE = /^(\w+ )?(sprint|run|jog|accelerat|explod|burst|skat)\w*( (away|past|off|forward|ahead|back|to|toward|towards|into|upfield|downfield|out|clear|through|hard|on)\b.*)?$/;
+export function endTravel(script, requestText) {
+  const steps = drillSteps(String(requestText)).toLowerCase().replace(/-/g, " ");
+  if (/\b(swim\w*|pool|bike|cycl\w*|rowing)\b/.test(steps)) return script;
+  const clauses = steps.split(/[,;.!?]|\bthen\b|\band\b/).map((c) => c.trim()).filter((c) => /[a-z]{3,}/.test(c));
+  if (clauses.length < 2) return script;
+  const m = clauses[clauses.length - 1].match(END_MOVE);
+  // "explode into a tuck jump" ends on the jump, not a run
+  if (!m || /\b(backward\w*|in place)\b/.test(m[0]) || namedMotions(m[0]).some((n) => n !== "run" && !TRAVEL.has(n) && !/skating/.test(n))) return script;
+  const onIce = m[2] === "skat" || /\b(hockey|ice|skat\w*)\b/.test(steps);
+  if (!onIce && sportGate("run", requestText) !== "run") return script;
+  const lines = script.split("\n");
+  const names = (l) => l.replace(/\s+[x*]\s*\d+\s*$/, "").split("+").map((it) => itemName(it.trim()));
+  const still = (l) => /^\s*loop\b/.test(l) || names(l).every((n) => !MOTIONS[n] || MOTIONS[n].kind === "pose");
+  let k = lines.length - 1;
+  while (k >= 0 && still(lines[k])) k--;
+  const moves = (l) => names(l).some((n) => (onIce ? /skating|crossover_skating/.test(n) : /^(run|sprint_start)$/.test(n)));
+  if (k < 0 || moves(lines[k])) return script;
+  lines.splice(k + 1, 0, onIce ? "skating_stride" : m[2] === "jog" ? "run(pace=run)" : "run(pace=sprint)");
+  const f = lines.findIndex((l) => !still(l));
+  if (!onIce && names(lines[f]).join() === "run" && lines[f + 1] && names(lines[f + 1]).some((n) => /dribbl|stickhandling/.test(n))
+    && !/^(\w+ )?(sprint|run|jog)/.test(clauses[0])) lines.splice(f, 1);
+  return lines.join("\n");
+}
+
 export function playOrder(script, requestText) {
   const text = String(requestText).toLowerCase();
   let lines = script.split("\n");
   const names = (l) => l.replace(/\s+[x*]\s*\d+\s*$/, "").split("+").map((it) => itemName(it.trim()));
+  // the windmill pitch is the whole throw: no overhand throw, arm circle or second stride after it
+  // the model's overhand throw for a named windmill pitch is the pitch
+  if (!/\b(overhand|overarm)\b/.test(text) && !lines.some((l) => names(l).includes("windmill_throw")) && namedMotions(text).includes("windmill_throw")) {
+    const k = lines.findIndex((l) => names(l).includes("overhand_throw"));
+    if (k >= 0) lines[k] = lines[k].replace(/\boverhand_throw\b/, "windmill_throw");
+  }
+  const wm = lines.findIndex((l) => names(l).includes("windmill_throw"));
+  if (wm >= 0 && !/\b(overhand|overarm|arm circles?|again|twice|two|three)\b/.test(text)) {
+    lines = lines.map((l, i) => (i <= wm ? l : l.replace(/\s+[x*]\s*\d+\s*$/, "").split("+").map((x) => x.trim())
+      .filter((x) => !/^(overhand_throw|arm_circles|stride_step|delivery_stride)\b/.test(x)).join(" + "))).filter((l) => l.trim());
+  }
   // charge the ball
   if (/\bcharg\w* (in |at |on )?(the |a )?(slow )?(ground ?ball|grounder|roller|ball|bunt)/.test(text)) {
     const at = lines.findIndex((l) => names(l).includes("low_scoop"));
@@ -1213,7 +1284,7 @@ export function playOrder(script, requestText) {
     } else lines.splice(at, 0, "stop_and_stick + one_arm_up");
   }
   // "catch it at chest height", "catch the pass": a catch is shown, after the run in to the ball
-  if (/\bcatch(es|ing)? (it|the ball|a pass|the pass|the throw|a throw|the punt|a punt|the kick)\b/.test(text) && !lines.some((l) => names(l).some((n) => CATCHES.test(n)))) {
+  if (/\bcatch(es|ing)? (it|the ball|a pass|the pass|the throw|a throw|the punt|a punt|the kick|the pitch|the snap|the long snap|the feed|the return|the cross|the shot|a shot)\b/.test(text) && !lines.some((l) => names(l).some((n) => CATCHES.test(n)))) {
     const r = lines.findIndex((l) => names(l).some((n) => TRAVEL.has(n)));
     const pass = lines.findIndex((l) => names(l).some((n) => /pass|throw|shot|kick/.test(n) && !TRAVEL.has(n)));
     const at = pass >= 0 && (r < 0 || pass <= r) ? pass : r >= 0 ? r + 1 : 0;
@@ -1328,7 +1399,7 @@ export function playOrder(script, requestText) {
   lines = lines.filter((l, i) => !(i && names(lines[i - 1]).includes("triple_jump") && names(l).every((n) => /^(long_jump|jump|broad_jump)$/.test(n))));
   // one skill the request names once, written on two lines in a row ("level_two_hand_swing / stride_step +
   // level_two_hand_swing"): shown once, on the later line
-  if (!/\b(two|three|twice|again|repeat\w*|double|times|reps?|each|both|alternat\w*|series|combo)\b/.test(text)) {
+  if (!/\b(two(?! (hands?|feet|arms?)\b)|three|twice|again|repeat\w*|double|times|reps?|each|both|alternat\w*|series|combo)\b/.test(text)) {
     for (let i = lines.length - 2; i >= 0; i--) {
       // the next line with an action (a held pose in between does not part them)
       let j = i + 1;
@@ -1348,6 +1419,31 @@ export function playOrder(script, requestText) {
       const mine = parts.find((x) => itemName(x) === dup).replace(/\s*,?\s*delay\s*=\s*[\d.]+\s*,?\s*/, (m) => (/,.*,/.test(m) ? ", " : "")).replace(/\(\s*\)/, "");
       if (mine.includes("(")) lines[j] = lines[j].replace(new RegExp(`\\b${dup}\\b(?!\\()`), mine);
       if (rest.length) lines[i] = rest.join(" + "); else lines.splice(i, 1);
+    }
+  }
+  // the same skill named once, alone again on a later line ("post_up + drop_step / hand_dribble / drop_step"): a stray repeat
+  if (!/\b(two(?! (hands?|feet|arms?)\b)|three|twice|again|repeat\w*|double|times|reps?|each|both|alternat\w*|series|combo|back and forth)\b/.test(text)) {
+    // which of the two is the stray: the one out of the request's order with the lines between them
+    // ("split_step / shuffle / overhead clear / split_step" for "... hit an overhead clear, then split step")
+    const posOf = Object.fromEntries(inTextOrder(text, namedMotions(text), true, true).map(([n, p]) => [n, p[0]]));
+    const lastAt = new Map();
+    for (let j = 0; j < lines.length; j++) {
+      const l = lines[j];
+      const acts = names(l).filter((n) => MOTIONS[n] && MOTIONS[n].kind === "action" && !TRAVEL.has(n));
+      const lone = acts.length === 1 && names(l).every((n) => n === acts[0] || (MOTIONS[n] && MOTIONS[n].kind === "pose"));
+      const verb = acts.length === 1 ? acts[0].split("_").pop().replace(/e$/, "") : null;
+      const said = verb ? (drillSteps(text).match(new RegExp(`\\b${verb}\\w*`, "g")) || []) : [];
+      if (lone && lastAt.has(acts[0]) && acts[0].split("_").every((w) => new RegExp(`\\b${w}`).test(text)) && said.length === 1 && !/s$/.test(said[0]) && !/(left|right)/.test(l)) {
+        const i = lastAt.get(acts[0]);
+        const between = lines.slice(i + 1, j).flatMap(names).filter((n) => posOf[n] !== undefined);
+        if (posOf[acts[0]] !== undefined && between.some((n) => posOf[n] < posOf[acts[0]]) && !/(left|right)/.test(lines[i])) {
+          const rest = lines[i].replace(/\s+[x*]\s*\d+\s*$/, "").split("+").map((x) => x.trim()).filter((x) => itemName(x) !== acts[0]);
+          if (rest.length) lines[i] = rest.join(" + "); else { lines.splice(i, 1); j--; }
+          lastAt.set(acts[0], j);
+        } else { lines.splice(j, 1); j--; }
+        continue;
+      }
+      acts.forEach((n) => lastAt.set(n, j));
     }
   }
   // cricket: the defence makes its own stride; a stride from the bat grip keeps the grip
@@ -1371,6 +1467,8 @@ function nameShortcut(movement, named = nameScript(drillName(movement))) {
   // the description names a motion the stored script does not have ("... three dolphin kicks and break out")
   if (missingNamed(named.script, namedMotions(movement)).length) return null;
   if (ADDS_PHASES.test(drillSteps(movement))) return null;
+  // "Walk your defender in, plant and cut back out, show your hands and catch it": several steps, not just the name
+  if (drillSteps(movement).split(/[,;.]|\band\b|\bthen\b/).filter((c) => /[a-z]{3,}/i.test(c)).length >= 3) return null;
   const poseOnly = !named.script.includes("\n") && named.script.split("+").every((it) => {
     const m = motionOf((it.trim().match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1]);
     return m && m.kind === "pose";

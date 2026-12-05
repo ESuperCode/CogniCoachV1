@@ -85,6 +85,8 @@ const SWAP = {
   precision_jump_landing: { "*": "broad_jump" },
   // a hockey or lacrosse goalie has a goalie stance; a soccer keeper's set is not it
   goalkeeper_set: { hockey: "goalie_stance", lacrosse: "goalie_stance" },
+  // "from the set position" in soccer is the keeper's set
+  set_position: { soccer: "goalkeeper_set", hockey: "goalie_stance", lacrosse: "goalie_stance" },
   // punching the hands into a blocker (football) is a drive block; a rugby fend is a stiff arm
   overhand_punch: { football: "push_block", rugby: "stiff_arm" },
   two_fist_punch: { football: "push_block", rugby: "stiff_arm" },
@@ -104,8 +106,8 @@ const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backp
 const WRONG_IN = {
   level_two_hand_swing: { golf: "low_two_hand_swing", racket: "forehand_swing" },
   overhand_throw: { racket: "overhead_arm_strike" },
-  vertical_two_hand_swing: { golf: "low_two_hand_swing", racket: "overhead_arm_strike" },
-  two_hand_side_pass: { lacrosse: "overhand_throw", hockey: "push_pass" },
+  vertical_two_hand_swing: { golf: "low_two_hand_swing", racket: "overhead_arm_strike", volleyball: "overhead_arm_strike" },
+  two_hand_side_pass: { lacrosse: "overhand_throw", hockey: "push_pass", volleyball: null },
 };
 
 // Motions that need a setting the request has to mention. "use" replaces the motion (or drops it).
