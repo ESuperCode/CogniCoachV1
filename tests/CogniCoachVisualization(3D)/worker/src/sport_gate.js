@@ -106,6 +106,7 @@ const ON_ICE = { run: "skating_stride", cutting_step: "crossover_skating", backp
 const WRONG_IN = {
   level_two_hand_swing: { golf: "low_two_hand_swing", racket: "forehand_swing" },
   overhand_throw: { racket: "overhead_arm_strike" },
+  overhead_arm_strike: { lacrosse: "overhand_throw" },
   vertical_two_hand_swing: { golf: "low_two_hand_swing", racket: "overhead_arm_strike", volleyball: "overhead_arm_strike" },
   two_hand_side_pass: { lacrosse: "overhand_throw", hockey: "push_pass", volleyball: null },
 };

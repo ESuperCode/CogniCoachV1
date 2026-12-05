@@ -342,6 +342,8 @@ export function tidyModelScript(script) {
     .replace(/\btimes\s*=\s*(\d+)/g, (m, n) => (Number(n) > 3 ? "times=3" : m))
     .replace(/\bhold\s*=\s*(\d+(?:\.\d+)?)/g, (m, n) => (Number(n) > 1.5 ? "hold=1.5" : m))
     .replace(/(\s[x*]\s*)(\d+)\s*$/gm, (m, x, n) => (Number(n) > 3 ? `${x}3` : m))
+    // "run(pace=sprint) / long_jump": two lines the model wrote on one
+    .replace(/\s+\/\s+(?=[a-z_][a-z0-9_]*(\(|\s|$))/gm, "\n")
     // a repeat marker in the middle of a line ("grapevine x1 + clap") cannot be read: it repeats the line
     .split("\n").map((line) => {
       let n = 1;
@@ -379,7 +381,9 @@ const CONTEXT_MOTIONS = {
   six_step: { ok: /\bbreak.?danc|\bb.?boy|\bsix.?step\b/, use: null },
   shoulder_stand: { ok: /\byoga\b|\bshoulder.?stand\b|\bcandle\b/, use: null },
   // the center snaps the ball; a quarterback "under center" takes the snap
-  center_snap: { ok: /\b(long.?snap\w*|snapper|snap(s|ping)? the ball|hikes? the ball|hiking the ball|center snaps?)\b/, use: null },
+  // the punter or quarterback catches the snap; the snapper is someone else
+  center_snap: { ok: { test: (t) => /\b(snapper|snap(s|ping)? the ball|hikes? the ball|hiking the ball|center snaps?)\b/.test(t)
+    || (/\blong.?snap\w*/.test(t) && !/\b(catch\w*|receiv\w*|tak\w*|field\w*|get\w*|secur\w*|handl\w*) (the |a )?(long )?snap\b/.test(t)) }, use: null },
   // a box step-up and the step-aerobics steps need a box, bench or step
   step_up: { ok: /\b(box|bench|step.?ups?|stairs?|platform|onto (a|the) step)\b/, use: null },
   knee_up_step: { ok: /\b(aerobic|step class|on the step|onto the step|step platform|stepper)\b/, use: () => "knee_drive" },
@@ -455,8 +459,10 @@ const CONTEXT_MOTIONS = {
     || (/\b(slides?|sliding|mirror\w*|zig.?zag|lateral|shuffl\w*|wide)\b/.test(t) && !/\bathletic (stance|position)\b/.test(t)) }, use: () => "stance" },
   // "contest with a high hand" is one hand up, not a two-hand catch
   // a catcher takes the pitch in front of the chest, and "at chest height" is not overhead
-  two_hand_catch_high: { ok: { test: (t) => (!/\b(contest\w*|high hand|hand up|head(s|ing)? (the|a|it))\b/.test(t) || /\b(catch\w*|rebound\w*|grab\w*|receiv\w*|lob|alley|tip)\b/.test(t)) && !CHEST_CATCH.test(t) },
-    use: (t) => (CHEST_CATCH.test(t) ? "catch" : /\bhead(s|ing)? (the|a|it)\b/.test(t) ? "head_strike" : "one_arm_up") },
+  // a throw to a base or a pass is caught in front of the body: the overhead catch needs a high ball
+  two_hand_catch_high: { ok: { test: (t) => (!/\b(contest\w*|high hand|hand up|head(s|ing)? (the|a|it))\b/.test(t) || /\b(catch\w*|rebound\w*|grab\w*|receiv\w*|lob|alley|tip)\b/.test(t)) && !CHEST_CATCH.test(t)
+    && !(/\b(baseball|softball|second base\w*|shortstop|first base\w*|infield\w*|double play)\b/.test(t) && !/\b(high|overhead|above (your|the) head|over (your|the) head|fly ball|pop.?up|leap\w*|jump\w*)\b/.test(t)) },
+    use: (t) => (CHEST_CATCH.test(t) || /\b(baseball|softball|second base\w*|shortstop|first base\w*|infield\w*|double play)\b/.test(t) ? "catch" : /\bhead(s|ing)? (the|a|it)\b/.test(t) ? "head_strike" : "one_arm_up") },
   arms_overhead: { ok: { test: (t) => !/\b(contest\w* with (a|one|your) (high )?hand|a high hand|one hand up)\b/.test(t) }, use: () => "one_arm_up" },
   // chaturanga and plank jacks are not the plank of a burpee
   low_plank: { ok: /\b(chaturanga|low plank|yoga|vinyasa|salutation|flow)\b/, use: (t) => (/\bplank\b/.test(t) ? "plank" : null) },
@@ -692,6 +698,7 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ lay ?ups? /, "running_lay_up"], [/ (the |a |do the |for the )hundreds? /, "pilates_hundred"], [/ side volley/, "side_volley_kick"],
   [/ windmill (pitch\w*|throw\w*|delivery|motion)| whip(s|ping)? the ball (around )?in a (full )?circle/, "windmill_throw"],
   [/ net kill| kill(s|ing)? (it|the shuttle)| tap(s|ping)? (the shuttle|it) down/, "punch_volley"], [/ cradl\w* /, "stick_cradle"],
+  [/ (shoot|shoots|shooting|throw|throws|throwing|pass|passes|passing) (it )?overhand\b| overhand (shot|throw|pass)\b/, "overhand_throw"],
   // a spike, or an approach and hit: the attack's arm strike (attackJump gives it its jump)
   [/ spik(e|es|ing)\b|(?<= approach(es|ing)? and) (hit|attack|spike|swing)\b/, "overhead_arm_strike"],
   [/(?<!\b(under|of|from|against|slip\w*|duck\w*|block\w*|parr\w*|avoid\w*|evad\w*|catch\w*|dodg\w*|roll\w*|weav\w*)) (throw(s|ing)? |fire(s|ing)? |land(s|ing)? |double |a |the |left |lead |quick |snappy )jabs?(?! step)( |$)/, "jab"],
@@ -1289,6 +1296,17 @@ export function playOrder(script, requestText) {
     const pass = lines.findIndex((l) => names(l).some((n) => /pass|throw|shot|kick/.test(n) && !TRAVEL.has(n)));
     const at = pass >= 0 && (r < 0 || pass <= r) ? pass : r >= 0 ? r + 1 : 0;
     lines.splice(at, 0, "stance(depth=0.3) + catch");
+  }
+  // "Catch the long snap, take two steps and punt": the request starts with the catch, the steps come after it
+  // (a catch "while running" is caught on the move: the run in stays before it)
+  if (/^(catch|receiv|field|secur)\w* (the|a|it)\b/.test(drillSteps(text).trim()) && !/\b(while|as you|on the) (run\w*|mov\w*|sprint\w*|jog\w*)\b|\bon the run\b|\bat pace\b|\brunning onto\b/.test(text)) {
+    const c = lines.findIndex((l) => names(l).some((n) => CATCHES.test(n)));
+    let f = 0;
+    while (f < c && names(lines[f]).every((n) => !MOTIONS[n] || MOTIONS[n].kind === "pose")) f++;
+    if (c > f && lines.slice(f, c).every((l) => names(l).every((n) => /^(walk|run|stride_step|ball_carry)$/.test(n) || (MOTIONS[n] && MOTIONS[n].kind === "pose")))) {
+      const [cl] = lines.splice(c, 1);
+      lines.splice(f, 0, cl);
+    }
   }
   // carry after the catch
   const firstCatch = lines.findIndex((l) => names(l).some((n) => CATCHES.test(n)));

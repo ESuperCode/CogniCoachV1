@@ -2322,6 +2322,8 @@ def tidy_model_script(script: str) -> str:
     script = re.sub(r"\btimes\s*=\s*(\d+)", lambda m: "times=3" if int(m.group(1)) > 3 else m.group(0), script)
     script = re.sub(r"\bhold\s*=\s*(\d+(?:\.\d+)?)", lambda m: "hold=1.5" if float(m.group(1)) > 1.5 else m.group(0), script)
     script = re.sub(r"(\s[x*]\s*)(\d+)\s*$", lambda m: m.group(1) + "2" if int(m.group(2)) > 2 else m.group(0), script, flags=re.M)
+    # "run(pace=sprint) / long_jump": two lines the model wrote on one
+    script = re.sub(r"\s+/\s+(?=[a-z_][a-z0-9_]*(\(|\s|$))", "\n", script)
     # a repeat marker in the middle of a line ("grapevine x1 + clap") cannot be read: it repeats the line
     out = []
     for line in script.split("\n"):
