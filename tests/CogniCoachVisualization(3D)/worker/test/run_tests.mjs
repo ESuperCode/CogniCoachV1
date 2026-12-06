@@ -416,7 +416,7 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   expect("take the ball on your chest: a chest trap, and no run in a drill that does not move", fill("ready_arms\nrun\nside_volley_kick", P6["soccer chest trap volley"]), "ready_arms\nchest_trap\nside_volley_kick");
   expect("take the snap: a catch", fill("crouch_hands_low(hold=0.8)\nrun(pace=run)\nstride_step + overhand_throw(delay=0.15)", P6["football qb rollout"]).split("\n").some((l) => /\bcatch\b/.test(l)), true);
   expect("cricket pull: batting stance, a step back, one stroke", fill("stance(width=wide, depth=0.3)\nrun + level_two_hand_swing\nstride_step\nstop_and_stick + level_two_hand_swing(hold=0.8)", P6["cricket pull shot"]),
-    "side_on_batting_stance\nbackpedal(times=1)\nstop_and_stick + level_two_hand_swing(hold=0.8)");
+    "side_on_batting_stance(hold=0.5)\nbackpedal(times=1)\nstop_and_stick + level_two_hand_swing(hold=0.8)");
   expect("two jabs, a right cross: one cross (the title's double is the jab's)", fill("guard\njab(times=2)\ncross(times=2)\nslip(direction=left)\nhook", P6["boxing double jab cross hook"]), "guard\njab(times=2)\ncross\nslip(direction=left)\nhook");
   expect("crunches are crunches; stand up is not a roll-up", fill("push_up(times=3)\nbicycle_crunch(times=3)\nstand + roll_up\njumping_jack(times=3)", P6["gym superset"]), "push_up(times=3)\ncrunch(times=3)\nstand\njumping_jack(times=3)");
   expect("a pilates criss cross stays", E.cleanScript("bicycle_crunch", "pilates criss cross"), "bicycle_crunch");
@@ -615,6 +615,28 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("arms_out + arabesque(hold=1)\nsingle_leg_hop(times=1) x2", P13["free: one leg hops"]),
         fill("waltz_box_step(times=2) + dance_hold\npivot_turn(deg=90)\ndance_hold", P13["dance waltz"])].join(" | "),
       "foot_dribble(times=3) + ready_arms\nfoot_dribble\nchip_kick\nrun(pace=sprint) | shuffle(times=2) + ready_arms\njump\nsplit_step(delay=0.05)\nstance(width=wide, depth=0.4) + punch_volley | stance(depth=0.3) + catch\nwalk(times=2) + ball_carry\npunt_kick(side=left) | run(pace=sprint, times=2)\nstride_step\nstride_step\nstride_step\njump_load\njump + back_arch_flight(hold=1) | arms_out + arabesque(hold=1)\nsingle_leg_hop(times=1, side=left) x2 | waltz_box_step(times=2) + dance_hold\nturn(deg=360)\ndance_hold");
+  }
+  {
+    const P14 = L("hard_prompts14.json"), P13 = L("hard_prompts13.json");
+    expect("no kick in a juggle-to-header; a drive block, not a tackle of the nose tackle; a bowler throws nothing; the waltz ends in its hold",
+      [fill("juggle_ball(times=3)\ninstep_kick(power=pass)\nhead_strike", P13["soccer juggle header"]),
+        fill("four_point_stance(hold=0.5)\nfour_point_stance(hold=0.8) + center_snap\nstand\ncrossover_step\nform_tackle", P13["football snap block"]),
+        fill("run(pace=run, times=2)\njump(height=low) + delivery_stride(hold=0.8)\ndelivery_stride + straight_arm_bowl(hold=0.2)\noverhand_throw + delivery_stride\nrun(pace=run, times=1)", P13["cricket fast bowling"]),
+        fill("waltz_box_step(times=3) + dance_hold\nwaltz_box_step(times=2) + dance_hold\nwaltz_box_step + dance_hold\nloop", P13["dance waltz"])].join(" | "),
+      "juggle_ball(times=3)\nhead_strike | four_point_stance(hold=0.5)\nfour_point_stance(hold=0.8) + center_snap\nstand\ncrossover_step\npush_block | run(pace=run, times=2)\njump(height=low) + delivery_stride(hold=0.8)\ndelivery_stride + straight_arm_bowl(hold=0.2)\ndelivery_stride\nrun(pace=run, times=1) | waltz_box_step(times=3) + dance_hold\nwaltz_box_step(times=2) + dance_hold\nturn(deg=360)\nloop\ndance_hold(hold=0.5)");
+    expect("long prompts: a closeout; two touches and a left-footed finish; in your fielding position; take the tackle; counted lunges",
+      [fill("wide_defensive_stance(bounce=on, hold=1.5)\nshuffle(times=2)\nwide_defensive_stance(bounce=on) + two_hand_catch_high(hold=0.8)\nbackpedal(times=2)\nshuffle(times=2, side=left)\nloop", P14["bb defense long"]),
+        fill("ready_arms\nfoot_trap\ndrag_back_turn\nrun(pace=run, times=2)\ninstep_kick(power=pass)", P14["soccer long combo"]),
+        fill("shuffle(times=1) x2\nlow_scoop\nstride_step(delay=0.15)\nstride_step + overhand_throw(delay=0.2)\nrun(pace=run)\nloop", P14["baseball infield full"]),
+        fill("stance(depth=0.3) + catch\nrun(pace=run, times=2) + ball_carry\ncutting_step\nform_tackle\nplay_the_ball(hold=1)", P14["rugby full"]),
+        fill("push_up(times=3)\nsquat(depth=0.8, times=3)\nstand(times=3)\nsit_up(times=3)\nplank(hold=1.5)", P14["gym circuit long"])].join(" | "),
+      "wide_defensive_stance(bounce=on, hold=1.5)\nshuffle(times=2)\nrun(pace=sprint)\nwide_defensive_stance(bounce=on) + two_hand_catch_high(hold=0.8)\nbackpedal(times=2)\nshuffle(times=2, side=left)\nloop | ready_arms\nfoot_trap\ndrag_back_turn\nfoot_dribble\nrun(pace=run, times=2)\ninstep_kick(power=pass, side=left) | fielder_ready(hold=0.5)\nshuffle(times=1) x2\nlow_scoop\nstride_step(delay=0.15)\nstride_step + overhand_throw(delay=0.2)\nrun(pace=run)\nloop | stance(depth=0.3) + catch\nrun(pace=run, times=2) + ball_carry\ncutting_step\nplay_the_ball(hold=1) | push_up(times=3)\nsquat(depth=0.8, times=3)\nlunge(times=3)\nstand(times=3)\nsit_up(times=3)\nplank(hold=1.5)");
+    expect("long prompts: hands on hips at the end; from child's pose; walk to the kitchen; a Pilates swan",
+      [fill("burpee(times=2)\njump(height=high, times=2)\nmountain_climbers(times=3)\ntuck_jump(times=2)\njumping_jack(times=2)", P14["gym hiit long"]),
+        fill("downward_dog(hold=0.5)\ntable_top\ncat_cow(times=2)\ndownward_dog(hold=1)\nlow_lunge\nwarrior_one(hold=1.5)", P14["yoga long"]),
+        fill("stance(depth=0.2, width=normal) + ready_arms\nunderhand_serve\nstance(width=wide, depth=0.4) + forehand_swing\nstance(width=wide, depth=0.4) + drop_shot\nshuffle(times=2) + ready_arms\nsplit_step", P14["pickleball long"]),
+        fill("lie_on_back\npilates_hundred(times=1, hold=1)\nroll_up\nsingle_leg_stretch(side=right, times=1)\nsingle_leg_stretch(side=left, times=1)\nback_extension(times=1, hold=1)", P14["pilates long"])].join(" | "),
+      "burpee(times=2)\njump(height=high, times=2)\nmountain_climbers(times=3)\ntuck_jump(times=2)\njumping_jack(times=2)\nhands_on_hips | childs_pose(hold=0.5)\ndownward_dog(hold=0.5)\ntable_top\ncat_cow(times=2)\ndownward_dog(hold=1)\nlow_lunge\nwarrior_one(hold=1.5) | stance(depth=0.2, width=normal) + ready_arms\nunderhand_serve\nstance(width=wide, depth=0.4) + forehand_swing\nstance(width=wide, depth=0.4) + drop_shot\nwalk(times=2)\nsplit_step | lie_on_back\npilates_hundred(times=1, hold=1)\nroll_up\nsingle_leg_stretch(side=right, times=1)\nsingle_leg_stretch(side=left, times=1)\ncobra(times=1, hold=1)");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
