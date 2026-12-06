@@ -73,7 +73,7 @@ function toLocalDateStr(d) {
 function startOfWeek(d) {
     const copy = new Date(d);
     copy.setHours(0, 0, 0, 0);
-    copy.setDate(copy.getDate() - copy.getDay());
+    copy.setDate(copy.getDate() - ((copy.getDay() + 6) % 7)); // weeks run Monday to Sunday, like the league and the 3D scenes
     return copy;
 }
 
@@ -142,7 +142,7 @@ function buildHeatmapCells(history, weeks) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const endOfThisWeek = new Date(today);
-    endOfThisWeek.setDate(today.getDate() + (6 - today.getDay()));
+    endOfThisWeek.setDate(today.getDate() + ((7 - today.getDay()) % 7)); // columns run Monday to Sunday
 
     const totalDays = weeks * 7;
     const start = new Date(endOfThisWeek);
@@ -233,7 +233,7 @@ function renderGoal(history, settings) {
     const mins = history.filter(r => new Date(r.date) >= weekStart).reduce((t, r) => t + (Number(r.workoutLength) || 0), 0);
     document.getElementById('goalProgressText').textContent =
         (done >= goal
-            ? `Goal reached: ${done} of ${goal} sessions.`
+            ? `Goal reached: ${done} sessions, your goal was ${goal}.`
             : `${done} of ${goal} sessions done.`) + ` ${mins} minutes trained this week.`;
 }
 

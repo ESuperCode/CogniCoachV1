@@ -182,8 +182,8 @@
     function skyData(sl) {
         var weeks = Math.min(26, Math.ceil(sl.days / 7));
         var end = startOfDay(Date.now());
-        var endSat = end + (6 - new Date(end).getDay()) * DAY;     // grid ends on this week's Saturday
-        var start = endSat - (weeks * 7 - 1) * DAY;
+        var endSun = end + ((7 - new Date(end).getDay()) % 7) * DAY;     // grid ends on this week's Sunday (weeks run Monday to Sunday)
+        var start = endSun - (weeks * 7 - 1) * DAY;
         var byDay = {};
         sl.cur.forEach(function (r) {
             var t = startOfDay(new Date(r.date).getTime());
@@ -271,7 +271,7 @@
             ctx.strokeStyle = 'rgba(26,109,204,0.18)'; ctx.lineWidth = 1; ctx.stroke();
             // weekday labels along the front edge
             ctx.fillStyle = '#56657b'; ctx.font = '11px "Space Mono", monospace'; ctx.textAlign = 'center';
-            for (var d = 0; d < 7; d++) { var lp = P(d + 0.5, 0, rows + 0.9); ctx.fillText(WD[d].charAt(0), lp[0], lp[1] + 4); }
+            for (var d = 0; d < 7; d++) { var lp = P(d + 0.5, 0, rows + 0.9); ctx.fillText(WD[(d + 1) % 7].charAt(0), lp[0], lp[1] + 4); }
             var wl = P(-0.9, 0, rows - 0.5); ctx.fillText('now', wl[0], wl[1] + 4);
             if (rows > 1) { var wf = P(-0.9, 0, 0.5); ctx.fillText(rows + 'w', wf[0], wf[1] + 4); }
 
@@ -548,8 +548,9 @@
                     '<span class="ms-bar-col"><i style="height:' + Math.max(v ? 4 : 0, Math.round(v / max * 100)) + '%"></i></span><span class="ms-bar-lbl">' + labels[i] + '</span></div>';
             }).join('') + '</div>';
         };
-        return bars(wd, WD, mw, 'ms-wd') +
-            '<table class="a11y-sr-only"><caption>Minutes by weekday</caption><tbody>' + wd.map(function (v, i) { return '<tr><th scope="row">' + WD[i] + '</th><td>' + v + '</td></tr>'; }).join('') + '</tbody></table>' +
+        var MON = [1, 2, 3, 4, 5, 6, 0], wdM = MON.map(function (i) { return wd[i]; }), WDM = MON.map(function (i) { return WD[i]; });   // Monday first, like the rest of the app
+        return bars(wdM, WDM, mw, 'ms-wd') +
+            '<table class="a11y-sr-only"><caption>Minutes by weekday</caption><tbody>' + wdM.map(function (v, i) { return '<tr><th scope="row">' + WDM[i] + '</th><td>' + v + '</td></tr>'; }).join('') + '</tbody></table>' +
             bars(tod, ['Morning', 'Afternoon', 'Evening', 'Night'], mt, 'ms-tod');
     }
     function feel(rs) {

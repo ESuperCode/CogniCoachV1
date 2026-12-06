@@ -27,7 +27,7 @@
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
-    function startOfWeek(d) { var c = new Date(d); c.setHours(0, 0, 0, 0); c.setDate(c.getDate() - c.getDay()); return c; }
+    function startOfWeek(d) { var c = new Date(d); c.setHours(0, 0, 0, 0); c.setDate(c.getDate() - ((c.getDay() + 6) % 7)); return c; } // Monday start
     function shortDate(d) { return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 
     // ---------------------------------------------------------------- XP / level
