@@ -34,7 +34,6 @@
     function startOfDay(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
     function fmtDate(t) { return new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
     function pct(n) { return Math.round(n * 100) + '%'; }
-    function reduceMotion() { return document.documentElement.classList.contains('a11y-reduce-motion'); }
 
     // ------------------------------------------------------------------ data
     function slice(all) {
@@ -216,11 +215,11 @@
             keys.map(function (t) { return '<tr><td>' + fmtDate(Number(t)) + '</td><td>' + rows[t] + '</td></tr>'; }).join('') + '</tbody></table>';
     }
 
-    // ------------------------------------------------------------------ 3D skyline (canvas, isometric)
+    // ------------------------------------------------------------------ 3D skyline (canvas, isometric; it only turns when dragged or with the turn buttons)
     function Skyline(canvas, data, host) {
         var ctx = canvas.getContext('2d');
         var tip = canvas.parentNode.querySelector('.ms-tip');
-        var yaw = -0.62, pitch = 0.62, auto = !reduceMotion(), dragging = false, lastX = 0, raf = 0, polys = [], dead = false, hover = null;
+        var yaw = -0.62, pitch = 0.62, auto = false, dragging = false, lastX = 0, raf = 0, polys = [], dead = false, hover = null;
         var maxEl = host.querySelector('#skyMax'); if (maxEl) { maxEl.textContent = data.max + ' min'; }
         var W = 0, H = 0, dpr = 1, fit = null;
         var cols = 7, rows = data.weeks, span = Math.max(cols, rows), hMax = Math.max(2.2, span * 0.38);
@@ -345,7 +344,7 @@
         var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { size(); if (!auto) { draw(); } }) : null;
         if (ro) { ro.observe(canvas); }
         size(); draw();
-        // stop spinning when it scrolls out of view
+        // stop drawing when it scrolls out of view
         var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
             if (!en[0].isIntersecting) { cancelAnimationFrame(raf); } else if (auto) { cancelAnimationFrame(raf); draw(); }
         }) : null;

@@ -634,3 +634,23 @@ table.sessions .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pgc-sugg span { font-size: 0.78rem; color: var(--text-gray); }
 .pgc-mode { margin: 0 0 12px; font-size: 0.86rem; line-height: 1.5; color: var(--text-gray); }
 .pgc-switch { display: inline; padding: 0; border: 0; background: none; color: #1559a8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* ---- depth pass (Dec 2026): a bigger streak calendar with raised days, badges as medals ---- */
+.heatmap-grid { margin: 0 auto; }
+.heatmap-legend { justify-content: center; }
+.heatmap-cell[data-level] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 rgba(4, 80, 140, 0.3); }
+.heatmap-cell[data-level="3"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #0b4f96, 0 0 8px var(--glow-blue); }
+@media (min-width: 700px) {
+    .heatmap-grid { grid-template-rows: repeat(7, 20px); gap: 4px; }
+    .heatmap-grid .heatmap-cell { width: 20px; height: 20px; border-radius: 5px; }
+}
+.badge { position: relative; }
+.badge .badge-icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #edf2f8 60%, #d6dfea); box-shadow: inset 0 -2px 0 rgba(30, 50, 80, 0.12), 0 3px 8px -3px rgba(30, 50, 80, 0.3); }
+.badge.unlocked { background: linear-gradient(180deg, #ffffff, #eef5ff); border-color: #8cc4ff;
+    box-shadow: 0 1px 0 #cfe2f8, 0 3px 0 #b9d5f3, 0 14px 24px -12px rgba(26, 109, 204, 0.45); }
+.badge.unlocked .badge-icon { background: radial-gradient(circle at 35% 30%, #ffffff, #dcecff 55%, #9fcaf8);
+    box-shadow: inset 0 -3px 0 rgba(26, 109, 204, 0.3), 0 0 0 2px #ffffff, 0 0 0 3px rgba(5, 155, 255, 0.45), 0 8px 16px -4px rgba(26, 109, 204, 0.45); }
+@media (hover: hover) { .badge.unlocked:hover { transform: translateY(-3px); } }
+html.a11y-reduce-motion .badge.unlocked:hover { transform: none; }
+html.a11y-contrast .badge.unlocked, html.a11y-contrast .badge .badge-icon { background: #ffffff; }

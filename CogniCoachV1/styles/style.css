@@ -210,6 +210,20 @@ h1 {
     white-space: normal;   /* large text settings: wrap instead of cutting the sport name off */
     overflow-wrap: anywhere;
 }
+/* sport links: raised tiles with the brand bar, like the hub lists */
+.seo-links .btn.btn-secondary { position: relative; overflow: hidden; justify-content: flex-start; text-align: left; text-decoration: none; text-transform: none; letter-spacing: 0;
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px 12px 20px; border: 1px solid var(--line, #dbe7f3); border-radius: 12px; color: var(--text-white, #172033);
+    font-family: 'Space Mono', monospace; font-weight: 700; font-size: 0.9rem;
+    background: linear-gradient(180deg, #ffffff, #f3f7fc); box-shadow: 0 1px 0 rgba(30, 50, 80, 0.04), 0 8px 18px -12px rgba(30, 50, 80, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.seo-links .btn.btn-secondary::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--primary-blue), #ff8a3d); }
+.seo-links .btn.btn-secondary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-top: 2px solid currentColor; border-right: 2px solid currentColor; rotate: 45deg; color: var(--primary-blue); opacity: 0.7; transition: translate 0.2s ease; }
+.seo-links .btn.btn-secondary:hover::after { translate: 3px 0; opacity: 1; }
+.seo-links .btn.btn-secondary:hover { transform: translateY(-2px); border-color: #8cc4ff; box-shadow: 0 1px 0 rgba(30, 50, 80, 0.04), 0 14px 24px -12px rgba(26, 109, 204, 0.4); }
+.seo-links .btn.btn-secondary:focus-visible { outline: 3px solid var(--primary-blue); outline-offset: 2px; }
+html.a11y-reduce-motion .seo-links .btn.btn-secondary:hover { transform: none; }
+html.a11y-contrast .seo-links .btn.btn-secondary { background: #ffffff; border-color: #000000; color: #000000; }
+html.a11y-contrast .seo-links .btn.btn-secondary::after { color: #000000; opacity: 1; }
 
 .seo-section {
     max-width: 900px;
@@ -2031,4 +2045,8 @@ html.a11y-reduce-motion .btn.btn-primary::after { display: none; }
     li, p { color: #111 !important; }
     a { color: #000 !important; text-decoration: none !important; }
     .pg-week, .pg-day, .hub-list li, .dc-steps li { break-inside: avoid; }
+    body::before, body::after, .card::before, .card::after { display: none !important; }
+    .dp-steps li, .pg-day, .pg-phases li, .hub-list a, .dp-facts li { background: #fff !important; box-shadow: none !important; border: 1px solid #bbb !important; }
+    .dp-steps li::before, .pg-phases li::before { color: #000 !important; background: #fff !important; box-shadow: none !important; border: 1px solid #000; }
+    .guide-main .dp-h2 { border-image: none !important; border-left-color: #000 !important; }
 }

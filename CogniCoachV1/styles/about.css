@@ -132,3 +132,9 @@
 /* SVG icons (scripts/icons.js) */
 .about-feature-icon { display: flex; justify-content: center; color: var(--primary-blue); }
 .about-feature-title .ci-wrap { color: var(--secondary-orange); vertical-align: -3px; }
+
+/* depth pass (Dec 2026): the feature icons sit on raised brand tiles, like the landing page */
+.about-feature .about-feature-icon { display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 18px; color: #ffffff;
+    background: linear-gradient(145deg, #4aa8ff, #0b6fd1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #094f99, 0 12px 20px -8px rgba(26, 109, 204, 0.5); }
+.about-feature:nth-child(even) .about-feature-icon { background: linear-gradient(145deg, #ff9442, #d85404); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #9e3d02, 0 12px 20px -8px rgba(216, 84, 4, 0.5); }
+html.a11y-contrast .about-feature .about-feature-icon { background: #0b4f96; box-shadow: none; }
