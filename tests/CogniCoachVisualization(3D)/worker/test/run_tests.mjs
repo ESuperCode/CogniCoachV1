@@ -683,6 +683,22 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("crossover_step + arms_out\ncrossover_step(side=left) + arms_out\ncrossover_step + arms_out\ngrand_jete\nstop_and_stick(hold=0.6)\npirouette(turn=90)", P16["ballet jete"])].join(" | "),
       "stance(width=wide, depth=0.3) + fielder_ready\nstance(depth=0.3) + catch\nstride_step\ncrouch_hands_low | side_on_batting_stance(hold=0.6)\nbacklift\nside_chest + sweep_shot\nstop_and_stick\nrun(pace=sprint) | skating_stride + stick_ready\nskating_stride(delay=0.1)\nstickhandling\nstick_ready(delay=0.0)\nbackhand_stick_pass | lie_face_down + arms_hang(hold=0.5)\nbow_pose(hold=1.5)\nlie_face_down(hold=0.5)\nkneel\ncamel_pose(hold=1.5)\nchilds_pose(hold=1.5) | chasse + arms_out\nchasse(side=left) + arms_out\nchasse + arms_out\ngrand_jete\nstop_and_stick(hold=0.6)\npirouette(turn=90)");
   }
+  {
+    const P16 = L("hard_prompts16.json");
+    expect("catch the lob; a basketball pass is caught; roll to the basket after the screen; run four steps right is a run",
+      [fill("run(times=1)\ncutting_step\ndunk", P16["bb lob dunk"]),
+        fill("run(pace=sprint)\nset_screen(hold=1)\nrun\ntwo_hand_side_pass\nrunning_lay_up", P16["bb screen roll"]),
+        fill("run(pace=run)\nset_screen(hold=1) + stance(hold=1)\nstance(depth=0.3) + catch\nrunning_lay_up", P16["bb screen roll"]),
+        fill("run(pace=sprint)\ncatch\nshuffle(times=3) + ready_arms\nstride_step\nunderhand_toss", P16["football option pitch"])].join(" | "),
+      "run(times=1)\ncutting_step\nalley_oop_catch\ndunk | run(pace=sprint)\nset_screen(hold=1)\nrun\ncatch\nrunning_lay_up | run(pace=run)\nset_screen(hold=1) + stance(hold=1)\nrun(pace=run)\nstance(depth=0.3) + catch\nrunning_lay_up | run(pace=sprint)\ncatch\nrun(times=3)\nstride_step\nunderhand_toss");
+    expect("catch then tag; head-first is no feet-first slide; a lineout throw is two-handed; box jumps before burpees; wall ball",
+      [fill("crouch_hands_low + stance(width=wide, depth=0.6)\nstride_step\nstance(depth=0.2) + catch", P16["baseball tag play"]),
+        fill("hitting_stance(hold=0.8)\nlevel_two_hand_swing\nrun(pace=sprint, times=2)\nprone_reach(hold=0.6) x1\nfeet_first_slide", P16["baseball hit run"]),
+        fill("stance(depth=0.2) + two_hand_overhead_throw\nstride_step + overhand_throw(delay=0.15)", P16["rugby lineout throw"]),
+        fill("wall_ball(times=3)\nburpee(times=3)\nkettlebell_snatch(times=3)\njump(height=high, times=2)\nstep_over\njump(height=high, hold=0.5)", P16["gym crossfit"]),
+        fill("stance(depth=0.3) + overhand_throw\noverhand_throw\nstance(depth=0.3) + catch\nstance(depth=0.3) + overhand_throw(side=left, times=1, delay=0)\nstance(depth=0.3) + overhand_throw(side=left)\noverhand_throw(side=left)", P16["lacrosse wall ball"])].join(" | "),
+      "stance(depth=0.2) + catch\ncrouch_hands_low + stance(width=wide, depth=0.6)\nstride_step | hitting_stance(hold=0.8)\nlevel_two_hand_swing\nrun(pace=sprint, times=2)\nprone_reach(hold=0.6) x1 | stance(depth=0.2) + two_hand_overhead_throw\nstride_step | wall_ball(times=3)\njump(height=high, times=2)\nstep_over\njump(height=high, hold=0.5)\nburpee(times=3)\nkettlebell_snatch(times=3) | stance(depth=0.3) + overhand_throw\nstance(depth=0.3) + catch\nstance(depth=0.3) + overhand_throw(side=left, times=1, delay=0)\ncatch");
+  }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
