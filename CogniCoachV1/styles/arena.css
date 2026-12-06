@@ -203,6 +203,14 @@
     .lg-ladder li { font-size: 0.52rem; }
     .lg-head h2 { font-size: 1.25rem; }
 }
+/* narrow phones: request buttons and the chest claim drop to their own line so names and text keep their width */
+@media (max-width: 480px) {
+    .fr-row:not(.fr-board .fr-row) { grid-template-columns: 40px minmax(0, 1fr); }
+    .fr-row:not(.fr-board .fr-row) .fr-acts { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; }
+    .qs-all { flex-wrap: wrap; }
+    .qs-all > div { flex: 1 1 140px; }
+    .qs-all > .econ-btn, .qs-all > .qs-claimed { flex: 1 1 100%; justify-content: center; }
+}
 .fr-handle-form[hidden] { display: none; }
 
 /* ---- simpler panels: folded controls, bag rows ---------------------------------- */

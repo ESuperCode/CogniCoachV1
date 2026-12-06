@@ -637,7 +637,7 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 /* ---- Your program card (scripts/programs.js) ---- */
 .pgc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pgc-head .card-title { margin: 0; }
-.pgc-view { font-size: 0.86rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+.pgc-view { font-size: 0.86rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
 .pgc-name { margin: 6px 0 0; font-size: 0.95rem; color: var(--text-white, #172033); }
 .pgc-meta { margin: 4px 0 10px; font-size: 0.82rem; color: var(--text-gray); }
 .pgc-done { margin: 0 0 10px; font-size: 0.92rem; }

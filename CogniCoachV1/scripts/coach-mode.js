@@ -106,8 +106,10 @@
             '      <button type="button" class="cm-btn cm-main">Start</button>' +
             '      <button type="button" class="cm-btn cm-skip">' + ic('skip', 20) + ' Skip</button>' +
             '    </div>' +
-            '    <button type="button" class="cm-btn cm-3d" aria-expanded="false" aria-controls="cmSlot3d">' + ic('cube', 20) + ' <span class="cm-3d-label">Watch in 3D</span></button>' +
-            '    <button type="button" class="cm-btn cm-form" aria-expanded="false" aria-controls="formCheckPanel">' + ic('camera', 20) + ' Check my form</button>' +
+            '    <div class="cm-extras">' +
+            '      <button type="button" class="cm-btn cm-3d" aria-expanded="false" aria-controls="cmSlot3d">' + ic('cube', 20) + ' <span class="cm-3d-label">Watch in 3D</span></button>' +
+            '      <button type="button" class="cm-btn cm-form" aria-expanded="false" aria-controls="formCheckPanel">' + ic('camera', 20) + ' Check my form</button>' +
+            '    </div>' +
             '    <button type="button" class="cm-btn cm-next" hidden>Next drill →</button>' +
             '    <p class="cm-mic-text" aria-live="polite"></p>' +
             '  </div>' +

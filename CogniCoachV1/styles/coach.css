@@ -266,6 +266,19 @@ html.coach-on, html.coach-on body { overflow: hidden; }
     .cm-brand { font-size: 0.75rem; }
     .cm-brand .cm-meta { display: none; }
 }
+/* smallest phones: the brand keeps only its dot so Exit stays on screen */
+@media (max-width: 360px) {
+    .cm-top { padding-left: 12px; padding-right: 12px; gap: 6px; }
+    .cm-top-actions { gap: 6px; }
+    .cm-icon { width: 40px; height: 40px; }
+    .cm-brand { font-size: 0; gap: 0; }
+}
+@media (max-width: 440px) {
+    html.a11y-text-lg .cm-top, html.a11y-text-xl .cm-top { padding-left: 12px; padding-right: 12px; gap: 6px; }
+    html.a11y-text-lg .cm-top-actions, html.a11y-text-xl .cm-top-actions { gap: 6px; }
+    html.a11y-text-lg .cm-icon, html.a11y-text-xl .cm-icon { width: 40px; height: 40px; }
+    html.a11y-text-lg .cm-brand, html.a11y-text-xl .cm-brand { font-size: 0; gap: 0; }
+}
 @media (max-width: 420px) {
     .cm-controls { width: 100%; }
     .cm-controls .cm-btn { flex: 1 1 0; padding: 0 8px; font-size: 0.78rem; }
@@ -394,7 +407,7 @@ html.a11y-reduce-motion .recap-coin { animation: none; }
 }
 
 /* ---- 3D preview inside Coach Mode (the page's #motionViewer is moved in while shown) ---- */
-.cm-3d, .cm-form { align-self: center; margin-top: 4px; }
+.cm-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 4px; }
 .cm-3d[aria-expanded="true"], .cm-form[aria-expanded="true"] { background: rgba(78, 168, 255, 0.22); border-color: #4ea8ff; }
 .cm-form[hidden] { display: none; }
 .cm-slot-3d { margin: 14px 0 6px; }

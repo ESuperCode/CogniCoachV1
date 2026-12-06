@@ -24,3 +24,9 @@ html.srch-open { overflow: hidden; }
     .srch-panel { max-height: none; height: 100%; border-radius: 0; }
     .srch-keys { display: none; }
 }
+/* narrow phones: the kind label sits under the title so titles keep their width */
+@media (max-width: 480px) {
+    .srch-opt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; }
+    .srch-ic { grid-row: span 2; }
+    .srch-k { grid-column: 2; }
+}
