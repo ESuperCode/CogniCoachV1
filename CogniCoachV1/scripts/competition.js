@@ -284,6 +284,10 @@ function renderCompetitionNotes() {
     const store = getCompetitionNotesStore();
     const entry = sport && store[sport];
 
+    // the button reads "Refresh" once this sport has notes
+    const genBtn = document.getElementById('generateNotesBtn');
+    if (genBtn && !genBtn.disabled) genBtn.textContent = (entry && entry.notes && entry.notes.length) ? 'Refresh Focus Notes' : 'Generate Focus Notes';
+
     if (!entry || !entry.notes || entry.notes.length === 0) {
         list.innerHTML = '';
         list.classList.add('hidden');
@@ -329,7 +333,8 @@ async function handleGenerateNotesClick() {
     } catch (e) {
         console.error('Manual note generation failed:', e);
     } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Generate Focus Notes'; }
+        if (btn) { btn.disabled = false; }
+        renderCompetitionNotes();
     }
 }
 

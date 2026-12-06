@@ -273,3 +273,8 @@ html.a11y-reduce-motion .ac-card[data-frame] .ac-frame { animation: none !import
 .ac-ins-icon { display: inline-flex; color: var(--primary-blue); }
 .ac-t-icon { display: inline-flex; color: var(--text-gray); }
 .ac-swatch .ci { color: #fff; }
+/* eight frames: 2, 4 or 8 to a row so a frame is never left alone on a row */
+.ac-pick:has(> .ac-frames) { container-type: inline-size; }
+@container (min-width: 0px) { .ac-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 380px) { .ac-frames { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 780px) { .ac-frames { grid-template-columns: repeat(8, minmax(0, 1fr)); } }

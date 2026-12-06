@@ -266,7 +266,7 @@ function openProfileModal(innerHtml, { dismissible = true, extraClass = '' } = {
 
 function sportOptionsHtml(selected) {
     return PROFILE_SPORTS.map(s =>
-        `<option value="${s}" ${s === selected ? 'selected' : ''}>${s}</option>`
+        `<option value="${s}" ${s.toLowerCase() === String(selected || '').toLowerCase() ? 'selected' : ''}>${s}</option>`
     ).join('') + `<option value="__other__">Other / not listed</option>`;
 }
 
@@ -380,7 +380,7 @@ function renderSportSwitcher() {
         <div class="sport-switcher-panel ${hasSport ? 'hidden' : ''}" id="sportSwitcherPanel" role="group" aria-labelledby="sportPickLabel">
             <div class="qs-label" id="sportPickLabel">${hasSport ? 'Pick a sport' : 'What sport do you train?'}</div>
             <div class="sport-chips">
-                ${PROFILE_SPORTS.map(s => `<button type="button" class="adapt-chip" data-sport-pick="${s}" aria-pressed="${hasSport && s === sport ? 'true' : 'false'}">${s}</button>`).join('')}
+                ${PROFILE_SPORTS.map(s => `<button type="button" class="adapt-chip" data-sport-pick="${s}" aria-pressed="${hasSport && s.toLowerCase() === String(sport).toLowerCase() ? 'true' : 'false'}">${s}</button>`).join('')}
                 <button type="button" class="adapt-chip" data-sport-pick="__other__" aria-expanded="false" aria-controls="sportSwitcherOther">Other</button>
             </div>
             <div class="sport-other hidden" id="sportSwitcherOther">
@@ -632,7 +632,7 @@ function openAdvancedSettings() {
 
     const defaultSportSelect = overlay.querySelector('#setDefaultSport');
     const defaultSportCustom = overlay.querySelector('#setDefaultSportCustom');
-    if (profile.defaultSport && !PROFILE_SPORTS.includes(profile.defaultSport)) {
+    if (profile.defaultSport && !PROFILE_SPORTS.some(s => s.toLowerCase() === String(profile.defaultSport).toLowerCase())) {
         defaultSportSelect.value = '__other__';
         defaultSportCustom.value = profile.defaultSport;
         defaultSportCustom.classList.remove('hidden');
