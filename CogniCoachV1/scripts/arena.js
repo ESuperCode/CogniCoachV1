@@ -99,7 +99,7 @@
             lg.members.forEach(function (m) {
                 if (lg.promote && m.place === lg.promote + 1 && lg.members.length > lg.promote) { html += '<li class="lg-zone up" aria-hidden="true">' + ic('arrow-up', 14) + ' Promotion zone</li>'; }
                 if (lg.demote && m.place === lg.members.length - lg.demote + 1) { html += '<li class="lg-zone down" aria-hidden="true">' + ic('arrow-down', 14) + ' Demotion zone</li>'; }
-                html += '<li class="lg-row' + (m.me ? ' me' : '') + (m.place <= lg.promote ? ' up' : lg.demote && m.place > lg.members.length - lg.demote ? ' down' : '') + '">' +
+                html += '<li class="lg-row' + (m.me ? ' me' : '') + (m.place <= 3 ? ' p' + m.place : '') + (m.place <= lg.promote ? ' up' : lg.demote && m.place > lg.members.length - lg.demote ? ' down' : '') + '">' +
                     '<span class="lg-place">' + (m.place <= 3 ? ic(['medal-gold', 'medal-silver', 'medal-bronze'][m.place - 1], 30) : m.place) + '<span class="a11y-sr-only">place ' + m.place + '</span></span>' +
                     avatar(m.avatar, m.display, 40) +
                     '<span class="lg-who"><b>' + esc(m.display) + (m.me ? ' <em>(you)</em>' : '') + '</b><small>@' + esc(m.handle) + (m.friend ? ' · friend' : '') + '</small></span>' +

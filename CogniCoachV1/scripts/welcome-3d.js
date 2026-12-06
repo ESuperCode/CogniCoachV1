@@ -49,6 +49,14 @@
         var opts = { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !FORCE };
         var gl = null;
         try { gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts); } catch (e) { gl = null; }
+        // drawn by the processor instead of a graphics chip: every frame would hold up the page, so keep the plain version
+        if (gl && !FORCE) {
+            try {
+                var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                var rn = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+                if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn)) { var lose = gl.getExtension('WEBGL_lose_context'); if (lose) { lose.loseContext(); } gl = null; }
+            } catch (e) {}
+        }
         return gl;
     }
     function program(gl, vs, fs) {
@@ -572,8 +580,9 @@
 
     function drillMap() {
         var host = document.getElementById('wlMap');
-        if (!host || !window.WebGLRenderingContext) { return; }
+        if (!host) { return; }
         var section = host.closest('section');
+        if (!window.WebGLRenderingContext) { section.classList.add('wl-map-flat'); return; }
         var started = false;
         function go() {
             if (started) { return; } started = true;

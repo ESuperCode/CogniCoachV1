@@ -275,3 +275,17 @@
 }
 
 @media (max-width: 720px) { .qs-goal .econ-btn { font-size: 0.72rem; padding: 6px 8px; min-height: 40px; } }
+
+/* ---- depth pass (Dec 2026): raised goal and streak boxes, podium rows, the current league stands up ---- */
+.qs-goal, .qs-streak { border: 1px solid var(--line, #dbe7f3); background: radial-gradient(120% 90% at 50% 0%, #ffffff, #edf4fd 70%);
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 rgba(30, 50, 80, 0.06), 0 18px 34px -22px rgba(30, 50, 80, 0.45); }
+.qs-ring { filter: drop-shadow(0 8px 14px rgba(26, 109, 204, 0.22)); }
+.lg-ladder { background: linear-gradient(180deg, #f3f8ff, #e6eef9); box-shadow: inset 0 2px 4px rgba(30, 50, 80, 0.08), inset 0 -1px 0 #ffffff; }
+.lg-ladder li.on { padding: 6px 2px; border-radius: 12px; background: #ffffff; box-shadow: 0 1px 0 #dbe7f3, 0 3px 0 #c9d9ee, 0 12px 20px -8px rgba(26, 109, 204, 0.35); }
+.lg-head .ci { filter: drop-shadow(0 3px 0 rgba(120, 80, 0, 0.25)) drop-shadow(0 12px 18px rgba(30, 50, 80, 0.3)); }
+.lg-row { box-shadow: 0 1px 0 rgba(30, 50, 80, 0.04), 0 8px 18px -14px rgba(30, 50, 80, 0.35); }
+.lg-row.p1:not(.me) { background: linear-gradient(90deg, #fff4cc, #ffffff 55%); }
+.lg-row.p2:not(.me) { background: linear-gradient(90deg, #edf1f6, #ffffff 55%); }
+.lg-row.p3:not(.me) { background: linear-gradient(90deg, #fbe6d4, #ffffff 55%); }
+.lg-row.me { box-shadow: 0 0 0 1px #8cc4ff, 0 3px 0 #bcdcff, 0 14px 26px -12px rgba(26, 109, 204, 0.4); }
+html.a11y-contrast .lg-row.p1, html.a11y-contrast .lg-row.p2, html.a11y-contrast .lg-row.p3 { background: #ffffff; }
