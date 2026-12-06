@@ -157,7 +157,7 @@ expect("sides follow the request: left, right, back", clean("run(pace=sprint, ti
 expect("hop left, then right", clean("single_leg_hop(times=3)\nstance\nsingle_leg_hop(side=left, times=3)", "hop on your left leg three times, then on your right leg"),
   "single_leg_hop(times=3, side=left)\nstance\nsingle_leg_hop(times=3)");
 expect("a left roundhouse", clean("jab\ncross\nroundhouse_kick + guard", "Kickboxing drill: From your stance throw a jab, a right cross, and finish with a left roundhouse kick."),
-  "jab\ncross\nroundhouse_kick(side=left) + guard");
+  "fighting_stance(hold=0.5)\njab\ncross\nroundhouse_kick(side=left) + guard");
 expect("one slide named twice is split", E.fixSides("shuffle(times=2)", "slide to your left, then to your right"), "shuffle(times=2, side=left)\nshuffle(times=2)");
 expect("the named start position comes first", clean("low_scoop + hands_target\nstride_step + overhand_throw(delay=0.2)",
   "Baseball drill: Grounder to First. Start in your fielding ready position. Charge the ground ball, field it, crow hop toward first and throw."),
@@ -331,7 +331,7 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   const fill = (script, req) => { const must = E.namedMotions(req); const s = E.cleanScript(script, req, "", must);
     return E.missingNamed(s, must).length ? E.cleanScript(E.insertMissing(s, req, must), req, "", must) : s; };
   expect("the hook ducked under is the opponent's: the thrown hook comes after the uppercut",
-    fill("bob_and_weave + guard\nhook + guard\nuppercut + bob_and_weave(delay=0.15)", P1["boxing duck under"]), "bob_and_weave + guard\nuppercut + bob_and_weave(delay=0.15)\nhook + guard");
+    fill("bob_and_weave + guard\nhook + guard\nuppercut + bob_and_weave(delay=0.15)", P1["boxing duck under"]), "fighting_stance(hold=0.5)\nbob_and_weave + guard\nuppercut + bob_and_weave(delay=0.15)\nhook + guard");
   expect("volleyball: approach and hit ends the drill; no side pass", fill("stance(width=wide, depth=0.6) + forearm_platform\ntwo_hand_side_pass\nbackpedal(times=2)\nstride_step\njump_load(hold=0.2)", P1["volleyball receive attack"]),
     "stance(width=wide, depth=0.6) + forearm_platform\nbackpedal(times=2)\nstride_step\njump_load(hold=0.2)\njump(height=high) + overhead_arm_strike(delay=0.1)");
   expect("a burpee has its own plank and gets up by itself", fill("burpee + plank(delay=0.0)\npush_up\nsquat(depth=0.6)\ntuck_jump\nstop_and_stick", P1["burpee tuck"]), "burpee\nsquat(depth=0.6)\ntuck_jump\nstop_and_stick");
@@ -401,7 +401,7 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   expect("catch the high ball above your head: a catch, then two steps, then the punt", fill("stance(depth=0.3) + jump(height=high) + arms_up_block(delay=0.05)\nstop_and_stick + two_hand_catch_high\npunt_kick\nwalk x1", P5["rugby catch and kick"]),
     "stance(depth=0.3) + jump(height=high) + two_hand_catch_high(delay=0.05)\nstop_and_stick\nwalk x1\npunt_kick");
   expect("a lineout jump keeps its arms up", E.cleanScript("jump(height=high) + arms_up_block(delay=0.2)", "Rugby: lineout jump"), "jump(height=high) + arms_up_block(delay=0.2)");
-  expect("spin behind on the knees, then up to the feet", fill("sprawl + hands_on_knees\nkneel + spin_move\nhands_on_knees + squat(hold=0.6)", P5["wrestling sprawl spin"]), "sprawl + hands_on_knees\nkneel\nhands_on_knees + squat(hold=0.6)\nstand");
+  expect("spin behind on the knees, then up to the feet", fill("sprawl + hands_on_knees\nkneel + spin_move\nhands_on_knees + squat(hold=0.6)", P5["wrestling sprawl spin"]), "sprawl + hands_on_knees\nkneel(hold=0.3) + turn(deg=90)\nstand");
   expect("a breaststroke pullout is one name", fill("streamline(hold=1.2)\nbreaststroke_pullout\nbreaststroke(times=1)", P5["swim breaststroke pullout"]), "streamline(hold=1.2)\nbreaststroke_pullout\nbreaststroke(times=1)");
   const P6 = L("hard_prompts6.json");
   expect("a faked pass is not drawn; the drag-back turn is", fill("foot_dribble(times=2)\ninside_foot_kick\ndrag_back_turn\nrun(pace=sprint, times=2)", P4["soccer cruyff"]), "foot_dribble(times=2)\ndrag_back_turn\nrun(pace=sprint, times=2)");
@@ -411,7 +411,7 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
   expect("box jumps are jumps, not step-ups", fill("thruster(times=3)\npull_up(times=3)\nstep_up(times=3)", P4["crossfit triplet"]), "thruster(times=3)\npull_up(times=3)\njump(times=3)");
   expect("no hockey stop nobody asked for", fill("faceoff + stick_ready(hold=0.5)\nskating_stride(pace=run, times=2)\nhockey_stop", P4["hockey faceoff"]), "faceoff + stick_ready(hold=0.5)\nskating_stride(pace=run, times=2)");
   expect("jump to meet the ball and head it: one jump with the header", fill("backpedal + ready_arms\nbroad_jump\nhead_strike(delay=0.0)\njockey_stance(hold=1)", P5["soccer defensive header"]), "backpedal + ready_arms\njump + head_strike(delay=0.15)\njockey_stance(hold=1)");
-  expect("one stand after getting up", fill("sprawl\none_knee_hands_ready\nstand", P5["wrestling sprawl spin"]), "sprawl\none_knee_hands_ready\nstand");
+  expect("one stand after getting up", fill("sprawl\none_knee_hands_ready\nstand", P5["wrestling sprawl spin"]), "sprawl\nkneel(hold=0.3) + turn(deg=90)\nstand");
   expect("a chip with a putting-style stroke is a chip", fill("stance(width=narrow, depth=0.1)\nputt(hold=1)", P4["golf chip"]), "stance(width=narrow, depth=0.1)\nchip_swing(hold=1)");
   expect("take the ball on your chest: a chest trap, and no run in a drill that does not move", fill("ready_arms\nrun\nside_volley_kick", P6["soccer chest trap volley"]), "ready_arms\nchest_trap\nside_volley_kick");
   expect("take the snap: a catch", fill("crouch_hands_low(hold=0.8)\nrun(pace=run)\nstride_step + overhand_throw(delay=0.15)", P6["football qb rollout"]).split("\n").some((l) => /\bcatch\b/.test(l)), true);
@@ -553,6 +553,27 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("stand + ready_arms\nfoot_trap\nready_arms\ninstep_kick(power=full)", P9["soccer volley"]),
         fill("skating_stride(times=3) + stick_ready\nstance(width=wide, depth=0.5) + stick_ready(hold=0.5)\nstance(width=wide, depth=0.5) + saucer_pass(delay=0.5)\nstance(width=wide, depth=0.5) + two_hand_ground_strike", P9["hockey one timer"])].join(" | "),
       "stance(depth=0.15, width=normal) + ready_arms\nstride_step + windmill_throw | single_leg_hop(times=2) x1\nstop_and_stick(hold=0.5)\nsingle_leg_hop(times=2, side=left)\njump\nturn(deg=180) | run(pace=run, times=2) + hand_dribble\nrun(pace=run, times=2) + hand_dribble\ncutting_step + hand_dribble(delay=0.0)\nspin_move\nrunning_lay_up | stand + ready_arms\nready_arms\ninstep_kick(power=full) | skating_stride(times=3) + stick_ready\nstance(width=wide, depth=0.5) + stick_ready(hold=0.5)\nstance(width=wide, depth=0.5)\nstance(width=wide, depth=0.5) + two_hand_ground_strike");
+  }
+  {
+    const P11 = L("hard_prompts11.json"), P10 = L("hard_prompts10.json");
+    expect("set again after the dive; a QB rollout is a run; release into the flat after the block; a golf waggle is no trunk twist",
+      [fill("goalkeeper_set(hold=0.5)\nshuffle(side=left)\nside_dive(side=left)\nget_up_from_floor\nstance(width=wide, depth=0.6) + arms_hang(hold=1)", P11["soccer keeper dive save"]),
+        fill("crouch_hands_low(hold=0.6)\ncatch\nstance\nshuffle(times=2)\nstop_and_stick + stance(hold=0.3)\noverhand_throw(delay=0.15)", P11["football qb rollout"]),
+        fill("three_point_stance(hold=1.0)\npush_block + three_point_stance(delay=0.0, hold=0.3)\ntwo_point_stance(hold=0.5) + turn(deg=45)\nstance(depth=0.3) + catch(hold=0.7)", P11["football te block release"]),
+        fill("stance(width=wide, depth=0.2) + low_two_hand_swing\nstance(width=wide, depth=0.2) + low_two_hand_swing(end=0.01, hold=0.5)\nstance(width=wide, depth=0.2) + torso_twist(times=1)\nstance(width=wide, depth=0.2) + low_two_hand_swing\nswing_finish(hold=1)", P11["golf full routine"])].join(" | "),
+      "goalkeeper_set(hold=0.5)\nshuffle(side=left)\nside_dive(side=left)\nget_up_from_floor\ngoalkeeper_set(hold=0.5) | crouch_hands_low(hold=0.6)\ncatch\nstance\nrun(times=2)\nstop_and_stick + stance(hold=0.3)\noverhand_throw(delay=0.15) | three_point_stance(hold=1.0)\npush_block + three_point_stance(delay=0.0, hold=0.3)\nrun(pace=sprint)\ntwo_point_stance(hold=0.5) + turn(deg=45)\nstance(depth=0.3) + catch(hold=0.7) | stance(width=wide, depth=0.2) + low_two_hand_swing\nstance(width=wide, depth=0.2) + low_two_hand_swing(end=0.01, hold=0.5)\nstance(width=wide, depth=0.2)\nstance(width=wide, depth=0.2) + low_two_hand_swing\nswing_finish(hold=1)");
+    expect("from your wrestling stance, sprawl and circle behind on the knees; one roll to the front on a backstroke turn; squat jumps jump; fold forward",
+      [fill("sprawl\nhip_throw\nclosed_guard", P11["wrestling sprawl"]),
+        fill("sprawl + hands_on_knees\npush_up(delay=0.15)\npivot_turn", P11["wrestling sprawl"]),
+        fill("back_crawl(times=2)\nfront_crawl\nflip_turn\nstreamline + back_dolphin_kick(times=1, speed=1)", P11["swim backstroke turn"]),
+        fill("push_up(times=2)\njump_load\nstand + squat(depth=0.6) x2\njumping_jack(times=2)", P11["gym full body"]),
+        fill("mountain_pose(hold=0.8)\nstand + arms_overhead(hold=0.8)\nhamstring_stretch(hold=0.8)\nplank(hold=0.6)\nlie_face_down(hold=0.2)\ncobra(hold=0.7)\ndownward_dog(hold=1)", P11["yoga sun salutation"])].join(" | "),
+      "grappling_stance(hold=0.5)\nsprawl\nkneel(hold=0.3) + turn(deg=90) | grappling_stance(hold=0.5)\nsprawl + hands_on_knees\nkneel(hold=0.3) + turn(deg=90) | back_crawl(times=2)\nfront_crawl(times=1)\nflip_turn\nstreamline + back_dolphin_kick(times=1, speed=1) | push_up(times=2)\njump_load\nsquat(end=0.5)\njump(height=high, times=2)\njumping_jack(times=2) | mountain_pose(hold=0.8)\nstand + arms_overhead(hold=0.8)\nstanding_forward_fold(hold=0.8)\nplank(hold=0.6)\nlie_face_down(hold=0.2)\ncobra(hold=0.7)\ndownward_dog(hold=1)");
+    expect("two names run together are split; the long jump lands by itself; the bow comes after the clap",
+      [fill("backward_skating(times=2)\nturn(deg=180) + skating_stride(times=2)\nstick_ready\nstanceR_saucer_pass + stance(width=wide, depth=0.5)", P10["hockey breakout"]),
+        fill("run(pace=sprint, times=2)\nlong_jump\nbroad_jump\nstop_and_stick(hold=0.8)", P10["track long jump"]),
+        fill("a_skip(times=3)\nhinge\nclap(times=2) + arms_overhead", P10["free: skip and clap"])].join(" | "),
+      "backward_skating(times=2)\nturn(deg=180) + skating_stride(times=2)\nstick_ready\nstance + push_pass | run(pace=sprint, times=2)\nlong_jump\nstop_and_stick(hold=0.8) | a_skip(times=3)\nclap(times=2) + arms_overhead\nhinge");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
