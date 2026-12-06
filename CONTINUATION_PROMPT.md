@@ -9,7 +9,7 @@ HARD RULES
 - Cloudflare FREE plan only (Workers 10 ms CPU/request; heavy work client-side; SQLite Durable Objects fine; requests under 10 s).
 - Deploys: motion and accounts Workers deploy through GitHub Actions (.github/workflows/deploy-cognicoach-motion.yml, deploy-cognicoach-accounts.yml, on push to main touching their folder). Repo secrets: CLOUDFLARE_API_TOKEN, OPENAI_API_KEY, MOTION_DEV_CODE. Cloudflare account 00ed78486159dbce2f059215aeee83e9. The Cloudflare token in this environment is invalid.
 - The DRILL BACKEND (live `cognicoach-backend` Worker: /api/drill, /api/contact, /api/normalize-sport, /api/competition-notes, /api/competition-chat) is NOT deployed by Actions. Source: tests/CogniCoachVisualization(3D)/worker/drill_backend.js. To change it: edit, test locally (import in Node, stub Turnstile siteverify, real OpenAI through the proxy), commit, and SendUserFile it so the user pastes it into the Cloudflare dashboard. Stay backward compatible both ways.
-- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261206b); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
+- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261206c); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
 - No emoji anywhere: icons via scripts/icons.js (CogniIcons.svg(name, {size}) / <i data-icon="name">). The top nav has no icons. Unicode arrows in CSS content use `content: 'x' / ''` so screen readers skip them.
 - The currency is "Grit" everywhere users see it (code/data keep wallet.coins).
 - Keep it simple: one thing at a time (tabs), one-line explanations, rare controls behind "Change"/"Edit". No visible keyword clutter.
@@ -17,7 +17,7 @@ HARD RULES
 - Accessibility bar: axe-core clean at 320/393/1280 on every page (including opened panels and every tab), keyboard reachable (tabs use arrows, dialogs close with Escape and return focus), honours html.a11y-reduce-motion (loading indicators may keep moving, slower), no sideways scroll, high contrast + extra-large text settings work.
 
 USER PREFERENCES (learned)
-- Keep the ORIGINAL theme everywhere (Orbitron/Space Mono, gradient buttons, dark top bar, glass cards, grid background); styles/clean.css is layout only.
+- Keep the ORIGINAL theme everywhere (Orbitron/Space Mono, gradient buttons, dark top bar, glass cards, grid background); styles/clean.css is layout only. Depth pass (Dec 6, end of style.css / nav.css / sport.css): navy sidebar, phone top bar, drawer and footer with a blue-to-orange edge; soft brand glows behind the grid (body::before); cards 16px radius with layered shadows; navy banner header on computers for the Workout page and the brand-title pages (Game day, About, Contact); content hero cards get a brand bar + grid corner as background layers; raised fact tiles and hub links.
 - Phones: ☰ side drawer for navigation (no bottom dock); the drawer must never move while scrolling. Names: "Workout" (not Today), "Dashboard" (not Progress).
 - 3D scenes: viewed from above, do NOT spin; drag sideways (mouse/finger) or arrow keys to turn, the tilt never changes; every page has 3 different scenes; no lookalike/fake 3D human bodies (2D muscle map only unless a professional model can be self-hosted with a compatible licence).
 - Loaders must animate on computers too (reduced motion keeps the walker walking, slower).
@@ -61,7 +61,7 @@ STATE
 - Short workouts (Dec 1): useDefaultWorkout() (script.js) sizes the default plan by length: <= 15 min = 3 drills, <= 20 = 4, <= 30 = 6, longer = 8; "How long?" has a 15 min chip; flag setup.timelineAuto lets Quick Start remake it for a new length, any hand edit (drag, keyboard) clears it.
 - Ideas not done: reminders after missed days, friend streaks/quests, league history, more cosmetics, tour steps for newer features (only if asked), real anatomy model (only with a licence), Unity 3D demo camera angle (inside the compiled build; only rotate postMessages can change it).
 
-WORK SESSION Dec 6 05:40 -> Dec 7 05:40 UTC: work(1day, website visual design + UI, landing page with really cool 3D). Plan: landing 3D (done: hero stage, drill map), landing section polish, then the app in the ORIGINAL theme (nav, cards/background depth, Workout page, content pages, dashboard/arena/timer), quality gate after each batch.
+WORK SESSION Dec 6 05:40 -> Dec 7 05:40 UTC: work(1day, website visual design + UI, landing page with really cool 3D). Done so far: landing 3D (hero stage, drill map, 3D logo in the final call, curved clip gallery, 3D steps, icon tiles), app depth pass (nav, footer, cards, background, headers, content heroes, 404). Next: more 3D/visual ideas, audit remaining pages, quality gate after each batch.
 
 WHERE WE LEFT OFF (Dec 6)
 - Motion engine accuracy work: hard prompt sets 4-18 (long multi-step prompts in 14) written, run live and fixed; ENGINE_VERSION -worker10; pushed to main (deploys the motion Worker) and both claude/* branches.

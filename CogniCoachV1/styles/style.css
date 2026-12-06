@@ -1934,6 +1934,71 @@ html.a11y-reduce-motion .pg-bar span { transition: none; }
 
 
 /* ---- printing (program plans, drills, guides): just the content, black on white ---------------- */
+/* ==========================================================================
+   Depth pass (Dec 2026): the same light theme, fonts and colours, with more depth.
+   Soft brand glows behind the grid, rounder cards with layered shadows and a top highlight,
+   and (computers) the Workout page's header as a navy banner like the sidebar.
+   ========================================================================== */
+body::before {
+    opacity: 1;
+    background:
+        radial-gradient(55vmax 42vmax at 6% -8%, rgba(26, 109, 204, 0.14), transparent 70%),
+        radial-gradient(50vmax 40vmax at 104% 106%, rgba(255, 138, 52, 0.14), transparent 70%),
+        radial-gradient(36vmax 26vmax at 72% 28%, rgba(26, 109, 204, 0.05), transparent 70%);
+}
+.card {
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.84));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(30, 50, 80, 0.06), 0 14px 30px -12px rgba(30, 50, 80, 0.14), 0 34px 70px -34px rgba(26, 109, 204, 0.26);
+}
+.card:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(30, 50, 80, 0.06), 0 20px 40px -14px rgba(30, 50, 80, 0.16), 0 44px 80px -34px rgba(26, 109, 204, 0.34);
+}
+/* a light sweep across gradient buttons on hover (mouse only; none with reduced motion) */
+.btn.btn-primary::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 36%; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent); transform: skewX(-20deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn.btn-primary:hover::after { animation: ccBtnShine 0.75s ease-out; }
+}
+@keyframes ccBtnShine { 0% { opacity: 1; transform: skewX(-20deg) translateX(0); } 100% { opacity: 1; transform: skewX(-20deg) translateX(480%); } }
+html.a11y-reduce-motion .btn.btn-primary::after { display: none; }
+@media (min-width: 901px) {
+    html.shell body main > header.app-header {
+        position: relative; display: grid; grid-template-columns: 1fr; gap: 4px; overflow: hidden;
+        margin: 4px 0 22px; padding: 22px 28px; border-radius: 20px; border: 1px solid rgba(5, 155, 255, 0.28);
+        background: radial-gradient(60% 140% at 0% 0%, rgba(5, 155, 255, 0.3), transparent 70%), radial-gradient(45% 140% at 100% 100%, rgba(255, 109, 5, 0.24), transparent 70%), linear-gradient(120deg, #0f1726, #0b111d);
+        box-shadow: 0 26px 54px -30px rgba(10, 30, 70, 0.6);
+    }
+    html.shell body main > header.app-header::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background-image: linear-gradient(rgba(143, 208, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(143, 208, 255, 0.07) 1px, transparent 1px);
+        background-size: 28px 28px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
+    }
+    html.shell body main > header.app-header .logo-container { position: relative; z-index: 1; gap: 16px; justify-self: start; justify-content: flex-start; width: auto; margin: 0; }
+    html.shell body main > header.app-header .logo-placeholder { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 26px -6px rgba(5, 155, 255, 0.6); animation: none; }
+    html.shell body main > header.app-header h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); background: linear-gradient(90deg, #5cbcff, #ffffff 55%, #ffa15c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    html.shell body main > header.app-header .tagline { position: relative; z-index: 1; display: block; justify-self: start; margin: -6px 0 0 72px; text-align: left; font-size: 0.72rem; letter-spacing: 0.2em; color: #a9bbd2; }
+    html.a11y-contrast.shell body main > header.app-header h1 { background: none; -webkit-text-fill-color: #ffffff; color: #ffffff; }
+    /* Game day, About and Contact: the same banner, with the page's name under the brand */
+    html.shell body main > header:has(> .logo-container .brand-title) {
+        position: relative; display: grid; justify-items: start; gap: 2px; overflow: hidden; text-align: left;
+        margin: 4px 0 22px; padding: 22px 28px; border-radius: 20px; border: 1px solid rgba(5, 155, 255, 0.28);
+        background: radial-gradient(60% 140% at 0% 0%, rgba(5, 155, 255, 0.3), transparent 70%), radial-gradient(45% 140% at 100% 100%, rgba(255, 109, 5, 0.24), transparent 70%), linear-gradient(120deg, #0f1726, #0b111d);
+        box-shadow: 0 26px 54px -30px rgba(10, 30, 70, 0.6); animation: none;
+    }
+    html.shell body main > header:has(> .logo-container .brand-title) > .logo-container { display: flex; align-items: center; justify-content: flex-start; gap: 16px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; animation: none; }
+    html.shell body main > header:has(> .logo-container .brand-title) .logo-placeholder { width: 56px; height: 56px; margin: 0; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 26px -6px rgba(5, 155, 255, 0.6); animation: none; }
+    html.shell body main > header:has(> .logo-container .brand-title) .brand-title { font-size: clamp(1.6rem, 3vw, 2.2rem); background: linear-gradient(90deg, #5cbcff, #ffffff 55%, #ffa15c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    html.shell body main > header:has(> .logo-container .brand-title) h1.page-name { margin: -4px 0 0 72px; font-size: 0.8rem; letter-spacing: 0.2em; color: #a9bbd2; }
+    html.a11y-contrast.shell body main > header:has(> .logo-container .brand-title) .brand-title { background: none; -webkit-text-fill-color: #ffffff; color: #ffffff; }
+    html.a11y-contrast.shell body main > header:has(> .logo-container .brand-title) h1.page-name { color: #ffffff; }
+
+    html.a11y-contrast.shell body main > header.app-header .tagline { color: #ffffff; }
+}
+
 @media print {
     site-nav, .site-nav, .nav-drawer, .site-footer, .v3d-sec, .animated-bg, .grid-pattern, .bg-orb, .pointer-glow,
     [data-ask-coach], .a11y-skip, .bottom-tabs, .sport-crumbs, .pg-start, .pg-fit, .dp-head-actions, [data-print],

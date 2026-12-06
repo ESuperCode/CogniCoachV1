@@ -157,6 +157,19 @@ body {
 .sf-col a:hover { text-decoration: underline; }
 .sf-small { max-width: 1100px; margin: 18px auto 0; font-size: 0.76rem; color: var(--text-gray); }
 @media (max-width: 760px) { .sf-inner { grid-template-columns: 1fr; gap: 16px; } .sf-col a { min-height: 40px; } }
+/* footer: the navy of the sidebar with a brand-coloured top edge */
+.site-footer { border-top: 0; background: radial-gradient(50% 120% at 0% 0%, rgba(5, 155, 255, 0.16), transparent 70%), radial-gradient(40% 120% at 100% 100%, rgba(255, 109, 5, 0.12), transparent 70%), linear-gradient(180deg, #0f1726, #0a101c); color: #dbe6f5; }
+.site-footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--primary-blue), #7f86b8 50%, var(--secondary-orange)); }
+.site-footer .sf-brand b { background: linear-gradient(90deg, #5cbcff, #ffffff 55%, #ffa15c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.site-footer .sf-brand p, .site-footer .sf-install p { color: #a9bbd2; }
+.site-footer .sf-col h2 { color: #8fa3bd; }
+.site-footer .sf-col a { color: #8fd0ff; }
+.site-footer .sf-col a:hover { color: #ffffff; }
+.site-footer .sf-small { color: #8fa3bd; }
+.site-footer a:focus-visible, .site-footer button:focus-visible { outline: 2px solid #8fd0ff; outline-offset: 2px; }
+html.a11y-contrast .site-footer { background: #0b1220 !important; }
+html.a11y-contrast .site-footer .sf-brand b { background: none; -webkit-text-fill-color: #ffffff; color: #ffffff; }
+html.a11y-contrast .site-footer .sf-brand p, html.a11y-contrast .site-footer .sf-small, html.a11y-contrast .site-footer .sf-col h2 { color: #ffffff; }
 html.in-session .site-footer, html.coach-on .site-footer { display: none; }
 .sf-install { margin-top: 10px; }
 .sf-install[hidden], .sf-install [hidden] { display: none; }
@@ -201,6 +214,19 @@ html.shell .sn-coach-dot { display: grid; place-items: center; width: 28px; heig
     html.shell .shell-nav .sn-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
     html.shell .shell-nav .sn-item.active { border-color: transparent; box-shadow: none; color: #fff; background: linear-gradient(90deg, rgba(5,155,255,0.28), rgba(255,138,52,0.18)); }
     html.shell .shell-nav .sn-item.active svg { color: #ffb27a; }
+    /* deep navy panel with a soft brand glow at the top and a blue-to-orange edge (no blur: it is solid) */
+    html.shell .site-nav.shell-nav {
+        background: radial-gradient(120% 40% at 0% 0%, rgba(5, 155, 255, 0.16), transparent 70%), radial-gradient(120% 30% at 100% 100%, rgba(255, 109, 5, 0.1), transparent 70%), linear-gradient(180deg, #0f1726, #0a101c);
+        -webkit-backdrop-filter: none; backdrop-filter: none; border-right: 0; box-shadow: 8px 0 30px -18px rgba(3, 10, 25, 0.6);
+    }
+    html.shell .site-nav.shell-nav::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; pointer-events: none;
+        background: linear-gradient(180deg, rgba(5, 155, 255, 0.7), rgba(5, 155, 255, 0.15) 45%, rgba(255, 109, 5, 0.15) 60%, rgba(255, 109, 5, 0.6)); }
+    html.shell .shell-nav .sn-item { position: relative; transition: background 0.15s ease, color 0.15s ease; }
+    html.shell .shell-nav .sn-item.active { background: linear-gradient(90deg, rgba(5, 155, 255, 0.3), rgba(255, 138, 52, 0.14)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+    html.shell .shell-nav .sn-item.active::before { content: ''; position: absolute; left: -14px; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0;
+        background: linear-gradient(180deg, var(--primary-blue), var(--secondary-orange)); box-shadow: 0 0 12px rgba(5, 155, 255, 0.7); }
+    html.shell .shell-nav .sn-group-label { color: #7f93ae; }
+    html.a11y-reduce-motion.shell .shell-nav .sn-item { transition: none; }
     html.shell .shell-nav .sn-summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; min-height: 32px; }
     html.shell .shell-nav .sn-summary::-webkit-details-marker { display: none; }
     html.shell .shell-nav .sn-sports[open] .sn-summary svg { transform: rotate(180deg); }
@@ -220,7 +246,11 @@ html.shell .sn-coach-dot { display: grid; place-items: center; width: 28px; heig
 @media (max-width: 900px) {
     /* ---- the top bar: [back or logo] Page name ......... search  Aa  account ---- */
     html.shell body { padding-top: 58px; }
-    html.shell .site-nav.shell-nav { justify-content: flex-start; gap: 6px; padding: 7px 10px; min-height: 58px; transform: none !important; opacity: 1 !important; }
+    html.shell .site-nav.shell-nav { justify-content: flex-start; gap: 6px; padding: 7px 10px; min-height: 58px; transform: none !important; opacity: 1 !important;
+        background: radial-gradient(60% 140% at 0% 0%, rgba(5, 155, 255, 0.18), transparent 70%), radial-gradient(50% 140% at 100% 100%, rgba(255, 109, 5, 0.12), transparent 70%), linear-gradient(90deg, #0f1726, #0b111d);
+        -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; box-shadow: 0 8px 24px -14px rgba(3, 10, 25, 0.55); }
+    html.shell .site-nav.shell-nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+        background: linear-gradient(90deg, rgba(5, 155, 255, 0.75), rgba(5, 155, 255, 0.15) 40%, rgba(255, 109, 5, 0.15) 60%, rgba(255, 109, 5, 0.7)); }
     html.shell .shell-nav .site-nav-brand { flex: none; padding: 4px; border: 0; box-shadow: none; }
     html.shell .shell-nav .site-nav-brand .site-nav-text { display: none; }
     html.shell .shell-nav .site-nav-logo { width: 34px; height: 34px; }
@@ -295,7 +325,7 @@ html.shell .sn-coach-dot { display: grid; place-items: center; width: 28px; heig
     html.shell .nav-drawer.in { background: rgba(5,10,20,0.58); }
     html.shell .nd-panel {
         position: absolute; top: 0; bottom: 0; left: 0; width: min(320px, 86vw); display: flex; flex-direction: column;
-        background: #0f1522; color: #e8eef8; border-right: 1px solid rgba(255,255,255,0.12); box-shadow: 20px 0 60px rgba(0,0,0,0.45);
+        background: radial-gradient(120% 35% at 0% 0%, rgba(5, 155, 255, 0.16), transparent 70%), linear-gradient(180deg, #0f1726, #0a101c); color: #e8eef8; border-right: 1px solid rgba(5, 155, 255, 0.3); box-shadow: 20px 0 60px rgba(0,0,0,0.45);
         transform: translateX(-100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
