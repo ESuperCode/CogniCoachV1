@@ -722,6 +722,12 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("two_point_stance(hold=1)\nrun(pace=sprint, times=2)\nstop_and_stick\nover_shoulder_catch\nrun(pace=run) + ball_carry", P17["football wr double move"])].join(" | "),
       "stance(width=normal, depth=0.4) + ready_arms\nturn(deg=90)\nshoulder_throw | lie_on_back\nv_up(times=3)\nsit_on_bench + russian_twist(times=3)\nhollow_hold(hold=1)\nlie_on_back + leg_raises(times=3) | two_point_stance(hold=1)\nrun(pace=sprint, times=2)\nstop_and_stick\nrun(pace=run)\nover_shoulder_catch\nrun(pace=run) + ball_carry");
   }
+  {
+    const P18 = L("hard_prompts18.json");
+    expect("two jumping jacks written as one line of three take the count said",
+      [fill("bear_crawl(times=3)\nplank(hold=1.5)\njump(height=normal)\njumping_jack(times=3)", P18["free: bear plank jump"])].join(" | "),
+      "bear_crawl(times=3)\nplank(hold=1.5)\njump(height=normal)\njumping_jack(times=2)");
+  }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");

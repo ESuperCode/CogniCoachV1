@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker7`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker8`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
@@ -1526,6 +1526,15 @@ export function namedCounts(script, requestText, must) {
     }, 0);
     // "two kettlebell cleans": a line of only that move again, past the count said, goes (from the end; the first stays)
     if (have > NUMBER[word] && verb !== "step") {
+      // "two jumping jacks" written as one jumping_jack(times=3): the one line takes the count said
+      const only = out.split("\n").filter((l) => new RegExp(`(?:^|\\+)\\s*${n}\\b`).test(l));
+      if (only.length === 1 && !/\s[x*]\s*\d+\s*$/.test(only[0]) && (only[0].match(new RegExp(`(?:^|\\+)\\s*${n}\\b`, "g")) || []).length === 1) {
+        out = out.split("\n").map((l) => (l !== only[0] ? l : l.replace(new RegExp(`\\b${n}\\(([^)]*)\\)`), (full, args) => {
+          const a = argMap(args); if (!a.has("times")) return full;
+          if (wantN > 1) a.set("times", String(wantN)); else a.delete("times");
+          return a.size ? `${n}(${[...a].map(([k, v]) => `${k}=${v}`).join(", ")})` : n; }))).join("\n");
+        continue;
+      }
       let ls = out.split("\n"), extra = have - NUMBER[word];
       const firstAt = ls.findIndex((l) => new RegExp(`(?:^|\\+)\\s*${n}\\b`).test(l));
       for (let i = ls.length - 1; i > firstAt && extra > 0; i--) {
