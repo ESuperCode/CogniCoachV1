@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker8`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker10`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
@@ -488,6 +488,13 @@ const CONTEXT_MOTIONS = {
   deadlift: { ok: { test: (t) => (!/\b(clean\w*|catch\w* (it |the bar )?(in|into) (a |the )?(front )?rack)\b/.test(t) || /\bdeadlifts?\b/.test(t))
     && !(/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/.test(t) && !/\bdeadlifts?\b/.test(t.replace(/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/g, " "))) },
     use: (t) => (/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/.test(t) ? "single_leg_rdl" : "power_clean") },
+  // "sprint and poke check the puck carrier" is a stick poke, not a slapshot
+  two_hand_ground_strike: { ok: { test: (t) => !/\bpoke.?check\w*/.test(t) || /\b(shoot\w*|shot|slap\w*|one.?tim\w*|blast\w*)\b/.test(t) }, use: () => null },
+  // "land forward" after a karate kick: back to the fighting stance with the guard up, not a stop with the arms dropped
+  stop_and_stick: { ok: { test: (t) => !/\b(karate|taekwondo|kickbox\w*|muay thai|boxing|boxer|mma|kung fu|fighting stance)\b/.test(t)
+    || !/\bland(s|ing)? (it )?(forward|back|down|in front)\b/.test(t) || /\b(stop\w*|stick\w*|chop\w*|plant\w*|freez\w*|brak\w*|decelerat\w*)\b/.test(t) }, use: () => "fighting_stance" },
+  arms_hang: { ok: { test: (t) => !/\b(karate|taekwondo|kickbox\w*|muay thai|boxing|boxer|mma|kung fu|fighting stance)\b/.test(t) || ARM_POSE_ASKED.arms_hang.test(t)
+    || /\b(drop|lower) (your |the )?(hands|arms|guard)\b/.test(t) }, use: () => null },
   // "drop your hips under them and throw them over your shoulder" is the shoulder throw, not a hip throw
   hip_throw: { ok: { test: (t) => !/\b(shoulder throw|seoi|over (your|the|his|her|their) (right |left )?shoulder)\b/.test(t) || /\b(hip throw|o.?goshi|harai)\b/.test(t) }, use: () => null },
   // "sit up and do curls" is sitting up, not the sit-up exercise
@@ -673,7 +680,9 @@ const CONTEXT_MOTIONS = {
   unit_turn_left: { ok: { test: (t) => !DANCE.test(t) || /\bunit turn/.test(t) }, use: () => "turn" },
   // bar dips are not bench dips; a jump back up to the bar is no serve
   bench_dip: { ok: /\b(bench\w*|chairs?|box\w*|step|couch|sofa|ledge|seat|tricep\w*)\b/, use: (t) => (/\bdips?\b/.test(t) ? "dips" : null) },
-  jumping_overhead_serve: { ok: /\b(serv\w*|tennis|volleyball|pickleball|badminton|racket|racquet|spike\w*|squash)\b/, use: (t) => (/\bjump/.test(t) ? "jump" : null) },
+  // ("set the ball overhead to the outside hitter" is a set, not a serve)
+  jumping_overhead_serve: { ok: { test: (t) => /\b(serv\w*|tennis|volleyball|pickleball|badminton|racket|racquet|spike\w*|squash)\b/.test(t)
+    && !(/\bset(s|ting)? (it|the ball)\b/.test(t) && !/\b(serv\w*|spike\w*|smash\w*|attack\w*|hit(s|ting)?|kill\w*)\b/.test(t)) }, use: (t) => (/\bjump/.test(t) ? "jump" : null) },
   // "finish on your toes" is not the cheer jump
   toe_touch_jump: { ok: /\b(toe.?touch\w*|cheer\w*|herkie\w*|pike jumps?|straddle jumps?)\b/, use: null },
   // the pitcher's balance point (leg lift); a catcher pops straight up to throw
@@ -1042,7 +1051,7 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ kill(s|ing)? (it|the shuttle)| tap(s|ping)? (the shuttle|it) down/, "punch_volley"],
   // a net shot is the soft drop at the net; "set it high with two hands" is the volleyball set
   [/ (play|hit|plays|hits|playing|hitting|for|with|into) (a |the )?(soft |tight |spinning |delicate |gentle |quick )?net shots?/, "drop_shot"],
-  [/ set(s|ting)? (it|the ball) (high|up high|to the (setter|hitter|target|outside|middle|attacker))| set(s|ting)? (it |the ball )?with (two hands|your fingertips|your fingers|fingertips)/, "overhead_two_hand_set"], [/ cradl\w* /, "stick_cradle"],
+  [/ set(s|ting)? (it|the ball) (overhead |up )?(high|up high|to the (setter|hitter|target|outside|middle|attacker))| set(s|ting)? (it |the ball )?with (two hands|your fingertips|your fingers|fingertips)/, "overhead_two_hand_set"], [/ cradl\w* /, "stick_cradle"],
   [/ (shoot|shoots|shooting|throw|throws|throwing|pass|passes|passing) (it |the ball )?(overhand|overarm|over arm)\b| (overhand|overarm) (shot|throw|pass)\b/, "overhand_throw"],
   // "pitch the ball, field the comebacker": the pitcher's throw (not the golf pitch)
   [gated(/ pitch(es|ing)? (the ball|it|a strike|a fastball|a curveball|to the (batter|plate|catcher|hitter))\b/, (f) => !/ (golf|green|club|wedge|chip\w*|putt\w*) /.test(f)), "overhand_throw"],

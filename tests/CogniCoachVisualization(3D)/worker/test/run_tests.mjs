@@ -728,6 +728,19 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
       [fill("bear_crawl(times=3)\nplank(hold=1.5)\njump(height=normal)\njumping_jack(times=3)", P18["free: bear plank jump"])].join(" | "),
       "bear_crawl(times=3)\nplank(hold=1.5)\njump(height=normal)\njumping_jack(times=2)");
   }
+  {
+    const P18 = L("hard_prompts18.json");
+    expect("land forward after a karate kick: back to the fighting stance, arms up",
+      [fill("fighting_stance(bounce=on) + guard\nfront_kick\nstop_and_stick + arms_hang(delay=0.1)\nfront_stance(hold=1)\ncross", P18["karate kick punch"])].join(" | "),
+      "fighting_stance(bounce=on) + guard\nfront_kick\nfighting_stance\nfront_stance(hold=1)\ncross");
+  }
+  {
+    const P18 = L("hard_prompts18.json");
+    expect("set the ball overhead is a volleyball set; a poke check is no slapshot",
+      [fill("run(pace=run)\nstride_step\njumping_overhead_serve(delay=0.0)", P18["volleyball setter run"]),
+        fill("backward_skating(times=3)\nturn\nskating_stride(times=3)\ntwo_hand_ground_strike", P18["hockey backcheck"])].join(" | "),
+      "run(pace=run)\nstride_step\noverhead_two_hand_set | backward_skating(times=3)\nturn\nskating_stride(times=3)");
+  }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
