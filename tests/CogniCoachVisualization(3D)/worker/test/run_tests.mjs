@@ -599,6 +599,23 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("mountain_pose(hold=1)\narms_overhead(hold=0.8)\nstanding_forward_fold(hold=0.8)\nplank(hold=0.6)\nlie_face_down(hold=0.2)\ndownward_dog(hold=0.5)", P11["yoga sun salutation"])].join(" | "),
       "crouch_hands_low\ncatch(delay=0.0)\nrun(pace=sprint)\ncutting_step\nstance + stride_step + overhand_throw(delay=0.2) | three_point_stance(hold=1.2)\npush_block(hold=0.4)\nrun(pace=run, times=2)\nstance(depth=0.3) + catch(hold=0.8) | two_point_stance(hold=1) + ready_arms\nrun(pace=sprint, times=2)\nswim_move\nform_tackle | walk(times=3)\nwave(side=left) + stand\nturn(deg=180)\nwalk(times=3)\nsit_on_bench | mountain_pose(hold=1)\narms_overhead(hold=0.8)\nstanding_forward_fold(hold=0.8)\nplank(hold=0.6)\nlie_face_down(hold=0.2)\ncobra\ndownward_dog(hold=0.5)");
   }
+  {
+    const P13 = L("hard_prompts13.json"), P12 = L("hard_prompts12.json");
+    expect("the get-up follows the dive; the stiff arm goes on the run; tackle, up, then jackal; drop back after the snap",
+      [fill("shuffle(times=2) + hands_up_ready\ncrouch_hands_low + side_dive(delay=0.0)\nstand\nstance(width=normal, depth=0.5)\nstand", P12["volleyball pancake"]),
+        fill("stance(depth=0.3) + two_hand_catch_high\nball_carry + stiff_arm(delay=0.6)\nrun(pace=sprint, times=1) + ball_carry\ncutting_step + ball_carry", P12["football kick return"]),
+        fill("form_tackle + low_crouch\njackal_position(hold=1)\nget_up_from_floor", P12["rugby tackle jackal"]),
+        fill("ball_carry\nbackpedal(times=3) + ball_carry\nstop_and_stick + stance\ncatch\npump_fake\noverhand_throw", P12["football five step drop"])].join(" | "),
+      "shuffle(times=2) + hands_up_ready\ncrouch_hands_low + side_dive(delay=0.0)\nget_up_from_floor\nstand\nstance(width=normal, depth=0.5)\nstand | stance(depth=0.3) + two_hand_catch_high\nball_carry\nrun(pace=sprint, times=1) + ball_carry + stiff_arm\ncutting_step + ball_carry | form_tackle + low_crouch\nget_up_from_floor\njackal_position(hold=1) | ball_carry\ncatch\nbackpedal(times=3) + ball_carry\nstop_and_stick + stance\npump_fake\noverhand_throw");
+    expect("a chip and follow it in; the erne jump; a left-footed punt; a high jump is no long jump; the same leg; a waltz turn is a full turn",
+      [fill("foot_dribble(times=3) + ready_arms\nfoot_trap\nchip_kick\ninstep_kick(power=pass)", P13["soccer chip shot"]),
+        fill("shuffle(times=2) + ready_arms\nsplit_step(delay=0.05)\nstance(width=wide, depth=0.4) + punch_volley", P13["pickleball erne"]),
+        fill("stance(depth=0.3) + catch\nwalk(times=2) + ball_carry\npunt_kick", P13["rugby kick for touch"]),
+        fill("run(pace=sprint, times=2)\nstride_step\nstride_step\nstride_step\njump_load\nlong_jump + back_arch_flight(hold=1)", P13["track high jump"]),
+        fill("arms_out + arabesque(hold=1)\nsingle_leg_hop(times=1) x2", P13["free: one leg hops"]),
+        fill("waltz_box_step(times=2) + dance_hold\npivot_turn(deg=90)\ndance_hold", P13["dance waltz"])].join(" | "),
+      "foot_dribble(times=3) + ready_arms\nfoot_dribble\nchip_kick\nrun(pace=sprint) | shuffle(times=2) + ready_arms\njump\nsplit_step(delay=0.05)\nstance(width=wide, depth=0.4) + punch_volley | stance(depth=0.3) + catch\nwalk(times=2) + ball_carry\npunt_kick(side=left) | run(pace=sprint, times=2)\nstride_step\nstride_step\nstride_step\njump_load\njump + back_arch_flight(hold=1) | arms_out + arabesque(hold=1)\nsingle_leg_hop(times=1, side=left) x2 | waltz_box_step(times=2) + dance_hold\nturn(deg=360)\ndance_hold");
+  }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");
