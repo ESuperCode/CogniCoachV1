@@ -441,8 +441,8 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
     expect("named: header after an adjective, soccer cross and dribble, overarm, pitch and field, slap hit, slapshot, skip, crawl, backstroke, warrior two, slip and parry, -es plurals, ballet",
       ["soccer give and go header", "soccer keeper catch throw", "baseball pitcher fielding", "softball slap hit", "hockey slapshot", "free: skip jump spin", "free: crawl push stand",
         "swim backstroke turn", "yoga warrior flow", "boxing defense counter", "gym upper body", "dance ballet sequence"].map((k) => E.namedMotions(P7[k]).join(",")).join(" | "),
-      "head_strike,instep_kick,foot_dribble,run | walk,overhand_throw | set_position,overhand_throw,low_scoop | crossover_step,level_two_hand_swing,run | two_hand_ground_strike | a_skip | push_up,arms_overhead,bear_crawl"
-      + " | streamline,flip_turn,back_crawl | mountain_pose,warrior_one,triangle_pose,warrior_pose | uppercut,parry,roll_under,slip,hook | overhead_press,bench_press,biceps_curl | pirouette,plie,releve");
+      "head_strike,instep_kick,foot_dribble,run | walk,goalkeeper_throw | set_position,overhand_throw,low_scoop | crossover_step,level_two_hand_swing,run | two_hand_ground_strike | a_skip | push_up,arms_overhead,bear_crawl"
+      + " | streamline,flip_turn,back_crawl | mountain_pose,warrior_one,triangle_pose,warrior_pose | uppercut,parry,roll_under,slip,body_hook | overhead_press,bench_press,biceps_curl | pirouette,plie,releve");
     expect("the attacker's dribble is not named; bicycle crunches and side planks name only themselves", [E.namedMotions(P6["soccer jockey tackle"]), E.namedMotions("do ten bicycle crunches, then a side plank")].join(" | "),
       "backpedal,jockey_stance,lunge | side_plank,bicycle_crunch");
     expect("sit up (the verb) is not a sit-up; a Cobra Strike drill is not the yoga cobra", [E.namedMotions(P7["gym upper body"]).includes("sit_up"), E.cleanScript("cobra\nrun", "Soccer drill: Cobra Strike. Jog in and strike the ball.")].join(" | "), "false | run");
@@ -465,6 +465,39 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
       "crouch_hands_low(hold=0.6) + catch\nstance(bounce=off, depth=0.3)\nrun\nrun(times=2)\nstride_step + overhand_throw(delay=0.2)");
     expect("catch the entry pass first: the finish in the air is the shot, and the dribble stays", fill("post_up + hands_target(hold=0.6)\ndrop_step\nrun(pace=run, times=1)\njump + catch", P6["bb drop step power"]),
       "post_up(hold=0.5)\npost_up + catch\ndrop_step\nhand_dribble\nrun(pace=run, times=1)\njump + one_hand_set_shot(delay=0.05)");
+  }
+  {
+    const P8 = L("hard_prompts8.json"), P7 = L("hard_prompts7.json");
+    expect("named: take the charge, intercept, catcher's stance, both knees, knee strike, kettlebell press and squat, lateral bound, forearm pass",
+      ["bb defensive slide charge", "football db backpedal pick", "baseball catcher block", "muay thai teep knee", "gym kb complex", "free: lateral bound stick", "volleyball serve receive"].map((k) => E.namedMotions(P8[k]).join(",")).join(" | "),
+      "take_a_charge | backpedal,two_hand_catch_high | catcher_crouch,kneel | fighting_stance,front_kick,knee_strike | kettlebell_clean,overhead_press,goblet_squat | lateral_bound | shuffle,turn,forearm_platform,run");
+    expect("the charge goes after the slide; the interception after the jump", [fill("wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2)\nstop_and_stick\nget_up_from_floor(delay=0.2)", P8["bb defensive slide charge"]),
+      fill("two_point_stance(hold=1)\nbackpedal(times=3)\npivot_turn(deg=180)\nrun(pace=sprint, times=2)\njump(height=high)", P8["football db backpedal pick"]).split("\n").pop()].join(" | "),
+      "wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2)\nstop_and_stick\ntake_a_charge\nget_up_from_floor(delay=0.2) | jump(height=high) + two_hand_catch_high(delay=0.15)");
+    expect("a catcher's block is on the knees, not arms up; one throw", fill("kneel + arms_up_block\noverhand_throw(delay=0.15)\nstand\nstride_step + overhand_throw", P8["baseball catcher block"]),
+      "catcher_crouch\nkneel\nstand\nstride_step + overhand_throw");
+    expect("no ball thrown in Muay Thai; the knee strike after the clinch", fill("fighting_stance(bounce=on) + guard\nfront_kick\nclinch_hold\noverhand_throw(delay=0.0)\nstop_and_stick(hold=0.8)", P8["muay thai teep knee"]),
+      "fighting_stance(bounce=on) + guard\nfront_kick\nclinch_hold\nknee_strike\nstop_and_stick(hold=0.8)");
+    expect("a javelin is not held in a front rack", fill("run(pace=run, times=2) + front_rack\ncrossover_step + front_rack x2\nstop_and_stick\nlong_arm_throw(hold=0.6)", P8["track javelin"]),
+      "run(pace=run, times=2)\ncrossover_step x2\nstop_and_stick\nlong_arm_throw(hold=0.6)");
+    expect("a kettlebell press is not a basketball shot; setting the bell down is not a swing; no clean past the two said",
+      [fill("kettlebell_clean(times=2)\none_hand_set_shot(times=2)\ngoblet_squat(times=2)\nstand + arms_hang(hold=0.5)", P8["gym kb complex"]),
+        fill("kettlebell_clean(times=2) + front_rack\nkettlebell_clean\ngoblet_squat(times=2) + front_rack\nkettlebell_clean + stand", P8["gym kb complex"]),
+        fill("goblet_squat + front_rack x2\nkettlebell_swing(times=1, speed=0.8) + arms_hang", P8["gym kb complex"]).split("\n").pop()].join(" | "),
+      "kettlebell_clean(times=2)\noverhead_press(times=2)\ngoblet_squat(times=2)\nstand + arms_hang(hold=0.5) | kettlebell_clean(times=2) + front_rack\noverhead_press\ngoblet_squat(times=2) + front_rack\nstand | hinge(times=1, speed=0.8) + arms_hang");
+    expect("bound sideways and stick it: lateral bounds, right then left", fill("single_leg_hop(times=1)\nsingle_leg_hop(side=left, times=1)\nsingle_leg_hop(times=1)", P8["free: lateral bound stick"]),
+      "lateral_bound(times=1)\nlateral_bound(times=1, side=left)");
+    expect("the relay giver reaches forward; the shot put glide has its own put; jab step, reset, jab step",
+      [fill("run + relay_hand_back\nrun(pace=sprint, times=1) + relay_hand_back(hold=0.5)\nrun + two_hand_overhead_throw(delay=0.0)\nstop_and_stick(hold=1)", P7["track relay exchange"]),
+        fill("shot_put_glide\npivot_turn(deg=180)\noverhand_throw", P7["track shot put"]),
+        fill("stance(depth=0.5) + ball_hold_hip(hold=0.8)\njab_step + ball_hold_hip\nrun + ball_hold_hip\njab_step + ball_hold_hip\nrun + hand_dribble(times=2, side=left)\nrunning_lay_up", P7["bb jab series"])].join(" | "),
+      "run + point\nrun(pace=sprint, times=1) + point(hold=0.5)\nrun + point(delay=0.0)\nstop_and_stick(hold=1) | shot_put_glide | stance(depth=0.5) + ball_hold_hip(hold=0.8)\njab_step + ball_hold_hip\nstance(depth=0.5) + ball_hold_hip\njab_step + ball_hold_hip\nrun + hand_dribble(times=2, side=left)\nrunning_lay_up");
+    expect("three bench presses; no reverse warrior unless asked; stand up from push-ups; back off the net is a backpedal",
+      [fill("lie_on_bench + bench_press(times=2)\nsit_on_bench + biceps_curl(times=3)\nstand + overhead_press(times=2)", P7["gym upper body"]),
+        fill("mountain_pose(hold=1.5)\nwarrior_one(hold=1.5)\nwarrior_pose(hold=0.8) + reverse_warrior(hold=1.2)\ntriangle_pose(hold=1.5)", P7["yoga warrior flow"]).split("\n")[2],
+        fill("table_top(hold=0.6)\ntable_top(delay=0)\nbear_crawl\npush_up(times=2)\nget_up_from_floor\narms_overhead(hold=1)", P7["free: crawl push stand"]),
+        fill("run(pace=run) + hands_target\noverhead_two_hand_set\nshuffle(side=left)", P7["volleyball setter dump"]).split("\n").pop()].join(" | "),
+      "lie_on_bench + bench_press(times=3)\nsit_on_bench + biceps_curl(times=3)\nstand + overhead_press(times=3) | warrior_pose(hold=0.8) | table_top(hold=0.6)\nbear_crawl\npush_up(times=2)\nstand\narms_overhead(hold=1) | backpedal(side=left)");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
