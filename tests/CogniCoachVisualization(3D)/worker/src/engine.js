@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker3`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker4`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
