@@ -714,6 +714,14 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("bear_crawl(times=3)\nlie_on_back(hold=0.5)\nstand\narms_overhead(hold=1)", P17["free: crawl and roll"])].join(" | "),
       "stand + ball_hold_hip\ncrouch_hands_low\nstance(depth=0.2) + catch | stance(width=wide, depth=0.6) + ready_arms\ndiscus_spin\nstride_step | bear_crawl(times=2)\nlie_on_back\nseated\nstand\narms_overhead(hold=1) | bear_crawl(times=3)\nlie_on_back(hold=0.5)\nseated\nstand\narms_overhead(hold=1)");
   }
+  {
+    const P17 = L("hard_prompts17.json");
+    expect("dropping the hips for a shoulder throw is no hip throw; V-ups are not sit-ups",
+      [fill("stance(width=normal, depth=0.4) + ready_arms\nturn(deg=90)\nhip_throw(delay=0.0)\nshoulder_throw", P17["judo shoulder throw"]),
+        fill("lie_on_back + sit_up(times=1)\nv_up(times=3)\nsit_on_bench + russian_twist(times=3)\nhollow_hold(hold=1)\nlie_on_back + leg_raises(times=3)", P17["gym ab finisher"]),
+        fill("two_point_stance(hold=1)\nrun(pace=sprint, times=2)\nstop_and_stick\nover_shoulder_catch\nrun(pace=run) + ball_carry", P17["football wr double move"])].join(" | "),
+      "stance(width=normal, depth=0.4) + ready_arms\nturn(deg=90)\nshoulder_throw | lie_on_back\nv_up(times=3)\nsit_on_bench + russian_twist(times=3)\nhollow_hold(hold=1)\nlie_on_back + leg_raises(times=3) | two_point_stance(hold=1)\nrun(pace=sprint, times=2)\nstop_and_stick\nrun(pace=run)\nover_shoulder_catch\nrun(pace=run) + ball_carry");
+  }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
   expect("standing up after floor moves", [pitch("crab_walk(times=2)\nstand\nclap"), pitch("warrior_three(hold=1)\neagle_pose(hold=1.5)"), pitch("plank(hold=1)\nshuffle"), pitch("prone_reach\nsquat")].join(","), "0,0,0,0");

@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker6`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker7`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
@@ -488,9 +488,12 @@ const CONTEXT_MOTIONS = {
   deadlift: { ok: { test: (t) => (!/\b(clean\w*|catch\w* (it |the bar )?(in|into) (a |the )?(front )?rack)\b/.test(t) || /\bdeadlifts?\b/.test(t))
     && !(/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/.test(t) && !/\bdeadlifts?\b/.test(t.replace(/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/g, " "))) },
     use: (t) => (/\b(single|one).?leg(ged)? (romanian )?deadlifts?\b/.test(t) ? "single_leg_rdl" : "power_clean") },
+  // "drop your hips under them and throw them over your shoulder" is the shoulder throw, not a hip throw
+  hip_throw: { ok: { test: (t) => !/\b(shoulder throw|seoi|over (your|the|his|her|their) (right |left )?shoulder)\b/.test(t) || /\b(hip throw|o.?goshi|harai)\b/.test(t) }, use: () => null },
   // "sit up and do curls" is sitting up, not the sit-up exercise
   sit_up: { ok: { test: (t) => { const verb = /\bsit(s|ting)? up (and|then|straight|tall|on|onto|to|in|at|with)\b|\bsit(s|ting)? up\s*[,.;!]/g;
-    return (!verb.test(t) || /\bsit.?ups?\b/.test(t.replace(verb, ""))) && (!SIT_DOWN.test(t) || /\bsit.?ups?\b/.test(t)); } },
+    return (!verb.test(t) || /\bsit.?ups?\b/.test(t.replace(verb, ""))) && (!SIT_DOWN.test(t) || /\bsit.?ups?\b/.test(t))
+      && !(/\bv.?ups?\b/.test(t) && !/\bsit.?ups?\b/.test(t)); } },
     use: (t) => (SIT_DOWN.test(t) ? "seated" : null) },
   lie_on_back: { ok: { test: (t) => !SIT_DOWN.test(t) || /\b(lie|lies|lying|lay|lays|laying|on (your|the) back|supine|roll\w* (onto|on to|back))\b/.test(t) }, use: () => "seated" },
   back_squat: { ok: /\b(back squats?|barbell\w*|gym|leg day|squat rack|power rack|leg press|bar on (your |the )?(upper )?back|powerlift\w*|smith|high.?bar|low.?bar)\b/, use: () => "squat" },
