@@ -217,12 +217,7 @@ html.a11y-reduce-motion .chest-reward, html.a11y-reduce-motion .econ-toast { ani
 .dash-welcome a.btn, #smartActions a.btn, .competition-cta a.btn { text-decoration: none; }
 
 /* ---- slim page header (dashboard.html, arena.html) ---------------------------------- */
-header.page-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    max-width: none; margin: 0 0 16px; text-align: left; animation: none;
-}
-.page-head .page-h1 { font-size: 2rem; letter-spacing: -1px; line-height: 1.1; margin: 0; }
-.page-head .page-sub { margin: 4px 0 0; font-size: 0.85rem; color: var(--text-gray); }
+/* header.page-head base layout lives in style.css (Game day uses it too) */
 .page-head .page-tour-btn { margin: 0; border: 1px solid var(--line, #dbe7f3); background: rgba(255, 255, 255, 0.8); }
 .page-head + .econ-hud, .page-head + #econHud .econ-hud, .page-head + #arenaHud .econ-hud { margin-bottom: 14px; }
 #econHud .econ-hud, #arenaHud .econ-hud { margin-bottom: 14px; }
@@ -230,8 +225,6 @@ header.page-head {
 body:has(.site-nav:not(.nav-hidden)) .page-tabs { top: 82px; }
 .dash-panel, .arena-panel { scroll-margin-top: 160px; }
 @media (max-width: 640px) {
-    .page-head .page-h1 { font-size: 1.5rem; }
-    .page-head .page-sub { font-size: 0.78rem; }
     .page-head .page-tour-btn { min-height: 34px; padding: 0 10px; font-size: 0.72rem; }
     .page-tabs [role="tab"] { min-height: 46px; }
     body:has(.site-nav:not(.nav-hidden)) .page-tabs { top: 76px; }

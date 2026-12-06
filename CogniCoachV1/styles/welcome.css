@@ -211,7 +211,7 @@ h1, h2, h3 { margin: 0; }
     position: relative; padding: 28px 26px; border-radius: 22px; overflow: hidden;
     background: linear-gradient(165deg, rgba(23, 30, 47, 0.94), rgba(10, 14, 23, 0.94)); border: 1px solid var(--line-w);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 50px -34px rgba(0, 0, 0, 0.9);
-    transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform: perspective(800px) translateY(0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 0.25s ease-out, border-color 0.3s;
 }
 .wl-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
@@ -327,7 +327,7 @@ h1, h2, h3 { margin: 0; }
 /* how */
 /* three solid steps that climb to the right; each tile and its number have real thickness */
 .wl-how { list-style: none; counter-reset: wlhow; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 26px; margin: 44px 0 0; padding: 0 12px 12px 0; }
-.wl-how li { counter-increment: wlhow; position: relative; display: grid; align-content: start; gap: 6px; padding: 92px 24px 26px; border-radius: 22px;
+.wl-how li { counter-increment: wlhow; position: relative; display: grid; align-content: start; gap: 6px; padding: 92px 88px 26px 24px; border-radius: 22px;
     background: linear-gradient(160deg, rgba(24, 32, 50, 0.96), rgba(11, 15, 25, 0.96)); border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 1px 1px 0 #0f2236, 2px 2px 0 #0e2033, 3px 3px 0 #0d1d2f, 4px 4px 0 #0c1b2c, 5px 5px 0 #0b1828, 6px 6px 0 #0a1625,
         7px 7px 0 #091421, 8px 8px 0 #08121e, 9px 9px 0 rgba(5, 155, 255, 0.35), 24px 40px 60px -20px rgba(0, 0, 0, 0.8); }
@@ -370,6 +370,15 @@ html:not(.wl-js) .wl-final-logo { display: none; }
 /* reveal on scroll (only when scripts run) */
 .wl-js .wl-reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; }
 .wl-js .wl-reveal.in { opacity: 1; transform: none; }
+/* 3D entrance: feature cards, motion clips and steps tip up off the floor as they scroll in
+   (the script drops the reveal classes once it ends, so the cards' hover tilt works again) */
+.wl-js .wl-card.wl-reveal, .wl-js .wl-clip.wl-reveal, .wl-js .wl-how li.wl-reveal { transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wl-js .wl-card.wl-reveal { transform: perspective(800px) translateY(46px) rotateX(30deg) rotateY(0deg); }
+.wl-js .wl-card.wl-reveal.in { transform: perspective(800px) translateY(0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.wl-js .wl-clip.wl-reveal { transform: translateY(54px) rotateX(26deg); }
+.wl-js .wl-clip.wl-reveal.in { transform: translateY(0) rotateX(0deg); }
+.wl-js .wl-how li.wl-reveal { transform: perspective(900px) translateY(54px) rotateX(34deg); }
+.wl-js .wl-how li.wl-reveal.in { transform: perspective(900px) translateY(0) rotateX(0deg); }
 
 /* sign-in window on the dark page */
 .acct-overlay { background: rgba(2, 4, 10, 0.75); backdrop-filter: none; -webkit-backdrop-filter: none; }

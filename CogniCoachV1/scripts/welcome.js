@@ -159,7 +159,17 @@
     // ------------------------------------------------------------ reveal sections as they scroll in
     if ('IntersectionObserver' in window && !reduce) {
         var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+            entries.forEach(function (en) {
+                if (!en.isIntersecting) { return; }
+                var t = en.target;
+                t.classList.add('in'); io.unobserve(t);
+                // once it has landed, drop the reveal classes so hover effects use their own timing again
+                t.addEventListener('transitionend', function done(e) {
+                    if (e.target !== t || e.propertyName !== 'transform') { return; }
+                    t.removeEventListener('transitionend', done);
+                    t.classList.remove('wl-reveal', 'in'); t.style.transitionDelay = '';
+                });
+            });
         }, { rootMargin: '0px 0px -8% 0px' });
         document.querySelectorAll('.wl-section, .wl-card, .wl-clip, .wl-how li, .wl-final, .wl-vs-col').forEach(function (el, i) {
             if (el.getBoundingClientRect().top < innerHeight) { return; }   // already on screen: no hiding
