@@ -470,7 +470,7 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
     const P8 = L("hard_prompts8.json"), P7 = L("hard_prompts7.json");
     expect("named: take the charge, intercept, catcher's stance, both knees, knee strike, kettlebell press and squat, lateral bound, forearm pass",
       ["bb defensive slide charge", "football db backpedal pick", "baseball catcher block", "muay thai teep knee", "gym kb complex", "free: lateral bound stick", "volleyball serve receive"].map((k) => E.namedMotions(P8[k]).join(",")).join(" | "),
-      "take_a_charge | backpedal,two_hand_catch_high | catcher_crouch,kneel | fighting_stance,front_kick,knee_strike | kettlebell_clean,overhead_press,goblet_squat | lateral_bound | shuffle,turn,forearm_platform,run");
+      "get_up_from_floor,take_a_charge | backpedal,two_hand_catch_high | catcher_crouch,kneel | fighting_stance,front_kick,knee_strike | kettlebell_clean,overhead_press,goblet_squat | lateral_bound | shuffle,turn,forearm_platform,run");
     expect("the charge goes after the slide; the interception after the jump", [fill("wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2)\nstop_and_stick\nget_up_from_floor(delay=0.2)", P8["bb defensive slide charge"]),
       fill("two_point_stance(hold=1)\nbackpedal(times=3)\npivot_turn(deg=180)\nrun(pace=sprint, times=2)\njump(height=high)", P8["football db backpedal pick"]).split("\n").pop()].join(" | "),
       "wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2)\nstop_and_stick\ntake_a_charge\nget_up_from_floor(delay=0.2) | jump(height=high) + two_hand_catch_high(delay=0.15)");
@@ -498,6 +498,30 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("table_top(hold=0.6)\ntable_top(delay=0)\nbear_crawl\npush_up(times=2)\nget_up_from_floor\narms_overhead(hold=1)", P7["free: crawl push stand"]),
         fill("run(pace=run) + hands_target\noverhead_two_hand_set\nshuffle(side=left)", P7["volleyball setter dump"]).split("\n").pop()].join(" | "),
       "lie_on_bench + bench_press(times=3)\nsit_on_bench + biceps_curl(times=3)\nstand + overhead_press(times=3) | warrior_pose(hold=0.8) | table_top(hold=0.6)\nbear_crawl\npush_up(times=2)\nstand\narms_overhead(hold=1) | backpedal(side=left)");
+  }
+  {
+    const P9 = L("hard_prompts9.json"), P8 = L("hard_prompts8.json");
+    expect("two yoga poses on a line are a transition; a basketball spin is the spin move; a sole roll is the drag-back; a one-timer is the slap",
+      [fill("mountain_pose(hold=1.5)\nmountain_pose + tree_pose(hold=1.5)\ntree_pose + warrior_three(hold=1.5)\nwarrior_three + mountain_pose(hold=1.5)", P8["yoga balance flow"]),
+        fill("stance(depth=0.4) + hand_dribble(times=3)\nrun(pace=run, times=1) + hand_dribble\npivot_turn(deg=180) + hand_dribble(delay=0.0)\nrun(pace=run, times=1)\nrunning_lay_up", P9["bb spin move finish"]),
+        fill("foot_trap + box_out(hold=0.8)\nstand + box_out(hold=0.2)\nroll_under\nrun(pace=run)", P9["soccer shield turn"]),
+        fill("skating_stride(times=3)\nstance(width=wide, depth=0.5) + stick_ready(hold=0.5)\ntorso_twist(times=1)\nstickhandling(times=1)\nskating_stride + wrist_shot", P9["hockey one timer"])].join(" | "),
+      "mountain_pose(hold=1.5)\ntree_pose(hold=1.5)\nwarrior_three(hold=1.5)\nmountain_pose(hold=1.5) | stance(depth=0.4) + hand_dribble(times=3)\nrun(pace=run, times=1) + hand_dribble\nspin_move\nrun(pace=run, times=1)\nrunning_lay_up | foot_trap + box_out(hold=0.8)\nstand + box_out(hold=0.2)\ndrag_back_turn\nrun(pace=run) | skating_stride(times=3)\nstance(width=wide, depth=0.5) + stick_ready(hold=0.5)\ntorso_twist(times=1)\nskating_stride + two_hand_ground_strike");
+    expect("a leg spinner is the spin delivery; sitting on the floor; hanging from a bar; a scramble is a run; a cutoff relay turns left",
+      [fill("run(times=3)\ndelivery_stride(hold=0.5)\nstraight_arm_bowl(hold=0.6)\nspin_bowl(hold=0.8)", P9["cricket spin bowling"]),
+        fill("lie_on_back + sit_up\nsit_on_bench + wave\nget_up_from_floor\nwalk(times=3)", P9["free: sit stand wave"]),
+        fill("run(pace=sprint)\njump(height=normal)\nhinge(delay=0)\nreleve(delay=0)\nstop_and_stick", P9["gymnastics bars"]),
+        fill("backpedal(times=3) + ball_carry\nstance\nshuffle(side=left, speed=1.5) + ball_carry\nstride_step + overhand_throw(delay=0.15)", P9["football qb scramble"]),
+        fill("catch + fielder_ready\ncutting_step\nstride_step\nstride_step + overhand_throw(delay=0.15)", P9["baseball relay throw"])].join(" | "),
+      "run(times=3)\ndelivery_stride(hold=0.5)\nspin_bowl(hold=0.8) | seated\nseated + wave\nget_up_from_floor\nwalk(times=3) | jump(height=normal)\ndead_hang\nhanging_knee_raise(times=3)\nstop_and_stick | backpedal(times=3) + ball_carry\nstance\nrun(side=left, speed=1.5) + ball_carry\nstride_step + overhand_throw(delay=0.15) | catch + fielder_ready\nturn(deg=-90)\nstride_step\nstride_step + overhand_throw(delay=0.15)");
+    expect("one jump for a serve, no forehand; a badminton backhand clear; fire out on the snap; field hockey dribble; get back up; touch your toes",
+      [fill("trophy_position\nsquat(depth=0.6)\njump(height=normal) + forehand_swing\njump(height=low) + overhead_arm_strike\nrun(pace=run)", P9["tennis kick serve"]),
+        fill("unit_turn_left(hold=0.3)\nsplit_step\nstance(width=wide, depth=0.3) + overhead_arm_strike\nstance(width=normal, depth=0.2) + ready_arms(hold=0.5)", P9["badminton backhand clear"]),
+        fill("three_point_stance(hold=1.2)\npush_block(delay=0.15, hold=0.3)\nrun(pace=run, times=3)", P9["football lineman"]),
+        fill("stance(width=wide, depth=0.5) + stick_ready\nstance(width=wide, depth=0.5) + push_pass", P9["field hockey push pass"]),
+        fill("wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2) + wide_defensive_stance(bounce=on)\nstop_and_stick\ntake_a_charge", P8["bb defensive slide charge"]),
+        fill("squat(depth=1.0, hold=1)\nstand(hold=0.5)\nstance(depth=0.1) + arm_circles(times=3)\nhinge(hold=1)", P8["gym mobility"])].join(" | "),
+      "trophy_position\nsquat(depth=0.6)\njump(height=low) + overhead_arm_strike\nrun(pace=run) | unit_turn_left(hold=0.3)\nsplit_step\nstance(width=wide, depth=0.3) + one_hand_backhand\nstance(width=normal, depth=0.2) + ready_arms(hold=0.5) | three_point_stance(hold=1.2)\ncharge_from_crouch\npush_block(delay=0.15, hold=0.3)\nrun(pace=run, times=3) | stance(width=wide, depth=0.5) + stick_ready\nstickhandling\nstance(width=wide, depth=0.5) + push_pass | wide_defensive_stance(bounce=on, hold=0.6)\nshuffle(times=2) + wide_defensive_stance(bounce=on)\nstop_and_stick\ntake_a_charge\nget_up_from_floor | squat(depth=1.0, hold=1)\nstand(hold=0.5)\nstance(depth=0.1) + arm_circles(times=3)\nstanding_forward_fold(hold=1)");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
