@@ -25,6 +25,10 @@ img { width: 72px; height: 72px; border-radius: 16px; }
 h1 { margin: 16px 0 8px; font-size: 1.45rem; font-family: 'Orbitron', sans-serif; }
 p { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
 .go { display: inline-block; font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; padding: 14px 24px; border-radius: 12px; background: linear-gradient(135deg, #2f86e8, #ff8a34); color: #fff; font-weight: 700; text-decoration: none; }
+.go { box-shadow: inset 0 -4px 0 rgba(8, 30, 70, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 28px -12px rgba(31, 122, 224, 0.5); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.go:hover { transform: translateY(-2px); box-shadow: inset 0 -4px 0 rgba(8, 30, 70, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 22px 38px -14px rgba(31, 122, 224, 0.55); }
+.go:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(8, 30, 70, 0.26), inset 0 3px 8px rgba(8, 30, 70, 0.28); transition-duration: 0.05s; }
+@media (prefers-reduced-motion: reduce) { .go { transition: none; } .go:hover { transform: none; } }
 ul { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 ul a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--blue); text-decoration: none; font-size: 0.9rem; }
 </style>

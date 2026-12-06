@@ -2077,3 +2077,7 @@ html.a11y-contrast .btn.btn-primary, html.a11y-contrast .btn.btn-secondary { box
     filter: drop-shadow(1px 1px 0 #0f4f9c) drop-shadow(1px 1px 0 #0c4384) drop-shadow(1px 2px 0 #0a386f) drop-shadow(0 12px 16px rgba(26, 109, 204, 0.22)); }
 html.a11y-contrast .timer-container .timer-display { filter: none; }
 @media (forced-colors: active) { .timer-container .timer-display { filter: none; } }
+/* gradient page titles: the box hugs the words, so short titles get both brand colours
+   (a full-width box left them all blue, and the centred timer title only the grey middle) */
+h1:not(.page-name) { width: fit-content; max-width: 100%; }
+#itTitle { margin-inline: auto; }
