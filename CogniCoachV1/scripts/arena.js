@@ -75,7 +75,7 @@
         var on = lg.leaguesOn !== false;
         var html = intro('Every XP you earn this week counts. Finish near the top of your group to move up a league on Monday.') + '<div class="lg-head">' + ic('league-' + lg.tier, 84) + '<div><h2>' + esc(lg.league) + ' League</h2>' +
             '<p>' + (lg.joined ? (lg.promote ? 'Top ' + lg.promote + ' move up' : 'Top league - stay on top') + (lg.demote ? ' · bottom ' + lg.demote + ' move down' : '') + ' · ' : '') +
-            'Ends in <b>' + timeLeft(lg.endsAt - Date.now()) + '</b></p></div></div>' +
+            (isFinite(lg.endsAt) && lg.endsAt > Date.now() ? 'Ends in <b>' + timeLeft(lg.endsAt - Date.now()) + '</b>' : 'Resets on Monday') + '</p></div></div>' +
             '<ol class="lg-ladder" aria-label="Leagues">' + lg.leagues.map(function (n, i) {
                 return '<li' + (i === lg.tier ? ' aria-current="true" class="on"' : i < lg.tier ? ' class="past"' : '') + '>' + ic('league-' + i, 34) + '<span>' + esc(n) + '</span></li>';
             }).join('') + '</ol>';

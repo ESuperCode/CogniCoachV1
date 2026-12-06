@@ -44,6 +44,9 @@ img { max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; }
 :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+.wl-btn:not(.wl-btn-ghost):focus-visible { outline-color: #ffffff; outline-offset: 4px; }   /* white ring on the orange buttons */
+::selection { background: rgba(5, 155, 255, 0.45); color: #ffffff; }
+html { scrollbar-color: rgba(143, 208, 255, 0.3) #05070d; }
 
 .wl-skip { position: fixed; top: 10px; left: 10px; z-index: 50; padding: 10px 16px; border-radius: 10px; background: var(--orange); color: #05070d; font-weight: 700; text-decoration: none; transform: translateY(-200%); transition: transform 0.2s; }
 .wl-skip:focus { transform: none; }
@@ -295,6 +298,9 @@ h1, h2, h3 { margin: 0; }
 .wl-map-flat .wl-map-stage, html:not(.wl-js) .wl-map-stage { height: auto; aspect-ratio: 1084 / 576;
     background: url(../assets/welcome/drill-map.webp) center / cover no-repeat, #070a11; }
 .wl-map-flat .wl-map-labels, .wl-map-flat .wl-map-card, .wl-map-flat .wl-map-hint, html:not(.wl-js) .wl-map-hint { display: none; }
+/* the live map is still loading: the same still picture, dimmed, until the first frame draws */
+.wl-map-wait:not(.wl-map-live):not(.wl-map-flat) .wl-map-stage { background: url(../assets/welcome/drill-map.webp) center / cover no-repeat, #070a11; }
+.wl-map-wait:not(.wl-map-live):not(.wl-map-flat) .wl-map-stage::after { content: ''; position: absolute; inset: 0; background: rgba(7, 10, 17, 0.35); }
 
 /* versus */
 .wl-vs-title { text-align: center; font-size: clamp(1.5rem, 3vw, 2.2rem) !important; }
@@ -361,7 +367,9 @@ html:not(.wl-js) .wl-final-logo { display: none; }
 .wl-logo-gl.is-drag { cursor: grabbing; }
 .wl-logo-gl:focus-visible { outline: 2px solid var(--orange); outline-offset: -6px; border-radius: 24px; }
 .wl-logo-3d .wl-logo-gl { opacity: 1; }
-.wl-logo-plain .brand3d { --b: clamp(120px, 18vw, 170px); }
+.wl-logo-plain .brand3d, .wl-final-logo .brand3d { --b: clamp(120px, 18vw, 170px); }
+.wl-final-logo > .brand3d { transition: opacity 0.6s ease; }
+.wl-logo-3d:not(.wl-logo-plain) > .brand3d { opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; }
 
 /* footer: a solid band so the moving streaks never run through its text */
 .wl-foot { margin-top: 100px; padding: 44px clamp(16px, 4vw, 48px) 30px; background: linear-gradient(180deg, rgba(5, 7, 13, 0.9), #04060b 60%); color: var(--muted); font-size: 0.9rem; }

@@ -358,9 +358,9 @@
         m.wedge(0, 1.12, 0, Math.PI * 2, -0.05, 0, [230, 236, 244], { under: true });
         sl.forEach(function (s, i) {
             var span = s.value / tot * Math.PI * 2, mid = a + span / 2, h = 0.08 + 0.12 * (s.value / tot);
-            var model = new Model(); model.wedge(0, 0.95, a, a + span, 0.0, h, COLS[i % COLS.length], { id: i });
+            var model = new Model(); model.wedge(0, 0.95, a, a + span, 0.0, spec.empty ? 0.06 : h, spec.empty ? [128, 142, 164] : COLS[i % COLS.length], { id: i });
             m.g++; model.polys.forEach(function (p) { p.g = m.g; p.pts = p.pts.map(function (v) { return [v[0] + Math.cos(mid) * 0.04, v[1], v[2] + Math.sin(mid) * 0.04]; }); m.polys.push(p); });
-            m.label([Math.cos(mid) * 0.62, h + 0.12, Math.sin(mid) * 0.62], Math.round(s.value / tot * 100) + '%', { id: i, strong: true });
+            m.label(spec.empty ? [0, 0.2, 0] : [Math.cos(mid) * 0.62, h + 0.12, Math.sin(mid) * 0.62], spec.empty ? '0 min' : Math.round(s.value / tot * 100) + '%', { id: i, strong: true });
             a += span;
         });
         return { model: m, cam: { yaw: 0.3, pitch: 0.85, dist: 4.6, cy: 0.05, sway: 0.6 }, colors: COLS };
@@ -521,6 +521,11 @@
         var m = new Model(), it = (spec.items || []).slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 3);
         floor(m, 1.25);
         var place = [[0, 0, 0.78, GOLD], [1, -0.56, 0.52, SILVER], [2, 0.56, 0.32, BRONZE]];   // first place on the tall gold block in the middle
+        if (!it.some(function (x) { return x.value > 0; })) {   // nothing earned yet: an empty grey podium waiting to be filled
+            place.forEach(function (p) { m.box(p[1], 0, 0, 0.52, p[2], 0.52, [92, 106, 130], {}); m.label([p[1], p[2] * 0.5, -0.3], String(p[0] + 1), { strong: true, n: [0, 0, -1] }); });
+            m.label([0, 1.05, 0], spec.emptyLabel || 'Nothing yet', { strong: true });
+            return { model: m, cam: { yaw: 0, pitch: 0.3, dist: 3.4, cy: 0.5 } };
+        }
         place.forEach(function (p) {
             var item = it[p[0]];
             if (!item) { return; }
@@ -603,7 +608,7 @@
         if (type === 'rings') { return '<ul class="v3d-list">' + (spec.rings || []).map(function (r, i) { return '<li data-i="' + i + '"><span class="v3d-dot d' + i + '"></span>' + esc(r.label) + ': <b>' + esc(r.value) + ' of ' + esc(r.max) + '</b>' + (r.note ? ' <span class="v3d-n">' + esc(r.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>'; }
         if (type === 'plate') {
             var tot = (spec.slices || []).reduce(function (a, s) { return a + s.value; }, 0) || 1, cols = scene.colors;
-            return '<ul class="v3d-list">' + (spec.slices || []).filter(function (s) { return s.value > 0; }).map(function (s, i) { return '<li data-i="' + i + '"><span class="v3d-dot" style="background:' + rgb(cols[i % cols.length]) + '"></span>' + esc(s.label) + ': <b>' + Math.round(s.value / tot * 100) + '%</b>' + (s.note ? ' <span class="v3d-n">' + esc(s.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+            return '<ul class="v3d-list">' + (spec.slices || []).filter(function (s) { return s.value > 0; }).map(function (s, i) { return '<li data-i="' + i + '"><span class="v3d-dot" style="background:' + rgb(spec.empty ? [128, 142, 164] : cols[i % cols.length]) + '"></span>' + esc(s.label) + (spec.empty ? '' : ': <b>' + Math.round(s.value / tot * 100) + '%</b>') + (s.note ? ' <span class="v3d-n">' + esc(s.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
         }
         if (type === 'podium') { return list((spec.items || []).slice().sort(function (a, b) { return b.value - a.value; }), function (x) { return kv(x.label, x.value, spec.unit, x.note); }, true); }
         if (type === 'bubbles') { return list(spec.items || [], function (x, i) { return '<span class="v3d-dot" style="background:' + rgb(PAL[i % PAL.length]) + '"></span>' + kv(x.label, x.value, spec.unit, x.note); }); }
@@ -798,7 +803,7 @@
             history().forEach(function (r) { var t = new Date(r.date); if (Date.now() - t > 30 * 864e5) { return; } var k = dkey(t); by[k] = (by[k] || 0) + (typeof r.xp === 'number' ? r.xp : minutes(r) + (r.completed ? 25 : 10)); lab[k] = WD[t.getDay()] + ' ' + t.getDate(); });
             var items = Object.keys(by).map(function (k) { return { label: lab[k], value: by[k] }; });
             if (!items.length) { items = [{ label: 'Your best day', value: 0 }]; }
-            return Object.assign({ type: 'podium', unit: 'XP', items: items, sub: 'Your best days of the last 30, by XP.' }, spec);
+            return Object.assign({ type: 'podium', unit: 'XP', items: items, emptyLabel: 'No XP yet', sub: items[0].value ? 'Your best days of the last 30, by XP.' : 'Your best days of the last 30, by XP. Finish a session to put one on the podium.' }, spec);
         },
         // your sport's ball, with its main focus areas orbiting it
         'my-ball': function (spec) {
@@ -814,8 +819,8 @@
             var by = {};
             history().forEach(function (r) { var s = r.sport || 'Other'; by[s] = (by[s] || 0) + minutes(r); });
             var sl = Object.keys(by).map(function (k) { return { label: k, value: by[k], note: by[k] + ' min' }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 7);
-            if (!sl.length) { var sp = profile().defaultSport || 'Your sport'; sl = [{ label: sp, value: 1, note: 'no minutes yet' }]; }
-            return Object.assign({ slices: sl, sub: 'All your training minutes, by sport.' }, spec);
+            if (!sl.length) { var sp = String(profile().defaultSport || 'Your sport'); sp = sp.charAt(0).toUpperCase() + sp.slice(1); sl = [{ label: sp, value: 1, note: 'no minutes yet' }]; }
+            return Object.assign({ slices: sl, empty: !Object.keys(by).length, sub: 'All your training minutes, by sport.' }, spec);
         },
         // this week against the goal, today's XP, the program
         'rings-me': function (spec) {

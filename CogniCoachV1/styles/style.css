@@ -2081,3 +2081,10 @@ html.a11y-contrast .timer-container .timer-display { filter: none; }
    (a full-width box left them all blue, and the centred timer title only the grey middle) */
 h1:not(.page-name) { width: fit-content; max-width: 100%; }
 #itTitle { margin-inline: auto; }
+
+/* brand text selection and slim scrollbars on the scrolling panels (the page scrollbar stays full size) */
+::selection { background: rgba(26, 109, 204, 0.24); }
+.as-scroll, .v3d-list, .nav-drawer .nd-scroll, .srch-list, .heatmap-scroll { scrollbar-width: thin; scrollbar-color: rgba(26, 109, 204, 0.45) transparent; }
+.as-sheet .as-scroll, .nav-drawer .nd-scroll, .v3d-list, .srch-list { scrollbar-color: rgba(143, 208, 255, 0.45) transparent; }
+html.a11y-contrast ::selection { background: #1a6dcc; color: #ffffff; }
+html.a11y-contrast .as-scroll, html.a11y-contrast .v3d-list, html.a11y-contrast .nav-drawer .nd-scroll, html.a11y-contrast .srch-list, html.a11y-contrast .heatmap-scroll { scrollbar-width: auto; scrollbar-color: auto; }

@@ -16,16 +16,16 @@
     <meta property="og:description" content="Pick your sport and time, and get a full training session drill by drill. Hands-free Coach Mode, 3D demos and drills that adapt to you.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://cognicoachai.com/CogniCoachV1/">
-    <meta property="og:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <meta property="og:image" content="https://cognicoachai.com/CogniCoachV1/og-home.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="CogniCoachAI logo with the line: Free AI sports coach">
+    <meta property="og:image:alt" content="The CogniCoachAI landing page with the headline Stop planning, start training and three real app screens shown in 3D">
     <meta property="og:site_name" content="CogniCoachAI">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="CogniCoachAI - Free AI Sports Coach and Drill Generator">
     <meta name="twitter:description" content="Pick your sport and time, and get a full training session drill by drill. Hands-free Coach Mode, 3D demos and drills that adapt to you.">
-    <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-image.jpg">
+    <meta name="twitter:image" content="https://cognicoachai.com/CogniCoachV1/og-home.jpg">
     <title>CogniCoachAI - Free AI Sports Coach and Drill Generator</title>
     <!-- Before anything is drawn: what this device already knows (sport, history, About you), so the
          stylesheet can keep room for the parts of Quick Start that scripts fill in (no jumping). -->
@@ -62,7 +62,7 @@
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Web browser",
       "browserRequirements": "Requires JavaScript",
-      "image": "https://cognicoachai.com/CogniCoachV1/og-image.jpg",
+      "image": "https://cognicoachai.com/CogniCoachV1/og-home.jpg",
       "description": "Free AI sports coach that builds a full training session for your sport and time, writes each drill as you go and adapts to how you feel.",
       "publisher": {
         "@id": "https://cognicoachai.com/#org"
@@ -172,18 +172,18 @@
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- workout-only and below-the-fold styles load without blocking the first paint (media swap) -->
-    <link href="styles/style.css?v=20261206k" rel="stylesheet">
-    <link href="styles/nav.css?v=20261206k" rel="stylesheet">
-    <link href="styles/profile.css?v=20261206k" rel="stylesheet">
-    <link href="styles/motion-viewer.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/session-timeline.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/read-aloud.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/coach.css?v=20261206k" rel="stylesheet">
-    <link href="styles/economy.css?v=20261206k" rel="stylesheet">
-    <link href="styles/form-check.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/workout-intervals.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/clean.css?v=20261206k" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261206k" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/style.css?v=20261206l" rel="stylesheet">
+    <link href="styles/nav.css?v=20261206l" rel="stylesheet">
+    <link href="styles/profile.css?v=20261206l" rel="stylesheet">
+    <link href="styles/motion-viewer.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/session-timeline.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/read-aloud.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/coach.css?v=20261206l" rel="stylesheet">
+    <link href="styles/economy.css?v=20261206l" rel="stylesheet">
+    <link href="styles/form-check.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/workout-intervals.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/clean.css?v=20261206l" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261206l" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
     <site-nav></site-nav>
@@ -538,37 +538,37 @@
     </footer>
 <!-- FOOTER:END -->
     
-<script src="scripts/icons.js?v=20261206k"></script>    
-<script src="scripts/nav.js?v=20261206k"></script>
-<script src="scripts/profile.js?v=20261206k"></script>
-<script src="scripts/sport-normalize.js?v=20261206k"></script>
+<script src="scripts/icons.js?v=20261206l"></script>    
+<script src="scripts/nav.js?v=20261206l"></script>
+<script src="scripts/profile.js?v=20261206l"></script>
+<script src="scripts/sport-normalize.js?v=20261206l"></script>
 <!-- Invisible bot check for drill generation only — see scripts/script.js (getTurnstileToken) -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <div id="turnstileContainer" style="display:none;"></div>
 <!-- Separate invisible bot check for background Competition Mode note-taking — see scripts/competition.js -->
 <div id="competitionTurnstileContainer" style="display:none;"></div>
-<script src="scripts/competition.js?v=20261206k"></script>
-<script src="scripts/drill-fallback.js?v=20261206k"></script>
-<script src="scripts/script.js?v=20261206k"></script>
-<script src="scripts/app-simple.js?v=20261206k"></script>
-<script src="scripts/motion-viewer.js?v=20261206k"></script>
-<script src="scripts/session-timeline.js?v=20261206k"></script>
-<script src="scripts/read-aloud.js?v=20261206k"></script>
-<script src="scripts/session-dock.js?v=20261206k"></script>
-<script src="scripts/coach-adapt.js?v=20261206k"></script>
-<script src="scripts/coach-mode.js?v=20261206k"></script>
-<script src="scripts/benchmarks.js?v=20261206k"></script>
-<script src="scripts/programs.js?v=20261206k"></script>
-<script src="scripts/workout-intervals.js?v=20261206k"></script>
-<script src="scripts/session-3d.js?v=20261206k"></script>
-<script src="scripts/coach-profile.js?v=20261206k"></script>
-<script src="scripts/coach-cues.js?v=20261206k"></script>
-<script src="scripts/form-check.js?v=20261206k"></script>
-<script src="scripts/athlete-stats.js?v=20261206k"></script>
-<script src="scripts/economy.js?v=20261206k"></script>
-<script src="scripts/economy-ui.js?v=20261206k"></script>
-<script src="scripts/social.js?v=20261206k"></script>
-<script src="scripts/session-recap.js?v=20261206k"></script>
-<script src="scripts/clean.js?v=20261206k"></script>
+<script src="scripts/competition.js?v=20261206l"></script>
+<script src="scripts/drill-fallback.js?v=20261206l"></script>
+<script src="scripts/script.js?v=20261206l"></script>
+<script src="scripts/app-simple.js?v=20261206l"></script>
+<script src="scripts/motion-viewer.js?v=20261206l"></script>
+<script src="scripts/session-timeline.js?v=20261206l"></script>
+<script src="scripts/read-aloud.js?v=20261206l"></script>
+<script src="scripts/session-dock.js?v=20261206l"></script>
+<script src="scripts/coach-adapt.js?v=20261206l"></script>
+<script src="scripts/coach-mode.js?v=20261206l"></script>
+<script src="scripts/benchmarks.js?v=20261206l"></script>
+<script src="scripts/programs.js?v=20261206l"></script>
+<script src="scripts/workout-intervals.js?v=20261206l"></script>
+<script src="scripts/session-3d.js?v=20261206l"></script>
+<script src="scripts/coach-profile.js?v=20261206l"></script>
+<script src="scripts/coach-cues.js?v=20261206l"></script>
+<script src="scripts/form-check.js?v=20261206l"></script>
+<script src="scripts/athlete-stats.js?v=20261206l"></script>
+<script src="scripts/economy.js?v=20261206l"></script>
+<script src="scripts/economy-ui.js?v=20261206l"></script>
+<script src="scripts/social.js?v=20261206l"></script>
+<script src="scripts/session-recap.js?v=20261206l"></script>
+<script src="scripts/clean.js?v=20261206l"></script>
 </body>
 </html>

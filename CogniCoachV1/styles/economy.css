@@ -67,7 +67,7 @@
 }
 
 /* ---- toasts ------------------------------------------------------------------- */
-.econ-toasts { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2600; display: grid; gap: 10px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.econ-toasts { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2800; display: grid; gap: 10px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
 .econ-toast {
     display: flex; align-items: center; gap: 12px;
     padding: 12px 16px; border-radius: 16px;
@@ -119,6 +119,7 @@ html.chest-on, html.chest-on body { overflow: hidden; }
     transition: transform 0.2s ease;
 }
 .chest-big:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); }
+.chest-big:focus-visible { outline: 3px solid #1a6dcc; outline-offset: 4px; border-radius: 28px; }
 .chest-big:disabled { cursor: default; }
 .chest-big .chest-lid { transform-box: view-box; transform-origin: 6px 21px; transition: transform 0.45s cubic-bezier(.3, 1.6, .5, 1); }
 .chest-big.shake { animation: chestShake 0.9s ease-in-out; }

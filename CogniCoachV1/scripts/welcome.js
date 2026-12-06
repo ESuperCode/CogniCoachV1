@@ -220,4 +220,19 @@
         var go = function () { setTimeout(countUp, 250); };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else { go(); }
     }
+
+    // ------------------------------------------------------------ before the 3D arrives (slow network)
+    // the final logo starts as the CSS 3D whistle; welcome-3d.js fades it out once its WebGL logo draws
+    var logoHost = document.getElementById('wlLogo');
+    if (logoHost && window.CogniBrand) { window.CogniBrand.mount(logoHost); }
+    // the drill map shows its still picture if the live map is not drawing a moment after it scrolls into view
+    var mapSec = document.getElementById('library');
+    if (mapSec && 'IntersectionObserver' in window) {
+        var mo = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) { return; }
+            mo.disconnect();
+            setTimeout(function () { if (!mapSec.classList.contains('wl-map-live') && !mapSec.classList.contains('wl-map-flat')) { mapSec.classList.add('wl-map-wait'); } }, 900);
+        });
+        mo.observe(mapSec);
+    }
 })();

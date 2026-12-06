@@ -1070,7 +1070,11 @@
             gl.uniform1f(spark.u.uT, phase); gl.uniform1f(spark.u.uPx, 0.08 * st.canvas.height);
             drawMesh(gl, sparks, gl.POINTS);
             gl.depthMask(true);
-            if (!host.classList.contains('wl-logo-3d')) { host.classList.add('wl-logo-3d'); }
+            if (!host.classList.contains('wl-logo-3d')) {
+                host.classList.add('wl-logo-3d');
+                // the CSS whistle that stood in while this loaded fades out, then goes (its animations stop)
+                setTimeout(function () { var b = host.querySelector(':scope > .brand3d'); if (b && !host.classList.contains('wl-logo-plain')) { b.remove(); } }, 700);
+            }
         }
         function drawWhistle(pv, m, refl) {
             gl.useProgram(lit.p); bindMesh(gl, lit, whistle);
