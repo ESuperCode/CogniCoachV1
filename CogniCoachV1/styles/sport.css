@@ -130,6 +130,11 @@ html.a11y-reduce-motion .drill-card > summary::after { transition: none; }
 .it-controls .btn { min-width: 150px; min-height: 52px; margin: 0; }
 .it-custom { margin-top: 18px; text-align: left; border: 1px solid var(--line, #dbe7f3); border-radius: 14px; background: #fff; }
 .it-custom summary { cursor: pointer; padding: 12px 16px; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.it-custom summary { position: relative; list-style: none; padding-right: 44px; }
+.it-custom summary::-webkit-details-marker { display: none; }
+.it-custom summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border-right: 2px solid var(--primary-blue); border-bottom: 2px solid var(--primary-blue); transform: rotate(45deg); transition: transform 0.2s ease; }
+.it-custom[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
+html.a11y-reduce-motion .it-custom summary::after { transition: none; }
 .it-custom > *:not(summary) { margin-left: 16px; margin-right: 16px; }
 .it-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
 .it-fields label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.85rem; text-transform: none; letter-spacing: 0; color: var(--text-white, #172033); }

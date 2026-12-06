@@ -490,6 +490,10 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
     .data-tools-actions .dash-btn { flex: 1; }
     .competition-cta .btn { width: 100%; text-align: center; }
 }
+/* narrow phones: the account note runs under the avatar too, not in a thin column beside it */
+@media (max-width: 420px) {
+    .acct-panel-text p { margin-left: -66px; }
+}
 
 @keyframes acctArrow { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
 

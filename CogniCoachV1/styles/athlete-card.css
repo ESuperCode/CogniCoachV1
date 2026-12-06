@@ -213,6 +213,11 @@
 #acTitleSelect { max-width: 340px; padding: 10px 14px; font-size: 0.9rem; }
 .ac-titles { margin-top: 12px; }
 .ac-titles summary { cursor: pointer; font-weight: 700; font-size: 0.85rem; color: var(--primary-blue); min-height: 32px; display: flex; align-items: center; }
+.ac-titles summary { list-style: none; gap: 8px; }
+.ac-titles summary::-webkit-details-marker { display: none; }
+.ac-titles summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.2s ease; }
+.ac-titles[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
+html.a11y-reduce-motion .ac-titles summary::after { transition: none; }
 .ac-titles ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .ac-titles li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--medium-gray, #edf3fb); }
 .ac-titles li[data-earned="false"] { background: transparent; border: 1px dashed var(--line, #dbe7f3); }

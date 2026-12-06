@@ -374,7 +374,7 @@ function renderSportSwitcher() {
         ${hasSport ? `
         <div class="sport-switcher-row">
             <span class="sport-switcher-label">Training for</span>
-            <span class="sport-switcher-current">${esc(sport)}</span>
+            <span class="sport-switcher-current">${esc(PROFILE_SPORTS.find(s => s.toLowerCase() === String(sport).toLowerCase()) || sport)}</span>
             <button type="button" class="btn-chip" id="sportSwitcherToggle" aria-expanded="false" aria-controls="sportSwitcherPanel">Change</button>
         </div>` : ''}
         <div class="sport-switcher-panel ${hasSport ? 'hidden' : ''}" id="sportSwitcherPanel" role="group" aria-labelledby="sportPickLabel">
