@@ -719,7 +719,7 @@ function renderProfileSummaryCard() {
 
     container.innerHTML = `
         <h2 class="card-title">Your Profile</h2>
-        <div class="stat-row">
+        <div class="stat-row prof-row">
             <div class="stat-pill">
                 <div class="stat-value">${profile.age != null ? profile.age : '—'}</div>
                 <div class="stat-label">Age</div>

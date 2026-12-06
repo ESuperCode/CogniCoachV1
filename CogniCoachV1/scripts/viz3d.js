@@ -784,7 +784,7 @@
         'week-gauge': function (spec) {
             var h = history(), t0 = new Date(); t0.setHours(0, 0, 0, 0); var wk = new Date(t0); wk.setDate(wk.getDate() - ((wk.getDay() + 6) % 7));
             var n = h.filter(function (r) { return new Date(r.date) >= wk; }).length, goal = profile().weeklyGoal || 3;
-            return Object.assign({ type: 'gauge', value: Math.min(1, n / goal), low: '0', high: String(goal), valueText: n + ' of ' + goal, caption: n >= goal ? 'Weekly goal done: ' + n + ' workouts this week.' : n + ' of your ' + goal + ' workouts this week. ' + (goal - n) + ' to go.' }, spec);
+            return Object.assign({ type: 'gauge', value: Math.min(1, n / goal), low: '0', high: String(goal), valueText: n >= goal ? n + ' done' : n + ' of ' + goal, caption: n >= goal ? 'Weekly goal done: ' + n + ' workouts this week.' : n + ' of your ' + goal + ' workouts this week. ' + (goal - n) + ' to go.' }, spec);
         },
         // today's XP against the daily goal
         'xp-gauge': function (spec) {

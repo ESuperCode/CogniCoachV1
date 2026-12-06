@@ -33,9 +33,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261206j" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261206j" rel="stylesheet">
-    <link href="styles/account.css?v=20261206j" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261206k" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261206k" rel="stylesheet">
+    <link href="styles/account.css?v=20261206k" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -269,20 +269,38 @@
     </main>
 
     <footer class="wl-foot">
-        <p>&copy; 2026 CogniCoachAI</p>
-        <nav aria-label="More from CogniCoachAI">
-            <a href="about.html">About</a>
-            <a href="contact.html">Contact</a>
-            <a href="basketball-drills.html">Basketball drills</a>
-            <a href="soccer-training.html">Soccer training</a>
-            <a href="tennis-workout.html">Tennis workouts</a>
-            <a href="running-training.html">Running plans</a>
-        </nav>
+        <div class="wl-foot-in">
+            <div class="wl-foot-brand">
+                <a class="wl-brand" href="welcome.html" aria-label="CogniCoachAI home"><img src="logo-192.png" alt="" width="34" height="34" loading="lazy"><span>CogniCoach<b>AI</b></span></a>
+                <p>A free AI sports coach. It plans every drill so you can focus on training.</p>
+            </div>
+            <nav class="wl-foot-col" aria-labelledby="wlFootSports">
+                <h2 id="wlFootSports">Sports</h2>
+                <a href="basketball-drills.html">Basketball drills</a>
+                <a href="soccer-training.html">Soccer training</a>
+                <a href="tennis-workout.html">Tennis workouts</a>
+                <a href="running-training.html">Running plans</a>
+                <a href="volleyball-training.html">Volleyball training</a>
+            </nav>
+            <nav class="wl-foot-col" aria-labelledby="wlFootFree">
+                <h2 id="wlFootFree">Free to read</h2>
+                <a href="drills.html">Drill library</a>
+                <a href="program-vertical-jump.html">Vertical jump program</a>
+                <a href="guide-how-to-jump-higher.html">How to jump higher</a>
+            </nav>
+            <nav class="wl-foot-col" aria-labelledby="wlFootUs">
+                <h2 id="wlFootUs">CogniCoachAI</h2>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <button type="button" class="wl-link-btn" data-wl="login">Sign in</button>
+            </nav>
+        </div>
+        <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261206j" defer></script>
-    <script src="scripts/account.js?v=20261206j" defer></script>
-    <script src="scripts/welcome.js?v=20261206j" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261206j" defer></script>
+    <script src="scripts/brand3d.js?v=20261206k" defer></script>
+    <script src="scripts/account.js?v=20261206k" defer></script>
+    <script src="scripts/welcome.js?v=20261206k" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261206k" defer></script>
 </body>
 </html>

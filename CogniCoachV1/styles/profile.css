@@ -441,6 +441,16 @@
 .home-faq details { border: 1px solid var(--line, #dbe7f3); border-radius: 14px; background: rgba(255, 255, 255, 0.85); }
 .home-faq summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 0.92rem; color: var(--text-white, #172033); list-style-position: inside; }
 .home-faq details p { margin: 0; padding: 0 16px 14px; font-size: 0.88rem; line-height: 1.6; color: var(--text-gray); }
+.home-faq summary { position: relative; list-style: none; padding-right: 44px; min-height: 44px; display: flex; align-items: center; border-radius: 14px; transition: background-color 0.15s ease; }
+.home-faq summary::-webkit-details-marker { display: none; }
+.home-faq summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--primary-blue); border-bottom: 2px solid var(--primary-blue); transform: rotate(45deg); transition: transform 0.2s ease; }
+.home-faq details[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.home-faq summary:hover { background-color: rgba(243, 248, 254, 0.9); }
+html.a11y-contrast .home-faq summary::after { border-color: currentColor; }
+html.a11y-contrast .home-faq summary:hover { background-color: transparent; }
+html.a11y-reduce-motion .home-faq summary, html.a11y-reduce-motion .home-faq summary::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .home-faq summary, .home-faq summary::after { transition: none; } }
+@media (forced-colors: active) { .home-faq summary::after { border-color: CanvasText; } }
 
 /* ---- Your coach (scripts/coach-profile.js) ------------------------------------------ */
 .qs-coach {

@@ -363,14 +363,23 @@ html:not(.wl-js) .wl-final-logo { display: none; }
 .wl-logo-3d .wl-logo-gl { opacity: 1; }
 .wl-logo-plain .brand3d { --b: clamp(120px, 18vw, 170px); }
 
-.wl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; max-width: 1180px; margin: 100px auto 0; padding: 26px clamp(16px, 4vw, 48px) 36px; border-top: 1px solid var(--line-w); color: var(--muted); font-size: 0.88rem; }
-.wl-foot { border-top-color: transparent; }
-.wl-foot::before { content: ''; position: absolute; left: clamp(16px, 4vw, 48px); right: clamp(16px, 4vw, 48px); top: -1px; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(5, 155, 255, 0.6) 25%, rgba(255, 109, 5, 0.6) 75%, transparent); }
-.wl-foot p { margin: 0; }
-.wl-foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.wl-foot a { color: var(--muted); text-decoration: none; }
-.wl-foot a:hover { color: #fff; }
+/* footer: a solid band so the moving streaks never run through its text */
+.wl-foot { margin-top: 100px; padding: 44px clamp(16px, 4vw, 48px) 30px; background: linear-gradient(180deg, rgba(5, 7, 13, 0.9), #04060b 60%); color: var(--muted); font-size: 0.9rem; }
+.wl-foot::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(5, 155, 255, 0.7) 25%, rgba(255, 109, 5, 0.7) 75%, transparent); }
+.wl-foot-in { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px 40px; max-width: 1180px; margin: 0 auto; }
+.wl-foot .wl-brand { color: #fff; }
+.wl-foot-brand p { max-width: 34ch; margin: 14px 0 0; line-height: 1.6; }
+.wl-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.wl-foot-col h2 { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+.wl-foot a:not(.wl-brand), .wl-foot .wl-link-btn { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s, transform 0.2s; }
+.wl-foot .wl-link-btn { padding: 0; font-weight: 400; }
+.wl-foot a:not(.wl-brand):hover, .wl-foot .wl-link-btn:hover { color: #fff; transform: translateX(3px); }
+.wl-foot-copy { max-width: 1180px; margin: 36px auto 0; padding-top: 20px; border-top: 1px solid var(--line-w); font-size: 0.8rem; line-height: 1.6; }
+@media (max-width: 860px) { .wl-foot-in { grid-template-columns: 1fr 1fr; } .wl-foot-brand { grid-column: 1 / -1; } }
+@media (max-width: 380px) { .wl-foot-in { grid-template-columns: 1fr; } }
+html.a11y-reduce-motion .wl-foot a, html.a11y-reduce-motion .wl-foot .wl-link-btn { transition: none; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .wl-foot a, .wl-foot .wl-link-btn { transition: none; transform: none !important; } }
 
 /* reveal on scroll (only when scripts run) */
 .wl-js .wl-reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; }

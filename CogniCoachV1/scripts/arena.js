@@ -103,7 +103,7 @@
                     '<span class="lg-place">' + (m.place <= 3 ? ic(['medal-gold', 'medal-silver', 'medal-bronze'][m.place - 1], 30) : m.place) + '<span class="a11y-sr-only">place ' + m.place + '</span></span>' +
                     avatar(m.avatar, m.display, 40) +
                     '<span class="lg-who"><b>' + esc(m.display) + (m.me ? ' <em>(you)</em>' : '') + '</b><small>@' + esc(m.handle) + (m.friend ? ' · friend' : '') + '</small></span>' +
-                    (m.streak ? '<span class="lg-streak" title="' + m.streak + ' day streak">' + ic('flame', 18) + m.streak + '</span>' : '<span></span>') +
+                    (m.streak ? '<span class="lg-streak" title="' + m.streak + ' day streak">' + ic('flame', 18) + m.streak + '</span>' : '<span class="lg-streak" aria-hidden="true"></span>') +
                     '<span class="lg-xp">' + m.xp + ' XP</span></li>';
             });
             html += '</ol>';

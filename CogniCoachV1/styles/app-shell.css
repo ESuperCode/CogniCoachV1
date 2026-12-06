@@ -80,6 +80,15 @@ html.a11y-reduce-motion .as-sheet, html.a11y-reduce-motion .as-panel { transitio
 .cs-form textarea::placeholder { color: #9fb2cb; }
 .cs-send { flex: none; min-width: 72px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: linear-gradient(135deg, #1a6dcc, #b8561d); color: #fff; font-family: 'Orbitron', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .cs-send:disabled { opacity: 0.7; cursor: wait; }
+.cs-send { box-shadow: inset 0 -4px 0 rgba(8, 30, 70, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -12px rgba(26, 109, 204, 0.6); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.cs-send:hover { transform: translateY(-1px); }
+.cs-send:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(8, 30, 70, 0.32), inset 0 3px 8px rgba(8, 30, 70, 0.35); transition-duration: 0.05s; }
+.cs .ask-chip { box-shadow: inset 0 -2px 0 rgba(143, 208, 255, 0.18); transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease; }
+.cs .ask-chip:hover { background-color: rgba(5, 155, 255, 0.18); transform: translateY(-1px); }
+.cs .ask-chip:active { transform: translateY(1px); box-shadow: none; }
+html.a11y-contrast .cs-send, html.a11y-contrast .cs .ask-chip { box-shadow: none; }
+html.a11y-reduce-motion .cs-send, html.a11y-reduce-motion .cs .ask-chip { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .cs-send, .cs .ask-chip { transition: none; transform: none !important; } }
 
 @media (min-width: 901px) {
     .as-sheet.cs { justify-content: flex-end; align-items: stretch; }
