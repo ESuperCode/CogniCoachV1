@@ -11,6 +11,7 @@
 .sport-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--text-gray); }
 .sport-block h2 { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; margin: 0 0 12px; color: var(--primary-blue); }
 .sport-sub { margin: -4px 0 14px; font-size: 0.85rem; color: var(--text-gray); line-height: 1.55; }
+.hub-list + .sport-sub { margin-top: 14px; }   /* the links under a tile list get some air */
 .sport-focus { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
 .sport-focus li, .sport-plan li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--medium-gray, #edf3fb); }
 .sport-focus b, .sport-plan b { color: var(--text-white, #172033); font-size: 0.95rem; }
@@ -308,6 +309,9 @@ html.a11y-reduce-motion .hub-list a::after { transition: none; }
 html.a11y-reduce-motion .hub-list a, html.a11y-reduce-motion .hub-list a::before { transition: none; }
 html.a11y-reduce-motion .hub-list a:hover { transform: none; }
 @media (prefers-reduced-motion: reduce) { .hub-list a, .hub-list a::before { transition: none; } .hub-list a:hover { transform: none; } }
+/* tiles in a row share one height, so a short tile never sits beside a tall one */
+.hub-list li { display: flex; }
+.hub-list li > a { flex: 1 1 auto; min-width: 0; }
 
 /* Interval timer: the ring sits on a raised dial with a sunken face */
 .it-stage { isolation: isolate; }
@@ -335,3 +339,4 @@ html.a11y-contrast .dp-steps li { background: #ffffff; }
 .guide-list li::marker { color: var(--primary-blue); font-weight: 700; }
 .guide-main .dp-h2 { padding-left: 12px; border-left: 4px solid transparent; border-image: linear-gradient(180deg, var(--primary-blue), #ff8a3d) 1; }
 html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #000000; }
+@media print { .pg-min { background: none; border-color: #999999; color: #333333; } }

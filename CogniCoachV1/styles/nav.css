@@ -390,3 +390,4 @@ html.shell.a11y-reduce-motion .shell-tabs .st-ic { transition: none; }
 .cc-join-btn:hover { filter: brightness(1.08); }
 .cc-join-btn:focus-visible { outline: 2px solid #ff6d05; outline-offset: 3px; }
 @media print { .cc-join { display: none; } }
+main > .cc-join { max-width: none; margin: 32px 0 0; padding: 0; }   /* in the main column it lines up with the cards */

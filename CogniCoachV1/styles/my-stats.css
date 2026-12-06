@@ -32,6 +32,8 @@
 .ms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ms-panel { margin: 0; padding: 16px; border-radius: 18px; border: 1px solid var(--line, #dbe7f3); background: var(--surface-strong, #fff); min-width: 0; }
 .ms-wide { grid-column: 1 / -1; }
+/* three across: the rating line and the rhythm bars get two columns each, so every row is full and the chart text stays readable */
+@media (min-width: 1001px) { .ms-grid > .ms-rate, .ms-grid > .ms-rhythm { grid-column: span 2; } }
 .ms-panel figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
 .ms-panel figcaption b { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: var(--text-white); }
 .ms-panel figcaption small { display: block; font-size: 0.76rem; color: var(--text-gray); margin-top: 2px; }

@@ -124,10 +124,10 @@
             }).join('') + '</ul>' +
             '<div class="ms-table" id="mixTable" tabindex="0" role="region" aria-label="Minutes by sport" hidden>' + mixTable(sl.cur, colors) + '</div></figure>' +
 
-            '<figure class="ms-panel"><figcaption><span><b>Rating over time</b><small>Your OVR after each session, with rank tiers</small></span></figcaption>' +
+            '<figure class="ms-panel ms-rate"><figcaption><span><b>Rating over time</b><small>Your OVR after each session, with rank tiers</small></span></figcaption>' +
             '<div class="ms-line-wrap"></div></figure>' +
 
-            '<figure class="ms-panel"><figcaption><span><b>Training rhythm</b><small>Minutes by weekday and time of day</small></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
+            '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b><small>Minutes by weekday and time of day</small></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
 
             '<figure class="ms-panel"><figcaption><span><b>How drills felt</b><small>Your ratings during sessions</small></span></figcaption>' + feel(sl.cur) + '</figure>' +
 
@@ -480,7 +480,14 @@
             pts.push({ t: t, v: CS.rating(all.slice(0, i + 1), t), n: i + 1 });
         }
         if (pts.length < 2) { host.innerHTML = '<p class="ms-empty">Two or more sessions in this range draw your rating line.</p>'; return; }
-        var W = 520, H = 230, L = 34, R = 74, T = 12, B = 28;
+        // drawn at the panel's real width, so the labels keep their size (redrawn if the panel changes width)
+        var hw = Math.round(host.clientWidth || 0);
+        var W = hw ? Math.max(300, Math.min(900, hw)) : 520, H = Math.round(Math.max(190, Math.min(250, W * 0.42))), L = 34, R = 74, T = 12, B = 28;
+        host.msArgs = [all, from]; host.msW = hw;
+        if (!host.msRO && window.ResizeObserver) {
+            host.msRO = new ResizeObserver(function () { var w = Math.round(host.clientWidth || 0); if (w && Math.abs(w - host.msW) > 30) { lineChart(host, host.msArgs[0], host.msArgs[1]); } });
+            host.msRO.observe(host);
+        }
         var vmin = Math.max(40, Math.min.apply(null, pts.map(function (p) { return p.v; })) - 6);
         var vmax = Math.min(99, Math.max.apply(null, pts.map(function (p) { return p.v; })) + 6);
         var t0 = pts[0].t, t1 = pts[pts.length - 1].t || t0 + 1;

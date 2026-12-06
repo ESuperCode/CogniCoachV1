@@ -1907,7 +1907,8 @@ html.a11y-reduce-motion .pg-bar span { transition: none; }
 .tst-head .btn-chip, .tst-sugg .btn-chip, .tst-log { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
 .tst-sub { margin: 6px 0 12px; font-size: 0.86rem; line-height: 1.5; color: #56657b; }
 .tst-sugg { display: flex; flex-wrap: wrap; gap: 8px; }
-.tst-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.tst-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.tst-grid > li:only-child { max-width: 480px; }   /* one test: a normal-sized card, not one stretched across the page */
 .tst-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #dbe7f3; background: #fff; }
 .tst-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tst-label { font-size: 0.86rem; font-weight: 700; color: #172033; overflow-wrap: anywhere; }

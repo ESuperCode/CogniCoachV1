@@ -235,4 +235,43 @@
         });
         mo.observe(mapSec);
     }
+
+    // ------------------------------------------------------------ the Athlete Card turns on a sideways drag or the arrow keys
+    // Only the turn changes (its tilt stays the same) and it never moves by itself; the sheen slides with the turn.
+    var acard = document.getElementById('wlCard');
+    if (acard) {
+        var acInner = acard.querySelector('.wl-acard-card'), acSheen = acard.querySelector('.wl-acard-sheen');
+        var acYaw = -18, acDrag = null;
+        var acSet = function (v, instant) {
+            acYaw = Math.max(-40, Math.min(40, v));
+            acInner.style.transition = instant ? 'none' : '';
+            acInner.style.transform = 'rotateX(9deg) rotateY(' + acYaw.toFixed(1) + 'deg)';
+            if (acSheen) { acSheen.style.backgroundPosition = (50 - acYaw * 1.55).toFixed(1) + '% 0'; }
+        };
+        var acDone = function () {
+            if (!acDrag) { return; }
+            acDrag = null; acard.classList.remove('is-drag'); acInner.style.transition = '';
+        };
+        acard.addEventListener('pointerdown', function (e) {
+            if (e.button) { return; }
+            acDrag = { x: e.clientX, yaw: acYaw };
+            acard.classList.add('is-drag');
+            try { acard.setPointerCapture(e.pointerId); } catch (er) {}
+        });
+        acard.addEventListener('pointermove', function (e) {
+            if (!acDrag) { return; }
+            acSet(acDrag.yaw + (e.clientX - acDrag.x) * 0.32, true);
+            acard.classList.add('wl-touched');
+        });
+        acard.addEventListener('pointerup', acDone);
+        acard.addEventListener('pointercancel', acDone);
+        acard.addEventListener('lostpointercapture', acDone);
+        acard.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+            e.preventDefault();
+            acSet(acYaw + (e.key === 'ArrowLeft' ? -10 : 10));
+            acard.classList.add('wl-touched');
+        });
+        acard.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
 })();
