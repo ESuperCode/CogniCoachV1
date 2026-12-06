@@ -33,9 +33,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261204a" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261204a" rel="stylesheet">
-    <link href="styles/account.css?v=20261204a" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261206a" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261206a" rel="stylesheet">
+    <link href="styles/account.css?v=20261206a" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -51,6 +51,7 @@
         </a>
         <nav class="wl-top-links" aria-label="Landing page">
             <a href="#edge">Why it wins</a>
+            <a href="#library">Drill map</a>
             <a href="#motion">3D drills</a>
             <a href="#how">How it works</a>
         </nav>
@@ -89,6 +90,7 @@
                 <figure class="wl-phone wl-phone-r">
                     <img src="assets/welcome/app-recap.webp" width="600" height="1298" alt="Session complete: 6 of 6 drills, 30 minutes, XP and Grit earned, and a note from the coach" loading="eager" decoding="async">
                 </figure>
+                <p class="wl-stage-hint" aria-hidden="true">Real screens from the app &middot; drag to turn</p>
             </div>
         </section>
 
@@ -136,6 +138,44 @@
                     <p>Earn Grit for every session, climb weekly leagues and train alongside friends in the Arena.</p>
                 </article>
             </div>
+        </section>
+
+        <!-- 3b. the whole drill library as a 3D map (scripts/welcome-3d.js; data/galaxy.json and the list below come from tools/build-drills.mjs) -->
+        <section class="wl-section wl-map" id="library" aria-labelledby="wlMapTitle">
+            <div class="wl-map-head">
+                <div>
+                    <p class="wl-eyebrow">The drill library</p>
+                    <h2 id="wlMapTitle"><span class="wl-map-n">236</span> drills.<br><span class="wl-grad">One map.</span></h2>
+                </div>
+                <p class="wl-section-lede">Every drill in the library, grouped by sport and written step by step. Each pillar is a drill (taller means longer), and the arcs join drills that our free programs train in the same session. Turn the map and pick a drill to open it.</p>
+            </div>
+            <div class="wl-map-stage" id="wlMap">
+                <div class="wl-map-labels" aria-hidden="true"></div>
+                <div class="wl-map-card" id="wlMapCard" hidden></div>
+                <p class="wl-map-hint" aria-hidden="true">Drag to turn &middot; tap a drill</p>
+            </div>
+            <p class="wl-sr" id="wlMapLive" aria-live="polite"></p>
+            <ul class="wl-map-legend" aria-label="Drills by sport">
+<!-- map-legend -->
+                <li><a href="basketball-drills.html" data-map-sport="0">Basketball <span>15 drills</span></a></li>
+                <li><a href="soccer-training.html" data-map-sport="1">Soccer <span>15 drills</span></a></li>
+                <li><a href="tennis-workout.html" data-map-sport="2">Tennis <span>14 drills</span></a></li>
+                <li><a href="football-drills.html" data-map-sport="3">Football <span>14 drills</span></a></li>
+                <li><a href="baseball-practice.html" data-map-sport="4">Baseball <span>14 drills</span></a></li>
+                <li><a href="volleyball-training.html" data-map-sport="5">Volleyball <span>14 drills</span></a></li>
+                <li><a href="swimming-training.html" data-map-sport="6">Swimming <span>13 drills</span></a></li>
+                <li><a href="cricket-practice.html" data-map-sport="7">Cricket <span>13 drills</span></a></li>
+                <li><a href="rugby-training.html" data-map-sport="8">Rugby <span>13 drills</span></a></li>
+                <li><a href="golf-training.html" data-map-sport="9">Golf <span>13 drills</span></a></li>
+                <li><a href="programs.html" data-map-sport="10">Any sport <span>20 drills</span></a></li>
+                <li><a href="running-training.html" data-map-sport="11">Running <span>13 drills</span></a></li>
+                <li><a href="hockey-training.html" data-map-sport="12">Hockey <span>13 drills</span></a></li>
+                <li><a href="lacrosse-drills.html" data-map-sport="13">Lacrosse <span>13 drills</span></a></li>
+                <li><a href="softball-practice.html" data-map-sport="14">Softball <span>13 drills</span></a></li>
+                <li><a href="pickleball-drills.html" data-map-sport="15">Pickleball <span>13 drills</span></a></li>
+                <li><a href="badminton-drills.html" data-map-sport="16">Badminton <span>13 drills</span></a></li>
+<!-- /map-legend -->
+            </ul>
         </section>
 
         <!-- 4. the motion engine: real clips it made -->
@@ -234,8 +274,9 @@
         </nav>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261204a" defer></script>
-    <script src="scripts/account.js?v=20261204a" defer></script>
-    <script src="scripts/welcome.js?v=20261204a" defer></script>
+    <script src="scripts/brand3d.js?v=20261206a" defer></script>
+    <script src="scripts/account.js?v=20261206a" defer></script>
+    <script src="scripts/welcome.js?v=20261206a" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261206a" defer></script>
 </body>
 </html>

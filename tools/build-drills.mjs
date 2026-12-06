@@ -368,6 +368,35 @@ fs.writeFileSync(path.join(site, 'drills.html'), `<!DOCTYPE html>
 
 // ------------------------------------------------------------------ 3b. training programs
 const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today });
+
+// ------------------------------------------------------------------ data for the landing page's 3D drill map (scripts/welcome-3d.js)
+// sports, every drill (sport index, name, page, phase 0 warm-up / 1 main / 2 cool-down, minutes) and the links between drills
+// that are trained in the same program session
+{
+  const keys = Object.keys(lib), at = new Map(), out = { version: today, sports: [], drills: [], links: [], programs: programs.length };
+  keys.forEach((k, si) => {
+    out.sports.push({ k, name: k === 'general' ? 'Any sport' : SPORTS[k].name, page: SPORTS[k].page, n: lib[k].length });
+    for (const d of lib[k]) { at.set(k + ':' + d.id, out.drills.length); out.drills.push([si, d.name, drillFile(k, d), ['warmup', 'main', 'cooldown'].indexOf(d.phase), d.min]); }
+  });
+  const seen = new Set();
+  for (const p of programs) for (const ph of p.phases) for (const day of ph.days) {
+    const ids = (day.drills || []).map((x) => at.get(x)).filter((x) => x != null);
+    for (let i = 1; i < ids.length; i++) {
+      const a = Math.min(ids[i - 1], ids[i]), b = Math.max(ids[i - 1], ids[i]), key = a + '-' + b;
+      if (a !== b && !seen.has(key)) { seen.add(key); out.links.push([a, b]); }
+    }
+  }
+  fs.writeFileSync(path.join(site, 'data', 'galaxy.json'), JSON.stringify(out));
+  // the landing page: its drill map legend and the numbers it quotes
+  const wf = path.join(site, 'welcome.html');
+  let w = fs.readFileSync(wf, 'utf8');
+  const legend = out.sports.map((x, i) => `                <li><a href="${x.page}" data-map-sport="${i}">${esc(x.name)} <span>${x.n} drills</span></a></li>`).join('\n');
+  w = replaceBetween(w, '<!-- map-legend -->', '<!-- /map-legend -->', legend, '<!-- /map-legend -->');
+  w = w.replace(/<b>\d+<\/b><span>expert drills<\/span>/, `<b>${out.drills.length}</b><span>expert drills</span>`)
+    .replace(/<b>\d+<\/b><span>free programs<\/span>/, `<b>${programs.length}</b><span>free programs</span>`)
+    .replace(/<span class="wl-map-n">\d+<\/span>/, `<span class="wl-map-n">${out.drills.length}</span>`);
+  fs.writeFileSync(wf, w);
+}
 touched.add('programs.html');
 const guideBuild = buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today });
 touched.add('guides.html');
