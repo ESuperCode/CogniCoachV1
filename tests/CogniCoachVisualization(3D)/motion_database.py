@@ -7334,7 +7334,7 @@ ALIASES: Dict[str, str] = {
     "jab": "fighting_stance + guard\nfighting_stance + guard + jab x2", "jab cross": "fighting_stance + guard + jab\nfighting_stance + guard + cross",
     "jump shot": "jump + shoot(delay=0.35)", "basketball jump shot": "jump + shoot(delay=0.35)",
     "free throw": "stance(depth=0.3) + shoot", "layup": "layup", "jumping jacks": "jumping_jack(times=3)",
-    "push ups": "push_up(times=2)", "pushups": "push_up(times=2)", "sit ups": "sit_up(times=2)", "crunches": "sit_up(times=2)",
+    "push ups": "push_up(times=2)", "pushups": "push_up(times=2)", "sit ups": "sit_up(times=2)", "crunches": "crunch(times=3)",
     "split squat": "split_squat(times=2)", "bulgarian split squat": "split_squat(times=2)", "skipping": "a_skip(times=3)",
     "high knees": "high_knees(times=4)", "butt kicks": "butt_kicks(times=4)", "frisbee forehand": "stance(depth=0.2) + frisbee_forehand",
     "frisbee backhand": "stance(depth=0.2) + frisbee_backhand", "volleyball spike": "jump(height=high) + spike_arms(delay=0.1)",
