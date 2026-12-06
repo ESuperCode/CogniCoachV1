@@ -31,6 +31,14 @@
     function heat(t) { return mix(BLUE, ORANGE, Math.max(0, Math.min(1, t))); }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function reduce() { return H.classList.contains('a11y-reduce-motion'); }
+    // a list that has to scroll gets a tab stop (unless it already holds links); one that fits loses it
+    function focusLists(root) {
+        root.querySelectorAll('.v3d-list[data-v3d-label]').forEach(function (l) {
+            var over = l.scrollHeight > l.clientHeight + 2 && !l.querySelector('a, button');
+            if (over && l.getAttribute('tabindex') !== '0') { l.tabIndex = 0; l.setAttribute('aria-label', l.getAttribute('data-v3d-label')); }
+            else if (!over && l.hasAttribute('tabindex')) { l.removeAttribute('tabindex'); l.removeAttribute('aria-label'); }
+        });
+    }
 
     // ------------------------------------------------------------------ geometry builders
     // A model is { polys: [{pts, color, id, flat, alpha, noCull}], lines: [{a, b, color, w}], labels: [{p, text, id, strong}] }
@@ -694,13 +702,12 @@
         }
         if (!io) {
             io = new IntersectionObserver(function (es) { es.forEach(function (en) { var vv = en.target.__v3d; if (vv) { vv.visible = en.isIntersecting; if (vv.visible) { vv.dirty = true; kick(); } } }); }, { rootMargin: '80px' });
-            window.addEventListener('resize', function () { views.forEach(function (x) { x.dirty = true; }); kick(); });
-            new MutationObserver(function () { views.forEach(function (x) { x.dirty = true; }); kick(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', function () { views.forEach(function (x) { x.dirty = true; }); kick(); focusLists(document); });
+            new MutationObserver(function () { views.forEach(function (x) { x.dirty = true; }); kick(); focusLists(document); }).observe(H, { attributes: true, attributeFilter: ['class'] });
         }
-        // a list taller than its box scrolls: keyboard users can reach it too
-        slot.querySelectorAll('.v3d-list').forEach(function (l) {
-            if (l.scrollHeight > l.clientHeight + 2 && !l.querySelector('a, button')) { l.tabIndex = 0; l.setAttribute('aria-label', (title || 'Details') + ', list'); }
-        });
+        // a list taller than its box scrolls: keyboard users can reach it too (checked again when text size or contrast changes)
+        slot.querySelectorAll('.v3d-list').forEach(function (l) { l.setAttribute('data-v3d-label', (title || 'Details') + ', list'); });
+        focusLists(slot);
         canvas.__v3d = v; io.observe(canvas);
         v.update = function (ns) {
             spec = Object.assign({}, spec, ns); v.spec = spec;
@@ -709,6 +716,8 @@
             tmp.innerHTML = legend(type, spec, sc);
             if (type !== 'stairs' && type !== 'spiral') { cap.querySelectorAll('.v3d-list, .v3d-p').forEach(function (x) { x.remove(); }); while (tmp.firstChild) { cap.appendChild(tmp.firstChild); } }
             var st = cap.querySelector('.v3d-sub'); if (st && ns.sub) { st.textContent = ns.sub; }
+            cap.querySelectorAll('.v3d-list:not([data-v3d-label])').forEach(function (l) { l.setAttribute('data-v3d-label', (title || 'Details') + ', list'); });
+            focusLists(slot);
             v.dirty = true; kick();
         };
         slot.__v3d = v;

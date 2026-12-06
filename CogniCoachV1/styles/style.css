@@ -2070,3 +2070,10 @@ header.page-head {
 .btn.btn-secondary:hover { box-shadow: inset 0 -3px 0 rgba(150, 60, 0, 0.3), 0 18px 32px -14px rgba(255, 138, 52, 0.4); }
 .btn.btn-secondary:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(150, 60, 0, 0.3), inset 0 2px 6px rgba(150, 60, 0, 0.2); transition-duration: 0.05s; }
 html.a11y-contrast .btn.btn-primary, html.a11y-contrast .btn.btn-secondary { box-shadow: none; }
+/* session countdown: the gradient spans just the digits (it used to span the whole card, so the
+   digits only showed its muddy middle), and the digits stand on a solid blue edge */
+.timer-container .timer-display { width: fit-content; max-width: 100%; margin-inline: auto;
+    background-image: linear-gradient(90deg, #1a6dcc, #3d8de0 56%, #ff8a34 90%); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(1px 1px 0 #0f4f9c) drop-shadow(1px 1px 0 #0c4384) drop-shadow(1px 2px 0 #0a386f) drop-shadow(0 12px 16px rgba(26, 109, 204, 0.22)); }
+html.a11y-contrast .timer-container .timer-display { filter: none; }
+@media (forced-colors: active) { .timer-container .timer-display { filter: none; } }
