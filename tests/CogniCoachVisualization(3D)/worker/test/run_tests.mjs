@@ -308,7 +308,7 @@ expect("a slipped jab is not thrown, and a hook needs no pivot", clean("fighting
   "Boxing drill: Slip and Counter. From your guard, slip to the left of a jab, come back with a right cross, a left hook to the body and finish with a right uppercut."),
   "fighting_stance + guard\nslip(direction=left) + guard\ncross\nbody_hook\nuppercut");
 expect("named: cut to the right, agility ladder, turn and sprint back, overhead clear", [nm("Soccer drill: Sprint to the cone and cut sharply to the right."), nm("Drill: Run through the agility ladder, then sprint."),
-  nm("Drill: Sprint to the line, touch it with your hand, turn and sprint back."), nm("Badminton drill: Move back, jump and hit an overhead clear.")].join(" | "), "cutting_step, run | ladder_quick_feet, run | touch_low, turn, run | overhead_arm_strike");
+  nm("Drill: Sprint to the line, touch it with your hand, turn and sprint back."), nm("Badminton drill: Move back, jump and hit an overhead clear.")].join(" | "), "cutting_step, run | ladder_quick_feet, run | turn, touch_low, run | overhead_arm_strike");
 expect("an overhead clear: the strike, not just the ready pose", clean("jump(height=high) + overhead_ready(hold=0.3)\nsplit_step", "Badminton drill: Move back, jump and hit an overhead clear, then split step."), "jump(height=high) + overhead_arm_strike\nsplit_step");
 {
   const Q = Object.fromEntries(JSON.parse(readFileSync(path.join(here, "hard_prompts4.json"), "utf8")).map((p) => [p.label, p.request]));
@@ -660,6 +660,28 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("walk(times=2)\nhalf_kneel\nstand + arms_overhead(delay=0.0, hold=0.6)\nbackpedal(times=3)\narms_overhead + backpedal(delay=0, hold=0.2) x1", P15["free: kneel jog back"]),
         fill("walk(times=2)\nhalf_kneel\nstand + arms_overhead(hold=1)\nbackpedal(times=3)\narms_overhead(hold=1)", P15["free: kneel jog back"])].join(" | "),
       "salsa_basic x2\nturn(deg=360)\nsalsa_basic x2 | salsa_basic(times=3)\nturn(deg=360)\nsalsa_basic(times=2)\nhip_hop_bounce(hold=0.6) | walk(times=2)\nhalf_kneel\nstand\nbackpedal(times=3)\nwave | walk(times=2)\nhalf_kneel\nstand\nbackpedal(times=3)\nwave");
+  }
+  {
+    const P16 = L("hard_prompts16.json"), P15 = L("hard_prompts15.json");
+    expect("catch the entry pass; a bunt throws nothing; the one-timer comes after the skate to the net",
+      [fill("post_up + stance(depth=0.3)\ndrop_step\njump + hook_shot(delay=0.15, hold=0.6)", P15["bb post hook"]),
+        fill("stance(width=wide, depth=0.4) + bunt\nstance(depth=0.3) + catch\nstride_step + overhand_throw(delay=0.15)\nrun\nstand\nrun(pace=sprint, times=3)", P15["baseball bunt run"]),
+        fill("skating_stride(times=2) + stick_ready\npush_pass\ntwo_hand_ground_strike\nskating_stride(times=2) + stick_ready", P15["hockey give go"])].join(" | "),
+      "post_up + stance(depth=0.3)\ncatch\ndrop_step\njump + hook_shot(delay=0.15, hold=0.6) | stance(width=wide, depth=0.4) + bunt\nstance(depth=0.3)\nstride_step\nrun\nstand\nrun(pace=sprint, times=3) | skating_stride(times=2) + stick_ready\npush_pass\nskating_stride(times=2) + stick_ready\ntwo_hand_ground_strike");
+    expect("set a screen; get up after a slide tackle; turn and backpedal; pitch underhand; catch the screen pass",
+      [fill("run(pace=sprint, times=1)\nstance(hold=1)\nrun(pace=run)\nstance(depth=0.3) + catch\nrunning_lay_up", P16["bb screen roll"]),
+        fill("run(pace=jog, times=2)\nslide_tackle\noutside_foot_flick(delay=0.15)\nlunge", P16["soccer slide tackle"]),
+        fill("stride_step + ready_arms\njump(height=high) + arms_up_block\njump\nbackpedal(times=3)\nstance(width=wide, depth=0.6) + forearm_platform", P16["volleyball block cover"]),
+        fill("catch\nrun(pace=run, times=3) + ball_carry\noverhand_throw(delay=0.15)", P16["football option pitch"]),
+        fill("pass_block_set(hold=1.0) + hands_target(hold=1.0)\npass_block_set(hold=1.0) + hands_target(hold=1.0)\nrun(pace=run, times=2)\nrun(pace=run) + overhand_throw(delay=0.2)\nstance(depth=0.3) + catch", P16["football screen block"])].join(" | "),
+      "run(pace=sprint, times=1)\nset_screen\nstance(hold=1)\nrun(pace=run)\nstance(depth=0.3) + catch\nrunning_lay_up | run(pace=jog, times=2)\nslide_tackle\nget_up_from_floor | stride_step + ready_arms\njump(height=high) + arms_up_block\nturn\njump\nbackpedal(times=3)\nstance(width=wide, depth=0.6) + forearm_platform | catch\nrun(pace=run, times=3) + ball_carry\nunderhand_toss | pass_block_set(hold=1.0) + hands_target(hold=1.0)\npass_block_set(hold=1.0) + hands_target(hold=1.0)\nrun(pace=run, times=2)\nrun(pace=run)\nstance(depth=0.3) + catch");
+    expect("a tag play; a reverse sweep; pull the puck to the backhand; push up into camel pose; chasses with an accent",
+      [fill("stance(width=wide, depth=0.3) + fielder_ready\nstance(depth=0.3) + catch\nstride_step + overhand_throw(delay=0.15)", P16["baseball tag play"]),
+        fill("side_on_batting_stance(hold=0.6)\nbacklift\nside_chest + level_two_hand_swing\nstop_and_stick\nrun(pace=sprint)", P16["cricket reverse sweep"]),
+        fill("skating_stride + stick_ready\nskating_stride(delay=0.1)\nstick_ready(delay=0.0)\nbackhand_stick_pass", P16["hockey deke backhand"]),
+        fill("lie_face_down + arms_hang(hold=0.5)\nbow_pose(hold=1.5)\nlie_face_down(hold=0.5)\nkneel + push_up(hold=0.4)\ncamel_pose(hold=1.5)\nchilds_pose(hold=1.5)", P16["yoga backbends"]),
+        fill("crossover_step + arms_out\ncrossover_step(side=left) + arms_out\ncrossover_step + arms_out\ngrand_jete\nstop_and_stick(hold=0.6)\npirouette(turn=90)", P16["ballet jete"])].join(" | "),
+      "stance(width=wide, depth=0.3) + fielder_ready\nstance(depth=0.3) + catch\nstride_step\ncrouch_hands_low | side_on_batting_stance(hold=0.6)\nbacklift\nside_chest + sweep_shot\nstop_and_stick\nrun(pace=sprint) | skating_stride + stick_ready\nskating_stride(delay=0.1)\nstickhandling\nstick_ready(delay=0.0)\nbackhand_stick_pass | lie_face_down + arms_hang(hold=0.5)\nbow_pose(hold=1.5)\nlie_face_down(hold=0.5)\nkneel\ncamel_pose(hold=1.5)\nchilds_pose(hold=1.5) | chasse + arms_out\nchasse(side=left) + arms_out\nchasse + arms_out\ngrand_jete\nstop_and_stick(hold=0.6)\npirouette(turn=90)");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
