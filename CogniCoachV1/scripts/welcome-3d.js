@@ -249,9 +249,17 @@
         '    a = 1.0 - smoothstep(-0.006, 0.0, sd);',
         '    float band = exp(-pow((vT.x * 0.7 + (1.0 - vT.y) * 0.45 - uSweep) * 6.0, 2.0)) * 0.09;',
         '    col = tx * (0.92 + 0.08 * d1) + vec3(band) + vec3(0.6, 0.75, 1.0) * pow(1.0 - ndv, 4.0) * 0.35 + rim * uGlow * 0.06;',
-        '  } else {',
+        '  } else if (uMode < 2.5) {',
         '    vec3 tx = texture2D(uTex, vT).rgb;',
         '    col = tx * (0.45 + 0.8 * d1) + vec3(0.8, 0.9, 1.0) * s1 * 0.6 + rim * fr * (0.45 + uGlow);',
+        '  } else {',
+        // the logo whistle: glossy orange, lighter toward the top left like the logo's gradient
+        '    float g = clamp(0.55 - vT.x * 0.22 + vT.y * 0.6, 0.0, 1.0);',
+        '    vec3 base = mix(vec3(0.86, 0.3, 0.03), vec3(1.0, 0.74, 0.36), g);',
+        '    vec3 R = reflect(-V, N);',
+        '    vec3 env = mix(vec3(0.05, 0.07, 0.14), vec3(0.75, 0.88, 1.0), smoothstep(0.1, 0.95, R.y)) + ORANGE * exp(-pow(R.y * 5.0, 2.0)) * 0.5;',
+        '    float s3 = pow(max(dot(N, normalize(normalize(vec3(0.2, 0.6, 1.0)) + V)), 0.0), 18.0);',
+        '    col = base * (0.34 + 0.78 * d1 + 0.3 * d2) + vec3(1.0, 0.96, 0.88) * (s1 * 1.4 + s3 * 0.22) + vec3(1.0, 0.7, 0.4) * s2 * 0.7 + env * (0.16 + fr * 0.8) + rim * fr * (0.35 + uGlow);',
         '  }',
         '  if (uRefl > 0.5) { a *= 0.5 * (1.0 - smoothstep(0.0, 1.5, -vW.y)); }',
         '  gl_FragColor = vec4(col * a, a);',
@@ -764,11 +772,313 @@
         }
     }
 
+    // ------------------------------------------------------------------ the logo: the whistle from scripts/brand3d.js as a solid
+    // 2D helpers for the outline (SVG units from brand3d.js: chamber circle at (38,56) r24, mouthpiece 38..106 x 32..52,
+    // the slot cut into its top at x 70..84, the lanyard ring at (16,40) r6)
+    function arcPts(cx, cy, r, a0, a1, n) {
+        var o = [];
+        for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+        return o;
+    }
+    function smoothstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function area2(p) { var a = 0; for (var i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
+    function cross2(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    function segHit(a, b, c, d) {
+        var d1 = cross2(c, d, a), d2 = cross2(c, d, b), d3_ = cross2(a, b, c), d4 = cross2(a, b, d);
+        return ((d1 > 0) !== (d2 > 0)) && ((d3_ > 0) !== (d4 > 0)) && Math.abs(d1) > 1e-9 && Math.abs(d2) > 1e-9;
+    }
+    // ear clipping of an outer ring (counter-clockwise) with one hole (clockwise), joined by a bridge; returns index triples
+    function triangulate(outer, hole) {
+        var pts = outer.concat(hole), no = outer.length, hi = 0, i;
+        for (i = 1; i < hole.length; i++) { if (hole[i][0] > hole[hi][0]) { hi = i; } }
+        var H = hole[hi], best = -1, bd = 1e9;
+        var edges = [];
+        for (i = 0; i < no; i++) { edges.push([outer[i], outer[(i + 1) % no]]); }
+        for (i = 0; i < hole.length; i++) { edges.push([hole[i], hole[(i + 1) % hole.length]]); }
+        for (i = 0; i < no; i++) {
+            var P = outer[i], d = Math.hypot(P[0] - H[0], P[1] - H[1]);
+            if (P[0] <= H[0] || d >= bd) { continue; }
+            if (edges.some(function (e) { return e[0] !== P && e[1] !== P && e[0] !== H && e[1] !== H && segHit(H, P, e[0], e[1]); })) { continue; }
+            bd = d; best = i;
+        }
+        var ring = [];
+        for (i = 0; i <= best; i++) { ring.push(i); }
+        for (i = 0; i <= hole.length; i++) { ring.push(no + (hi + i) % hole.length); }
+        for (i = best; i < no; i++) { ring.push(i); }
+        var tris = [], guard = 0;
+        while (ring.length > 3 && guard++ < 20000) {
+            var n = ring.length, clipped = false;
+            for (var k = 0; k < n; k++) {
+                var ia = ring[(k + n - 1) % n], ib = ring[k], ic = ring[(k + 1) % n], A = pts[ia], B = pts[ib], C = pts[ic];
+                if (cross2(A, B, C) <= 1e-9) { continue; }
+                var inside = false;
+                for (var j = 0; j < n && !inside; j++) {
+                    var p = pts[ring[j]];
+                    if ((p[0] === A[0] && p[1] === A[1]) || (p[0] === B[0] && p[1] === B[1]) || (p[0] === C[0] && p[1] === C[1])) { continue; }
+                    inside = cross2(A, B, p) >= 0 && cross2(B, C, p) >= 0 && cross2(C, A, p) >= 0;
+                }
+                if (inside) { continue; }
+                tris.push(ia, ib, ic); ring.splice(k, 1); clipped = true; break;
+            }
+            if (!clipped) { tris.push(ring[n - 1], ring[0], ring[1]); ring.splice(0, 1); }
+        }
+        if (ring.length === 3) { tris.push(ring[0], ring[1], ring[2]); }
+        return { pts: pts, tris: tris };
+    }
+    function whistleGeometry(S, HD, B) {
+        var cx = 58, cy = 56;
+        function W(p) { return [(p[0] - cx) * S, (cy - p[1]) * S]; }
+        var o = [[38, 32], [70, 32], [70, 39], [84, 39], [84, 32], [100, 32]];
+        o = o.concat(arcPts(100, 38, 6, -Math.PI / 2, 0, 6).slice(1), arcPts(100, 46, 6, 0, Math.PI / 2, 6));
+        var a0 = Math.atan2(-4, Math.sqrt(24 * 24 - 16));
+        o = o.concat(arcPts(38, 56, 24, a0, Math.PI * 1.5, 64).slice(0, -1));
+        var outer = o.map(W), hole = arcPts(38, 56, 9.5, 0, Math.PI * 2, 36).slice(0, -1).map(W);
+        if (area2(outer) < 0) { outer.reverse(); }
+        if (area2(hole) > 0) { hole.reverse(); }
+        var P = [], Nn = [], T = [], I = [];
+        function vtx(x, y, z, nx, ny, nz) { P.push(x, y, z); Nn.push(nx, ny, nz); T.push(x, y); return P.length / 3 - 1; }
+        // each loop: edge normals point out of the solid; corners sharper than ~30 degrees keep their own normals
+        function loopInfo(L) {
+            var n = L.length, en = [], info = [];
+            for (var i = 0; i < n; i++) { var a = L[i], b = L[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; en.push([dy / l, -dx / l]); }
+            for (i = 0; i < n; i++) {
+                var n1 = en[(i + n - 1) % n], n2 = en[i], dt = n1[0] * n2[0] + n1[1] * n2[1];
+                var m = [(n1[0] + n2[0]) / (1 + dt), (n1[1] + n2[1]) / (1 + dt)];
+                var sm = Math.hypot(n1[0] + n2[0], n1[1] + n2[1]) || 1;
+                info.push({ p: L[i], miter: m, smooth: dt > 0.86 ? [(n1[0] + n2[0]) / sm, (n1[1] + n2[1]) / sm] : null });
+            }
+            return { en: en, info: info };
+        }
+        // the profile from the front face round the edge to the back face (a rounded bevel of radius B)
+        var prof = [], steps = 4, k;
+        for (k = 0; k <= steps; k++) { var th = k / steps * Math.PI / 2; prof.push([B * (1 - Math.sin(th)), HD - B * (1 - Math.cos(th)), Math.sin(th), Math.cos(th)]); }
+        for (k = steps; k >= 0; k--) { var th2 = k / steps * Math.PI / 2; prof.push([B * (1 - Math.sin(th2)), -HD + B * (1 - Math.cos(th2)), Math.sin(th2), -Math.cos(th2)]); }
+        function band(L) {
+            var li = loopInfo(L), n = L.length;
+            for (var i = 0; i < n; i++) {
+                var A = li.info[i], Bq = li.info[(i + 1) % n], e = li.en[i];
+                var na = A.smooth || e, nb = Bq.smooth || e;
+                for (var s = 0; s < prof.length - 1; s++) {
+                    var p0 = prof[s], p1 = prof[s + 1], base = P.length / 3;
+                    [[A, na, p0], [Bq, nb, p0], [Bq, nb, p1], [A, na, p1]].forEach(function (v) {
+                        var q = v[0], nn = n3([v[1][0] * v[2][2], v[1][1] * v[2][2], v[2][3]]);
+                        vtx(q.p[0] - q.miter[0] * v[2][0], q.p[1] - q.miter[1] * v[2][0], v[2][1], nn[0], nn[1], nn[2]);
+                    });
+                    I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+                }
+            }
+            return li;
+        }
+        var lo = band(outer), lh = band(hole);
+        // flat faces, inset by the bevel
+        var inO = lo.info.map(function (q) { return [q.p[0] - q.miter[0] * B, q.p[1] - q.miter[1] * B]; });
+        var inH = lh.info.map(function (q) { return [q.p[0] - q.miter[0] * B, q.p[1] - q.miter[1] * B]; });
+        var tr = triangulate(inO, inH);
+        [1, -1].forEach(function (side) {
+            var base = P.length / 3;
+            tr.pts.forEach(function (p) { vtx(p[0], p[1], HD * side, 0, 0, side); });
+            for (var t = 0; t < tr.tris.length; t += 3) { I.push(base + tr.tris[t], base + tr.tris[t + 1], base + tr.tris[t + 2]); }
+        });
+        // the lanyard ring: a torus
+        var rc = W([16, 40]), R1 = 6 * S, R2 = Math.min(1.9 * S, HD * 0.8), SU = 40, SV = 12;
+        var tb = P.length / 3;
+        for (var u = 0; u <= SU; u++) {
+            var au = u / SU * Math.PI * 2, cu = Math.cos(au), su = Math.sin(au);
+            for (var v = 0; v <= SV; v++) {
+                var av = v / SV * Math.PI * 2, cv = Math.cos(av), sv = Math.sin(av);
+                vtx(rc[0] + (R1 + R2 * cv) * cu, rc[1] + (R1 + R2 * cv) * su, R2 * sv, cv * cu, cv * su, sv);
+            }
+        }
+        for (u = 0; u < SU; u++) {
+            for (v = 0; v < SV; v++) { var a = tb + u * (SV + 1) + v, b = a + SV + 1; I.push(a, b, b + 1, a, b + 1, a + 1); }
+        }
+        return { P: new Float32Array(P), N: new Float32Array(Nn), T: new Float32Array(T), I: new Uint16Array(I) };
+    }
+
+    // the circuit board behind the whistle, like the logo: traces fan up and out, each ends in a node
+    function boardTraces() {
+        var out = [], i;
+        for (i = -10; i <= 10; i++) {
+            var a = Math.abs(i), dir = i < 0 ? -1 : 1, sx = 512 + i * 17, sy = 330;
+            var y1 = 300 - a * 8, dx = i === 0 ? 0 : dir * Math.min(26 + a * 19, y1 - 84), y2 = y1 - Math.abs(dx);
+            var pts = [[sx, sy], [sx, y1], [sx + dx, y2]];
+            if (a < 5) { pts.push([sx + dx, Math.max(64, y2 - 70 - (a % 2) * 46)]); }
+            else { var run = 60 + (a % 3) * 55; pts.push([sx + dx + dir * run, y2]); if (a % 2 && y2 > 80) { pts.push([sx + dx + dir * (run + 26), y2 - 26]); } }
+            out.push(pts);
+        }
+        // side rows low down, running out from behind the chamber and the mouthpiece
+        for (i = 0; i < 5; i++) {
+            var y = 250 + i * 34, l = 300 - i * 30;
+            out.push([[400, y + 30], [370, y], [370 - l * 0.45, y], [370 - l * 0.45 - 22, y - 22], [370 - l, y - 22]]);
+            out.push([[624, y + 30], [654, y], [654 + l * 0.45, y], [654 + l * 0.45 + 22, y - 22], [654 + l, y - 22]]);
+        }
+        return out;
+    }
+    function boardCanvas(traces) {
+        return potCanvas(null, 2048, 1024, function (c) {
+            c.scale(2, 2); c.lineJoin = 'round'; c.lineCap = 'round';
+            function paths() { traces.forEach(function (t) { c.moveTo(t[0][0], t[0][1]); for (var i = 1; i < t.length; i++) { c.lineTo(t[i][0], t[i][1]); } }); }
+            c.beginPath(); paths(); c.shadowColor = 'rgba(31, 143, 255, 0.9)'; c.shadowBlur = 14; c.strokeStyle = 'rgba(80, 180, 255, 0.55)'; c.lineWidth = 3; c.stroke();
+            c.shadowBlur = 0; c.beginPath(); paths(); c.strokeStyle = 'rgba(140, 210, 255, 0.9)'; c.lineWidth = 2; c.stroke();
+            traces.forEach(function (t, k) {
+                var e = t[t.length - 1];
+                c.beginPath(); c.arc(e[0], e[1], k % 4 === 0 ? 6.5 : 5, 0, Math.PI * 2);
+                c.fillStyle = k % 4 === 0 ? 'rgba(170, 225, 255, 1)' : 'rgba(5, 7, 13, 1)'; c.fill();
+                c.lineWidth = 2.4; c.strokeStyle = 'rgba(90, 190, 255, 1)'; c.stroke();
+            });
+        });
+    }
+    var BOARD_VS = [
+        'attribute vec3 aP; attribute vec2 aT; uniform mat4 uPV, uM; varying vec2 vT;',
+        'void main() { vT = aT; gl_Position = uPV * uM * vec4(aP, 1.0); }'
+    ].join('\n');
+    var BOARD_FS = [
+        'uniform sampler2D uTex; uniform float uT, uA; varying vec2 vT;',
+        'void main() {',
+        '  vec4 c = texture2D(uTex, vT);',
+        '  float scan = 1.0 + 1.4 * exp(-pow((1.0 - vT.y - fract(uT * 0.16) * 1.3 + 0.15) * 9.0, 2.0));',
+        '  float fade = smoothstep(0.0, 0.16, vT.x) * smoothstep(0.0, 0.16, 1.0 - vT.x) * smoothstep(0.02, 0.26, vT.y);',
+        '  gl_FragColor = c * fade * uA * vec4(vec3(scan), 1.0);',
+        '}'
+    ].join('\n');
+    var PULSE_VS = [
+        'attribute vec3 aP; attribute float aA; uniform mat4 uPV, uM; uniform float uPx; varying float vA;',
+        'void main() { gl_Position = uPV * uM * vec4(aP, 1.0); vA = aA; gl_PointSize = uPx * (0.5 + 0.5 * aA) / gl_Position.w; }'
+    ].join('\n');
+    var PULSE_FS = [
+        'varying float vA;',
+        'void main() { float d = length(gl_PointCoord - 0.5); float a = (smoothstep(0.5, 0.0, d) * 0.6 + smoothstep(0.16, 0.0, d)) * vA;',
+        '  gl_FragColor = vec4(vec3(0.55, 0.85, 1.0) * a, a * 0.5); }'
+    ].join('\n');
+
+    function logoStage() {
+        var host = document.getElementById('wlLogo');
+        if (!host) { return; }
+        function plain() { if (window.CogniBrand) { window.CogniBrand.mount(host); } host.classList.add('wl-logo-plain'); }
+        if (!window.WebGLRenderingContext) { plain(); return; }
+        var RING = 1.75, kick = 0;
+        var stage = new Stage(host, {
+            className: 'wl-logo-gl',
+            label: 'The CogniCoachAI whistle logo in 3D, floating over a glowing platform in front of a circuit board. Drag sideways or use the left and right arrow keys to turn it.',
+            yaw: -0.3, maxDpr: 2,
+            animates: function () { return true; },
+            draw: draw,
+            onTap: function () { kick = 1; },
+            onKey: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kick = 1; stage.wake(); } },
+            onFail: function () { plain(); }
+        });
+        if (stage.failed) { plain(); return; }
+        var gl = stage.gl, lit, floor, spark, board, pulse;
+        try {
+            lit = program(gl, LIT_VS, LIT_FS); floor = program(gl, FLOOR_VS, FLOOR_FS); spark = program(gl, SPARK_VS, SPARK_FS);
+            board = program(gl, BOARD_VS, BOARD_FS); pulse = program(gl, PULSE_VS, PULSE_FS);
+        } catch (e) { stage.fail(); return; }
+
+        var g = whistleGeometry(2.3 / 96, 0.12, 0.05);
+        var whistle = mesh(gl, { aP: [3, g.P], aN: [3, g.N], aT: [2, g.T] }, g.I);
+        var floorMesh = mesh(gl, { aP: [3, new Float32Array([-7, 0, -7, 7, 0, -7, 7, 0, 7, -7, 0, 7])] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
+        // the board: 1024 x 512 trace units on a 5 x 2.5 panel behind the whistle
+        var BW = 5.0, BH = 2.5, BY = 0.4, BZ = -0.6;
+        var bq = { P: new Float32Array([-BW / 2, BY, BZ, BW / 2, BY, BZ, BW / 2, BY + BH, BZ, -BW / 2, BY + BH, BZ]), T: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]) };
+        var boardMesh = mesh(gl, { aP: [3, bq.P], aT: [2, bq.T] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
+        var traces = boardTraces(), boardTex = texture(gl, boardCanvas(traces));
+        function bw(p) { return [-BW / 2 + p[0] / 1024 * BW, BY + BH - p[1] / 512 * BH, BZ + 0.004]; }
+        var paths = traces.map(function (t) {
+            var pts = t.map(bw), lens = [0];
+            for (var i = 1; i < pts.length; i++) { lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); }
+            return { pts: pts, lens: lens, total: lens[lens.length - 1], off: Math.random(), speed: 0.22 + Math.random() * 0.2 };
+        });
+        var PP = new Float32Array(paths.length * 3), PA = new Float32Array(paths.length);
+        var pulseMesh = mesh(gl, { aP: [3, PP], aA: [1, PA] });
+        var NS = 90, SP = new Float32Array(NS * 4), SC = new Float32Array(NS);
+        for (var i = 0; i < NS; i++) {
+            SP[i * 4] = Math.random() * Math.PI * 2; SP[i * 4 + 1] = RING * (0.5 + Math.random() * 0.55);
+            SP[i * 4 + 2] = (0.03 + Math.random() * 0.05) * (reduce ? 0.4 : 1); SP[i * 4 + 3] = Math.random(); SC[i] = Math.random() < 0.5 ? 0 : 1;
+        }
+        var sparks = mesh(gl, { aS: [4, SP], aC: [1, SC] });
+
+        var eye = [0, 0, 0], phase = 0;
+        function draw(st, t, dt) {
+            st.resize();
+            gl.viewport(0, 0, st.canvas.width, st.canvas.height);
+            var asp = st.w / st.h, fov = 0.5, spanW = asp < 1.3 ? 3.2 : 4.5, spanH = 2.75;
+            var dist = Math.max(spanH / 2 / Math.tan(fov / 2), spanW / 2 / Math.tan(fov / 2) / asp);
+            var pitch = 0.2;
+            eye = [0, 1.32 + Math.sin(pitch) * dist, Math.cos(pitch) * dist];
+            var pv = mul(persp(fov, asp, 0.1, 60), lookAt(eye, [0, 1.32, 0], [0, 1, 0]));
+            var M = trs(0, 0, 0, st.yaw);
+            kick = Math.max(0, kick - dt / 900);
+            var hop = Math.sin((1 - kick) * Math.PI) * (kick > 0 ? 0.28 : 0);
+            var bob = reduce ? 0 : Math.sin(t * 1.1) * 0.05;
+            var WM = mul(M, trs(0, 1.12 + bob + hop, 0, 0));
+            phase += dt / 1000 * (reduce ? 0.35 : 1) * (1 + kick * 3);
+
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.CULL_FACE);
+
+            // reflection, then the platform, the board and its pulses, the whistle, the sparks
+            gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+            drawWhistle(pv, mirrorY(WM), true);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+            gl.useProgram(floor.p); bindMesh(gl, floor, floorMesh);
+            gl.uniformMatrix4fv(floor.u.uPV, false, pv); gl.uniformMatrix4fv(floor.u.uM, false, M);
+            gl.uniform1f(floor.u.uT, phase); gl.uniform1f(floor.u.uR, RING); gl.uniform2f(floor.u.uVP, st.canvas.width, st.canvas.height);
+            gl.uniform3fv(floor.u.uPh, new Float32Array([0, 0, hop * 0.5, 99, 99, 0, 99, 99, 0]));
+            drawMesh(gl, floorMesh);
+
+            gl.useProgram(board.p); bindMesh(gl, board, boardMesh);
+            gl.uniformMatrix4fv(board.u.uPV, false, pv); gl.uniformMatrix4fv(board.u.uM, false, M);
+            var face = smoothstep(0.2, 0.7, Math.abs(Math.cos(st.yaw)));
+            gl.uniform1f(board.u.uT, phase); gl.uniform1f(board.u.uA, (0.85 + kick * 0.4) * face);
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, boardTex); gl.uniform1i(board.u.uTex, 0);
+            drawMesh(gl, boardMesh);
+
+            paths.forEach(function (p, k) {
+                var f = (phase * p.speed + p.off) % 1, d = f * p.total, j = 1;
+                while (j < p.lens.length - 1 && p.lens[j] < d) { j++; }
+                var a = p.pts[j - 1], b = p.pts[j], u = (d - p.lens[j - 1]) / ((p.lens[j] - p.lens[j - 1]) || 1);
+                PP[k * 3] = a[0] + (b[0] - a[0]) * u; PP[k * 3 + 1] = a[1] + (b[1] - a[1]) * u; PP[k * 3 + 2] = a[2];
+                PA[k] = Math.sin(f * Math.PI) * face;
+            });
+            gl.bindBuffer(gl.ARRAY_BUFFER, pulseMesh.b.aP.buf); gl.bufferData(gl.ARRAY_BUFFER, PP, gl.DYNAMIC_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, pulseMesh.b.aA.buf); gl.bufferData(gl.ARRAY_BUFFER, PA, gl.DYNAMIC_DRAW);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            gl.useProgram(pulse.p); bindMesh(gl, pulse, pulseMesh);
+            gl.uniformMatrix4fv(pulse.u.uPV, false, pv); gl.uniformMatrix4fv(pulse.u.uM, false, M);
+            gl.uniform1f(pulse.u.uPx, 0.16 * st.canvas.height);
+            drawMesh(gl, pulseMesh, gl.POINTS);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+            gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+            drawWhistle(pv, WM, false);
+
+            gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE);
+            gl.useProgram(spark.p); bindMesh(gl, spark, sparks);
+            gl.uniformMatrix4fv(spark.u.uPV, false, pv); gl.uniformMatrix4fv(spark.u.uM, false, M);
+            gl.uniform1f(spark.u.uT, phase); gl.uniform1f(spark.u.uPx, 0.08 * st.canvas.height);
+            drawMesh(gl, sparks, gl.POINTS);
+            gl.depthMask(true);
+            if (!host.classList.contains('wl-logo-3d')) { host.classList.add('wl-logo-3d'); }
+        }
+        function drawWhistle(pv, m, refl) {
+            gl.useProgram(lit.p); bindMesh(gl, lit, whistle);
+            gl.uniformMatrix4fv(lit.u.uPV, false, pv); gl.uniformMatrix4fv(lit.u.uM, false, m);
+            gl.uniform3fv(lit.u.uEye, eye); gl.uniform1f(lit.u.uRefl, refl ? 1 : 0);
+            gl.uniform1f(lit.u.uMode, 3); gl.uniform1f(lit.u.uGlow, kick * 0.8);
+            drawMesh(gl, whistle);
+        }
+        stage.wake();
+    }
+
     window.CogniGL = { Stage: Stage, program: program, mesh: mesh, bindMesh: bindMesh, drawMesh: drawMesh, texture: texture, persp: persp, lookAt: lookAt, mul: mul, trs: trs, project: project, apply: apply };
 
     function start() {
         try { heroStage(); } catch (e) { /* the plain CSS phones stay */ }
         try { drillMap(); } catch (e) { var m = document.getElementById('library'); if (m) { m.classList.add('wl-map-flat'); } }
+        try { logoStage(); } catch (e) { var l = document.getElementById('wlLogo'); if (l && window.CogniBrand) { window.CogniBrand.mount(l); } }
     }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
