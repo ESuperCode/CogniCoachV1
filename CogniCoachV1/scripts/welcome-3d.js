@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-reduce-motion');
     // ?wl3d=1 (tests): allow software WebGL and skip the frame budget
     var FORCE = /[?&]wl3d=1\b/.test(location.search);
     var BLUE = [0.02, 0.61, 1.0], ORANGE = [1.0, 0.43, 0.02];

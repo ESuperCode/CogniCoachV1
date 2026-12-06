@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- the display settings chosen in the app (scripts/nav.js applies the same on app pages) -->
+    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');}catch(e){}</script>
     <!-- Landing page for visitors who are not signed in. The app pages (index, dashboard, arena,
          competition, timer, programs and guides hubs) send signed-out visitors here; see the sign-in
          gate in tools/page-shell.mjs (GATE) and the copies in the hand-written app pages. -->
@@ -34,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261206p" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261206p" rel="stylesheet">
-    <link href="styles/account.css?v=20261206p" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261206q" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261206q" rel="stylesheet">
+    <link href="styles/account.css?v=20261206q" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -325,9 +327,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261206p" defer></script>
-    <script src="scripts/account.js?v=20261206p" defer></script>
-    <script src="scripts/welcome.js?v=20261206p" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261206p" defer></script>
+    <script src="scripts/brand3d.js?v=20261206q" defer></script>
+    <script src="scripts/account.js?v=20261206q" defer></script>
+    <script src="scripts/welcome.js?v=20261206q" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261206q" defer></script>
 </body>
 </html>

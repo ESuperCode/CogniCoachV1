@@ -11,7 +11,7 @@
     'use strict';
     var doc = document.documentElement;
     doc.classList.add('wl-js');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-reduce-motion');
 
     // ------------------------------------------------------------ where to go after signing in
     function nextPage() {

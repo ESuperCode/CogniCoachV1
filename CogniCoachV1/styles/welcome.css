@@ -527,3 +527,20 @@ html:not(.wl-js) .wl-acard-hint { display: none; }
 html.a11y-reduce-motion .wl-acard-card { transition: none; }
 html.a11y-reduce-motion .wl-acard-hint::before { animation: none; }
 @media (forced-colors: active) { .wl-acard-edge, .wl-acard-sheen, .wl-acard-floor, .wl-acard-stage::before { display: none; } }
+
+/* ===== display settings chosen in the app (applied by the inline script in welcome.html's head) ===== */
+html.a11y-text-lg { font-size: 112.5%; }
+html.a11y-text-xl { font-size: 125%; }
+html.a11y-text-lg body { font-size: 19px; }
+html.a11y-text-xl body { font-size: 21px; }
+@media (max-width: 720px) {
+    html.a11y-text-lg body { font-size: 18px; }
+    html.a11y-text-xl body { font-size: 19.5px; }
+}
+html.a11y-contrast { --muted: #d4dbe6; --text-gray: #d4dbe6; --line-w: rgba(255, 255, 255, 0.32); --line: rgba(255, 255, 255, 0.34); }
+html.a11y-contrast .wl-card, html.a11y-contrast .wl-clip, html.a11y-contrast .wl-vs-col, html.a11y-contrast .wl-how li { border-color: rgba(255, 255, 255, 0.4); }
+html.a11y-contrast .wl-band-back, html.a11y-contrast .wl-field, html.a11y-contrast .wl-pglow { opacity: 0.45; }
+/* phones with larger text: the top bar keeps the logo (the link is labelled) so Sign in and Start free still fit */
+@media (max-width: 520px) {
+    html.a11y-text-lg .wl-top .wl-brand > span, html.a11y-text-xl .wl-top .wl-brand > span { display: none; }
+}
