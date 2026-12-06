@@ -905,7 +905,7 @@
                 try { p = W && W.plan ? W.plan() : null; } catch (e) {}
                 var rows = p && p.days;
                 if (!rows || !rows.length) { return SOURCES['history-ribbon'](Object.assign({}, spec, { days: 7, title: 'Your last 7 days' })); }
-                return Object.assign({}, spec, { type: 'ribbon', unit: 'min', points: rows.slice(0, 7).map(function (r) { return { label: r.label, short: String(r.label || '').slice(0, 3), value: r.kind === 'train' ? (r.minutes || 0) : 0, note: r.kind === 'done' ? 'done: ' + (r.focus || '') : r.kind === 'rest' ? 'rest' : r.kind === 'game' ? 'game day' : (r.focus || ''), href: 'dashboard.html#dashWeek' }; }),
+                return Object.assign({}, spec, { type: 'ribbon', unit: 'min', points: rows.slice(0, 7).map(function (r) { return { label: r.label, short: r.label === 'Today' ? 'Today' : r.wd != null ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][r.wd] : String(r.label || '').slice(0, 3), value: r.kind === 'train' ? (r.minutes || 0) : 0, note: r.kind === 'done' ? 'done: ' + (r.focus || '') : r.kind === 'rest' ? 'rest' : r.kind === 'game' ? 'game day' : (r.focus || ''), href: 'dashboard.html#dashWeek' }; }),
                     sub: 'The next 7 days your coach planned' + (p.program ? ' (with ' + p.program + ')' : '') + '. Rest days dip to the floor.' });
             }
             // the Workout page does not load the week planner itself: fetch it (it needs the coach, loaded there)

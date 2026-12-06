@@ -13,6 +13,8 @@
 .sport-sub { margin: -4px 0 14px; font-size: 0.85rem; color: var(--text-gray); line-height: 1.55; }
 .hub-list + .sport-sub { margin-top: 14px; }   /* the links under a tile list get some air */
 .sport-focus { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+/* every hub lists four focus areas: two by two, never three and a lone one */
+@media (min-width: 600px) { .sport-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sport-focus li, .sport-plan li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--medium-gray, #edf3fb); }
 .sport-focus b, .sport-plan b { color: var(--text-white, #172033); font-size: 0.95rem; }
 .sport-focus span, .sport-plan li span:not(.sp-time) { font-size: 0.86rem; line-height: 1.5; color: var(--text-gray); }

@@ -5,6 +5,12 @@
 .v3d-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 1100px) { .v3d-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .v3d-grid { grid-template-columns: 1fr; } }
+/* two columns (tablets): a lone last scene takes the whole row, stage beside its words, instead of leaving half a row empty */
+@media (min-width: 681px) and (max-width: 1100px) {
+    .v3d-grid > .v3d-slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
+    .v3d-grid > .v3d-slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .v3d { flex-direction: row; }
+    .v3d-grid > .v3d-slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .v3d-stage { flex: 0 0 52%; aspect-ratio: auto; min-height: 250px; }
+}
 .v3d-slot { min-width: 0; }
 .v3d-slot[hidden] { display: none; }
 .v3d-slot:not([data-v3d-on="1"]) { min-height: 300px; border-radius: 18px; background: linear-gradient(160deg, #101a2c, #182641); }
