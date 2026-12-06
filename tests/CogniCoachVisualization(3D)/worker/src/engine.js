@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker5`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker6`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5-mini";
@@ -527,6 +527,9 @@ const CONTEXT_MOTIONS = {
     && !(/\bunderhand\b/.test(t) && !/\b(overhand|overarm|throw\w* (it |the ball )?(deep|downfield|long|overhand|a spiral)|pitch\w* (the ball )?(to|toward) (the )?(plate|batter|home|catcher))\b/.test(t))
     && !(/\bfootball\b/.test(t) && /\bcatch\w* (the |a )?(screen |swing |flat |check.?down )?pass\b/.test(t) && !/\b(throw\w*|threw|quarterback|qb)\b/.test(t))
     && !(/\btag\w*/.test(t) && !/\b(throw\w*|threw)\b/.test(t.replace(/\b(catch\w*|receiv\w*|take\w*|field\w*) the throw\b|\bthrow from\b/g, "")))
+    // (a discus, shot or hammer is thrown with its own move; a keeper breaks the stumps with the ball in the gloves)
+    && !(/\b(discus|shot put|hammer throw)\b/.test(t) && !/\b(javelin|ball)\b/.test(t))
+    && !(/\bcricket\b/.test(t) && /\b(stumps?|stumping|wicket ?keep\w*|keeper)\b/.test(t) && !/\b(throw\w*|threw|return it|bowl\w*)\b/.test(t))
     // (a lineout throw is two-handed over the head)
     && !(/\blineout\b/.test(t) && /\b(both hands|two hands|above your head|over your head|overhead)\b/.test(t) && !/\b(overhand|overarm|one.?hand\w*)\b/.test(t))
     // (a bunt is no throw: "catch the pitch on the bat, drop the bat and sprint to first")
@@ -579,6 +582,8 @@ const CONTEXT_MOTIONS = {
   // the nose tackle is a player, not a tackle
   form_tackle: { ok: { test: (t) => { const u = t.replace(/\b(nose|defensive|offensive|left|right|d|o) tackles?\b|\b(take|takes|taking|absorb\w*|ride|riding|into) (the |a )?(tackle|hit|contact)\b|\bget(s|ting)? tackled\b/g, "");
     return /\b(tackl\w*|wrap\w*|sack\w*|bring (him|her|them|the \w+) down)\b/.test(u) || u === t; } }, use: (t) => (/\bblock\w*/.test(t) ? "push_block" : null) },
+  // "catch the punt", "punt return": nobody punts
+  punt_kick: { ok: { test: (t) => /\b(punt|punts|punting|punted)\b/.test(t.replace(/\b(catch\w*|field\w*|receiv\w*|return\w*) (the |a )?punts?\b|\bpunt returns?\b/g, "")) || /\bkick\w*/.test(t) }, use: null },
   // a basketball pass is caught, never a rugby side pass
   two_hand_side_pass: { ok: { test: (t) => !(/\bbasketball\b/.test(t) && !/\b(side pass\w*|lateral\w*|pitch\w*|spin pass\w*|two.?hand\w* (side )?pass\w*)\b/.test(t)) }, use: (t) => (/\bcatch\w*/.test(t) ? "catch" : null) },
   // a head-first slide is no feet-first slide
@@ -604,7 +609,7 @@ const CONTEXT_MOTIONS = {
   set_screen: { ok: { test: (t) => !/\b(off|use|uses|using|around) (of )?(the|a) (ball |high |side )?screens?\b/.test(t) || /\b(set|sets|setting) (a|the) (ball |high |side )?screen\b|\bscreener\b/.test(t) }, use: null },
   saucer_pass: { ok: { test: (t) => /\b(saucer\w*|lift\w*|flip\w*|over (the|a) stick)\b/.test(t) && (OWN_PASS.test(t) || !PASS_RECEIVED.test(t)) }, use: (t) => (OWN_PASS.test(t) ? "push_pass" : null) },
   push_pass: { ok: { test: (t) => OWN_PASS.test(t) || !PASS_RECEIVED.test(t) }, use: null },
-  behind_back_dribble: { ok: /\b(behind (the|your) back|behind the back|wrap\w* (it |the ball )?(around|behind)|between the legs)\b/, use: () => "hand_dribble" },
+  behind_back_dribble: { ok: /\b(behind[ -](the|your)[ -]back|wrap\w* (it |the ball )?(around|behind)|between the legs)\b/, use: () => "hand_dribble" },
   // a half volley is struck first time, without a trap
   foot_trap: { ok: { test: (t) => (/\b(trap\w*|receiv\w*|control\w*|settl\w*|first touch|cushion\w*|touch\w*|kill\w*|stop\w*|pass\w*|cross\w*|throw\w*|serve\w*|feed\w*|rebound\w*|bounce\w*|drop\w*|coming|comes|arriv\w*|toss\w*|wall|partner|coach|clearance|lob\w*|ball (to|at) you|rondo|possession|keep.?away|one.?two|give.?and.?go)\b/.test(t))
     && (!/\b(volley\w*|first time|one.?timers?|without (stopping|controlling|a touch|trapping))\b/.test(t)
@@ -984,6 +989,13 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [/ (two|three|four|five|six|\d+|do|then|and) lunges?\b/, "lunge"],
   [gated(/ clos(e|es|ing) ?out\b/, (f) => / (basketball|shooter|defens\w*|contest\w*) /.test(f)), "run"],
   [/ slid(e|es|ing) (one|two|three|four|a few|a couple of|\d) (quick |short |small |lateral |big )?steps? /, "shuffle"],
+  [gated(/ behind (the|your) back (dribble|dribbles|crossover|move|to)\b/, (f) => / (basketball|dribbl\w*|hand|crossover) /.test(f)), "behind_back_dribble"],
+  [gated(/ between (the|your) legs (dribble|dribbles|crossover|move|from|to)\b/, (f) => / (basketball|dribbl\w*|hand|crossover) /.test(f)), "between_legs_dribble"],
+  [gated(/ (standing |overhand |topspin )?float serves?\b| (standing|overhand) serves?\b/, (f) => / (volleyball|float|court|net) /.test(f) && !/ jump (float )?serve/.test(f)), "overhead_arm_strike"],
+  [/ (catch|catches|catching|field|fields|fielding) (the |a )?punt\b/, "catch"],
+  [gated(/ crouch(es|ing)? (down )?(behind|over|at|low behind) (the )?(stumps|wicket|plate)\b/, (f) => / (cricket|stumps|wicket|keeper) /.test(f)), "crouch_hands_low"],
+  [/ roll(s|ing)? (over )?onto your back\b(?! for)/, "lie_on_back"],
+  [gated(/ (jump ?shots?|pull ?up jumpers?|jumpers?|bank shots?)\b/, (f) => / (basketball|hoop|rim|basket|netball|elbow|key|three|dribbl\w*) /.test(f) && !/ (fake|fakes|faking) (a |the )?(jump ?shot|shot)| fade ?aways? /.test(f)), "one_hand_set_shot"], [/ sit(s|ting)? up (and|then) (stand|get)/, "seated"],
   [gated(/ catch(es|ing)? (the |an |a )?(lob|alley ?oop)\b/, (f) => / (basketball|rim|dunk|basket|hoop) /.test(f)), "alley_oop_catch"],
   [gated(/ (catch|catches|catching|receiv\w*|take|takes|taking) (the |a )?(throw|relay|cutoff throw)\b/, (f) => / (baseball|softball|base|bag|runner|catcher|outfielder|infielder|shortstop|relay|cutoff) /.test(f)), "catch"],
   [gated(/ (set|sets|setting) (a |the )?(ball |high |side |down |back |flare |on ball )?(screen|pick)\b/, (f) => / (basketball|screen|roll|pick|key|wing|elbow|rim|basket) /.test(f) && !/ (football|screen pass) /.test(f)), "set_screen"],
@@ -1640,7 +1652,12 @@ export function insertMissing(script, requestText, must) {
       ? lines.map((l, i) => (names(l).includes(before) && i < lineOf(after, false) ? i : -1)).filter((i) => i >= 0).pop() ?? lineOf(before, true) : lineOf(before, true);
     if (before && beforeAt !== undefined) at = Math.max(beforeAt, after && lineOf(after, false) !== undefined && word >= lineOf(after, false) ? -1 : word) + 1;
     else if (word >= 0) at = word + 1;
-    else if (after && lineOf(after, false) !== undefined) at = lineOf(after, false);
+    else if (after && lineOf(after, false) !== undefined) {
+      // (or before an earlier line of a later-named run: "hit a float serve, run to your spot, dig")
+      const all = inTextOrder(requestText, must, true), kAll = all.indexOf(n);
+      const later = kAll >= 0 ? all.slice(kAll + 1).filter(has).map((m) => lineOf(m, false)).filter((i) => i !== undefined) : [];
+      at = Math.min(lineOf(after, false), ...later);
+    }
     else { at = 0; while (at < lines.length && names(lines[at]).every((x) => !MOTIONS[x] || MOTIONS[x].kind === "pose")) at++; }
     // the last thing the request names, with no line after its place that the request puts later ("two backpedal
     // steps, approach and hit" over "backpedal / stride_step / jump_load"): it ends the drill, before a finishing pose
@@ -1888,6 +1905,14 @@ export function playOrder(script, requestText) {
     lines = lines.filter((l, i) => !(i && names(l).includes("overhand_throw") && names(orig[i - 1]).includes("overhand_throw") && hand(l) === hand(orig[i - 1])));
     for (let i = 0; i < lines.length; i++) {
       if (names(lines[i]).includes("overhand_throw") && !(lines[i + 1] && names(lines[i + 1]).some((n) => CATCHES.test(n)))) lines.splice(i + 1, 0, "catch");
+    }
+  }
+  // "burst upfield and catch the deep pass": the run comes before the catch (not a carry after it)
+  if (/\b(burst|sprint|run|race|accelerat\w*|explod\w*)\w* (\w+ ){0,3}and catch\b/.test(text) && !/\b(tuck\w*|carry|after the catch|run after)\b/.test(text)) {
+    const c = lines.findIndex((l) => names(l).some((n) => CATCHES.test(n)));
+    if (c >= 0 && lines[c + 1] && names(lines[c + 1]).includes("run") && !lines.slice(0, c).some((l, i) => i > lines.findIndex((x) => names(x).includes("stop_and_stick")) && names(l).includes("run"))) {
+      const [r] = lines.splice(c + 1, 1);
+      lines.splice(c, 0, r.split("+").map((x) => x.trim()).filter((x) => itemName(x) !== "ball_carry").join(" + "));
     }
   }
   // "set a screen, then roll hard to the basket": the roll is a run after the screen

@@ -209,7 +209,7 @@ expect("football: a two-fist punch is a block", gate("three_point_stance\npass_b
 expect("windmill pitch: no second overhand throw", clean("stance\nstride_step + windmill_throw\noverhand_throw(delay=0.0) + stride_step\nstop_and_stick", "Softball drill: take your stride and whip the ball around in a windmill circle, releasing at your hip."),
   "stance\nstride_step + windmill_throw\nstop_and_stick");
 expect("named: a reverse punch and a run to the corner", nm("Karate drill: front kick, then a reverse punch. Then sprint to the corner."), "front_kick, cross, run");
-expect("named: a pull-up jump shot is not a bar pull-up", nm("Basketball drill: Spin Move to Pull-Up. Spin back to your right, then rise into a pull-up jump shot."), "spin_move");
+expect("named: a pull-up jump shot is not a bar pull-up", nm("Basketball drill: Spin Move to Pull-Up. Spin back to your right, then rise into a pull-up jump shot."), "spin_move, one_hand_set_shot");
 expect("turn over from bear to crab: no roll, no push-up", clean("bear_crawl\nforward_roll\npush_up\ncrab_walk", "Drill: Bear to Crab. Bear crawl forward four steps, turn over, and crab walk back to the start."),
   "bear_crawl\ncrab_walk");
 expect("drop and do one push-up: no burpee", clean("stance\nrun(pace=sprint)\nburpee\npush_up\nstand", "Start in an athletic stance, sprint forward, drop and do one push-up, get up."),
@@ -698,6 +698,21 @@ expect("an overhead clear: the strike, not just the ready pose", clean("jump(hei
         fill("wall_ball(times=3)\nburpee(times=3)\nkettlebell_snatch(times=3)\njump(height=high, times=2)\nstep_over\njump(height=high, hold=0.5)", P16["gym crossfit"]),
         fill("stance(depth=0.3) + overhand_throw\noverhand_throw\nstance(depth=0.3) + catch\nstance(depth=0.3) + overhand_throw(side=left, times=1, delay=0)\nstance(depth=0.3) + overhand_throw(side=left)\noverhand_throw(side=left)", P16["lacrosse wall ball"])].join(" | "),
       "stance(depth=0.2) + catch\ncrouch_hands_low + stance(width=wide, depth=0.6)\nstride_step | hitting_stance(hold=0.8)\nlevel_two_hand_swing\nrun(pace=sprint, times=2)\nprone_reach(hold=0.6) x1 | stance(depth=0.2) + two_hand_overhead_throw\nstride_step | wall_ball(times=3)\njump(height=high, times=2)\nstep_over\njump(height=high, hold=0.5)\nburpee(times=3)\nkettlebell_snatch(times=3) | stance(depth=0.3) + overhand_throw\nstance(depth=0.3) + catch\nstance(depth=0.3) + overhand_throw(side=left, times=1, delay=0)\ncatch");
+  }
+  {
+    const P17 = L("hard_prompts17.json");
+    expect("a behind-the-back dribble and a pull-up jump shot; a float serve before the run; burst upfield and catch; catch the punt",
+      [fill("stance(depth=0.5) + ball_hold_hip(hold=1)\nstance(depth=0.5) + crossover_dribble(times=2)\nstance(depth=0.5) + hand_dribble\nknee_drive + hand_dribble(delay=0.15, side=left)", P17["bb two crossovers"]),
+        fill("stance(depth=0.2) + platform_ready\nplatform_ready(hold=0.2)\nrun(pace=run)\nlateral_lunge + forearm_platform", P17["volleyball float serve run"]),
+        fill("two_point_stance(hold=0.8)\nrun(pace=sprint, times=1)\nstop_and_stick\nover_shoulder_catch\nrun(pace=run) + ball_carry", P17["football wr double move"]),
+        fill("stance(depth=0.3) + catch\nbackpedal(times=3)\npunt_kick\nstance(depth=0.3)\nball_carry + cutting_step(side=left)\nrun(pace=sprint)", P17["football punt return"])].join(" | "),
+      "stance(depth=0.5) + ball_hold_hip(hold=1)\nstance(depth=0.5) + crossover_dribble(times=2)\nbehind_back_dribble\nstance(depth=0.5) + hand_dribble\nknee_drive + hand_dribble(delay=0.15, side=left)\none_hand_set_shot | stance(depth=0.2) + platform_ready\nplatform_ready(hold=0.2)\noverhead_arm_strike\nrun(pace=run)\nlateral_lunge + forearm_platform | two_point_stance(hold=0.8)\nrun(pace=sprint, times=1)\nstop_and_stick\nrun(pace=run)\nover_shoulder_catch\nrun(pace=run) + ball_carry | backpedal(times=3)\nstance(depth=0.3) + catch\nstance(depth=0.3)\nball_carry + cutting_step(side=left)\nrun(pace=sprint)");
+    expect("a keeper crouches and throws nothing; a discus is no overhand throw; roll onto your back and sit up",
+      [fill("stand + ball_hold_hip\nstance(depth=0.2) + catch\noverhand_throw", P17["cricket wicketkeeper"]),
+        fill("stance(width=wide, depth=0.6) + ready_arms\ndiscus_spin\nstride_step + overhand_throw", P17["track discus"]),
+        fill("bear_crawl(times=2)\nstand\narms_overhead(hold=1)", P17["free: crawl and roll"]),
+        fill("bear_crawl(times=3)\nlie_on_back(hold=0.5)\nstand\narms_overhead(hold=1)", P17["free: crawl and roll"])].join(" | "),
+      "stand + ball_hold_hip\ncrouch_hands_low\nstance(depth=0.2) + catch | stance(width=wide, depth=0.6) + ready_arms\ndiscus_spin\nstride_step | bear_crawl(times=2)\nlie_on_back\nseated\nstand\narms_overhead(hold=1) | bear_crawl(times=3)\nlie_on_back(hold=0.5)\nseated\nstand\narms_overhead(hold=1)");
   }
   // an upright move after a floor or tilted one stands the body back up
   const pitch = (s) => Math.round(Math.abs(E.compileScript(s).frames.at(-1).positionx));
