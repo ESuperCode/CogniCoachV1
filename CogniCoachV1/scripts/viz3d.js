@@ -37,6 +37,10 @@
             var over = l.scrollHeight > l.clientHeight + 2 && !l.querySelector('a, button');
             if (over && l.getAttribute('tabindex') !== '0') { l.tabIndex = 0; l.setAttribute('aria-label', l.getAttribute('data-v3d-label')); }
             else if (!over && l.hasAttribute('tabindex')) { l.removeAttribute('tabindex'); l.removeAttribute('aria-label'); }
+            // a list with more below fades at its foot, so it does not look cut off
+            var more = function () { l.classList.toggle('v3d-more', l.scrollTop + l.clientHeight < l.scrollHeight - 2); };
+            if (!l.v3dMore) { l.v3dMore = true; l.addEventListener('scroll', more, { passive: true }); }
+            more();
         });
     }
 
@@ -161,13 +165,21 @@
             if (it.id != null) { self.drawn.push(it); }
         });
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        m.labels.forEach(function (l) {
+        // labels never pile up: the hovered one first, then the bold ones, then the rest; a label that would
+        // cover one already placed is left out (every scene lists the same facts in text under it)
+        var placed = [], rank = function (l) { return l.id != null && l.id === self.hover ? 0 : l.strong ? 1 : 2; };
+        m.labels.map(function (l, i) { return [l, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; }).forEach(function (pair) {
+            var l = pair[0];
             if (l.n && l.n[0] * Math.sin(self.yaw) + l.n[2] * Math.cos(self.yaw) > 0.15) { return; }
             var s = self.proj(self.xf(l.p)), lit = l.id != null && l.id === self.hover;
             ctx.font = (l.strong || lit ? '700 ' : '400 ') + (l.small ? 10 : 11.5) + 'px "Space Mono", monospace';
             var tw = ctx.measureText(l.text).width;
             s = [Math.max(tw / 2 + 6, Math.min(self.w - tw / 2 - 6, s[0])), Math.max(10, Math.min(self.h - 10, s[1]))];   // keep labels inside the stage
+            var box = [s[0] - tw / 2 - 5, s[1] - 9, s[0] + tw / 2 + 5, s[1] + 9];
+            if (!lit && placed.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]; })) { return; }
+            placed.push(box);
             if (l.strong || lit) { ctx.fillStyle = 'rgba(8,12,22,0.72)'; ctx.fillRect(s[0] - tw / 2 - 4, s[1] - 8, tw + 8, 16); }
+            else { ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,22,0.8)'; ctx.strokeText(l.text, s[0], s[1]); }   // a dark halo keeps plain labels readable over light models
             ctx.fillStyle = lit ? '#ffd2ad' : l.strong ? '#ffffff' : 'rgba(225,234,246,0.92)';
             ctx.fillText(l.text, s[0], s[1]);
         });
@@ -345,8 +357,9 @@
         var m = new Model(), rs = spec.rings || [];
         rs.forEach(function (r, i) {
             var r1 = 1.05 - i * 0.3, r0 = r1 - 0.2, f = Math.max(0, Math.min(1, r.max ? r.value / r.max : 0)), y = 0.02 + i * 0.12;
-            m.wedge(r0, r1, 0, Math.PI * 2, 0, y, [44, 58, 84], { under: true });
-            if (f > 0) { m.wedge(r0, r1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, y, y + 0.12, i === 0 ? ORANGE : i === 1 ? BLUE : [150, 110, 220], { id: i }); }
+            var col = i === 0 ? ORANGE : i === 1 ? BLUE : [150, 110, 220];
+            m.wedge(r0, r1, 0, Math.PI * 2, 0, y, mix([44, 58, 84], col, 0.3), { under: true });   // the empty track carries a hint of its ring's colour
+            if (f > 0) { m.wedge(r0, r1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, y, y + 0.12, col, { id: i }); }
             m.label([0, y + 0.3, -(r0 + r1) / 2], (r.label.length > 18 ? r.label.slice(0, 17) + '\u2026' : r.label) + ' ' + r.value + '/' + r.max, { id: i, strong: true, small: true });
         });
         return { model: m, cam: { yaw: 0.2, pitch: 0.62, dist: 4.3, cy: 0.1, sway: 0.5 } };
@@ -542,6 +555,13 @@
     };
 
     // bubbles: one sphere per item, bigger = more
+    // a short name never ends on a filler word ("Jump and" -> "Jump"); short full names are kept whole
+    function tidyShort(short, label) {
+        label = String(label || ''); if (label.length <= 14) { return label; }
+        var w = String(short || label).split(' ');
+        while (w.length > 1 && /^(and|the|a|an|to|of|on|with|for|in|at|or|&)$/i.test(w[w.length - 1])) { w.pop(); }
+        return w.join(' ');
+    }
     SCENES.bubbles = function (spec) {
         var m = new Model(), it = (spec.items || []).slice(0, 14), mx = maxOf(it), ga = Math.PI * (3 - Math.sqrt(5));
         floor(m, 1.3);
@@ -550,7 +570,7 @@
             var p = [Math.cos(a) * rad, 0.25 + r + (i % 3) * 0.18, Math.sin(a) * rad];
             m.ellipsoid(p, r, r, r, PAL[i % PAL.length], { smooth: true, id: i });
             m.line([p[0], 0, p[2]], [p[0], p[1] - r, p[2]], 'rgba(143,208,255,0.3)', 1);
-            if (i < 8) { m.label([p[0], p[1] + r + 0.08, p[2]], b.short || b.label, { small: true, strong: i === 0 }); }
+            if (i < 8) { m.label([p[0], p[1] + r + 0.08, p[2]], tidyShort(b.short, b.label), { small: true, strong: i === 0 }); }
         });
         return { model: m, cam: { yaw: 0, pitch: 0.38, dist: 3.6, cy: 0.55 } };
     };
@@ -594,7 +614,7 @@
             centers.push([p[0], y + 0.06, p[2]]);
         });
         if (centers.length > 1) { m.path(centers, 'rgba(255,178,122,0.5)', 1.4); }
-        return { model: m, cam: { yaw: 0, pitch: 0.34, dist: 3.8, cy: 0.62 } };
+        return { model: m, cam: { yaw: 0, pitch: 0.34, dist: 4.3, cy: 0.74 } };   // framed a little low: the current step is written over the top of the stage
     };
 
     // ------------------------------------------------------------------ legends (the same data as text)

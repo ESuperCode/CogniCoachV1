@@ -239,6 +239,7 @@
 /* ---- simpler shop: grouped, compact rows ------------------------------------------ */
 .sh-group { margin: 18px 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-gray); }
 .sh-grid { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 8px; margin-top: 0; }
+.sh-grid > .sh-item:only-child { grid-column: 1 / -1; }   /* a group with one item uses the full row instead of leaving half of it empty */
 .sh-item {
     flex-direction: row; align-items: center; text-align: left; gap: 12px;
     padding: 10px 12px; border-radius: 16px; box-shadow: none;

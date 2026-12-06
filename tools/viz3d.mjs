@@ -112,7 +112,7 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
       const first = slot('spiral', { title: 'In this guide', sub: 'The parts of this guide, one at a time. Read jumps there.', steps: g.sections.map((s, i) => ({ text: s.h, href: '#s' + (i + 1), go: 'Read' })) });
       const second = /hydration/.test(g.id) ? slot('glass', GLASS) : /sleep/.test(g.id) ? slot('clock', SLEEP_CLOCK)
         : g.category === 'Nutrition' ? slot('plate', PLATE) : g.category === 'Rest and recovery' ? slot('pyramid', RECOVERY)
-        : ds.length >= 2 ? slot('bubbles', { title: 'Drills to try', sub: 'Bigger bubble: a longer drill. Open one from the list.', unit: 'min', items: (g.drills || []).map((ref) => { const d = findDrill(ref), s = ref.split(':')[0]; return d ? { label: d.name, short: d.name.split(' ').slice(0, 2).join(' '), value: d.min, href: drillFile(s, d) } : null; }).filter(Boolean) })
+        : ds.length >= 2 ? slot('bubbles', { title: 'Drills to try', sub: 'Bigger bubble: a longer drill. Open one from the list.', unit: 'min', items: (g.drills || []).map((ref) => { const d = findDrill(ref), s = ref.split(':')[0]; return d ? { label: d.name, short: d.name.split(' ').slice(0, 2).join(' ').replace(/ (and|the|a|an|to|of|on|with|for|in|at|or)$/i, ''), value: d.min, href: drillFile(s, d) } : null; }).filter(Boolean) })
         : slot('heat', { title: 'Your last 5 weeks' }, 'history-heat');
       const mins = Math.max(1, Math.round(words(g) / 200));
       const third = /sleep/.test(g.id) ? slot('heat', { title: 'Your last 5 weeks' }, 'history-heat') : slot('clock', { title: 'Reading time', value: mins, max: 10, unit: 'min', valueText: mins + ' min read', caption: `About ${mins} minute${mins === 1 ? '' : 's'} to read.` });

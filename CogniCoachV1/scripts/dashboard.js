@@ -169,12 +169,19 @@ function levelForCount(count) {
     return 3;
 }
 
+function heatmapWeeks() {
+    const w = window.innerWidth;
+    return w < 600 ? 10 : w < 1100 ? 18 : 26;
+}
+
 function renderHeatmap(history) {
-    const weeks = window.innerWidth < 600 ? 10 : 18;
+    const weeks = heatmapWeeks();
     const cells = buildHeatmapCells(history, weeks);
     const grid = document.getElementById('heatmapGrid');
     grid.innerHTML = '';
+    grid.dataset.weeks = String(weeks);
 
+    let days = 0;
     cells.forEach(cell => {
         const el = document.createElement('div');
         el.className = 'heatmap-cell' + (cell.isFuture ? ' future' : '');
@@ -183,8 +190,25 @@ function renderHeatmap(history) {
             ? 'No session'
             : `${cell.count} session${cell.count > 1 ? 's' : ''}`;
         el.title = `${cell.date} — ${label}`;
+        if (cell.count > 0) days++;
         grid.appendChild(el);
     });
+    grid.setAttribute('role', 'img');
+    grid.setAttribute('aria-label', `Streak calendar: ${days} training day${days === 1 ? '' : 's'} in the last ${weeks} weeks`);
+
+    // month names over the week where each month starts (a name needs three weeks of room)
+    const months = document.getElementById('heatmapMonths');
+    if (months) {
+        const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const marks = [];
+        for (let k = 0; k < weeks; k++) {
+            const m = +cells[k * 7].date.slice(5, 7) - 1;
+            if (k === 0 || m !== +cells[(k - 1) * 7].date.slice(5, 7) - 1) marks.push({ k, m });
+        }
+        months.innerHTML = marks
+            .filter((x, i) => (i + 1 >= marks.length || marks[i + 1].k - x.k >= 3) && weeks - x.k >= 2)
+            .map(x => `<span style="grid-column:${x.k + 1}">${names[x.m]}</span>`).join('');
+    }
 }
 
 // -- Weekly goal ----------------------------------------------------------------
@@ -472,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('resize', () => {
-        renderHeatmap(loadHistory());
+        const grid = document.getElementById('heatmapGrid');
+        if (grid && grid.dataset.weeks !== String(heatmapWeeks())) renderHeatmap(loadHistory());
     });
 });

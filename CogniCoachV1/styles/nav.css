@@ -156,6 +156,7 @@ body {
 .sf-col a { display: inline-flex; align-items: center; min-height: 32px; font-size: 0.88rem; color: var(--primary-blue); text-decoration: none; }
 .sf-col a:hover { text-decoration: underline; }
 .sf-small { max-width: 1100px; margin: 18px auto 0; font-size: 0.76rem; color: var(--text-gray); }
+@media (min-width: 761px) { .sf-col:last-child ul { flex-direction: column; align-items: flex-start; gap: 0; } }   /* the site links read as one list down the side */
 @media (max-width: 760px) { .sf-inner { grid-template-columns: 1fr; gap: 16px; } .sf-col a { min-height: 40px; } }
 /* footer: the navy of the sidebar with a brand-coloured top edge */
 .site-footer { border-top: 0; background: radial-gradient(50% 120% at 0% 0%, rgba(5, 155, 255, 0.16), transparent 70%), radial-gradient(40% 120% at 100% 100%, rgba(255, 109, 5, 0.12), transparent 70%), linear-gradient(180deg, #0f1726, #0a101c); color: #dbe6f5; }

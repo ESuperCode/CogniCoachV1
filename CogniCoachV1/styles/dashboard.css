@@ -657,9 +657,24 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 .heatmap-legend { justify-content: center; }
 .heatmap-cell[data-level] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 rgba(4, 80, 140, 0.3); }
 .heatmap-cell[data-level="3"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #0b4f96, 0 0 8px var(--glow-blue); }
+/* month names along the top and Mon / Wed / Fri down the side, sized to the same cells */
+.heatmap-frame { display: grid; grid-template-columns: auto auto; grid-template-areas: ". m" "d g"; column-gap: 8px; row-gap: 6px; width: max-content; margin: 0 auto; }
+.heatmap-frame .heatmap-grid { grid-area: g; margin: 0; }
+.heatmap-months { grid-area: m; display: grid; grid-auto-flow: column; grid-auto-columns: 14px; column-gap: 3px; min-height: 1.3em; font-size: 0.68rem; color: var(--text-gray); }
+.heatmap-months span { white-space: nowrap; grid-row: 1; }
+.heatmap-days { grid-area: d; display: grid; grid-template-rows: repeat(7, 14px); row-gap: 3px; font-size: 0.64rem; line-height: 1; align-items: center; text-align: right; color: var(--text-gray); }
+@media (max-width: 600px) {
+    /* phones show ten weeks, so the days can be bigger and easier to read */
+    .heatmap-frame .heatmap-grid { grid-template-rows: repeat(7, 17px); }
+    .heatmap-grid .heatmap-cell { width: 17px; height: 17px; border-radius: 4px; }
+    .heatmap-months { grid-auto-columns: 17px; }
+    .heatmap-days { grid-template-rows: repeat(7, 17px); }
+}
 @media (min-width: 700px) {
     .heatmap-grid { grid-template-rows: repeat(7, 20px); gap: 4px; }
     .heatmap-grid .heatmap-cell { width: 20px; height: 20px; border-radius: 5px; }
+    .heatmap-months { grid-auto-columns: 20px; column-gap: 4px; font-size: 0.72rem; }
+    .heatmap-days { grid-template-rows: repeat(7, 20px); row-gap: 4px; font-size: 0.68rem; }
 }
 .badge { position: relative; }
 .badge .badge-icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 50%;
@@ -671,3 +686,9 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 @media (hover: hover) { .badge.unlocked:hover { transform: translateY(-3px); } }
 html.a11y-reduce-motion .badge.unlocked:hover { transform: none; }
 html.a11y-contrast .badge.unlocked, html.a11y-contrast .badge .badge-icon { background: #ffffff; }
+/* high contrast: every calendar day has a visible edge and the trained days are clearly darker */
+html.a11y-contrast .heatmap-cell { border: 1px solid #5b6b80; }
+html.a11y-contrast .heatmap-cell[data-level="1"] { background: #7cc4f5; }
+html.a11y-contrast .heatmap-cell[data-level="2"] { background: #2f8fd8; }
+html.a11y-contrast .heatmap-cell[data-level="3"] { background: #0b4f96; }
+html.a11y-contrast .heatmap-months, html.a11y-contrast .heatmap-days { color: #172033; }

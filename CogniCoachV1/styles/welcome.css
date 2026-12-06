@@ -178,6 +178,13 @@ h1, h2, h3 { margin: 0; }
 .wl-stage-hint { position: absolute; left: 50%; bottom: -11%; z-index: 5; margin: 0; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.6s ease;
     font-family: 'Space Mono', monospace; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
 .wl-3d .wl-stage-hint { opacity: 1; }
+/* a small swipe cue in front of the drag hints: a dot that slides across a track a few times, then rests */
+.wl-stage-hint, .wl-map-hint { display: inline-flex; align-items: center; gap: 8px; }
+.wl-stage-hint::before, .wl-map-hint::before { content: ''; flex: none; width: 28px; height: 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(143, 208, 255, 0.45);
+    background: radial-gradient(circle, #8fd0ff 0 3.5px, transparent 4px) no-repeat; background-size: 10px 10px; background-position: 50% 50%; animation: wl-swipe 2.2s ease-in-out 1s 4; }
+@keyframes wl-swipe { 0%, 100% { background-position: 50% 50%; } 25% { background-position: 8% 50%; } 75% { background-position: 92% 50%; } }
+@media (prefers-reduced-motion: reduce) { .wl-stage-hint::before, .wl-map-hint::before { animation: none; } }
+html.a11y-reduce-motion .wl-stage-hint::before, html.a11y-reduce-motion .wl-map-hint::before { animation: none; }
 .wl-3d.wl-touched .wl-stage-hint { opacity: 0; }
 
 /* ---------------------------------------------------------------- ticker */
@@ -454,7 +461,7 @@ html .acct-overlay, html .acct-overlay.show { background: rgba(2, 4, 10, 0.82); 
     .wl-phone-l { transform: translate(-104%, -46%) rotate(-6deg); }
     .wl-phone-r { transform: translate(4%, -46%) rotate(6deg); }
     .wl-stage { left: 0; width: 100%; }
-    .wl-stage-hint { white-space: normal; width: 92%; text-align: center; letter-spacing: 0.05em; }
+    .wl-stage-hint { white-space: normal; width: 92%; justify-content: center; text-align: center; font-size: 0.68rem; letter-spacing: 0.04em; }
 }
 @media (max-width: 420px) {
     .wl-top { padding-inline: 14px; }
