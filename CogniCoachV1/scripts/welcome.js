@@ -178,4 +178,46 @@
             io.observe(el);
         });
     }
+
+    // ------------------------------------------------------------ top bar: mark the section in view
+    var navLinks = [].slice.call(document.querySelectorAll('.wl-top-links a[href^="#"]'));
+    if (navLinks.length && 'IntersectionObserver' in window) {
+        var byId = {};
+        navLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+        var mark = function (id) { navLinks.forEach(function (a) { if (a === byId[id]) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); } }); };
+        var hero = document.querySelector('.wl-hero');
+        // a section counts as "in view" when it crosses the middle of the screen; in the hero nothing is marked
+        var so = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) { mark(en.target === hero ? '' : en.target.id); } });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        Object.keys(byId).forEach(function (id) { var sec = document.getElementById(id); if (sec) { so.observe(sec); } });
+        if (hero) { so.observe(hero); }
+    }
+
+    // ------------------------------------------------------------ hero numbers count up once
+    // Screen readers get the final number straight away (a hidden copy); the counting copy is hidden from them.
+    // Each number keeps its final width while it counts, so nothing beside it moves.
+    var stats = document.querySelectorAll('.wl-stats b');
+    if (stats.length && !reduce && window.requestAnimationFrame) {
+        var countUp = function () {
+            stats.forEach(function (b) {
+                var txt = b.textContent.trim(), m = txt.match(/^(\d+)(.*)$/);
+                if (!m || +m[1] < 2) { return; }
+                var end = +m[1], tail = m[2];
+                b.style.minWidth = b.getBoundingClientRect().width + 'px';
+                var sr = document.createElement('span'); sr.className = 'wl-sr'; sr.textContent = txt;
+                b.parentNode.insertBefore(sr, b); b.setAttribute('aria-hidden', 'true');
+                var t0 = 0, dur = 1300;
+                var tick = function (t) {
+                    if (!t0) { t0 = t; }
+                    var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+                    b.textContent = Math.round(end * e) + (k >= 1 ? tail : '');
+                    if (k < 1) { requestAnimationFrame(tick); }
+                };
+                b.textContent = '0'; requestAnimationFrame(tick);
+            });
+        };
+        var go = function () { setTimeout(countUp, 250); };
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else { go(); }
+    }
 })();
