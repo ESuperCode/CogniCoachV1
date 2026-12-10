@@ -859,7 +859,7 @@
         var section = document.getElementById('session');
         var host = document.getElementById('wlSess'), list = document.getElementById('wlSessList'), live = document.getElementById('wlSessLive');
         if (!section || !host || !list) { return; }
-        var G = null, sport = 'basketball', len = 30, slots = [], sel = -1, hov = -1, listHov = -1, changedAt = 0;
+        var G = null, sport = 'basketball', len = 30, feel = 0, slots = [], sel = -1, hov = -1, listHov = -1, changedAt = 0;
         var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
         function plan() {
@@ -876,17 +876,18 @@
                 return { sec: sec, j: j };
             });
         }
+        function effort(S) { return Math.max(0.25, S.h * (1 + feel * 0.25)); }
         function render() {
             slots = plan();
             sel = -1; changedAt = performance.now();
             list.innerHTML = slots.map(function (s, i) {
                 var S = SESS_SECTIONS[s.sec], d = s.j >= 0 ? G.drills[s.j] : null;
-                return '<li style="--h:' + S.h + '" data-sec="' + s.sec + '"><a href="' + esc(d ? d[2] : '#') + '" data-step="' + i + '">' +
+                return '<li style="--h:' + effort(S).toFixed(2) + '" data-sec="' + s.sec + '"><a href="' + esc(d ? d[2] : '#') + '" data-step="' + i + '">' +
                     '<span class="wl-sess-n">' + (i + 1) + '</span><span class="wl-sess-sec">' + S.name + '</span>' +
                     '<span class="wl-sess-name">' + esc(d ? d[1] : S.name) + '</span></a></li>';
             }).join('');
             var name = G.sports.find(function (x) { return x.k === sport; }).name;
-            live.textContent = name + ', ' + len + ' minutes: ' + slots.length + ' drills.';
+            live.textContent = name + ', ' + len + ' minutes, ' + (feel < 0 ? 'low energy' : feel > 0 ? 'fired up' : 'normal') + ': ' + slots.length + ' drills.';
             list.querySelectorAll('a[data-step]').forEach(function (a) {
                 var i = +a.getAttribute('data-step');
                 var on = function () { listHov = i; if (stage) { stage.wake(); } }, off = function () { listHov = -1; if (stage) { stage.wake(); } };
@@ -924,7 +925,7 @@
             var a0 = -Math.PI / 2 - span / 2;
             placed = slots.map(function (s, i) {
                 var a = a0 + step * (i + 0.5), S = SESS_SECTIONS[s.sec];
-                return { x: Math.cos(a) * R, z: Math.sin(a) * R + OFF, a: a, len: R * step - 0.26, h: S.h, col: S.col };
+                return { x: Math.cos(a) * R, z: Math.sin(a) * R + OFF, a: a, len: R * step - 0.26, h: effort(S), col: S.col };
             });
             return { R: R, a0: a0, a1: a0 + span };
         }
@@ -952,10 +953,10 @@
             st.resize();
             gl.viewport(0, 0, st.canvas.width, st.canvas.height);
             var L = layout();
-            var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 4.4 : 3.6;
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 3.9 : 3.6;
             var dist = Math.max(half / Math.tan(fov / 2) / asp, 2.9 / Math.tan(fov / 2));
             var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
-            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.55, -0.45], [0, 1, 0]));
+            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, asp < 1.2 ? [0, 0.8, -1.1] : [0, 0.55, -0.45], [0, 1, 0]));
             var M = trsS(0, 0, 0, st.yaw, 1, 1, 1);
             var eyeW = apply(trsS(0, 0, 0, -st.yaw, 1, 1, 1), eye);
             hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
@@ -1046,6 +1047,9 @@
             G = data;
             pick('wlSessSport', 'data-sport', function (v) { sport = v; });
             pick('wlSessLen', 'data-len', function (v) { len = +v; });
+            // the app's readiness check-in (scripts/coach-adapt.js) moves every drill's intensity by one level
+            var NOTE = { '-1': 'Low energy: easier drills today. Recovery still counts.', '0': 'Standard intensity.', '1': 'Fired up: harder drills today.' };
+            pick('wlSessFeel', 'data-feel', function (v) { feel = +v; var n = document.getElementById('wlSessNote'); if (n) { n.textContent = NOTE[v]; } });
             render();
             section.classList.add('wl-sess-ready');
             try { mountStage(); } catch (e) { stage = null; section.classList.remove('wl-sess-3d'); if (FORCE) { console.error(e); } }

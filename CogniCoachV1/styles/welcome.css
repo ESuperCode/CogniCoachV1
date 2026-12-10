@@ -592,10 +592,11 @@ html.a11y-contrast .wl-band-back, html.a11y-contrast .wl-field, html.a11y-contra
     #wlSessSport button { grid-column: span 2; }
     #wlSessSport button:nth-child(n+4) { grid-column: span 3; }
     .wl-seg button { padding: 8px 6px; }
-    .wl-sess-stage { height: clamp(260px, 40vh, 360px); }
+    .wl-sess-stage { height: clamp(250px, 36vh, 320px); }
 }
 html:not(.wl-js) .wl-sess-controls { display: none; }
 @media (prefers-reduced-motion: reduce) { .wl-sess-list a, .wl-sess-tag { transition: none; } }
 html.a11y-reduce-motion .wl-sess-list a, html.a11y-reduce-motion .wl-sess-tag { transition: none; }
 @media (max-width: 360px) { .wl-seg button { font-size: 0.78rem; padding: 8px 2px; } }
 .wl-sess-live .wl-sess-list { align-items: stretch; }
+.wl-sess-note { margin: 12px 0 0; font: 400 0.82rem 'Space Mono', monospace; color: var(--muted); }

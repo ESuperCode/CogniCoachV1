@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210c" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210c" rel="stylesheet">
-    <link href="styles/account.css?v=20261210c" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210d" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210d" rel="stylesheet">
+    <link href="styles/account.css?v=20261210d" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -156,7 +156,7 @@
                     <p class="wl-eyebrow">How a session is built</p>
                     <h2 id="wlSessTitle">Warm up, peak,<br><span class="wl-grad">wind down.</span></h2>
                 </div>
-                <p class="wl-section-lede">Pick a sport and a length to see the shape your coach starts from, filled with real drills from the library. Taller steps are harder work. In the app each drill is then fitted to your focus, your level and how you feel today.</p>
+                <p class="wl-section-lede">Pick a sport, a length and how you feel to see the shape your coach starts from, filled with real drills from the library. Taller steps are harder work. In the app each drill is then fitted to your focus and level too.</p>
             </div>
             <div class="wl-sess-controls">
                 <div class="wl-seg" role="group" aria-label="Sport" id="wlSessSport">
@@ -171,7 +171,13 @@
                     <button type="button" data-len="30" aria-pressed="true">30 min</button>
                     <button type="button" data-len="60" aria-pressed="false">60 min</button>
                 </div>
+                <div class="wl-seg" role="group" aria-label="How you feel today" id="wlSessFeel">
+                    <button type="button" data-feel="-1" aria-pressed="false">Low energy</button>
+                    <button type="button" data-feel="0" aria-pressed="true">Normal</button>
+                    <button type="button" data-feel="1" aria-pressed="false">Fired up</button>
+                </div>
             </div>
+            <p class="wl-sess-note" id="wlSessNote">Standard intensity.</p>
             <div class="wl-sess-stage" id="wlSess">
                 <div class="wl-sess-tags" aria-hidden="true"></div>
                 <p class="wl-map-hint" aria-hidden="true">Drag to turn &middot; tap a step</p>
@@ -366,9 +372,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210c" defer></script>
-    <script src="scripts/account.js?v=20261210c" defer></script>
-    <script src="scripts/welcome.js?v=20261210c" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210c" defer></script>
+    <script src="scripts/brand3d.js?v=20261210d" defer></script>
+    <script src="scripts/account.js?v=20261210d" defer></script>
+    <script src="scripts/welcome.js?v=20261210d" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210d" defer></script>
 </body>
 </html>
