@@ -228,3 +228,9 @@ html.gate:not(.page-ready) main > :not(.page-head):not(.page-tabs), html.gate:no
     html.clean #drillContent .adapt-fb-opts .adapt-chip { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; margin: 0; padding: 8px 4px; border-radius: 14px; font-size: 0.76rem; text-align: center; white-space: normal; }
 }
 @media (max-width: 360px) { html.clean .timer-container .flex-center .btn { font-size: 0.82rem; letter-spacing: 0.02em; padding-left: 6px; padding-right: 6px; } }
+/* the two panels the tool row opens share one calm header style (the segment above already names them) */
+html.clean #drillContent .ct-panel .motion-heading,
+html.clean #drillContent .ct-panel .muscle-diagram-heading {
+    margin: 0; font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none;
+    color: var(--text-white, #172033) !important; background: none; -webkit-text-fill-color: currentColor; text-shadow: none; filter: none;
+}
