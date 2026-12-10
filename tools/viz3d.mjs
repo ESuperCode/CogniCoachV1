@@ -114,7 +114,8 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
         : g.category === 'Nutrition' ? slot('plate', PLATE) : g.category === 'Rest and recovery' ? slot('pyramid', RECOVERY)
         : ds.length >= 2 ? slot('bubbles', { title: 'Drills to try', sub: 'Bigger bubble: a longer drill. Open one from the list.', unit: 'min', items: (g.drills || []).map((ref) => { const d = findDrill(ref), s = ref.split(':')[0]; return d ? { label: d.name, short: d.name.split(' ').slice(0, 2).join(' ').replace(/ (and|the|a|an|to|of|on|with|for|in|at|or)$/i, ''), value: d.min, href: drillFile(s, d) } : null; }).filter(Boolean) })
         : slot('heat', { title: 'Your last 5 weeks' }, 'history-heat');
-      const mins = Math.max(1, Math.round(words(g) / 200));
+      // the same count as the guide's own "N-minute read" line (tools/build-guides.mjs)
+      const mins = Math.max(2, Math.round([g.lead].concat(...g.sections.map((s) => [s.h].concat(s.p || [], s.list || [], s.steps || []))).join(' ').split(/\s+/).length / 200));
       const third = /sleep/.test(g.id) ? slot('heat', { title: 'Your last 5 weeks' }, 'history-heat') : slot('clock', { title: 'Reading time', value: mins, max: 10, unit: 'min', valueText: mins + ' min read', caption: `About ${mins} minute${mins === 1 ? '' : 's'} to read.` });
       return [first, second, third];
     };
