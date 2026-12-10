@@ -357,7 +357,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261210j';
+    const v = 'v=20261210k';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -371,7 +371,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261210j';
+    const v = 'v=20261210k';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -391,7 +391,7 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/viz3d.js' }   // its stylesheet is linked by each page (tools/viz3d.mjs)
     ];
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261210j';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261210k';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
@@ -456,3 +456,10 @@ customElements.define('site-nav', SiteNav);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+// printing: folded answers (FAQ, "why this drill") print open, then fold back as they were
+window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('main details:not([open])').forEach((d) => { d.open = true; d.setAttribute('data-print-opened', ''); });
+});
+window.addEventListener('afterprint', () => {
+    document.querySelectorAll('details[data-print-opened]').forEach((d) => { d.open = false; d.removeAttribute('data-print-opened'); });
+});
