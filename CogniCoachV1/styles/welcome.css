@@ -597,6 +597,8 @@ html:not(.wl-js) .wl-sess-controls { display: none; }
 html.a11y-reduce-motion .wl-sess-list a, html.a11y-reduce-motion .wl-sess-tag { transition: none; }
 @media (max-width: 360px) { .wl-seg button { font-size: 0.78rem; padding: 8px 2px; } }
 .wl-sess-live .wl-sess-list { align-items: stretch; }
+/* 7+ steps (the 60-minute plan) on a tablet: two rows of four instead of eight thin columns */
+@media (min-width: 761px) and (max-width: 1100px) { .wl-sess-list:has(> li:nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; } .wl-sess-list:has(> li:nth-child(7)) a { min-height: 0; } }
 .wl-sess-note { margin: 12px 0 0; font: 400 0.82rem 'Space Mono', monospace; color: var(--muted); }
 
 /* the free programs as a ring of buildings (scripts/welcome-3d.js programStage); the list below is the whole view without 3D */
