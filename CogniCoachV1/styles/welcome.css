@@ -296,10 +296,10 @@ html.a11y-reduce-motion .wl-stage-hint::before, html.a11y-reduce-motion .wl-map-
 .wl-map-live .wl-map-hint { opacity: 1; }
 .wl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .wl-map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; }
-.wl-map-legend a { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-w); background: rgba(255, 255, 255, 0.03);
+.wl-map-legend a { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-w); background: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), #080c14;
     color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: border-color 0.2s, background 0.2s; }
 .wl-map-legend a span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
-.wl-map-legend a:hover, .wl-map-legend a:focus-visible { border-color: var(--blue); background: rgba(5, 155, 255, 0.1); }
+.wl-map-legend a:hover, .wl-map-legend a:focus-visible { border-color: var(--blue); background: linear-gradient(rgba(5, 155, 255, 0.1), rgba(5, 155, 255, 0.1)), #080c14; }
 /* no 3D (old browser, software graphics or no scripts): a still picture of the same map */
 .wl-map-flat .wl-map-stage, html:not(.wl-js) .wl-map-stage { height: auto; aspect-ratio: 1084 / 576;
     background: url(../assets/welcome/drill-map.webp) center / cover no-repeat, #070a11; }
