@@ -260,3 +260,9 @@ html.clean #drillContent .ct-panel .muscle-diagram-heading {
     .qs-length-chips:has([data-wi-mode]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .qs-length-chips [data-wi-mode]:first-child { grid-column: 1 / -1; }
 }
+
+/* Listen on: the speaker's waves pulse while it reads (the switch already shows on/off) */
+@keyframes ct-wave { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.ct-listen[aria-pressed="true"] > .ci { animation: ct-wave 1.1s ease-in-out infinite; }
+html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ct-listen[aria-pressed="true"] > .ci { animation: none; } }

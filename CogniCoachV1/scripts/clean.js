@@ -38,7 +38,7 @@
             '<div class="ct-run">' +
             '<button type="button" class="clean-tool ct-hf" data-tool="handsfree">' +
             '<span class="ct-hf-icon" aria-hidden="true">' + ic('play', 22) + '</span>' +
-            '<span class="ct-hf-text"><b>Hands-free coach</b><small>Reads, times and moves on for you</small></span>' +
+            '<span class="ct-hf-text"><b>Hands-free coach</b><small class="ct-hf-sub">Reads, times and moves on for you</small></span>' +
             '<span class="ct-hf-go" aria-hidden="true">' + ic('arrow-right', 20) + '</span></button>' +
             '<button type="button" class="clean-tool ct-listen" data-tool="listen" aria-pressed="false">' +
             ic('volume', 20) + '<span class="ct-listen-label">Listen</span><span class="ct-switch" aria-hidden="true"></span></button>' +
@@ -114,8 +114,17 @@
         d.innerHTML = steps.replace(/\n/g, '<br>') +
             '<details class="clean-why"><summary>Why this drill</summary><p>' + why.replace(/\n/g, '<br>') + '</p></details>';
     }
+    // the Hands-free bar says what it will run: the drills left in this session
+    function hfCount() {
+        var sub = tools && tools.querySelector('.ct-hf-sub');
+        var cur = +(($('currentDrill') || {}).textContent || 0), tot = +(($('totalDrills') || {}).textContent || 0);
+        if (!sub || !tot || !cur) { return; }
+        var left = tot - cur + 1;
+        sub.textContent = left <= 1 ? 'Runs this last drill for you: reads and times it' : (cur === 1 ? 'Runs all ' + tot : 'Runs the ' + left + ' drills left') + (cur === 1 ? ' drills' : '') + ' for you: reads, times, moves on';
+    }
     function onDrill() {
         buildSession();
+        hfCount();
         foldWhy();
         H.classList.remove('clean-running');
     }
