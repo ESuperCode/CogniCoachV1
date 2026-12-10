@@ -315,4 +315,62 @@
         });
         window.CogniScreens = { open: open };
     }
+
+    // ------------------------------------------------------------ scroll effects
+    // One rAF-throttled scroll handler. The hero words drift up and fade faster than the phones; the motion clips
+    // move at different speeds; and the scroll story pins while the real screens scroll inside its phone.
+    // Reduced motion: none of it runs and the story stays a plain list beside a still phone.
+    if (!reduce && window.requestAnimationFrame) {
+        var root = document.documentElement;
+        var hero = document.querySelector('.wl-hero'), clips = document.querySelector('.wl-clips');
+        var story = document.getElementById('story');
+        var shots = story ? [].slice.call(story.querySelectorAll('.wl-story-shot')) : [];
+        var steps = story ? [].slice.call(story.querySelectorAll('.wl-story-steps li')) : [];
+        var ghost = story && story.querySelector('.wl-story-ghost');
+        var screen = story && story.querySelector('.wl-story-screen');
+        // how far (in source pixels of the 600px-wide capture) each screen scrolls while its step is lit
+        var DEPTH = [330, 1900, 1100];
+        var lastStep = -1, ticking = false;
+        root.classList.add('wl-par');
+        if (story && shots.length === 3) { root.classList.add('wl-story-live'); }
+        var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        var frame = function () {
+            ticking = false;
+            var vh = window.innerHeight || 800, y = window.pageYOffset || 0;
+            if (hero) { root.style.setProperty('--hy', clamp01(y / vh).toFixed(3)); }
+            if (clips) {
+                var r = clips.getBoundingClientRect();
+                if (r.bottom > -100 && r.top < vh + 100) { clips.style.setProperty('--py', Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / vh)).toFixed(3)); }
+            }
+            if (story && shots.length === 3) {
+                var sr = story.getBoundingClientRect(), run = sr.height - vh;
+                if (sr.bottom < -50 || sr.top > vh + 50 || run <= 0) { return; }
+                var p = clamp01(-sr.top / run);
+                story.style.setProperty('--sp', p.toFixed(4));
+                if (ghost) { ghost.style.setProperty('--gx', (p * Math.max(0, ghost.scrollWidth - window.innerWidth * 0.6)).toFixed(1) + 'px'); }
+                var w = screen.clientWidth, h = screen.clientHeight, seg = p * 3, k = Math.min(2, Math.floor(seg)), t = seg - k;
+                shots.forEach(function (s, i) {
+                    var img = s.firstElementChild, full = w * img.getAttribute('height') / 600;
+                    var travel = Math.max(0, Math.min(DEPTH[i] * w / 600, full - h));
+                    // own scroll: 0..1 through its step, held at the ends
+                    var own = i < k ? 1 : i > k ? 0 : clamp01((t - 0.06) / 0.8);
+                    img.style.transform = 'translate3d(0,' + (-own * travel).toFixed(1) + 'px,0)';
+                    // the next screen wipes up over the last 14% of the step before it
+                    var up = i === 0 ? 1 : i <= k ? 1 : i === k + 1 ? clamp01((t - 0.86) / 0.14) : 0;
+                    var e = up * up * (3 - 2 * up);
+                    s.style.transform = 'translate3d(0,' + ((1 - e) * 100).toFixed(2) + '%,0)';
+                    s.style.boxShadow = e > 0 && e < 1 ? '0 -18px 40px rgba(0,0,0,0.35)' : '';
+                });
+                var lit = t > 0.86 && k < 2 ? k + 1 : k;
+                if (lit !== lastStep) {
+                    lastStep = lit;
+                    steps.forEach(function (li, i) { li.classList.toggle('is-on', i === lit); li.classList.toggle('is-done', i < lit); });
+                }
+            }
+        };
+        var onScroll = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(frame); } };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        frame();
+    }
 })();

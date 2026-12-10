@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zy" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zy" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zy" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zz" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zz" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zz" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -115,6 +115,35 @@
                 <span>Basketball</span><span>Soccer</span><span>Tennis</span><span>Football</span><span>Volleyball</span><span>Baseball</span><span>Softball</span><span>Hockey</span><span>Lacrosse</span><span>Running</span><span>Swimming</span><span>Golf</span><span>Rugby</span><span>Cricket</span><span>Pickleball</span><span>Badminton</span><span>+ any sport you type</span>
             </div></div>
         </div>
+
+        <!-- 2b. scroll story (scripts/welcome.js "scroll story"): the pin holds while you scroll; the real screens scroll
+             inside the phone and the steps light up in turn. With reduced motion it is a plain list beside a still phone. -->
+        <section class="wl-story" id="story" aria-labelledby="wlStoryTitle">
+            <div class="wl-story-pin">
+                <p class="wl-story-ghost" aria-hidden="true"><span>Plan</span> <span>Train</span> <span>Recap</span></p>
+                <div class="wl-story-inner">
+                    <div class="wl-story-text">
+                        <p class="wl-eyebrow">One session, start to finish</p>
+                        <h2 id="wlStoryTitle">Scroll through <span class="wl-grad">a real session.</span></h2>
+                        <ol class="wl-story-steps">
+                            <li class="is-on"><h3>Plan</h3><p>Tell it your sport and how long you have. The coach plans today around your goal, your level and how your last workouts felt.</p></li>
+                            <li><h3>Train</h3><p>Each drill is written when you reach it. Read the steps, watch it in 3D, run the timer, then say if it was too easy or too hard.</p></li>
+                            <li><h3>Recap</h3><p>See the drills you finished, the minutes, the XP and Grit you earned, and a note from the coach about next time.</p></li>
+                        </ol>
+                    </div>
+                    <div class="wl-story-stage">
+                        <div class="wl-story-phone">
+                            <div class="wl-story-screen">
+                                <div class="wl-story-shot is-on"><img src="assets/welcome/screen-home.webp" width="600" height="6009" alt="The workout screen with the coach's plan for today: shooting, 30 minutes" loading="lazy" decoding="async"></div>
+                                <div class="wl-story-shot"><img src="assets/welcome/screen-session.webp" width="600" height="4610" alt="Drill 2 of 6, Blitz-Release Gate Drill, with its steps, coach cues and timer" loading="lazy" decoding="async"></div>
+                                <div class="wl-story-shot"><img src="assets/welcome/screen-recap.webp" width="600" height="3966" alt="Session complete: 6 of 6 drills, 30 minutes, XP and Grit earned, and a note from the coach" loading="lazy" decoding="async"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="wl-story-bar" aria-hidden="true"><i></i></div>
+            </div>
+        </section>
 
         <!-- 3. what sets it apart -->
         <section class="wl-section" id="edge" aria-labelledby="wlEdgeTitle">
@@ -435,9 +464,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zy" defer></script>
-    <script src="scripts/account.js?v=20261210zy" defer></script>
-    <script src="scripts/welcome.js?v=20261210zy" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zy" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zz" defer></script>
+    <script src="scripts/account.js?v=20261210zz" defer></script>
+    <script src="scripts/welcome.js?v=20261210zz" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zz" defer></script>
 </body>
 </html>
