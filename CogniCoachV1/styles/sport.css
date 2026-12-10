@@ -347,3 +347,11 @@ html.a11y-contrast .dp-steps li { background: #ffffff; }
 .guide-main .dp-h2 { padding-left: 12px; border-left: 4px solid transparent; border-image: linear-gradient(180deg, var(--primary-blue), #ff8a3d) 1; }
 html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #000000; }
 @media print { .pg-min { background: none; border-color: #999999; color: #333333; } }
+/* drill page on phones: the three small actions sit as an even grid under the main button (was two and one) */
+@media (max-width: 560px) {
+    .dp-head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dp-head-actions > .btn-primary, .dp-head-actions > .dp-timer { grid-column: 1 / -1; }
+    .dp-head-actions > .dp-read { width: 100%; margin: 0; justify-content: center; }
+    .dp-head-actions .dp-timer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .dp-head-actions .dp-timer-go { flex: 1 1 auto; justify-content: center; }
+}
