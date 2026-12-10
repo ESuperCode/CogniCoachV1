@@ -363,3 +363,4 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
     .it-workout .it-presets:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .it-workout .it-presets:first-of-type .it-chip:last-child { grid-column: auto; }
 }
+.sport-kicker { text-wrap: balance; }
