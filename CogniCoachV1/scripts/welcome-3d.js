@@ -781,6 +781,283 @@
         }
     }
 
+    // ------------------------------------------------------------------ the shape of a session: steps on an arc
+    // The plan shape is the app's own (script.js useDefaultWorkout: 15 min = 3 drills, 30 = 6, 60 = 8, by section),
+    // each slot filled with the next library drill of that phase for the sport (data/galaxy.json). Height = effort.
+    var SESS_SECTIONS = [
+        { name: 'Warm-up', phase: 0, h: 0.5, col: [0.16, 0.66, 1.0] },
+        { name: 'Main work', phase: 1, h: 1.6, col: [1.0, 0.5, 0.1] },
+        { name: 'Cool-down', phase: 2, h: 0.7, col: [0.3, 0.78, 1.0] },
+        { name: 'Recovery', phase: 2, h: 0.36, col: [0.55, 0.86, 0.95] }
+    ];
+    var SESS_SHAPES = { 15: [0, 1, 1], 30: [0, 1, 1, 1, 2, 3], 60: [0, 0, 1, 1, 1, 1, 2, 3] };
+    var BOX_VS = [
+        'attribute vec3 aP; attribute vec3 aN; uniform mat4 uPV, uM; uniform mediump vec3 uS;',
+        'varying vec3 vW, vN, vL;',
+        'void main() { vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = (uM * vec4(aN / uS, 0.0)).xyz; vL = aP; gl_Position = uPV * w; }'
+    ].join('\n');
+    var BOX_FS = [
+        'uniform vec3 uEye, uCol, uS; uniform float uSel, uDim;',
+        'varying vec3 vW, vN, vL;',
+        'void main() {',
+        '  vec3 N = normalize(vN); vec3 V = normalize(uEye - vW);',
+        '  vec3 L1 = normalize(vec3(-0.45, 0.9, 0.6)); float d1 = max(dot(N, L1), 0.0);',
+        '  float sp = pow(max(dot(N, normalize(L1 + V)), 0.0), 60.0); float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);',
+        '  vec3 e = (0.5 - abs(vL)) * uS;',
+        '  vec3 k = 1.0 - smoothstep(0.0, 0.03, e);',
+        '  float edge = max(max(k.x * k.y, k.x * k.z), k.y * k.z);',
+        '  float top = smoothstep(0.5, 0.9, N.y);',
+        '  float up = vL.y + 0.5;',
+        '  vec3 body = uCol * (0.1 + 0.32 * up) * (0.55 + 0.6 * d1) + vec3(0.02, 0.03, 0.06);',
+        '  vec2 g = abs(fract(vL.xz * vec2(uS.x, uS.z) * 3.0) - 0.5);',
+        '  float grid = (1.0 - smoothstep(0.0, 0.04, min(g.x, g.y))) * top * 0.18;',
+        '  vec3 cap = mix(uCol * 0.55, vec3(1.0), 0.12) * (0.75 + 0.4 * d1) + uCol * grid;',
+        '  vec3 col = mix(body, cap, top) + uCol * fr * 0.55 + vec3(1.0, 0.95, 0.9) * sp * 0.5;',
+        '  col += mix(uCol, vec3(1.0), 0.35 + uSel * 0.4) * edge * (0.9 + uSel * 0.8);',
+        '  col *= 1.0 - uDim * 0.55;',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}'
+    ].join('\n');
+    var SESS_FLOOR_FS = [
+        'uniform float uT, uR, uA0, uA1, uP; varying vec2 vL;',
+        'const vec3 BLUE = vec3(0.02, 0.61, 1.0); const vec3 ORANGE = vec3(1.0, 0.43, 0.02);',
+        'void main() {',
+        '  float r = length(vL); float ang = atan(vL.y, vL.x);',
+        '  float inArc = smoothstep(uA0 - 0.06, uA0 + 0.02, ang) * (1.0 - smoothstep(uA1 - 0.02, uA1 + 0.06, ang));',
+        '  float f = clamp((ang - uA0) / max(0.001, uA1 - uA0), 0.0, 1.0);',
+        '  vec3 tc = mix(BLUE, ORANGE, f);',
+        '  float track = exp(-pow((r - uR) * 2.2, 2.0)) * inArc * 0.22;',
+        '  float lineI = exp(-pow((r - uR + 0.5) * 30.0, 2.0)) * inArc; float lineO = exp(-pow((r - uR - 0.5) * 30.0, 2.0)) * inArc;',
+        '  float pulse = exp(-pow((f - fract(uT * 0.12)) * 14.0, 2.0)) * (lineI + lineO) * uP;',
+        '  vec2 g = abs(fract(vL * 1.6) - 0.5); float grid = (1.0 - smoothstep(0.0, 0.03, min(g.x, g.y))) * (1.0 - smoothstep(1.0, 6.0, length(vL + vec2(0.0, uR * 0.6)))) * 0.08;',
+        '  vec3 col = tc * (track + (lineI + lineO) * 0.55 + pulse * 1.4) + vec3(0.35, 0.55, 0.9) * grid;',
+        '  float a = clamp(track + (lineI + lineO) * 0.5 + pulse + grid, 0.0, 1.0);',
+        '  gl_FragColor = vec4(col, a);',
+        '}'
+    ].join('\n');
+    function boxGeometry() {
+        var P = [], Nn = [], I = [];
+        var faces = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(function (n) {
+            var ax = n[0] ? 0 : n[1] ? 1 : 2, sg = n[ax], u = (ax + 1) % 3, v = (ax + 2) % 3, base = P.length / 3;
+            [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+                var p = [0, 0, 0]; p[ax] = 0.5 * sg; p[u] = 0.5 * c[0]; p[v] = 0.5 * c[1];
+                P.push(p[0], p[1], p[2]); Nn.push(n[0], n[1], n[2]);
+            });
+            if (sg > 0) { I.push(base, base + 1, base + 2, base, base + 2, base + 3); } else { I.push(base, base + 2, base + 1, base, base + 3, base + 2); }
+        });
+        void faces;
+        return { aP: [3, new Float32Array(P)], aN: [3, new Float32Array(Nn)], idx: new Uint16Array(I) };
+    }
+    // translate * rotate about Y * scale (column-major)
+    function trsS(tx, ty, tz, ry, sx, sy, sz) {
+        var c = Math.cos(ry), s = Math.sin(ry);
+        return new Float32Array([c * sx, 0, -s * sx, 0, 0, sy, 0, 0, s * sz, 0, c * sz, 0, tx, ty, tz, 1]);
+    }
+
+    function sessionStage() {
+        var section = document.getElementById('session');
+        var host = document.getElementById('wlSess'), list = document.getElementById('wlSessList'), live = document.getElementById('wlSessLive');
+        if (!section || !host || !list) { return; }
+        var G = null, sport = 'basketball', len = 30, slots = [], sel = -1, hov = -1, listHov = -1, changedAt = 0;
+        var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+        function plan() {
+            var si = G.sports.findIndex(function (x) { return x.k === sport; });
+            var gi = G.sports.findIndex(function (x) { return x.k === 'general'; });
+            var used = {};
+            return SESS_SHAPES[len].map(function (sec) {
+                var S = SESS_SECTIONS[sec], j = -1;
+                [si, gi].some(function (pool) {
+                    j = G.drills.findIndex(function (d, k) { return d[0] === pool && d[3] === S.phase && !used[k]; });
+                    return j >= 0;
+                });
+                if (j >= 0) { used[j] = true; }
+                return { sec: sec, j: j };
+            });
+        }
+        function render() {
+            slots = plan();
+            sel = -1; changedAt = performance.now();
+            list.innerHTML = slots.map(function (s, i) {
+                var S = SESS_SECTIONS[s.sec], d = s.j >= 0 ? G.drills[s.j] : null;
+                return '<li style="--h:' + S.h + '" data-sec="' + s.sec + '"><a href="' + esc(d ? d[2] : '#') + '" data-step="' + i + '">' +
+                    '<span class="wl-sess-n">' + (i + 1) + '</span><span class="wl-sess-sec">' + S.name + '</span>' +
+                    '<span class="wl-sess-name">' + esc(d ? d[1] : S.name) + '</span></a></li>';
+            }).join('');
+            var name = G.sports.find(function (x) { return x.k === sport; }).name;
+            live.textContent = name + ', ' + len + ' minutes: ' + slots.length + ' drills.';
+            list.querySelectorAll('a[data-step]').forEach(function (a) {
+                var i = +a.getAttribute('data-step');
+                var on = function () { listHov = i; if (stage) { stage.wake(); } }, off = function () { listHov = -1; if (stage) { stage.wake(); } };
+                a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
+                a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+            });
+            if (stage) { buildTags(); stage.wake(); }
+        }
+        function pick(group, attr, fn) {
+            var g = document.getElementById(group);
+            g.addEventListener('click', function (e) {
+                var b = e.target.closest('button[' + attr + ']');
+                if (!b || b.getAttribute('aria-pressed') === 'true') { return; }
+                g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+                fn(b.getAttribute(attr)); render();
+            });
+        }
+
+        var stage = null, gl, boxP, floorP, boxMesh, floorMesh, tags = [], pv = null, lastKey = '', placed = [];
+        function buildTags() {
+            var box = host.querySelector('.wl-sess-tags');
+            box.innerHTML = '';
+            tags = slots.map(function (s, i) {
+                var el = document.createElement('span'); el.className = 'wl-sess-tag'; el.setAttribute('data-sec', s.sec);
+                el.innerHTML = '<b>' + (i + 1) + '</b><span>' + esc(s.j >= 0 ? G.drills[s.j][1] : SESS_SECTIONS[s.sec].name) + '</span>';
+                box.appendChild(el); return el;
+            });
+            lastKey = '';
+        }
+        // an amphitheatre: the session runs left to right round the back of a ring, so the tall main work stands
+        // behind and the short warm-up and cool-down steps in front never hide it
+        var OFF = 2.2;
+        function layout() {
+            var n = slots.length, R = 3.4, step = Math.min(0.5, 2.5 / n), span = step * n;
+            var a0 = -Math.PI / 2 - span / 2;
+            placed = slots.map(function (s, i) {
+                var a = a0 + step * (i + 0.5), S = SESS_SECTIONS[s.sec];
+                return { x: Math.cos(a) * R, z: Math.sin(a) * R + OFF, a: a, len: R * step - 0.26, h: S.h, col: S.col };
+            });
+            return { R: R, a0: a0, a1: a0 + span };
+        }
+        function nearest(x, y) {
+            if (!pv) { return -1; }
+            var best = -1, bd = 60 * 60, m = trsS(0, 0, 0, stage.yaw, 1, 1, 1);
+            placed.forEach(function (p, i) {
+                var sc = project(pv, apply(m, [p.x, p.h * 0.6, p.z]));
+                var sx = (sc[0] + 1) / 2 * stage.w, sy = (1 - sc[1]) / 2 * stage.h, dd = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+                if (dd < bd) { bd = dd; best = i; }
+            });
+            return best;
+        }
+        function choose(i) {
+            sel = i;
+            if (i >= 0) {
+                var s = slots[i], d = s.j >= 0 ? G.drills[s.j] : null;
+                live.textContent = 'Step ' + (i + 1) + ' of ' + slots.length + ', ' + SESS_SECTIONS[s.sec].name + ': ' + (d ? d[1] : '') + '.';
+            }
+            list.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('is-on', k === i); });
+            stage.wake();
+        }
+
+        function draw(st, t) {
+            st.resize();
+            gl.viewport(0, 0, st.canvas.width, st.canvas.height);
+            var L = layout();
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 4.4 : 3.6;
+            var dist = Math.max(half / Math.tan(fov / 2) / asp, 2.9 / Math.tan(fov / 2));
+            var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
+            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.55, -0.45], [0, 1, 0]));
+            var M = trsS(0, 0, 0, st.yaw, 1, 1, 1);
+            var eyeW = apply(trsS(0, 0, 0, -st.yaw, 1, 1, 1), eye);
+            hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
+            st.canvas.style.cursor = st.pointer && hov >= 0 ? 'pointer' : '';
+            var focus = sel >= 0 ? sel : hov >= 0 ? hov : listHov;
+            var age = (performance.now() - changedAt) / 1000;
+
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+            gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
+            gl.uniformMatrix4fv(floorP.u.uPV, false, pv);
+            gl.uniformMatrix4fv(floorP.u.uM, false, mul(M, trsS(0, 0, OFF, 0, 1, 1, 1)));
+            gl.uniform1f(floorP.u.uT, t); gl.uniform1f(floorP.u.uR, L.R); gl.uniform1f(floorP.u.uA0, L.a0); gl.uniform1f(floorP.u.uA1, L.a1); gl.uniform1f(floorP.u.uP, reduce ? 0 : 1);
+            drawMesh(gl, floorMesh);
+
+            gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+            gl.useProgram(boxP.p); bindMesh(gl, boxP, boxMesh);
+            gl.uniformMatrix4fv(boxP.u.uPV, false, pv); gl.uniform3fv(boxP.u.uEye, eye);
+            var rising = false;
+            placed.forEach(function (p, i) {
+                // one orchestrated moment: the steps rise in order whenever the plan changes
+                var k = reduce ? 1 : Math.max(0, Math.min(1, (age - i * 0.07) / 0.5));
+                if (k < 1) { rising = true; }
+                var e = 1 - Math.pow(1 - k, 3), lift = i === focus ? 0.12 : 0;
+                var h = Math.max(0.02, p.h * e);
+                var dep = 0.7;
+                gl.uniform3f(boxP.u.uS, p.len, h, dep);
+                gl.uniformMatrix4fv(boxP.u.uM, false, mul(M, trsS(p.x, h / 2 + lift, p.z, Math.PI / 2 - p.a, p.len, h, dep)));
+                gl.uniform3fv(boxP.u.uCol, p.col);
+                gl.uniform1f(boxP.u.uSel, i === focus ? 1 : 0);
+                gl.uniform1f(boxP.u.uDim, focus >= 0 && i !== focus ? 1 : 0);
+                drawMesh(gl, boxMesh);
+            });
+            p0 = rising;
+            void eyeW;
+
+            // tags: the step number over each block; the focused one also names its drill
+            var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + (rising ? age.toFixed(2) : '');
+            if (keyNow !== lastKey) {
+                lastKey = keyNow;
+                placed.forEach(function (p, i) {
+                    var k = reduce ? 1 : Math.max(0, Math.min(1, (age - i * 0.07) / 0.5));
+                    var sc = project(pv, apply(M, [p.x, p.h * k + (i === focus ? 0.12 : 0) + 0.08, p.z]));
+                    var tg = tags[i]; if (!tg) { return; }
+                    tg.classList.toggle('is-on', i === focus);
+                    tg.classList.toggle('is-off', focus >= 0 && i !== focus);
+                    var hw = tg.offsetWidth / 2 + 6, x = Math.max(hw, Math.min(st.w - hw, (sc[0] + 1) / 2 * st.w));
+                    tg.style.transform = 'translate(' + x.toFixed(1) + 'px,' + ((1 - sc[1]) / 2 * st.h).toFixed(1) + 'px) translate(-50%, -100%)';
+                    tg.style.opacity = k < 0.6 ? '0' : '';
+                });
+            }
+            if (!section.classList.contains('wl-sess-live')) { section.classList.add('wl-sess-live'); }
+        }
+        var p0 = false;
+
+        function mountStage() {
+            if (!window.WebGLRenderingContext) { return; }
+            section.classList.add('wl-sess-3d');   // the stage needs its size before the first frame
+            stage = new Stage(host, {
+                className: 'wl-map-gl wl-sess-gl',
+                label: 'The session as 3D steps on a curved track, in order from left to right; taller steps are harder work. Drag sideways or use the left and right arrow keys to turn it; the up and down arrow keys step through the drills, and Enter opens the chosen drill. The same drills are listed below.',
+                yaw: 0, maxDpr: 2,
+                animates: function () { return p0 || !reduce; },
+                draw: draw,
+                onTap: function (x, y) { var i = nearest(x, y); choose(i === sel ? -1 : i); },
+                onKey: function (e) {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        var n = slots.length;
+                        choose(sel < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+                    } else if (e.key === 'Escape') { choose(-1); }
+                    else if (e.key === 'Enter' && sel >= 0) { var a = list.querySelector('a[data-step="' + sel + '"]'); if (a) { a.click(); } }
+                },
+                onFail: function () { section.classList.remove('wl-sess-live', 'wl-sess-3d'); stage = null; }
+            });
+            if (stage.failed) { if (FORCE) { console.error('sess stage failed'); } section.classList.remove('wl-sess-3d'); stage = null; return; }
+            gl = stage.gl;
+            try { boxP = program(gl, BOX_VS, BOX_FS); floorP = program(gl, FLOOR_VS, SESS_FLOOR_FS); } catch (e) { if (FORCE) { console.error(e); } stage.fail(); stage = null; return; }
+            var bg = boxGeometry();
+            boxMesh = mesh(gl, { aP: bg.aP, aN: bg.aN }, bg.idx);
+            floorMesh = mesh(gl, { aP: [3, new Float32Array([-7, 0, -7, 7, 0, -7, 7, 0, 7, -7, 0, 7])] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
+            buildTags();
+            stage.wake();
+        }
+
+        function go(data) {
+            G = data;
+            pick('wlSessSport', 'data-sport', function (v) { sport = v; });
+            pick('wlSessLen', 'data-len', function (v) { len = +v; });
+            render();
+            section.classList.add('wl-sess-ready');
+            try { mountStage(); } catch (e) { stage = null; section.classList.remove('wl-sess-3d'); if (FORCE) { console.error(e); } }
+        }
+        var started = false;
+        function start() { if (started) { return; } started = true; fetch('data/galaxy.json').then(function (r) { return r.json(); }).then(go).catch(function () {}); }
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '600px' });
+            io.observe(section);
+        } else { start(); }
+    }
+
     // ------------------------------------------------------------------ the logo: the whistle from scripts/brand3d.js as a solid
     // 2D helpers for the outline (SVG units from brand3d.js: chamber circle at (38,56) r24, mouthpiece 38..106 x 32..52,
     // the slot cut into its top at x 70..84, the lanyard ring at (16,40) r6)
@@ -1090,6 +1367,7 @@
 
     function start() {
         try { heroStage(); } catch (e) { /* the plain CSS phones stay */ }
+        try { sessionStage(); } catch (e) { /* the plain list stays */ }
         try { drillMap(); } catch (e) { var m = document.getElementById('library'); if (m) { m.classList.add('wl-map-flat'); } }
         try { logoStage(); } catch (e) { var l = document.getElementById('wlLogo'); if (l && window.CogniBrand) { window.CogniBrand.mount(l); } }
     }

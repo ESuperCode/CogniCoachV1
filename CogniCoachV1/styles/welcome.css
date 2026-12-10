@@ -544,3 +544,58 @@ html.a11y-contrast .wl-band-back, html.a11y-contrast .wl-field, html.a11y-contra
 @media (max-width: 520px) {
     html.a11y-text-lg .wl-top .wl-brand > span, html.a11y-text-xl .wl-top .wl-brand > span { display: none; }
 }
+
+/* ---- How a session is built (#session; scripts/welcome-3d.js sessionStage) ---- */
+.wl-sess-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 30px; }
+.wl-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-w); }
+.wl-seg button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 700 0.88rem 'Space Mono', monospace; cursor: pointer; transition: color 0.2s, background 0.2s; }
+.wl-seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.wl-seg button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(120deg, #3fb4ff, #ffb072); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); }
+.wl-seg button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.wl-sess-stage { position: relative; display: none; height: clamp(340px, 52vh, 520px); margin-top: 22px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line-w);
+    background: radial-gradient(55% 60% at 50% 70%, rgba(5, 155, 255, 0.1), transparent 70%), radial-gradient(35% 40% at 85% 85%, rgba(255, 109, 5, 0.09), transparent 70%), rgba(7, 10, 17, 0.7); }
+.wl-sess-3d .wl-sess-stage { display: block; }
+.wl-sess-stage .wl-map-gl:focus-visible { border-radius: 28px; }
+.wl-sess-live .wl-sess-stage .wl-map-hint { opacity: 1; }
+.wl-sess-tags { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.wl-sess-tag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 8px; max-width: 46%; padding: 3px; border-radius: 999px; background: rgba(5, 7, 13, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+    font: 700 0.72rem 'Space Mono', monospace; color: var(--text); white-space: nowrap; transition: opacity 0.25s; will-change: transform; }
+.wl-sess-tag b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; color: var(--ink); background: #8fd0ff; }
+.wl-sess-tag[data-sec="1"] b { background: #ffb072; }
+.wl-sess-tag > span { display: none; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+.wl-sess-tag.is-on { z-index: 1; border-color: rgba(255, 176, 114, 0.6); background: rgba(9, 12, 20, 0.94); }
+.wl-sess-tag.is-on > span { display: block; }
+.wl-sess-tag.is-off { opacity: 0.4; }
+
+/* the session in order: a row of steps whose height follows the effort (also the whole view without 3D) */
+.wl-sess-list { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 8px; margin: 18px 0 0; padding: 0; min-height: 40px; }
+.wl-sess-list li { --h: 1; display: flex; }
+.wl-sess-list a { position: relative; display: grid; align-content: start; gap: 4px; width: 100%; min-height: calc(76px + var(--h) * 70px); padding: 12px 12px 14px; border-radius: 16px; text-decoration: none; color: var(--text);
+    background: linear-gradient(180deg, rgba(5, 155, 255, 0.16), rgba(5, 155, 255, 0.03)); border: 1px solid rgba(5, 155, 255, 0.3);
+    box-shadow: inset 0 2px 0 rgba(143, 208, 255, 0.35), 0 16px 30px -22px rgba(5, 155, 255, 0.9); transition: transform 0.2s, border-color 0.2s, background 0.2s; }
+.wl-sess-list li[data-sec="1"] a { background: linear-gradient(180deg, rgba(255, 109, 5, 0.2), rgba(255, 109, 5, 0.03)); border-color: rgba(255, 140, 60, 0.38); box-shadow: inset 0 2px 0 rgba(255, 176, 114, 0.45), 0 16px 30px -22px rgba(255, 109, 5, 0.9); }
+.wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a { transform: translateY(-4px); border-color: #ffb072; }
+.wl-sess-list a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.wl-sess-n { font: 800 0.8rem 'Orbitron', sans-serif; color: #8fd0ff; }
+.wl-sess-list li[data-sec="1"] .wl-sess-n { color: #ffb072; }
+.wl-sess-sec { font: 700 0.68rem 'Space Mono', monospace; color: var(--muted); }
+.wl-sess-name { font-weight: 700; font-size: 0.86rem; line-height: 1.3; }
+/* with the 3D stage above, the list is a compact legend of the same steps */
+.wl-sess-live .wl-sess-list a { min-height: 0; }
+@media (max-width: 760px) {
+    .wl-sess-list { grid-auto-flow: row; grid-template-columns: 1fr; align-items: stretch; }
+    .wl-sess-list a, .wl-sess-live .wl-sess-list a { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; min-height: 0; padding-left: calc(12px + var(--h) * 14px); }
+    .wl-sess-n { grid-row: span 2; }
+    .wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a { transform: translateX(4px); }
+    .wl-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    #wlSessSport { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #wlSessSport button { grid-column: span 2; }
+    #wlSessSport button:nth-child(n+4) { grid-column: span 3; }
+    .wl-seg button { padding: 8px 6px; }
+    .wl-sess-stage { height: clamp(260px, 40vh, 360px); }
+}
+html:not(.wl-js) .wl-sess-controls { display: none; }
+@media (prefers-reduced-motion: reduce) { .wl-sess-list a, .wl-sess-tag { transition: none; } }
+html.a11y-reduce-motion .wl-sess-list a, html.a11y-reduce-motion .wl-sess-tag { transition: none; }
+@media (max-width: 360px) { .wl-seg button { font-size: 0.78rem; padding: 8px 2px; } }
+.wl-sess-live .wl-sess-list { align-items: stretch; }
