@@ -452,7 +452,10 @@ html .acct-overlay, html .acct-overlay.show { background: rgba(2, 4, 10, 0.82); 
     .wl-cta-row .wl-btn { flex: 1 1 100%; }
     .wl-map-stage { height: 380px; border-radius: 22px; }
     .wl-map-label { font-size: 0.56rem; padding: 2px 6px; letter-spacing: 0.05em; }
-    .wl-map-card { left: 10px; bottom: 10px; padding: 10px 14px 12px; }
+    .wl-map-card { left: 10px; right: 10px; bottom: 10px; max-width: none; padding: 9px 14px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+    .wl-map-card .wl-map-meta { grid-column: 1 / -1; font-size: 0.66rem; }
+    .wl-map-card .wl-map-name { margin: 2px 0 0 !important; font-size: 0.9rem; }
+    .wl-map-card .wl-map-open { font-size: 0.88rem; white-space: nowrap; }
     .wl-map-hint { display: none; }
     .wl-map-legend a { padding: 7px 12px; font-size: 0.84rem; }
     .wl-top { gap: 12px; }
@@ -640,3 +643,4 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
    their normal size there (the sport list under the map carries the same names at the chosen size) */
 html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 12px; letter-spacing: 0.05em; }
 @media (max-width: 760px) { html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 10px; letter-spacing: 0.03em; } }
+@media (max-width: 360px) { .wl-map-card { grid-template-columns: minmax(0, 1fr); } .wl-map-card .wl-map-open { margin-top: 4px; } }
