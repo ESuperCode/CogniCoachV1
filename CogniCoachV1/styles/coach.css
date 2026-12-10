@@ -432,3 +432,10 @@ html.a11y-reduce-motion .recap-coin { animation: none; }
 .drill-source-instant { background: #eef6ff; border-color: rgba(26, 109, 204, 0.3); color: #1c4a80; }
 .rc-read { max-width: 620px; margin: 4px auto 18px; text-align: center; font-size: 0.9rem; color: var(--text-gray, #56657b); }
 .rc-read a { font-weight: 700; color: #1a5fb4; }
+/* phones: the two extra buttons share one even row under Read / Start / Skip */
+@media (max-width: 560px) {
+    .cm-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+    .cm-extras .cm-btn { justify-content: center; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 0.86rem; white-space: nowrap; }
+    .cm-extras .cm-btn:only-child, .cm-extras .cm-btn:has(~ .cm-form[hidden]) { grid-column: 1 / -1; }
+}
+@media (max-width: 370px) { .cm-extras .cm-btn { white-space: normal; font-size: 0.8rem; line-height: 1.2; } }
