@@ -324,6 +324,7 @@
         var root = document.documentElement;
         var hero = document.querySelector('.wl-hero'), clips = document.querySelector('.wl-clips');
         var story = document.getElementById('story');
+        var intro = document.querySelector('.wl-intro'), introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
         var shots = story ? [].slice.call(story.querySelectorAll('.wl-story-shot')) : [];
         var steps = story ? [].slice.call(story.querySelectorAll('.wl-story-steps li')) : [];
         var ghost = story && story.querySelector('.wl-story-ghost');
@@ -337,7 +338,20 @@
         var frame = function () {
             ticking = false;
             var vh = window.innerHeight || 800, y = window.pageYOffset || 0;
-            if (hero) { root.style.setProperty('--hy', clamp01(y / vh).toFixed(3)); }
+            if (hero) { root.style.setProperty('--hy', clamp01(-hero.getBoundingClientRect().top / vh).toFixed(3)); }
+            // scroll intro: the phone stands up over the first 55%, the lines change at a third and two thirds, the last 20% clears it
+            if (intro && root.classList.contains('wl-intro-live')) {
+                var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
+                if (ir.bottom > -20 && irun > 0) {
+                    var ip = clamp01(-ir.top / irun), rise = clamp01(ip / 0.55);
+                    rise = 1 - Math.pow(1 - rise, 3);
+                    intro.style.setProperty('--ip', ip.toFixed(4));
+                    intro.style.setProperty('--rise', rise.toFixed(4));
+                    intro.style.setProperty('--out', clamp01((ip - 0.8) / 0.2).toFixed(4));
+                    var li = ip < 0.3 ? 0 : ip < 0.6 ? 1 : 2;
+                    if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
+                }
+            }
             if (clips) {
                 var r = clips.getBoundingClientRect();
                 if (r.bottom > -100 && r.top < vh + 100) { clips.style.setProperty('--py', Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / vh)).toFixed(3)); }

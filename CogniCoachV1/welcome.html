@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- the display settings chosen in the app (scripts/nav.js applies the same on app pages) -->
-    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');}catch(e){}</script>
+    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');if(a.motion!=='reduce'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!/^#./.test(location.hash))h.classList.add('wl-intro-live');}catch(e){}</script>
     <!-- Landing page for visitors who are not signed in. The app pages (index, dashboard, arena,
          competition, timer, programs and guides hubs) send signed-out visitors here; see the sign-in
          gate in tools/page-shell.mjs (GATE) and the copies in the hand-written app pages. -->
@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zza" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zza" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zza" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zzb" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zzb" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zzb" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -67,6 +67,19 @@
     </header>
 
     <main id="main">
+        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): a pinned opening that plays as you start scrolling, then hands
+             over to the hero. Only with motion allowed and no #link (the inline script above adds html.wl-intro-live);
+             decorative, so hidden from screen readers: the hero below says the same. -->
+        <div class="wl-intro" aria-hidden="true">
+            <div class="wl-intro-pin">
+                <p class="wl-intro-word">Train</p>
+                <div class="wl-intro-lines"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Your coach writes <span class="wl-grad">every drill.</span></p></div>
+                <div class="wl-intro-stage">
+                    <div class="wl-intro-phone"><img src="assets/welcome/app-home.webp" width="600" height="1298" alt="" decoding="async"><i class="wl-intro-glare"></i></div>
+                </div>
+                <p class="wl-intro-cue"><span>Scroll</span></p>
+            </div>
+        </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
         <section class="wl-hero" aria-labelledby="wlHeroTitle">
             <div class="wl-hero-copy">
@@ -464,9 +477,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zza" defer></script>
-    <script src="scripts/account.js?v=20261210zza" defer></script>
-    <script src="scripts/welcome.js?v=20261210zza" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zza" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zzb" defer></script>
+    <script src="scripts/account.js?v=20261210zzb" defer></script>
+    <script src="scripts/welcome.js?v=20261210zzb" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zzb" defer></script>
 </body>
 </html>
