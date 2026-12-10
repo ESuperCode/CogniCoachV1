@@ -1120,7 +1120,7 @@
         function draw(st, t) {
             st.resize();
             gl.viewport(0, 0, st.canvas.width, st.canvas.height);
-            var asp = st.w / st.h, fov = 0.6, pitch = 0.9, half = asp < 1.2 ? 3.95 : 4.6;
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.9, half = asp < 1.2 ? 4.2 : 4.6;
             var dist = Math.max(half / Math.tan(fov / 2) / asp, (asp < 1.2 ? 2.6 : 4.0) / Math.tan(fov / 2));
             var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
             pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.2, 0.25], [0, 1, 0]));
