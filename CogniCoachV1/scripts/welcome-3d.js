@@ -1128,7 +1128,7 @@
             gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
             gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
             gl.uniformMatrix4fv(floorP.u.uPV, false, pv);
-            gl.uniformMatrix4fv(floorP.u.uM, false, M);
+            gl.uniformMatrix4fv(floorP.u.uM, false, mul(M, trsS(0, 0, 0, -Math.PI / 2, 1, 1, 1)));   // the blue end of the track starts under the first (blue) building
             gl.uniform1f(floorP.u.uT, t); gl.uniform1f(floorP.u.uR, R); gl.uniform1f(floorP.u.uA0, -Math.PI - 0.1); gl.uniform1f(floorP.u.uA1, Math.PI + 0.1); gl.uniform1f(floorP.u.uP, 0);
             drawMesh(gl, floorMesh);
 
