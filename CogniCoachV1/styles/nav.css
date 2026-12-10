@@ -391,3 +391,8 @@ html.shell.a11y-reduce-motion .shell-tabs .st-ic { transition: none; }
 .cc-join-btn:focus-visible { outline: 2px solid #ff6d05; outline-offset: 3px; }
 @media print { .cc-join { display: none; } }
 main > .cc-join { max-width: none; margin: 32px 0 0; padding: 0; }   /* in the main column it lines up with the cards */
+/* the narrowest phones: the line of text gets the full width and the tour button sits under it */
+@media (max-width: 360px) {
+    html.shell header.page-head { flex-wrap: wrap; gap: 8px; }
+    html.shell header.page-head > div { flex: 1 1 100%; }
+}
