@@ -145,8 +145,8 @@
         // drag sideways to turn (touch keeps vertical scrolling: touch-action pan-y in the CSS)
         var drag = null;
         this.canvas.addEventListener('pointerdown', function (e) {
-            drag = { x: e.clientX, y: e.clientY, yaw: self.yawT, t: performance.now(), moved: 0 };
-            self.vel = 0;
+            drag = { x: e.clientX, y: e.clientY, yaw: self.yawT, t: performance.now(), moved: 0, last: self.yawT, v: 0 };
+            self.vel = 0; self.touchedAt = performance.now();
             try { self.canvas.setPointerCapture(e.pointerId); } catch (er) {}
             self.canvas.classList.add('is-drag');
         });
@@ -157,23 +157,30 @@
             var dx = e.clientX - drag.x, now = performance.now();
             drag.moved = Math.max(drag.moved, Math.abs(dx));
             var k = 3.2 / Math.max(320, r.width);
-            var before = self.yawT;
+            // the speed comes from the finger alone (no flick is applied while held), so letting go
+            // never sends the scene back the way it came
             self.yawT = drag.yaw + dx * k;
-            self.vel = (self.yawT - before) / Math.max(8, now - drag.t) * 16; drag.t = now;
+            var v = (self.yawT - drag.last) / Math.max(8, now - drag.t) * 16;
+            drag.v = drag.v * 0.5 + v * 0.5; drag.last = self.yawT; drag.t = now;
+            self.touchedAt = now;
             self.wake();
         });
         function end(e) {
             if (!drag) { return; }
             if (drag.moved < 4 && self.opts.onTap) { var r = self.canvas.getBoundingClientRect(); self.opts.onTap(e.clientX - r.left, e.clientY - r.top, e); }
+            // a flick keeps going a little; a finger that stopped before lifting does not
+            self.vel = performance.now() - drag.t < 90 ? Math.max(-0.12, Math.min(0.12, drag.v)) : 0;
+            self.touchedAt = performance.now();
             drag = null; self.canvas.classList.remove('is-drag'); self.wake();
         }
         this.canvas.addEventListener('pointerup', end);
-        this.canvas.addEventListener('pointercancel', function () { drag = null; self.canvas.classList.remove('is-drag'); });
+        this.canvas.addEventListener('pointercancel', function () { drag = null; self.vel = 0; self.touchedAt = performance.now(); self.canvas.classList.remove('is-drag'); self.wake(); });
+        this.dragging = function () { return !!drag; };
         this.canvas.addEventListener('pointerleave', function () { if (!drag) { self.pointer = null; self.wake(); } });
         this.canvas.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault(); self.vel = 0;
-                self.yawT += (e.key === 'ArrowLeft' ? -1 : 1) * 0.4; self.wake();
+                self.yawT += (e.key === 'ArrowLeft' ? -1 : 1) * 0.4; self.touchedAt = performance.now(); self.wake();
             } else if (self.opts.onKey) { self.opts.onKey(e); }
         });
 
@@ -199,13 +206,19 @@
             if (self.failed || !self.visible || document.hidden) { self.running = false; return; }
             var dt = Math.min(64, now - self.prev); self.prev = now;
             // turning: eases toward the target, a flick keeps going a little
-            if (Math.abs(self.vel) > 0.0005) { self.yawT += self.vel; self.vel *= 0.92; } else { self.vel = 0; }
+            if (!self.dragging() && Math.abs(self.vel) > 0.0005) { self.yawT += self.vel; self.vel *= 0.92; } else { self.vel = 0; }
+            // left alone for 5 seconds after a turn: ease back to the starting view (the shorter way round)
+            if (self.touchedAt && !self.dragging() && !self.vel && now - self.touchedAt > 5000) {
+                var home = self.opts.yaw || 0, TAU = Math.PI * 2, off = ((self.yawT - home) % TAU + TAU) % TAU;
+                if (off > Math.PI) { off -= TAU; }
+                self.yaw -= self.yawT - (home + off); self.yawT = home; self.touchedAt = 0;
+            }
             self.yaw += (self.yawT - self.yaw) * Math.min(1, dt / 16.7 * 0.14);
             var t = (now - self.t0) / 1000;
             self.opts.draw(self, t, dt);
             self.budget(dt);
             // still and untouched: stop drawing until something changes (unless the scene animates)
-            if (!self.opts.animates() && Math.abs(self.yawT - self.yaw) < 0.0005 && !self.vel) { self.running = false; return; }
+            if (!self.opts.animates() && Math.abs(self.yawT - self.yaw) < 0.0005 && !self.vel && !self.touchedAt) { self.running = false; return; }
             requestAnimationFrame(loop);
         });
     };

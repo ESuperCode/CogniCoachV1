@@ -237,11 +237,13 @@
     }
 
     // ------------------------------------------------------------ the Athlete Card turns on a sideways drag or the arrow keys
-    // Only the turn changes (its tilt stays the same) and it never moves by itself; the sheen slides with the turn.
+    // Only the turn changes (its tilt stays the same); 5 s after a turn it eases back; the sheen slides with the turn.
     var acard = document.getElementById('wlCard');
     if (acard) {
         var acInner = acard.querySelector('.wl-acard-card'), acSheen = acard.querySelector('.wl-acard-sheen');
-        var acYaw = -18, acDrag = null;
+        var acYaw = -18, acDrag = null, acHome = null;
+        // left alone for 5 seconds after a turn, the card eases back to where it started
+        var acRest = function () { clearTimeout(acHome); acHome = setTimeout(function () { if (!acDrag) { acSet(-18); } }, 5000); };
         var acSet = function (v, instant) {
             acYaw = Math.max(-40, Math.min(40, v));
             acInner.style.transition = instant ? 'none' : '';
@@ -251,6 +253,7 @@
         var acDone = function () {
             if (!acDrag) { return; }
             acDrag = null; acard.classList.remove('is-drag'); acInner.style.transition = '';
+            acRest();
         };
         acard.addEventListener('pointerdown', function (e) {
             if (e.button) { return; }
@@ -271,6 +274,7 @@
             e.preventDefault();
             acSet(acYaw + (e.key === 'ArrowLeft' ? -10 : 10));
             acard.classList.add('wl-touched');
+            acRest();
         });
         acard.addEventListener('dragstart', function (e) { e.preventDefault(); });
     }
