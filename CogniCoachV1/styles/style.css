@@ -2096,3 +2096,4 @@ a.btn { text-decoration: none; }
 /* the drill text keeps a comfortable line length on wide screens */
 .drill-description { max-width: 64ch; margin-left: auto; margin-right: auto; }
 @media print { details > summary::after, details > summary::before { display: none !important; } }
+h1, h2, h3 { text-wrap: balance; }
