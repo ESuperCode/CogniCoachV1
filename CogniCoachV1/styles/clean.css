@@ -132,7 +132,7 @@ html.clean #drillContent .ct-panel.clean-show { margin-top: 16px; }
     .ct-listen-label { flex: 1; }
     .ct-hf-text small { display: block; }
 }
-@container ct (max-width: 300px) { .ct-hf-go { display: none; } .ct-hf { padding-right: 12px; } .ct-hf-text small { font-size: 0.7rem; } }
+@container ct (max-width: 300px) { .ct-hf-go { display: none; } .ct-hf { padding-right: 12px; } .ct-hf-text small { font-size: 0.7rem; } .ct-seg { padding: 8px 2px; } .ct-seg-text b { font-size: 0.72rem; letter-spacing: -0.02em; } }
 html.a11y-text-xl .ct-run { grid-template-columns: minmax(0, 1fr); }
 html.a11y-text-xl .ct-look { grid-auto-flow: row; }
 html.a11y-text-xl .ct-seg { flex-direction: row; justify-content: flex-start; text-align: left; padding: 8px 14px; }
