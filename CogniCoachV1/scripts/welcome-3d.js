@@ -1062,6 +1062,164 @@
         } else { start(); }
     }
 
+    // ------------------------------------------------------------------ the free programs as a ring of buildings
+    // data/programs.json: one building per program, one floor per week, one block per session that week.
+    // Blue buildings suit any sport, orange ones are for one sport. Nothing here is made up.
+    function programStage() {
+        var section = document.getElementById('programs');
+        var host = document.getElementById('wlProg'), list = section && section.querySelector('.wl-prog-list'), live = document.getElementById('wlProgLive');
+        if (!section || !host || !list || !window.WebGLRenderingContext) { return; }
+        var P = [], placed = [], sel = -1, hov = -1, listHov = -1, bornAt = 0, rising = false, pv = null, lastKey = '';
+        var stage = null, gl, boxP, floorP, boxMesh, floorMesh, tag = null;
+        var BLUE = [0.05, 0.6, 1.0], ORANGE = [1.0, 0.45, 0.06];
+        var R = 3.3, FOOT = 0.56, FLOOR = 0.17;
+
+        function layout() {
+            // any-sport programs first, so the ring reads as two arcs of colour
+            var order = P.map(function (p, i) { return i; }).sort(function (a, b) { return (P[a].sport ? 1 : 0) - (P[b].sport ? 1 : 0) || a - b; });
+            var n = order.length;
+            placed = [];
+            order.forEach(function (i, k) {
+                var a = -Math.PI / 2 + (k + 0.5) / n * Math.PI * 2, p = P[i];
+                placed[i] = { x: Math.cos(a) * R, z: Math.sin(a) * R, a: a, weeks: p.weeks, per: p.perWeek, col: p.sport ? ORANGE : BLUE, order: k };
+            });
+        }
+        function nearest(x, y) {
+            if (!pv) { return -1; }
+            var best = -1, bd = 44 * 44, m = trsS(0, 0, 0, stage.yaw, 1, 1, 1);
+            placed.forEach(function (p, i) {
+                var sc = project(pv, apply(m, [p.x, p.weeks * FLOOR * 0.6, p.z]));
+                var sx = (sc[0] + 1) / 2 * stage.w, sy = (1 - sc[1]) / 2 * stage.h, dd = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+                if (dd < bd) { bd = dd; best = i; }
+            });
+            return best;
+        }
+        function say(i) {
+            var p = P[i];
+            return p.name + ': ' + p.weeks + ' weeks, ' + p.perWeek + ' sessions a week, ' + (p.weeks * p.perWeek) + ' sessions' + (p.sport ? ' for ' + p.sport : ' for any sport');
+        }
+        function choose(i) {
+            sel = i;
+            if (i >= 0) { live.textContent = say(i) + '. Press Enter to open it.'; }
+            list.querySelectorAll('a[data-prog]').forEach(function (a) { a.classList.toggle('is-on', +a.getAttribute('data-prog') === i); });
+            stage.wake();
+        }
+        function step(dir) {
+            var n = P.length, cur = sel < 0 ? -1 : placed[sel].order, k = cur < 0 ? (dir > 0 ? 0 : n - 1) : (cur + dir + n) % n;
+            choose(placed.findIndex(function (p) { return p.order === k; }));
+        }
+
+        function draw(st, t) {
+            st.resize();
+            gl.viewport(0, 0, st.canvas.width, st.canvas.height);
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.9, half = 4.6;
+            var dist = Math.max(half / Math.tan(fov / 2) / asp, (asp < 1.2 ? 3.8 : 4.0) / Math.tan(fov / 2));
+            var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
+            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.2, 0.25], [0, 1, 0]));
+            var M = trsS(0, 0, 0, st.yaw, 1, 1, 1);
+            hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
+            st.canvas.style.cursor = st.pointer && hov >= 0 ? 'pointer' : '';
+            var focus = sel >= 0 ? sel : hov >= 0 ? hov : listHov;
+            var age = (performance.now() - bornAt) / 1000;
+
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            // the floor: the same arc track as the session stage, here a full ring
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+            gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
+            gl.uniformMatrix4fv(floorP.u.uPV, false, pv);
+            gl.uniformMatrix4fv(floorP.u.uM, false, M);
+            gl.uniform1f(floorP.u.uT, t); gl.uniform1f(floorP.u.uR, R); gl.uniform1f(floorP.u.uA0, -Math.PI - 0.1); gl.uniform1f(floorP.u.uA1, Math.PI + 0.1); gl.uniform1f(floorP.u.uP, 0);
+            drawMesh(gl, floorMesh);
+
+            gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+            gl.useProgram(boxP.p); bindMesh(gl, boxP, boxMesh);
+            gl.uniformMatrix4fv(boxP.u.uPV, false, pv); gl.uniform3fv(boxP.u.uEye, eye);
+            rising = false;
+            placed.forEach(function (p, i) {
+                // one moment: the buildings go up floor by floor, round the ring, when the section first shows
+                var k = reduce ? 1 : Math.max(0, Math.min(1, (age - p.order * 0.045) / 0.9));
+                if (k < 1) { rising = true; }
+                var floors = k * p.weeks, on = i === focus, lift = on ? 0.1 : 0;
+                var bw = (FOOT - 0.05 * (p.per - 1)) / p.per;
+                gl.uniform3fv(boxP.u.uCol, p.col);
+                gl.uniform1f(boxP.u.uSel, on ? 1 : 0);
+                gl.uniform1f(boxP.u.uDim, focus >= 0 && !on ? 1 : 0);
+                for (var w = 0; w < Math.ceil(floors); w++) {
+                    var fh = (FLOOR - 0.035) * Math.min(1, floors - w);
+                    for (var s = 0; s < p.per; s++) {
+                        // blocks sit side by side across the face that looks out from the ring's centre
+                        var off = -FOOT / 2 + bw / 2 + s * (bw + 0.05);
+                        var tx = p.x + Math.cos(p.a + Math.PI / 2) * off, tz = p.z + Math.sin(p.a + Math.PI / 2) * off;
+                        gl.uniform3f(boxP.u.uS, bw, fh, FOOT);
+                        gl.uniformMatrix4fv(boxP.u.uM, false, mul(M, trsS(tx, w * FLOOR + fh / 2 + lift, tz, Math.PI / 2 - p.a, bw, fh, FOOT)));
+                        drawMesh(gl, boxMesh);
+                    }
+                }
+            });
+
+            var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + (rising ? age.toFixed(2) : '');
+            if (keyNow !== lastKey) {
+                lastKey = keyNow;
+                if (focus >= 0) {
+                    var p = placed[focus], d = P[focus];
+                    var sc = project(pv, apply(M, [p.x, p.weeks * FLOOR + 0.18, p.z]));
+                    tag.innerHTML = '<b>' + esc(d.name.replace(/ Program$/, '')) + '</b><span>' + d.weeks + ' weeks &times; ' + d.perWeek + ' a week</span>';
+                    tag.setAttribute('data-any', d.sport ? '0' : '1');
+                    var hw = tag.offsetWidth / 2 + 6, x = Math.max(hw, Math.min(st.w - hw, (sc[0] + 1) / 2 * st.w));
+                    tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + ((1 - sc[1]) / 2 * st.h).toFixed(1) + 'px) translate(-50%, -100%)';
+                    tag.classList.add('is-on');
+                } else { tag.classList.remove('is-on'); }
+            }
+            if (!section.classList.contains('wl-prog-live')) { section.classList.add('wl-prog-live'); }
+        }
+        var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+        function go(data) {
+            P = data.programs || [];
+            if (!P.length) { return; }
+            layout();
+            section.classList.add('wl-prog-3d');   // the stage needs its size before the first frame
+            stage = new Stage(host, {
+                className: 'wl-map-gl wl-prog-gl',
+                label: 'The ' + P.length + ' free programs as a ring of buildings: each building is one program, with a floor for every week and a block for every session that week. Blue ones suit any sport, orange ones are for one sport. Drag sideways or use the left and right arrow keys to turn it; the up and down arrow keys step through the programs, and Enter opens the chosen one. The same programs are listed below.',
+                yaw: 0, maxDpr: 2,
+                animates: function () { return rising; },
+                draw: draw,
+                onTap: function (x, y) { var i = nearest(x, y); if (i >= 0 && i === sel) { location.href = P[i].page; return; } choose(i); },
+                onKey: function (e) {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); }
+                    else if (e.key === 'Escape') { choose(-1); }
+                    else if (e.key === 'Enter' && sel >= 0) { location.href = P[sel].page; }
+                },
+                onFail: function () { section.classList.remove('wl-prog-live', 'wl-prog-3d'); stage = null; }
+            });
+            if (stage.failed) { if (FORCE) { console.error('prog stage failed'); } section.classList.remove('wl-prog-3d'); stage = null; return; }
+            gl = stage.gl;
+            try { boxP = program(gl, BOX_VS, BOX_FS); floorP = program(gl, FLOOR_VS, SESS_FLOOR_FS); } catch (e) { if (FORCE) { console.error(e); } stage.fail(); stage = null; return; }
+            var bg = boxGeometry();
+            boxMesh = mesh(gl, { aP: bg.aP, aN: bg.aN }, bg.idx);
+            floorMesh = mesh(gl, { aP: [3, new Float32Array([-7, 0, -7, 7, 0, -7, 7, 0, 7, -7, 0, 7])] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
+            tag = document.createElement('span'); tag.className = 'wl-prog-tag';
+            host.querySelector('.wl-sess-tags').appendChild(tag);
+            list.querySelectorAll('a[data-prog]').forEach(function (a) {
+                var i = +a.getAttribute('data-prog');
+                var on = function () { listHov = i; if (stage) { stage.wake(); } }, off = function () { listHov = -1; if (stage) { stage.wake(); } };
+                a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
+                a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+            });
+            bornAt = performance.now(); rising = !reduce;
+            stage.wake();
+        }
+        var started = false;
+        function start() { if (started) { return; } started = true; fetch('data/programs.json').then(function (r) { return r.json(); }).then(function (d) { try { go(d); } catch (e) { if (FORCE) { console.error(e); } section.classList.remove('wl-prog-3d'); } }).catch(function () {}); }
+        if ('IntersectionObserver' in window) {
+            // start when it is close, so the buildings are still rising as it scrolls in
+            var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '80px' });
+            io.observe(section);
+        } else { start(); }
+    }
+
     // ------------------------------------------------------------------ the logo: the whistle from scripts/brand3d.js as a solid
     // 2D helpers for the outline (SVG units from brand3d.js: chamber circle at (38,56) r24, mouthpiece 38..106 x 32..52,
     // the slot cut into its top at x 70..84, the lanyard ring at (16,40) r6)
@@ -1372,6 +1530,7 @@
     function start() {
         try { heroStage(); } catch (e) { /* the plain CSS phones stay */ }
         try { sessionStage(); } catch (e) { /* the plain list stays */ }
+        try { programStage(); } catch (e) { /* the plain list stays */ }
         try { drillMap(); } catch (e) { var m = document.getElementById('library'); if (m) { m.classList.add('wl-map-flat'); } }
         try { logoStage(); } catch (e) { var l = document.getElementById('wlLogo'); if (l && window.CogniBrand) { window.CogniBrand.mount(l); } }
     }

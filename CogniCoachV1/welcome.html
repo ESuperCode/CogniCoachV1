@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210n" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210n" rel="stylesheet">
-    <link href="styles/account.css?v=20261210n" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210o" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210o" rel="stylesheet">
+    <link href="styles/account.css?v=20261210o" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -317,6 +317,49 @@
             </div>
         </section>
 
+        <!-- 5b. the free programs as a ring of buildings (scripts/welcome-3d.js programStage, data/programs.json):
+             one floor per week, one block per session in that week -->
+        <section class="wl-section wl-prog" id="programs" aria-labelledby="wlProgTitle">
+            <div class="wl-map-head">
+                <div>
+                    <p class="wl-eyebrow">Free training programs</p>
+                    <h2 id="wlProgTitle">24 plans.<br><span class="wl-grad">Built week by week.</span></h2>
+                </div>
+                <p class="wl-section-lede">Pick a goal or a sport and your coach follows the plan for four to six weeks. Each building is one program: a floor for every week and a block for every session in it. Blue ones suit any sport, orange ones are for one sport. Turn the ring and pick one.</p>
+            </div>
+            <div class="wl-sess-stage wl-prog-stage" id="wlProg">
+                <div class="wl-sess-tags" aria-hidden="true"></div>
+                <p class="wl-map-hint" aria-hidden="true">Drag to turn &middot; tap a program</p>
+            </div>
+            <p class="wl-sr" id="wlProgLive" aria-live="polite"></p>
+            <ul class="wl-map-legend wl-prog-list" aria-label="All free programs">
+                <li><a href="program-vertical-jump.html" data-prog="0" data-any="1">Vertical Jump <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-speed-and-agility.html" data-prog="1" data-any="1">Speed and Agility <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-preseason-conditioning.html" data-prog="2" data-any="1">Preseason Conditioning <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-beginner-foundations.html" data-prog="3" data-any="1">Beginner Athlete <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-in-season-maintenance.html" data-prog="4" data-any="1">In-Season Maintenance <span>4 weeks, 2 a week</span></a></li>
+                <li><a href="program-basketball-offseason.html" data-prog="5">Basketball Off-Season <span>6 weeks, 4 a week</span></a></li>
+                <li><a href="program-soccer-preseason.html" data-prog="6">Soccer Preseason <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-tennis-footwork.html" data-prog="7">Tennis Footwork <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-first-5k.html" data-prog="8">First 5K <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-football-combine.html" data-prog="9">Football Combine Prep <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-hockey-offseason.html" data-prog="10">Hockey Off-Season <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-lacrosse-wall-ball.html" data-prog="11">Lacrosse Wall Ball Challenge <span>4 weeks, 4 a week</span></a></li>
+                <li><a href="program-softball-preseason.html" data-prog="12">Softball Preseason <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-pickleball-fundamentals.html" data-prog="13">Pickleball Fundamentals <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-volleyball-skills.html" data-prog="14">Volleyball Skills <span>5 weeks, 3 a week</span></a></li>
+                <li><a href="program-swim-technique-and-speed.html" data-prog="15">Swim Technique and Speed <span>6 weeks, 3 a week</span></a></li>
+                <li><a href="program-golf-short-game.html" data-prog="16">Golf Short Game <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-badminton-footwork-and-shots.html" data-prog="17">Badminton Footwork <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-cricket-skills.html" data-prog="18">Cricket Skills <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-rugby-preseason.html" data-prog="19">Rugby Preseason <span>5 weeks, 3 a week</span></a></li>
+                <li><a href="program-baseball-preseason.html" data-prog="20">Baseball Preseason <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-basketball-shooting.html" data-prog="21">Basketball Shooting <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-soccer-ball-mastery.html" data-prog="22">Soccer Ball Mastery <span>4 weeks, 3 a week</span></a></li>
+                <li><a href="program-home-workout.html" data-prog="23" data-any="1">Home Workout <span>4 weeks, 3 a week</span></a></li>
+            </ul>
+        </section>
+
         <!-- 6. how it works -->
         <section class="wl-section" id="how" aria-labelledby="wlHowTitle">
             <p class="wl-eyebrow">How it works</p>
@@ -372,9 +415,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210n" defer></script>
-    <script src="scripts/account.js?v=20261210n" defer></script>
-    <script src="scripts/welcome.js?v=20261210n" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210n" defer></script>
+    <script src="scripts/brand3d.js?v=20261210o" defer></script>
+    <script src="scripts/account.js?v=20261210o" defer></script>
+    <script src="scripts/welcome.js?v=20261210o" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210o" defer></script>
 </body>
 </html>

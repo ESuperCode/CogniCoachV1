@@ -600,3 +600,26 @@ html.a11y-reduce-motion .wl-sess-list a, html.a11y-reduce-motion .wl-sess-tag { 
 @media (max-width: 360px) { .wl-seg button { font-size: 0.78rem; padding: 8px 2px; } }
 .wl-sess-live .wl-sess-list { align-items: stretch; }
 .wl-sess-note { margin: 12px 0 0; font: 400 0.82rem 'Space Mono', monospace; color: var(--muted); }
+
+/* the free programs as a ring of buildings (scripts/welcome-3d.js programStage); the list below is the whole view without 3D */
+.wl-prog-3d .wl-prog-stage { display: block; }
+.wl-prog-live .wl-prog-stage .wl-map-hint { opacity: 1; }
+.wl-prog-stage { height: clamp(360px, 56vh, 560px); }
+.wl-prog-tag { position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; font-family: inherit; background: rgba(9, 12, 20, 0.94); border: 1px solid rgba(255, 176, 114, 0.6);
+    font: 700 0.72rem 'Space Mono', monospace; color: var(--muted); white-space: nowrap; text-align: center; opacity: 0; transition: opacity 0.2s; will-change: transform; }
+.wl-prog-tag[data-any="1"] { border-color: rgba(63, 180, 255, 0.7); }
+.wl-prog-tag b { font-family: inherit; font-weight: 700; font-size: 0.86rem; color: var(--text); }
+.wl-prog-tag.is-on { opacity: 1; }
+.wl-prog-list a { border-color: rgba(255, 140, 60, 0.32); }
+.wl-prog-list a.is-on { border-color: #ffb072; background: rgba(255, 109, 5, 0.12); }
+@media (max-width: 760px) { .wl-prog-stage { height: clamp(300px, 46vh, 380px); } }
+@media (prefers-reduced-motion: reduce) { .wl-prog-tag { transition: none; } }
+html.a11y-reduce-motion .wl-prog-tag { transition: none; }
+.wl-prog-list a[data-any="1"] { border-color: rgba(63, 180, 255, 0.4); }
+.wl-prog-list a[data-any="1"].is-on { border-color: #3fb4ff; background: rgba(5, 155, 255, 0.12); }
+@media (max-width: 760px) {
+    .wl-prog-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .wl-prog-list a { display: grid; gap: 0; height: 100%; padding: 8px 12px; border-radius: 14px; line-height: 1.25; }
+    .wl-prog-list a span { font-size: 0.74rem; }
+}
+@media (max-width: 340px) { .wl-prog-list { grid-template-columns: 1fr; } }
