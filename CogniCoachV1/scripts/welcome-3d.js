@@ -1112,8 +1112,8 @@
         function draw(st, t) {
             st.resize();
             gl.viewport(0, 0, st.canvas.width, st.canvas.height);
-            var asp = st.w / st.h, fov = 0.6, pitch = 0.9, half = 4.6;
-            var dist = Math.max(half / Math.tan(fov / 2) / asp, (asp < 1.2 ? 3.8 : 4.0) / Math.tan(fov / 2));
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.9, half = asp < 1.2 ? 3.95 : 4.6;
+            var dist = Math.max(half / Math.tan(fov / 2) / asp, (asp < 1.2 ? 2.6 : 4.0) / Math.tan(fov / 2));
             var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
             pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.2, 0.25], [0, 1, 0]));
             var M = trsS(0, 0, 0, st.yaw, 1, 1, 1);
@@ -1161,15 +1161,20 @@
             var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + (rising ? age.toFixed(2) : '');
             if (keyNow !== lastKey) {
                 lastKey = keyNow;
+                // the label sits in the empty middle of the ring, so it never hides a building
+                var c = project(pv, [0, 0.05, 0]);
                 if (focus >= 0) {
-                    var p = placed[focus], d = P[focus];
-                    var sc = project(pv, apply(M, [p.x, p.weeks * FLOOR + 0.18, p.z]));
-                    tag.innerHTML = '<b>' + esc(d.name.replace(/ Program$/, '')) + '</b><span>' + d.weeks + ' weeks &times; ' + d.perWeek + ' a week</span>';
+                    var d = P[focus];
+                    tag.innerHTML = '<b>' + esc(d.name.replace(/ Program$/, '')) + '</b><span>' + d.weeks + ' weeks &times; ' + d.perWeek + ' a week</span><span>' + (d.sport ? esc(d.sport) : 'Any sport') + '</span>';
                     tag.setAttribute('data-any', d.sport ? '0' : '1');
-                    var hw = tag.offsetWidth / 2 + 6, x = Math.max(hw, Math.min(st.w - hw, (sc[0] + 1) / 2 * st.w));
-                    tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + ((1 - sc[1]) / 2 * st.h).toFixed(1) + 'px) translate(-50%, -100%)';
                     tag.classList.add('is-on');
-                } else { tag.classList.remove('is-on'); }
+                } else {
+                    tag.innerHTML = '<b>' + P.length + ' programs</b><span>' + P.reduce(function (n, x) { return n + x.weeks * x.perWeek; }, 0) + ' sessions in all</span>';
+                    tag.removeAttribute('data-any');
+                    tag.classList.remove('is-on');
+                }
+                tag.style.maxWidth = Math.max(140, st.w * 0.54) + 'px';
+                tag.style.transform = 'translate(' + ((c[0] + 1) / 2 * st.w).toFixed(1) + 'px,' + ((1 - c[1]) / 2 * st.h).toFixed(1) + 'px) translate(-50%, -50%)';
             }
             if (!section.classList.contains('wl-prog-live')) { section.classList.add('wl-prog-live'); }
         }

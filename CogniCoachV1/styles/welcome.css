@@ -605,14 +605,14 @@ html.a11y-reduce-motion .wl-sess-list a, html.a11y-reduce-motion .wl-sess-tag { 
 .wl-prog-3d .wl-prog-stage { display: block; }
 .wl-prog-live .wl-prog-stage .wl-map-hint { opacity: 1; }
 .wl-prog-stage { height: clamp(360px, 56vh, 560px); }
-.wl-prog-tag { position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 8px 14px; border-radius: 14px; font-family: inherit; background: rgba(9, 12, 20, 0.94); border: 1px solid rgba(255, 176, 114, 0.6);
-    font: 700 0.72rem 'Space Mono', monospace; color: var(--muted); white-space: nowrap; text-align: center; opacity: 0; transition: opacity 0.2s; will-change: transform; }
-.wl-prog-tag[data-any="1"] { border-color: rgba(63, 180, 255, 0.7); }
-.wl-prog-tag b { font-family: inherit; font-weight: 700; font-size: 0.86rem; color: var(--text); }
-.wl-prog-tag.is-on { opacity: 1; }
+.wl-prog-tag { position: absolute; left: 0; top: 0; display: grid; gap: 2px; padding: 10px 16px; border-radius: 16px; background: rgba(9, 12, 20, 0.6); border: 1px solid var(--line-w);
+    font: 700 0.72rem 'Space Mono', monospace; color: var(--muted); text-align: center; transition: border-color 0.2s, background 0.2s; will-change: transform; }
+.wl-prog-tag b { font-family: inherit; font-weight: 700; font-size: 0.9rem; color: var(--text); line-height: 1.25; }
+.wl-prog-tag.is-on { border-color: rgba(255, 176, 114, 0.7); background: rgba(9, 12, 20, 0.92); }
+.wl-prog-tag.is-on[data-any="1"] { border-color: rgba(63, 180, 255, 0.8); }
 .wl-prog-list a { border-color: rgba(255, 140, 60, 0.32); }
 .wl-prog-list a.is-on { border-color: #ffb072; background: rgba(255, 109, 5, 0.12); }
-@media (max-width: 760px) { .wl-prog-stage { height: clamp(300px, 46vh, 380px); } }
+@media (max-width: 760px) { .wl-prog-stage { height: clamp(290px, 42vh, 340px); } }
 @media (prefers-reduced-motion: reduce) { .wl-prog-tag { transition: none; } }
 html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 .wl-prog-list a[data-any="1"] { border-color: rgba(63, 180, 255, 0.4); }
@@ -623,3 +623,5 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
     .wl-prog-list a span { font-size: 0.74rem; }
 }
 @media (max-width: 340px) { .wl-prog-list { grid-template-columns: 1fr; } }
+.wl-prog-tag span { white-space: nowrap; }
+@media (max-width: 400px) { .wl-prog-tag { padding: 8px 10px; font-size: 0.64rem; } .wl-prog-tag b { font-size: 0.8rem; } }
