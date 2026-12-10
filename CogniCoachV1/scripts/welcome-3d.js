@@ -859,7 +859,7 @@
         var section = document.getElementById('session');
         var host = document.getElementById('wlSess'), list = document.getElementById('wlSessList'), live = document.getElementById('wlSessLive');
         if (!section || !host || !list) { return; }
-        var G = null, sport = 'basketball', len = 30, feel = 0, slots = [], sel = -1, hov = -1, listHov = -1, changedAt = 0;
+        var G = null, sport = 'basketball', len = 30, feel = 0, slots = [], sel = -1, hov = -1, lastHov = -1, listHov = -1, changedAt = 0;
         var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
         function plan() {
@@ -962,6 +962,7 @@
             hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
             st.canvas.style.cursor = st.pointer && hov >= 0 ? 'pointer' : '';
             var focus = sel >= 0 ? sel : hov >= 0 ? hov : listHov;
+            if (hov !== lastHov) { lastHov = hov; list.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('is-hov', k === hov); }); }
             var age = (performance.now() - changedAt) / 1000;
 
             gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

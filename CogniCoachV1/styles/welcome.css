@@ -572,7 +572,7 @@ html.a11y-contrast .wl-band-back, html.a11y-contrast .wl-field, html.a11y-contra
     background: linear-gradient(180deg, rgba(5, 155, 255, 0.16), rgba(5, 155, 255, 0.03)); border: 1px solid rgba(5, 155, 255, 0.3);
     box-shadow: inset 0 2px 0 rgba(143, 208, 255, 0.35), 0 16px 30px -22px rgba(5, 155, 255, 0.9); transition: transform 0.2s, border-color 0.2s, background 0.2s; }
 .wl-sess-list li[data-sec="1"] a { background: linear-gradient(180deg, rgba(255, 109, 5, 0.2), rgba(255, 109, 5, 0.03)); border-color: rgba(255, 140, 60, 0.38); box-shadow: inset 0 2px 0 rgba(255, 176, 114, 0.45), 0 16px 30px -22px rgba(255, 109, 5, 0.9); }
-.wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a { transform: translateY(-4px); border-color: #ffb072; }
+.wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a, .wl-sess-list li.is-hov a { transform: translateY(-4px); border-color: #ffb072; }
 .wl-sess-list a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .wl-sess-n { font: 800 0.8rem 'Orbitron', sans-serif; color: #8fd0ff; }
 .wl-sess-list li[data-sec="1"] .wl-sess-n { color: #ffb072; }
@@ -584,7 +584,7 @@ html.a11y-contrast .wl-band-back, html.a11y-contrast .wl-field, html.a11y-contra
     .wl-sess-list { grid-auto-flow: row; grid-template-columns: 1fr; align-items: stretch; }
     .wl-sess-list a, .wl-sess-live .wl-sess-list a { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; min-height: 0; padding-left: calc(12px + var(--h) * 14px); }
     .wl-sess-n { grid-row: span 2; }
-    .wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a { transform: translateX(4px); }
+    .wl-sess-list a:hover, .wl-sess-list a:focus-visible, .wl-sess-list li.is-on a, .wl-sess-list li.is-hov a { transform: translateX(4px); }
     .wl-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
     #wlSessSport { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     #wlSessSport button { grid-column: span 2; }
