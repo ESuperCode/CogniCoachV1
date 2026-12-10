@@ -49,7 +49,7 @@ html.clean #coachModeBtn, html.clean #formCheckBtn, html.clean #drillContent .ra
 
 /* the tool row (scripts/clean.js): a dark coach bar with a read-aloud switch, then
    "Look closer" segments whose panels open right under them */
-.clean-tools { display: grid; gap: 12px; margin: 14px 0 0; text-align: left; }
+.clean-tools { display: grid; gap: 12px; margin: 14px 0 0; text-align: left; container: ct / inline-size; }
 .clean-tool { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .clean-tool[hidden] { display: none !important; }
 .clean-tool .ci { display: block; flex: none; }
@@ -111,12 +111,12 @@ html.clean #coachModeBtn, html.clean #formCheckBtn, html.clean #drillContent .ra
 @media (hover: hover) { .ct-seg:hover { background: rgba(255, 255, 255, 0.6); } }
 .ct-seg[aria-expanded="true"] { background: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 18px -10px rgba(20, 60, 120, 0.55); }
 .ct-seg[aria-expanded="true"] .ct-seg-icon { color: #fff; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-orange)); box-shadow: 0 5px 12px -6px rgba(26, 109, 204, 0.8); }
-.ct-seg[aria-expanded="true"]::after { content: ''; position: absolute; left: 50%; bottom: -11px; width: 14px; height: 14px; margin-left: -7px; background: #fff; transform: rotate(45deg); border-radius: 3px; box-shadow: 3px 3px 6px -3px rgba(20, 60, 120, 0.35); }
+.ct-seg[aria-expanded="true"]:not([data-tool="form"])::after { content: ''; position: absolute; left: 50%; bottom: -11px; width: 14px; height: 14px; margin-left: -7px; background: #fff; transform: rotate(45deg); border-radius: 3px; box-shadow: 3px 3px 6px -3px rgba(20, 60, 120, 0.35); }
 
 /* the panels it opens sit directly under the row */
 html.clean #drillContent .ct-panel.clean-show { margin-top: 16px; }
 
-@media (max-width: 640px) {
+@container ct (max-width: 620px) {
     .ct-hf-text small { display: none; }
     .ct-hf { min-height: 60px; gap: 12px; }
     .ct-hf-icon { width: 42px; height: 42px; }
@@ -126,13 +126,13 @@ html.clean #drillContent .ct-panel.clean-show { margin-top: 16px; }
     .ct-seg-text small { display: none; }
     .ct-seg-text b { font-size: 0.78rem; }
 }
-@media (max-width: 460px) {
+@container ct (max-width: 420px) {
     .ct-run { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .ct-listen { min-height: 50px; padding: 6px 14px; }
     .ct-listen-label { flex: 1; }
     .ct-hf-text small { display: block; }
 }
-@media (max-width: 360px) { .ct-hf-go { display: none; } .ct-hf { padding-right: 12px; } .ct-hf-text small { font-size: 0.7rem; } }
+@container ct (max-width: 300px) { .ct-hf-go { display: none; } .ct-hf { padding-right: 12px; } .ct-hf-text small { font-size: 0.7rem; } }
 html.a11y-text-xl .ct-run { grid-template-columns: minmax(0, 1fr); }
 html.a11y-text-xl .ct-look { grid-auto-flow: row; }
 html.a11y-text-xl .ct-seg { flex-direction: row; justify-content: flex-start; text-align: left; padding: 8px 14px; }
