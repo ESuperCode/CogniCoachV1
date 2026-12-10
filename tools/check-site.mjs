@@ -7,6 +7,7 @@
 //   - JSON-LD blocks that do not parse
 //   - indexable pages missing from sitemap.xml, and sitemap entries with no page
 //   - og:image files that do not exist
+//   - the landing page's program list (welcome.html .wl-prog-list) out of step with data/programs.json
 //   - ?v= cache tags that differ from index.html's (a missed bump), also in scripts/nav.js and sw.js
 // Exits with code 1 when anything is wrong, so it can gate a commit.
 import fs from 'node:fs';
@@ -67,6 +68,17 @@ const sm = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
 const locs = new Set([...sm.matchAll(/<loc>[^<]*\/CogniCoachV1\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html'));
 for (const p of indexable) if (!locs.has(p) && p !== '404.html') bad('sitemap.xml', `missing ${p}`);
 for (const l of locs) if (!fs.existsSync(path.join(site, l))) bad('sitemap.xml', `lists ${l}, which does not exist`);
+
+// the landing page's program list is written into welcome.html (it is also the no-3D view); it must match the data
+{
+  const progs = JSON.parse(fs.readFileSync(path.join(site, 'data', 'programs.json'), 'utf8')).programs;
+  const links = [...read('welcome.html').matchAll(/<a href="([^"]+)" data-prog="(\d+)"[^>]*>[^<]*<span>(\d+) weeks, (\d+) a week<\/span>/g)];
+  if (links.length !== progs.length) bad('welcome.html', `program list has ${links.length} programs, data/programs.json has ${progs.length}`);
+  links.forEach((m) => {
+    const pr = progs[+m[2]];
+    if (!pr || pr.page !== m[1] || pr.weeks !== +m[3] || pr.perWeek !== +m[4]) bad('welcome.html', `program list entry ${m[2]} (${m[1]}) does not match data/programs.json`);
+  });
+}
 
 // cache tags in scripts that load files themselves
 for (const f of ['scripts/nav.js']) {
