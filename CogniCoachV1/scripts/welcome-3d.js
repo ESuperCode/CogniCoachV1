@@ -737,7 +737,7 @@
                 var asp = st.w / st.h, fov = 0.62, pitch = asp < 1.1 ? 1.02 : 0.86;
                 var dist = Math.max(RO * (asp < 1.1 ? 0.9 : 1.06) / Math.tan(fov / 2) / asp, RO * 0.98 / Math.tan(fov / 2));
                 var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
-                pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.1, 0.75], [0, 1, 0]));
+                pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.1, asp < 1.1 ? 0.35 : 0.75], [0, 1, 0]));
                 var M = trs(0, 0, 0, st.yaw);
                 hov = st.pointer ? nearest(st.pointer.x, st.pointer.y, 16) : -1;
                 st.canvas.style.cursor = hov >= 0 ? 'pointer' : '';
