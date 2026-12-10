@@ -28,7 +28,13 @@
     function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
     function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
     function rgb(c, k, a) { k = k == null ? 1 : k; return 'rgba(' + Math.round(Math.min(255, c[0] * k)) + ',' + Math.round(Math.min(255, c[1] * k)) + ',' + Math.round(Math.min(255, c[2] * k)) + ',' + (a == null ? 1 : a) + ')'; }
-    function heat(t) { return mix(BLUE, ORANGE, Math.max(0, Math.min(1, t))); }
+    // low to high: blue, violet, coral, orange (stops chosen so the middle stays vivid instead of a grey mix)
+    var HEAT = [[0, [35, 115, 240]], [0.45, [120, 92, 240]], [0.72, [250, 96, 84]], [1, [255, 142, 40]]];
+    function heat(t) {
+        t = Math.max(0, Math.min(1, t));
+        for (var i = 1; i < HEAT.length; i++) { if (t <= HEAT[i][0]) { return mix(HEAT[i - 1][1], HEAT[i][1], (t - HEAT[i - 1][0]) / (HEAT[i][0] - HEAT[i - 1][0])); } }
+        return HEAT[HEAT.length - 1][1];
+    }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function reduce() { return H.classList.contains('a11y-reduce-motion'); }
     // a list that has to scroll gets a tab stop (unless it already holds links); one that fits loses it
@@ -49,48 +55,85 @@
     function Model() { this.polys = []; this.lines = []; this.labels = []; this.u = 0; this.g = 0; this.inObj = false; }
     // every box, tube, sphere or wedge is one object: objects are drawn far to near, then their faces
     Model.prototype.obj = function (fn) { this.g++; this.inObj = true; fn.call(this); this.inObj = false; };
-    Model.prototype.poly = function (pts, color, o) { o = o || {}; if (!this.inObj) { this.g++; } this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, smooth: o.smooth, under: o.under ? ++this.u : 0, g: this.g }); };
+    Model.prototype.poly = function (pts, color, o) { o = o || {}; if (!this.inObj) { this.g++; } this.polys.push({ pts: pts, color: color, id: o.id, flat: o.flat, alpha: o.alpha, noCull: o.noCull, smooth: o.smooth, nrm: o.nrm, floor: o.floor, glow: o.glow, under: o.under ? ++this.u : 0, g: this.g }); };
+    // with WebGL (HQ) shapes get exact normals, finer curves and rounded edges; the canvas fallback keeps the light versions
+    function withN(o, n) { var r = {}; for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) { r[k] = o[k]; } } r.nrm = n; return r; }
     Model.prototype.box = function () { var a = arguments, self = this; this.obj(function () { self._box.apply(self, a); }); };
     Model.prototype._box = function (x, y, z, w, h, d, color, o) {
+        if (HQ() && !(o && o.sharp)) { return this._rbox(x, y, z, w, h, d, color, o); }
         var X = x - w / 2, Z = z - d / 2, P = [[X, y, Z], [X + w, y, Z], [X + w, y, Z + d], [X, y, Z + d], [X, y + h, Z], [X + w, y + h, Z], [X + w, y + h, Z + d], [X, y + h, Z + d]];
         var F = [[4, 5, 6, 7], [3, 2, 1, 0], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]];   // top, bottom, front(-z), back, right, left
         var self = this, faces = (o && o.faces) || {};
         // the camera is always above the floor, so a box's underside is never seen: leaving it out keeps the depth order right
         F.forEach(function (f, i) { if (i === 1 && !(o && o.bottom)) { return; } self.poly(f.map(function (k) { return P[k]; }), faces[i] || color, o); });
     };
+    // a box with rounded edges: each face is a grid whose outer rows bend round a radius r (normals are exact)
+    Model.prototype._rbox = function (x, y, z, w, h, d, color, o) {
+        o = o || {};
+        var E = [w / 2, h / 2, d / 2], C = [x, y + h / 2, z], r = Math.min(0.06, Math.min(w, h, d) * 0.16), k = r > 0.004 ? 3 : 0;
+        var I = E.map(function (e) { return e - r; }), faces = o.faces || {}, self = this;
+        function axis(e, i) { var a = [], j; if (!k) { return [-e, e]; } for (j = 0; j <= k; j++) { a.push(-i - r * (1 - j / k)); } for (j = 0; j <= k; j++) { a.push(i + r * j / k); } return a; }
+        function map(p) {
+            var q = [Math.max(-I[0], Math.min(I[0], p[0])), Math.max(-I[1], Math.min(I[1], p[1])), Math.max(-I[2], Math.min(I[2], p[2]))];
+            var dd = [p[0] - q[0], p[1] - q[1], p[2] - q[2]], l = Math.hypot(dd[0], dd[1], dd[2]);
+            var n = l > 1e-6 ? [dd[0] / l, dd[1] / l, dd[2] / l] : [0, 1, 0];
+            return { p: [C[0] + q[0] + n[0] * r, C[1] + q[1] + n[1] * r, C[2] + q[2] + n[2] * r], n: n };
+        }
+        // face index as in _box: top, bottom, front(-z), back(+z), right(+x), left(-x)
+        [[1, 1, 0, 2, 0], [1, -1, 0, 2, 1], [2, -1, 0, 1, 2], [2, 1, 0, 1, 3], [0, 1, 2, 1, 4], [0, -1, 2, 1, 5]].forEach(function (F) {
+            if (F[4] === 1 && !o.bottom) { return; }
+            var ax = F[0], sg = F[1], ua = F[2], va = F[3], U = axis(E[ua], I[ua]), V = axis(E[va], I[va]), col = faces[F[4]] || color;
+            for (var a = 0; a < U.length - 1; a++) {
+                for (var b = 0; b < V.length - 1; b++) {
+                    var pts = [], ns = [];
+                    [[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]].forEach(function (ij) { var p = [0, 0, 0]; p[ax] = sg * E[ax]; p[ua] = U[ij[0]]; p[va] = V[ij[1]]; var m = map(p); pts.push(m.p); ns.push(m.n); });
+                    self.poly(pts, col, withN(o, ns));
+                }
+            }
+        });
+    };
     // a tube from a to b (limbs), n sides
     Model.prototype.tube = function () { var a = arguments, self = this; this.obj(function () { self._tube.apply(self, a); }); };
     Model.prototype._tube = function (a, b, r, color, o, n) {
-        n = n || 8;
+        n = HQ() ? Math.max(18, (n || 8) * 2) : n || 8; o = o || {};
         var ax = norm(sub(b, a)), up = Math.abs(ax[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = norm(cross(ax, up)), v = cross(ax, u), ra = [], rb = [];
         for (var i = 0; i < n; i++) {
             var t = i / n * Math.PI * 2, off = [u[0] * Math.cos(t) * r + v[0] * Math.sin(t) * r, u[1] * Math.cos(t) * r + v[1] * Math.sin(t) * r, u[2] * Math.cos(t) * r + v[2] * Math.sin(t) * r];
             ra.push([a[0] + off[0], a[1] + off[1], a[2] + off[2]]); rb.push([b[0] + off[0], b[1] + off[1], b[2] + off[2]]);
         }
-        for (var j = 0; j < n; j++) { var k = (j + 1) % n; this.poly([ra[j], ra[k], rb[k], rb[j]], color, o); }
-        this.poly(ra.slice().reverse(), color, o); this.poly(rb.slice(), color, o);
+        for (var j = 0; j < n; j++) {
+            var k = (j + 1) % n, nj = norm(sub(ra[j], a)), nk = norm(sub(ra[k], a));
+            this.poly([ra[j], ra[k], rb[k], rb[j]], color, withN(o, [nj, nk, nk, nj]));
+        }
+        var na = [-ax[0], -ax[1], -ax[2]], nA = [], nB = [];
+        for (var q = 0; q < n; q++) { nA.push(na); nB.push(ax); }
+        this.poly(ra.slice().reverse(), color, withN(o, nA)); this.poly(rb.slice(), color, withN(o, nB));
     };
     Model.prototype.sphere = function () { var a = arguments, self = this; this.obj(function () { self._sphere.apply(self, a); }); };
     Model.prototype._sphere = function (c, r, color, o, sy) {
-        var la = 6, lo = 10, P = [];
-        sy = sy || 1;
+        var la = HQ() ? 18 : 6, lo = HQ() ? 32 : 10, P = [];
+        sy = sy || 1; o = o || {};
         for (var i = 0; i <= la; i++) {
             var th = i / la * Math.PI, row = [];
             for (var j = 0; j < lo; j++) { var ph = j / lo * Math.PI * 2; row.push([c[0] + r * Math.sin(th) * Math.cos(ph), c[1] + r * sy * Math.cos(th), c[2] + r * Math.sin(th) * Math.sin(ph)]); }
             P.push(row);
         }
-        for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo; this.poly([P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]], color, o); } }
+        var nf = function (v) { return norm([v[0] - c[0], (v[1] - c[1]) / (sy * sy), v[2] - c[2]]); };
+        for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo, Q = [P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]]; this.poly(Q, color, withN(o, Q.map(nf))); } }
     };
     // a ring or pie wedge: radii r0..r1, angles a0..a1, from y0 to y1
     Model.prototype.wedge = function () { var a = arguments, self = this; this.obj(function () { self._wedge.apply(self, a); }); };
     Model.prototype._wedge = function (r0, r1, a0, a1, y0, y1, color, o) {
-        var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.2)), inner = [], outer = [];
+        var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / (HQ() ? 0.05 : 0.2))), inner = [], outer = [];
+        o = o || {};
+        var up = [0, 1, 0], upN = [up, up, up, up];
         for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; inner.push([Math.cos(t) * r0, Math.sin(t) * r0]); outer.push([Math.cos(t) * r1, Math.sin(t) * r1]); }
         for (var j = 0; j < n; j++) {
             var I0 = inner[j], I1 = inner[j + 1], O0 = outer[j], O1 = outer[j + 1];
-            this.poly([[I0[0], y1, I0[1]], [O0[0], y1, O0[1]], [O1[0], y1, O1[1]], [I1[0], y1, I1[1]]], color, o);
-            this.poly([[O0[0], y0, O0[1]], [O1[0], y0, O1[1]], [O1[0], y1, O1[1]], [O0[0], y1, O0[1]]], color, o);
-            if (r0 > 0.001) { this.poly([[I1[0], y0, I1[1]], [I0[0], y0, I0[1]], [I0[0], y1, I0[1]], [I1[0], y1, I1[1]]], color, o); }
+            var t0 = a0 + (a1 - a0) * j / n, t1 = a0 + (a1 - a0) * (j + 1) / n, o0 = [Math.cos(t0), 0, Math.sin(t0)], o1 = [Math.cos(t1), 0, Math.sin(t1)], i0 = [-o0[0], 0, -o0[2]], i1 = [-o1[0], 0, -o1[2]];
+            this.poly([[I0[0], y1, I0[1]], [O0[0], y1, O0[1]], [O1[0], y1, O1[1]], [I1[0], y1, I1[1]]], color, withN(o, upN));
+            this.poly([[O0[0], y0, O0[1]], [O1[0], y0, O1[1]], [O1[0], y1, O1[1]], [O0[0], y1, O0[1]]], color, withN(o, [o0, o1, o1, o0]));
+            if (r0 > 0.001) { this.poly([[I1[0], y0, I1[1]], [I0[0], y0, I0[1]], [I0[0], y1, I0[1]], [I1[0], y1, I1[1]]], color, withN(o, [i1, i0, i0, i1])); }
         }
         var e0 = [[inner[0][0], y0, inner[0][1]], [outer[0][0], y0, outer[0][1]], [outer[0][0], y1, outer[0][1]], [inner[0][0], y1, inner[0][1]]];
         var e1 = [[outer[n][0], y0, outer[n][1]], [inner[n][0], y0, inner[n][1]], [inner[n][0], y1, inner[n][1]], [outer[n][0], y1, outer[n][1]]];
@@ -98,18 +141,197 @@
     };
     Model.prototype.ellipsoid = function () { var a = arguments, self = this; this.obj(function () { self._ellipsoid.apply(self, a); }); };
     Model.prototype._ellipsoid = function (c, rx, ry, rz, color, o) {
-        var la = 7, lo = 12, P = [];
+        var la = HQ() ? 20 : 7, lo = HQ() ? 36 : 12, P = [];
+        o = o || {};
         for (var i = 0; i <= la; i++) {
             var th = i / la * Math.PI, row = [];
             for (var j = 0; j < lo; j++) { var ph = j / lo * Math.PI * 2; row.push([c[0] + rx * Math.sin(th) * Math.cos(ph), c[1] + ry * Math.cos(th), c[2] + rz * Math.sin(th) * Math.sin(ph)]); }
             P.push(row);
         }
-        for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo; this.poly([P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]], color, o); } }
+        var nf = function (v) { return norm([(v[0] - c[0]) / (rx * rx || 1), (v[1] - c[1]) / (ry * ry || 1), (v[2] - c[2]) / (rz * rz || 1)]); };
+        for (var a = 0; a < la; a++) { for (var b = 0; b < lo; b++) { var b2 = (b + 1) % lo, Q = [P[a][b], P[a][b2], P[a + 1][b2], P[a + 1][b]]; this.poly(Q, color, withN(o, Q.map(nf))); } }
     };
     Model.prototype.line = function (a, b, color, w, under) { this.lines.push({ a: a, b: b, color: color, w: w || 1.5, under: under }); };
     Model.prototype.path = function (pts, color, w, closed) { for (var i = 0; i < pts.length - 1; i++) { this.line(pts[i], pts[i + 1], color, w); } if (closed) { this.line(pts[pts.length - 1], pts[0], color, w); } };
     Model.prototype.arc = function (cx, cz, r, a0, a1, y, color, w) { var pts = [], n = 24; for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; pts.push([cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]); } this.path(pts, color, w); };
     Model.prototype.label = function (p, text, o) { o = o || {}; this.labels.push({ p: p, text: text, id: o.id, strong: o.strong, small: o.small, n: o.n }); };
+
+
+    // ------------------------------------------------------------------ WebGL renderer
+    // One shared WebGL context draws every scene (browsers cap live contexts), then each scene copies its picture into
+    // its own canvas, where the labels are drawn on top. Light is fixed to the camera: a warm key light from the upper
+    // left, a sky/ground fill, a soft orange fill from the right, a blue rim on the edges and a glossy floor that
+    // reflects the models, with soft contact shadows. ?v3d=2d (or no WebGL) uses the canvas renderer below instead.
+    var glS = null, lightBuild = false;
+    // the text pass builds scenes light; the detailed model is built when the scene first comes into view
+    function HQ() { return !lightBuild && !!getGL(); }
+    function getGL() {
+        if (glS !== null) { return glS || null; }
+        glS = false;
+        if (/[?&]v3d=2d/.test(location.search)) { return null; }
+        var cv = document.createElement('canvas'), gl = null;
+        try { gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false }); } catch (e) {}
+        if (!gl) { return null; }
+        // software WebGL (no GPU) is slow: the canvas renderer draws there instead, unless ?v3d=gl asks for WebGL
+        try {
+            var dbg = gl.getExtension('WEBGL_debug_renderer_info'), rn = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+            if (/swiftshader|llvmpipe|softpipe|software/i.test(rn) && !/[?&]v3d=gl/.test(location.search)) { return null; }
+        } catch (e) {}
+        var VIEW = [
+            'uniform vec2 uYaw; uniform vec2 uPit; uniform float uDist; uniform float uCy; uniform vec2 uK; uniform float uMir;',
+            'vec3 toView(vec3 p) { if (uMir > 0.5) { p.y = -p.y; } float x = p.x * uYaw.x - p.z * uYaw.y; float z = p.x * uYaw.y + p.z * uYaw.x; float y = p.y - uCy;',
+            '  return vec3(x, y * uPit.x + z * uPit.y, z * uPit.x - y * uPit.y + uDist); }',
+            'vec3 rotN(vec3 n) { if (uMir > 0.5) { n.y = -n.y; } float x = n.x * uYaw.x - n.z * uYaw.y; float z = n.x * uYaw.y + n.z * uYaw.x; return vec3(x, n.y * uPit.x + z * uPit.y, z * uPit.x - n.y * uPit.y); }',
+            'vec4 toClip(vec3 q) { float n = 0.05, f = uDist + 12.0; return vec4(q.x * uK.x, q.y * uK.y + 0.06 * q.z, (q.z * (f + n) - 2.0 * f * n) / (f - n), q.z); }'
+        ].join('\n');
+        function prog(vs, fs) {
+            function sh(t, src) { var x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { throw new Error(gl.getShaderInfoLog(x)); } return x; }
+            var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;\n' + fs)); gl.linkProgram(p);
+            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(p)); }
+            var u = {}, a = {}, i, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+            for (i = 0; i < n; i++) { var un = gl.getActiveUniform(p, i).name; u[un] = gl.getUniformLocation(p, un); }
+            n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES);
+            for (i = 0; i < n; i++) { var an = gl.getActiveAttrib(p, i).name; a[an] = gl.getAttribLocation(p, an); }
+            return { p: p, u: u, a: a };
+        }
+        var P;
+        try {
+            P = {
+                mesh: prog(VIEW + '\nattribute vec3 aP; attribute vec3 aN; attribute vec4 aC; attribute float aF;\nvarying vec3 vN; varying vec3 vV; varying vec4 vC; varying float vF; varying vec3 vW;\n' +
+                    'void main() { vec3 q = toView(aP); vV = q; vN = rotN(aN); vC = aC; vF = aF; vW = aP; gl_Position = toClip(q); }',
+                    'varying vec3 vN; varying vec3 vV; varying vec4 vC; varying float vF; varying vec3 vW; uniform float uAlpha; uniform float uFloorRF; uniform float uMirF;\n' +
+                    'void main() {\n' +
+                    '  if (uMirF > 0.5 && length(vW.xz) > uFloorRF * 0.98) { discard; }\n' +
+                    '  float a = vC.a * uAlpha; vec3 c = vC.rgb;\n' +
+                    '  if (vF > 0.5 && vF < 1.5) { gl_FragColor = vec4(c * a, a); return; }\n' +
+                    '  vec3 N = normalize(vN); vec3 V = normalize(-vV);\n' +
+                    '  if (vF < 0.5 && dot(N, V) < 0.0) { N = -N; }\n' +
+                    '  vec3 L = normalize(vec3(-0.5, 0.85, -0.45)); vec3 L2 = normalize(vec3(0.85, 0.25, -0.2));\n' +
+                    '  float d = max(dot(N, L), 0.0); float d2 = max(dot(N, L2), 0.0); float hemi = N.y * 0.5 + 0.5;\n' +
+                    '  vec3 amb = mix(vec3(0.13, 0.14, 0.22), vec3(0.40, 0.48, 0.64), hemi);\n' +
+                    '  float sp = pow(max(dot(N, normalize(L + V)), 0.0), 42.0);\n' +
+                    '  float fr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);\n' +
+                    '  vec3 col = c * (amb * 0.8 + d * vec3(1.0, 0.96, 0.9) * 0.72 + d2 * vec3(1.0, 0.56, 0.24) * 0.16) + sp * 0.42 * (0.35 + 0.65 * d) + fr * vec3(0.2, 0.55, 1.0) * 0.42;\n' +
+                    '  if (vF > 2.5) { col = max(col, c * 1.02) + c * 0.12; }\n' +
+                    '  col = min(col, vec3(1.0)) - max(col - vec3(1.0), 0.0) * 0.0;\n' +
+                    '  gl_FragColor = vec4(col * a, a); }'),
+                line: prog(VIEW + '\nattribute vec3 aA; attribute vec3 aB; attribute vec2 aS; attribute vec4 aC; attribute float aW; uniform vec2 uRes; uniform float uPx;\nvarying vec4 vC; varying float vS; varying float vW;\n' +
+                    'void main() { vec4 ca = toClip(toView(aA)); vec4 cb = toClip(toView(aB)); vec2 sa = ca.xy / ca.w * uRes; vec2 sb = cb.xy / cb.w * uRes;\n' +
+                    '  vec2 dir = sb - sa; dir = length(dir) > 0.0001 ? normalize(dir) : vec2(1.0, 0.0); vec2 nr = vec2(-dir.y, dir.x);\n' +
+                    '  vec4 c = aS.x < 0.5 ? ca : cb; float w = aW * uPx + 1.0; c.xy += nr * aS.y * w / uRes * c.w; c.z -= 0.002 * c.w;\n' +
+                    '  vC = aC; vS = aS.y; vW = w; gl_Position = c; }',
+                    'varying vec4 vC; varying float vS; varying float vW; uniform float uAlpha;\n' +
+                    'void main() { float e = clamp((1.0 - abs(vS)) * vW * 0.5, 0.0, 1.0); float a = vC.a * e * uAlpha; gl_FragColor = vec4(vC.rgb * a, a); }'),
+                floor: prog(VIEW + '\nattribute vec2 aQ; uniform float uFloorR; varying vec2 vQ;\nvoid main() { vQ = aQ; gl_Position = toClip(toView(vec3(aQ.x * uFloorR, 0.0, aQ.y * uFloorR))); }',
+                    'varying vec2 vQ; uniform float uFloorRF;\n' +
+                    'void main() { float r = length(vQ); if (r > 1.0) { discard; }\n' +
+                    '  vec3 base = mix(vec3(0.11, 0.17, 0.30), vec3(0.04, 0.07, 0.14), smoothstep(0.0, 1.0, r));\n' +
+                    '  float rings = 1.0 - smoothstep(0.0, 0.012 * 5.0 / uFloorRF, abs(fract(r * uFloorRF * 2.0 + 0.5) - 0.5) / (uFloorRF * 2.0));\n' +
+                    '  float ang = atan(vQ.y, vQ.x); float sp = 1.0 - smoothstep(0.0, 0.02, abs(fract(ang / 6.2831853 * 24.0 + 0.5) - 0.5) * r);\n' +
+                    '  vec3 col = base + vec3(0.22, 0.5, 0.9) * (rings * 0.10 + sp * 0.035) * (1.0 - r * 0.5);\n' +
+                    '  float edge = smoothstep(0.94, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r)); col += vec3(0.3, 0.65, 1.0) * edge * 0.6;\n' +
+                    '  float a = 0.84 * (1.0 - smoothstep(0.985, 1.0, r)); gl_FragColor = vec4(col * a, a); }'),
+                shadow: prog(VIEW + '\nattribute vec3 aP; attribute vec2 aQ; attribute float aA; varying vec2 vQ; varying float vA;\nvoid main() { vQ = aQ; vA = aA; gl_Position = toClip(toView(aP)); }',
+                    'varying vec2 vQ; varying float vA;\nvoid main() { float r = length(vQ); float a = vA * (1.0 - smoothstep(0.25, 1.0, r)); gl_FragColor = vec4(0.0, 0.0, 0.02, 1.0) * a; }')
+            };
+        } catch (e) { if (window.console) { console.warn('Cogni3D: WebGL shaders failed, using the canvas renderer', e); } return null; }
+        // the floor disc
+        var disc = [0, 0], NS = 96;
+        for (var i = 0; i <= NS; i++) { disc.push(Math.cos(i / NS * Math.PI * 2) * 1.01, Math.sin(i / NS * Math.PI * 2) * 1.01); }
+        var discB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, discB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(disc), gl.STATIC_DRAW);
+        cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); glS = false; });
+        glS = { gl: gl, cv: cv, P: P, discB: discB, discN: NS + 2, cache: typeof WeakMap === 'function' ? new WeakMap() : null };
+        return glS;
+    }
+    var CSSC = {};
+    function cssColor(c) {
+        if (Array.isArray(c)) { return [c[0] / 255, c[1] / 255, c[2] / 255, 1]; }
+        if (CSSC[c]) { return CSSC[c]; }
+        var m = /rgba?\(([^)]+)\)/.exec(c), r = [1, 1, 1, 1];
+        if (m) { var p = m[1].split(',').map(parseFloat); r = [p[0] / 255, p[1] / 255, p[2] / 255, p.length > 3 ? p[3] : 1]; }
+        else if (/^#[0-9a-f]{3,6}$/i.test(c)) { var h = c.slice(1); if (h.length === 3) { h = h.replace(/./g, '$&$&'); } r = [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255, 1]; }
+        CSSC[c] = r; return r;
+    }
+    // turn a model into vertex buffers (kept until the model is replaced)
+    function glModel(S, m) {
+        var hit = S.cache && S.cache.get(m); if (hit) { return hit; }
+        var gl = S.gl, G = { under: [], solid: [], clear: [], ulines: [], lines: [], shadows: [] };
+        function push(dst, p) {
+            var pts = p.pts, n0 = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))), col = cssColor(p.color), a = p.alpha == null ? 1 : p.alpha;
+            if (!isFinite(n0[0])) { n0 = [0, 1, 0]; }
+            var flag = p.flat ? 1 : p.glow ? 3 : p.nrm ? 2 : 0;
+            for (var t = 1; t < pts.length - 1; t++) {
+                [0, t, t + 1].forEach(function (k) { var v = pts[k], nn = p.nrm ? p.nrm[k] : n0; dst.push(v[0], v[1], v[2], nn[0], nn[1], nn[2], col[0], col[1], col[2], col[3] * a, flag); });
+            }
+        }
+        var groups = {};
+        m.polys.forEach(function (p) {
+            if (p.floor) { return; }
+            if (p.under) { push(G.under, p); return; }
+            push(p.alpha != null && p.alpha < 0.99 ? G.clear : G.solid, p);
+            if (p.alpha != null && p.alpha < 0.5) { return; }
+            var b = groups[p.g] || (groups[p.g] = [1e9, 1e9, -1e9, -1e9, 1e9]);
+            p.pts.forEach(function (v) { b[0] = Math.min(b[0], v[0]); b[1] = Math.min(b[1], v[2]); b[2] = Math.max(b[2], v[0]); b[3] = Math.max(b[3], v[2]); b[4] = Math.min(b[4], v[1]); });
+        });
+        m.lines.forEach(function (l) {
+            var c = cssColor(l.color), dst = l.under ? G.ulines : G.lines;
+            [[0, -1], [1, -1], [1, 1], [0, -1], [1, 1], [0, 1]].forEach(function (s) { dst.push(l.a[0], l.a[1], l.a[2], l.b[0], l.b[1], l.b[2], s[0], s[1], c[0], c[1], c[2], c[3], l.w || 1.5); });
+        });
+        // a soft dark patch under everything that stands on (or just above) the floor
+        Object.keys(groups).forEach(function (k) {
+            var b = groups[k], lift = Math.max(0, b[4]); if (lift > 0.7) { return; }
+            var cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, hx = (b[2] - b[0]) / 2 * 1.35 + 0.05 + lift * 0.3, hz = (b[3] - b[1]) / 2 * 1.35 + 0.05 + lift * 0.3, a = 0.42 * (1 - lift / 0.7);
+            [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(function (q) { G.shadows.push(cx + q[0] * hx, 0.002, cz + q[1] * hz, q[0], q[1], a); });
+        });
+        var out = {};
+        Object.keys(G).forEach(function (k) { if (G[k].length) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G[k]), gl.STATIC_DRAW); out[k] = { b: b, n: G[k].length }; } });
+        if (S.cache) { S.cache.set(m, out); }
+        return out;
+    }
+    function glDraw(v, bw, bh, dpr) {
+        var S = getGL(); if (!S) { return false; }
+        var gl = S.gl, cv = S.cv, m = v.model;
+        if (gl.isContextLost()) { return false; }
+        if (cv.width < bw || cv.height < bh) { cv.width = Math.max(cv.width, bw); cv.height = Math.max(cv.height, bh); }
+        var B = glModel(S, m), fr = m.floorR || 0;
+        gl.viewport(0, 0, bw, bh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, bw, bh);
+        gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
+        var K = Math.min(v.w, v.h * 1.35) * 0.5 * v.fov;
+        function common(pr, mir) {
+            gl.useProgram(pr.p); var u = pr.u;
+            gl.uniform2f(u.uYaw, Math.cos(v.yaw), Math.sin(v.yaw)); gl.uniform2f(u.uPit, Math.cos(v.pitch), Math.sin(v.pitch));
+            gl.uniform1f(u.uDist, v.dist); gl.uniform1f(u.uCy, v.cy); gl.uniform2f(u.uK, 2 * K / v.w, 2 * K / v.h); gl.uniform1f(u.uMir, mir ? 1 : 0);
+            if (u.uFloorR) { gl.uniform1f(u.uFloorR, fr || 1); }
+            if (u.uFloorRF) { gl.uniform1f(u.uFloorRF, fr || 1); }
+            if (u.uMirF) { gl.uniform1f(u.uMirF, mir ? 1 : 0); }
+            if (u.uAlpha) { gl.uniform1f(u.uAlpha, 1); }
+        }
+        function attrs(pr, list, stride) { var off = 0; list.forEach(function (x) { var loc = pr.a[x[0]]; if (loc != null && loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, x[1], gl.FLOAT, false, stride * 4, off * 4); } off += x[1]; }); }
+        function off(pr) { Object.keys(pr.a).forEach(function (k) { gl.disableVertexAttribArray(pr.a[k]); }); }
+        function mesh(buf, alpha, mir) {
+            if (!buf) { return; } var pr = S.P.mesh; common(pr, mir); gl.uniform1f(pr.u.uAlpha, alpha);
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf.b); attrs(pr, [['aP', 3], ['aN', 3], ['aC', 4], ['aF', 1]], 11); gl.drawArrays(gl.TRIANGLES, 0, buf.n / 11); off(pr);
+        }
+        function lines(buf, alpha) {
+            if (!buf) { return; } var pr = S.P.line; common(pr); gl.uniform1f(pr.u.uAlpha, alpha); gl.uniform2f(pr.u.uRes, bw / 2, bh / 2); gl.uniform1f(pr.u.uPx, dpr);
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf.b); attrs(pr, [['aA', 3], ['aB', 3], ['aS', 2], ['aC', 4], ['aW', 1]], 13); gl.drawArrays(gl.TRIANGLES, 0, buf.n / 13); off(pr);
+        }
+        if (fr) {
+            // reflection: the models mirrored under the floor, faint, then the floor over them
+            gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+            mesh(B.solid, 0.26, true);
+            gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
+            var pf = S.P.floor; common(pf); gl.bindBuffer(gl.ARRAY_BUFFER, S.discB); attrs(pf, [['aQ', 2]], 2); gl.drawArrays(gl.TRIANGLE_FAN, 0, S.discN); off(pf);
+        }
+        gl.disable(gl.DEPTH_TEST);
+        mesh(B.under, 1); lines(B.ulines, 1);
+        if (B.shadows) { var ps = S.P.shadow; common(ps); gl.bindBuffer(gl.ARRAY_BUFFER, B.shadows.b); attrs(ps, [['aP', 3], ['aQ', 2], ['aA', 1]], 6); gl.drawArrays(gl.TRIANGLES, 0, B.shadows.n / 6); off(ps); }
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+        mesh(B.solid, 1); lines(B.lines, 1);
+        gl.depthMask(false); mesh(B.clear, 1); gl.depthMask(true);
+        return true;
+    }
 
     // ------------------------------------------------------------------ the renderer
     function View(canvas, model, cam) {
@@ -132,9 +354,19 @@
     };
     View.prototype.proj = function (q) { var s = Math.min(this.w, this.h * 1.35) * 0.5 * this.fov / Math.max(0.1, q[2]); return [this.w / 2 + q[0] * s, this.h * 0.47 - q[1] * s]; };
     View.prototype.draw = function () {
+        if (!this.hq && this.rebuild && HQ()) { this.model = this.rebuild(); }
+        this.hq = true;
         var ctx = this.ctx, self = this, m = this.model, items = [];
         this.size();
         ctx.clearRect(0, 0, this.w, this.h);
+        if (this.w > 0 && this.h > 0 && glDraw(this, this.c.width, this.c.height, Math.min(2, window.devicePixelRatio || 1))) {
+            var S = getGL();
+            ctx.drawImage(S.cv, 0, S.cv.height - this.c.height, this.c.width, this.c.height, 0, 0, this.w, this.h);
+            // what a tap can pick (the projected faces that carry an id, far to near) is worked out only when asked
+            this.drawn = null;
+            this.labels();
+            return;
+        }
         var gd = {}, gn = {};
         m.polys.forEach(function (p) {
             var q = p.pts.map(function (v) { return self.xf(v); });
@@ -164,6 +396,10 @@
             ctx.stroke();
             if (it.id != null) { self.drawn.push(it); }
         });
+        this.labels();
+    };
+    View.prototype.labels = function () {
+        var ctx = this.ctx, self = this, m = this.model;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         // labels never pile up: the hovered one first, then the bold ones, then the rest; a label that would
         // cover one already placed is left out (every scene lists the same facts in text under it)
@@ -184,7 +420,21 @@
             ctx.fillText(l.text, s[0], s[1]);
         });
     };
+    View.prototype.picks = function () {
+        var self = this, m = this.model;
+        var pk = [];
+        m.polys.forEach(function (p) {
+            if (p.id == null || p.floor) { return; }
+            var q = p.pts.map(function (v) { return self.xf(v); });
+            if (q.some(function (v) { return v[2] < 0.15; })) { return; }
+            var d = 0; q.forEach(function (v) { d += v[2]; });
+            pk.push({ depth: d / q.length, s: q.map(function (v) { return self.proj(v); }), id: p.id });
+        });
+        pk.sort(function (x, y) { return y.depth - x.depth; });
+        return pk;
+    };
     View.prototype.pick = function (x, y) {
+        if (!this.drawn) { this.drawn = this.picks(); }
         for (var i = this.drawn.length - 1; i >= 0; i--) {
             var s = this.drawn[i].s, inside = false;
             for (var a = 0, b = s.length - 1; a < s.length; b = a++) {
@@ -354,15 +604,16 @@
     };
 
     SCENES.rings = function (spec) {
-        var m = new Model(), rs = spec.rings || [];
+        // standing rings, one inside the other: the dim track all the way round, the done part a thick glowing tube
+        var m = new Model(), rs = (spec.rings || []).slice(0, 3), cy = 1.0;
+        floor(m, 1.3);
         rs.forEach(function (r, i) {
-            var r1 = 1.05 - i * 0.3, r0 = r1 - 0.2, f = Math.max(0, Math.min(1, r.max ? r.value / r.max : 0)), y = 0.02 + i * 0.12;
-            var col = i === 0 ? ORANGE : i === 1 ? BLUE : [150, 110, 220];
-            m.wedge(r0, r1, 0, Math.PI * 2, 0, y, mix([44, 58, 84], col, 0.3), { under: true });   // the empty track carries a hint of its ring's colour
-            if (f > 0) { m.wedge(r0, r1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, y, y + 0.12, col, { id: i }); }
-            m.label([0, y + 0.3, -(r0 + r1) / 2], (r.label.length > 18 ? r.label.slice(0, 17) + '\u2026' : r.label) + ' ' + r.value + '/' + r.max, { id: i, strong: true, small: true });
+            var R = 0.92 - i * 0.27, f = Math.max(0, Math.min(1, r.max ? r.value / r.max : 0)), col = i === 0 ? ORANGE : i === 1 ? [40, 150, 255] : [170, 120, 255];
+            torus(m, R, 0.055, 0, Math.PI * 2, cy, mix([40, 52, 78], col, 0.22), { id: i });
+            if (f > 0) { torus(m, R, 0.085, Math.PI / 2, Math.PI / 2 - Math.PI * 2 * Math.min(f, 0.999), cy, col, { id: i, glow: true }, true); }
+            m.label([0.62, cy + R, -0.05], (r.label.length > 18 ? r.label.slice(0, 17) + '…' : r.label) + ' ' + r.value + '/' + r.max, { id: i, strong: true, small: true });
         });
-        return { model: m, cam: { yaw: 0.2, pitch: 0.62, dist: 4.3, cy: 0.1, sway: 0.5 } };
+        return { model: m, cam: { yaw: 0.25, pitch: 0.18, dist: 4.1, cy: 0.95, sway: 0.5 } };
     };
 
     SCENES.plate = function (spec) {
@@ -380,22 +631,39 @@
     };
 
     SCENES.stack = function (spec) {
-        var m = new Model(), n = Math.max(0, Math.min(60, spec.count || 0)), per = 5, s = 0.24;
-        m.poly([[-0.9, 0, -0.9], [0.9, 0, -0.9], [0.9, 0, 0.9], [-0.9, 0, 0.9]], [38, 54, 84], { flat: true, under: true });
+        // a tower of rounded blocks, one per day in a row, turning as it climbs; the newest block glows
+        var m = new Model(), n = Math.max(0, Math.min(60, spec.count || 0)), per = 4, s = 0.3, layers = Math.ceil(n / per);
+        floor(m, 1.05);
         for (var i = 0; i < n; i++) {
-            var layer = Math.floor(i / per), k = i % per, ang = k / per * Math.PI * 2 + layer * 0.4;
-            m.box(Math.cos(ang) * 0.32, layer * s, Math.sin(ang) * 0.32, s * 0.9, s * 0.92, s * 0.9, heat(Math.min(1, layer / 5)), { id: i });
+            var layer = Math.floor(i / per), k = i % per, ang = k / per * Math.PI * 2 + layer * 0.5;
+            m.box(Math.cos(ang) * 0.2, layer * s, Math.sin(ang) * 0.2, s * 0.92, s * 0.92, s * 0.92, heat(Math.min(1, layer / 6)), { id: i, glow: i === n - 1 });
         }
-        if (!n) { m.box(0, 0, 0, 0.3, 0.02, 0.3, [70, 84, 108]); }
-        m.label([0, Math.ceil(n / per) * s + 0.25, 0], n + (n === 1 ? ' day' : ' days'), { strong: true });
-        return { model: m, cam: { yaw: 0.4, pitch: 0.35, dist: 3.2 + Math.ceil(n / per) * 0.25, cy: Math.ceil(n / per) * s / 2 + 0.2, sway: 0.8 } };
+        if (!n) {
+            // waiting for the first day: an empty pedestal with a glowing ring where the first block goes
+            m.tube([0, 0, 0], [0, 0.05, 0], 0.32, [60, 74, 104], {}, 24);
+            torus(m, 0.24, 0.012, 0, Math.PI * 2, 0.06, [80, 170, 255], { glow: true }, false, true);
+        }
+        m.label([0, Math.max(1, layers) * s + 0.25, 0], n + (n === 1 ? ' day' : ' days'), { strong: true });
+        return { model: m, cam: { yaw: 0.4, pitch: 0.42, dist: 2.6 + layers * 0.3, cy: layers * s / 2 + 0.12, sway: 0.8 } };
     };
 
     // ------------------------------------------------------------------ more scenes: each a different kind of object
     var DIM = [60, 74, 100], WHITE = [240, 244, 250], GOLD = [240, 190, 60], SILVER = [190, 200, 215], BRONZE = [200, 120, 60];
     var PAL = [[26, 120, 214], [255, 138, 52], [60, 170, 90], [150, 110, 220], [240, 200, 70], [90, 200, 210], [220, 80, 90]];
-    function floor(m, r) { m.ellipsoid([0, -0.012, 0], r, 0.012, r, [36, 52, 82], { under: true, smooth: true }); }
+    // the stage floor: a flat disc in the canvas renderer; WebGL draws its own glossy floor (with reflections) instead
+    function floor(m, r) { m.floorR = r; if (HQ()) { return; } m.ellipsoid([0, -0.012, 0], r, 0.012, r, [36, 52, 82], { under: true, smooth: true, floor: true }); }
     function sphPath(m, c, r, fn, color, w) { var pts = []; for (var i = 0; i <= 72; i++) { var p = fn(i / 72 * Math.PI * 2); var l = Math.hypot(p[0], p[1], p[2]) || 1; pts.push([c[0] + p[0] / l * r, c[1] + p[1] / l * r, c[2] + p[2] / l * r]); } m.path(pts, color, w); }
+    // a ring of tube from angle a0 to a1 of radius R: standing up (in the x-y plane, centre at height cy) or, with
+    // flat, lying on the floor at height cy (centred on c); rounded ends when it is not a full turn
+    function torus(m, R, r, a0, a1, cy, color, o, ends, flat, c) {
+        c = c || [0, 0, 0];
+        var seg = Math.max(8, Math.ceil(Math.abs(a1 - a0) / (HQ() ? 0.07 : 0.3))), pts = [];
+        for (var i = 0; i <= seg; i++) { var t = a0 + (a1 - a0) * i / seg; pts.push(flat ? [c[0] + Math.cos(t) * R, cy, c[2] + Math.sin(t) * R] : [c[0] + Math.cos(t) * R, cy + Math.sin(t) * R, c[2]]); }
+        m.obj(function () {
+            for (var k = 0; k < seg; k++) { m._tube(pts[k], pts[k + 1], r, color, o, HQ() ? 10 : 6); }
+            if (ends) { m._sphere(pts[0], r, color, o); m._sphere(pts[seg], r, color, o); }
+        });
+    }
     function maxOf(list, k) { return Math.max.apply(null, list.map(function (x) { return x[k || 'value'] || 0; }).concat([1])); }
 
     // the sport's ball (or puck), with facts orbiting it
@@ -463,70 +731,79 @@
 
     // a dial with a needle: value 0..1 from spec.low to spec.high
     SCENES.gauge = function (spec) {
-        var m = new Model(), f = Math.max(0, Math.min(1, spec.value || 0)), n = 12;
+        // a half ring of segments; the done ones rise and glow from blue to orange, an orb rides the needle
+        var m = new Model(), f = Math.max(0, Math.min(1, spec.value || 0)), n = 16;
         floor(m, 1.25);
         for (var i = 0; i < n; i++) {
-            var a0 = Math.PI + Math.PI * i / n + 0.015, a1 = Math.PI + Math.PI * (i + 1) / n - 0.015, on = (i + 0.5) / n <= f;
-            m.wedge(0.62, 0.95, a0, a1, 0, on ? 0.1 + i * 0.012 : 0.04, on ? heat(i / (n - 1)) : DIM, {});
+            var a0 = Math.PI + Math.PI * i / n + 0.02, a1 = Math.PI + Math.PI * (i + 1) / n - 0.02, on = (i + 0.5) / n <= f;
+            m.wedge(0.6, 0.95, a0, a1, 0, on ? 0.12 + i * 0.016 : 0.045, on ? heat(i / (n - 1)) : [48, 60, 88], { glow: on });
         }
-        var a = Math.PI + Math.PI * f;
-        m.tube([0, 0.13, 0], [Math.cos(a) * 0.8, 0.13, Math.sin(a) * 0.8], 0.028, WHITE);
-        m.ellipsoid([0, 0.13, 0], 0.08, 0.06, 0.08, ORANGE, { smooth: true });
-        if (spec.low) { m.label([-1.0, 0.1, -0.12], spec.low, { small: true }); }
-        if (spec.high) { m.label([1.0, 0.1, -0.12], spec.high, { small: true }); }
-        m.label([0, 0.5, 0], spec.valueText || Math.round(f * 100) + '%', { strong: true });
-        return { model: m, cam: { yaw: 0, pitch: 0.75, dist: 3.2, cy: 0.15 } };
+        var a = Math.PI + Math.PI * f, tip = [Math.cos(a) * 0.78, 0.2 + (f > 0 ? 0.12 + f * n * 0.016 : 0.04), Math.sin(a) * 0.78];
+        m.tube([0, 0.1, 0], [tip[0] * 0.92, 0.12, tip[2] * 0.92], 0.022, WHITE);
+        m.ellipsoid([0, 0.1, 0], 0.1, 0.07, 0.1, [36, 46, 70]);
+        m.ellipsoid(tip, 0.075, 0.075, 0.075, ORANGE, { glow: true });
+        if (spec.low) { m.label([-1.05, 0.1, -0.1], spec.low, { small: true }); }
+        if (spec.high) { m.label([1.05, 0.1, -0.1], spec.high, { small: true }); }
+        m.label([0, 0.55, 0.15], spec.valueText || Math.round(f * 100) + '%', { strong: true });
+        return { model: m, cam: { yaw: 0, pitch: 0.72, dist: 3.2, cy: 0.15 } };
     };
 
     // a clock face: how many minutes (or hours) out of a full turn
     SCENES.clock = function (spec) {
+        // a dark glass dial in a bright bezel: the time is a glowing orange wedge, the ticks are lit
         var m = new Model(), mx = spec.max || 60, f = Math.max(0, Math.min(1, (spec.value || 0) / mx));
         floor(m, 1.2);
-        m.tube([0, 0, 0], [0, 0.1, 0], 0.98, [32, 44, 70], { smooth: true, under: true }, 40);
-        m.tube([0, 0.1, 0], [0, 0.12, 0], 0.92, [230, 236, 244], { smooth: true, under: true }, 40);
-        if (f > 0) { m.wedge(0, 0.86, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(f, 0.999), 0.12, 0.2, ORANGE, { under: true }); }
-        for (var k = 0; k < 12; k++) { var t = k / 12 * Math.PI * 2; m.box(Math.cos(t) * 0.8, 0.12, Math.sin(t) * 0.8, k % 3 ? 0.03 : 0.06, 0.1, k % 3 ? 0.03 : 0.06, [40, 52, 80]); }
+        m.tube([0, 0, 0], [0, 0.12, 0], 1.0, [200, 214, 232], { under: true }, 48);
+        m.tube([0, 0.12, 0], [0, 0.13, 0], 0.93, [18, 26, 44], { under: true }, 48);
+        if (f > 0) { m.wedge(0.05, 0.84, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(f, 0.999), 0.13, 0.19, ORANGE, { under: true, glow: true }); }
+        for (var k = 0; k < 60; k++) {
+            var t = -Math.PI / 2 + k / 60 * Math.PI * 2, big = k % 5 === 0, r0 = big ? 0.76 : 0.82, lit = k / 60 < f;
+            m.line([Math.cos(t) * r0, 0.135, Math.sin(t) * r0], [Math.cos(t) * 0.89, 0.135, Math.sin(t) * 0.89], lit ? 'rgba(255,200,150,0.95)' : big ? 'rgba(200,225,255,0.95)' : 'rgba(150,180,220,0.5)', big ? 2.4 : 1.1, true);
+        }
         var e = -Math.PI / 2 + Math.PI * 2 * f;
-        m.tube([0, 0.24, 0], [Math.cos(e) * 0.7, 0.24, Math.sin(e) * 0.7], 0.025, [30, 40, 64]);
-        m.ellipsoid([0, 0.24, 0], 0.06, 0.04, 0.06, [30, 40, 64], { smooth: true });
+        m.tube([0, 0.26, 0], [Math.cos(e) * 0.72, 0.26, Math.sin(e) * 0.72], 0.022, WHITE);
+        m.ellipsoid([Math.cos(e) * 0.72, 0.26, Math.sin(e) * 0.72], 0.04, 0.04, 0.04, WHITE, { glow: true });
+        m.ellipsoid([0, 0.26, 0], 0.07, 0.05, 0.07, WHITE);
         m.label([0, 0.62, 0], spec.valueText || (spec.value + ' ' + (spec.unit || 'min')), { strong: true });
-        return { model: m, cam: { yaw: 0, pitch: 0.8, dist: 3.2, cy: 0.15 } };
+        return { model: m, cam: { yaw: 0, pitch: 0.82, dist: 3.2, cy: 0.15 } };
     };
 
     // a calendar of days: one column per day, taller = more minutes, newest at the end
     SCENES.heat = function (spec) {
+        // a calendar of days: one rounded column per day, taller and warmer = more minutes, training days glow
         var m = new Model(), days = spec.days || [], n = days.length, mx = maxOf(days), cols = 7, rows = Math.ceil(n / cols), s = 0.27;
         floor(m, 1.35);
         days.forEach(function (d, i) {
-            var col = i % cols, row = Math.floor(i / cols), x = (col - (cols - 1) / 2) * s, z = (row - (rows - 1) / 2) * s, h = d.value ? 0.06 + d.value / mx * 0.8 : 0.03;
-            m.box(x, 0, z, s * 0.82, h, s * 0.82, d.value ? heat(d.value / mx) : DIM, { id: i });
-            if (i === n - 1) { m.label([x, h + 0.12, z], 'Today', { strong: true, small: true }); }
+            var col = i % cols, row = Math.floor(i / cols), x = (col - (cols - 1) / 2) * s, z = (row - (rows - 1) / 2) * s, h = d.value ? 0.08 + d.value / mx * 0.55 : 0.035;
+            m.box(x, 0, z, s * 0.8, h, s * 0.8, d.value ? heat(d.value / mx) : [50, 62, 90], { id: i, glow: !!d.value });
+            if (i === n - 1) {
+                m.label([x, h + 0.12, z], 'Today', { strong: true, small: true });
+                m.path([[x - s * 0.48, 0.004, z - s * 0.48], [x + s * 0.48, 0.004, z - s * 0.48], [x + s * 0.48, 0.004, z + s * 0.48], [x - s * 0.48, 0.004, z + s * 0.48]], 'rgba(120,200,255,0.95)', 1.6, true);
+            }
         });
         (spec.weekdays || []).forEach(function (w, i) { m.label([(i - (cols - 1) / 2) * s, 0.02, -(rows / 2) * s - 0.16], w, { small: true }); });
-        return { model: m, cam: { yaw: 0, pitch: 0.62, dist: 3.3, cy: 0.15 } };
+        return { model: m, cam: { yaw: 0, pitch: 0.78, dist: 3.3, cy: 0.12 } };
     };
 
     // a ribbon: a value over time as a solid band
     SCENES.ribbon = function (spec) {
-        var m = new Model(), pts = spec.points || [], n = pts.length, mx = spec.max || maxOf(pts), x0 = -1.25, x1 = 1.25, d = 0.16;
+        // a value over time: rounded pillars standing on a gentle arc, joined by a glowing line over their tops
+        var m = new Model(), pts = spec.points || [], n = pts.length, mx = spec.max || maxOf(pts), R = 1.3, span = Math.min(1.75, 0.3 * Math.max(1, n - 1));
         floor(m, 1.45);
-        var X = function (i) { return n > 1 ? x0 + (x1 - x0) * i / (n - 1) : 0; }, Y = function (i) { return 0.04 + (pts[i].value || 0) / mx * 1.1; };
-        for (var i = 0; i < n - 1; i++) {
-            (function (i) {
-                var xa = X(i), xb = X(i + 1), ya = Y(i), yb = Y(i + 1), col = heat(((pts[i].value || 0) + (pts[i + 1].value || 0)) / 2 / mx);
-                m.obj(function () {
-                    m.poly([[xa, 0, -d], [xb, 0, -d], [xb, yb, -d], [xa, ya, -d]], col, { noCull: true });
-                    m.poly([[xb, 0, d], [xa, 0, d], [xa, ya, d], [xb, yb, d]], col, { noCull: true });
-                    m.poly([[xa, ya, -d], [xb, yb, -d], [xb, yb, d], [xa, ya, d]], mix(col, WHITE, 0.25), { noCull: true });
-                });
-            })(i);
-        }
+        var A = function (i) { return n > 1 ? -Math.PI / 2 - span / 2 + span * i / (n - 1) : -Math.PI / 2; };
+        var P = function (i) { return [Math.cos(A(i)) * R, 0, Math.sin(A(i)) * R + R * 0.62]; };
+        var Y = function (i) { return 0.05 + (pts[i].value || 0) / mx * 1.0; };
+        var w = Math.max(0.05, Math.min(0.2, 2.2 / Math.max(1, n) * 0.6)), tops = [];
         pts.forEach(function (p, i) {
-            m.ellipsoid([X(i), Y(i), 0], 0.045, 0.045, 0.045, WHITE, { smooth: true });
-            if (n <= 8 || p.value === mx) { m.label([X(i), Y(i) + 0.14, 0], String(p.value), { small: true, strong: p.value === mx }); }
-            if (n <= 8 || i === 0 || i === n - 1) { m.label([X(i), -0.02, -0.34], p.short || p.label, { small: true }); }
+            var q = P(i), y = Y(i), on = (p.value || 0) > 0;
+            m.box(q[0], 0, q[2], w, y, w, on ? heat((p.value || 0) / mx) : [50, 62, 90], { id: i, glow: on && p.value === mx });
+            if (on) { m.ellipsoid([q[0], y + 0.04, q[2]], 0.03, 0.03, 0.03, WHITE, { glow: true }); }
+            tops.push([q[0], 0.006, q[2]]);
+            if (n <= 8 || p.value === mx) { m.label([q[0], y + 0.16, q[2]], String(p.value), { small: true, strong: p.value === mx }); }
+            if (n <= 8 || i === 0 || i === n - 1) { m.label([q[0], -0.02, q[2] - 0.26], p.short || p.label, { small: true }); }
         });
-        return { model: m, cam: { yaw: -0.4, pitch: 0.32, dist: 3.7, cy: 0.5 } };
+        if (tops.length > 1) { m.path(tops, 'rgba(140,210,255,0.7)', 2); }   // a lit track on the floor joins the days
+        return { model: m, cam: { yaw: 0, pitch: 0.42, dist: 3.7, cy: 0.45 } };
     };
 
     // the top three on a podium, with a trophy on first place
@@ -589,32 +866,40 @@
 
     // a glass of water filled to spec.value of spec.max
     SCENES.glass = function (spec) {
+        // a clear glass filled to spec.value of spec.max: the water has a bright surface, the marks ring the glass
         var m = new Model(), f = Math.max(0, Math.min(1, (spec.value || 0) / (spec.max || 1))), H = 1.3, top = 0.05 + H;
         floor(m, 1.1);
-        m.tube([0, 0.02, 0], [0, 0.05, 0], 0.46, [200, 220, 240], { smooth: true }, 28);
-        if (f > 0) { m.tube([0, 0.05, 0], [0, 0.05 + (H - 0.06) * f, 0], 0.42, [40, 150, 230], { smooth: true, alpha: 0.85 }, 28); }
-        m.arc(0, 0, 0.47, 0, Math.PI * 2, 0.05, 'rgba(220,235,255,0.8)', 1.6);
-        m.arc(0, 0, 0.5, 0, Math.PI * 2, top, 'rgba(220,235,255,0.9)', 2);
-        for (var k = 0; k < 10; k++) { var t = k / 10 * Math.PI * 2; m.line([Math.cos(t) * 0.47, 0.05, Math.sin(t) * 0.47], [Math.cos(t) * 0.5, top, Math.sin(t) * 0.5], 'rgba(220,235,255,0.35)', 1); }
-        (spec.marks || []).forEach(function (mk) { var y = 0.05 + (H - 0.06) * mk.at / (spec.max || 1); m.arc(0, 0, 0.5, -Math.PI * 0.9, -Math.PI * 0.1, y, 'rgba(255,210,120,0.9)', 1.6); m.label([0.75, y, -0.25], mk.label, { small: true }); });
+        m.tube([0, 0, 0], [0, 0.06, 0], 0.5, [190, 210, 235], {}, 40);
+        if (f > 0) {
+            var wy = 0.06 + (H - 0.08) * f;
+            m.tube([0, 0.06, 0], [0, wy, 0], 0.45, [30, 140, 235], { alpha: 0.82 }, 40);
+            m.tube([0, wy, 0], [0, wy + 0.004, 0], 0.452, [150, 215, 255], { glow: true }, 40);
+            [[0.12, 0.3, 0.1], [-0.18, 0.5, -0.05], [0.05, 0.75, -0.2], [-0.1, 0.95, 0.15]].forEach(function (b) { if (b[1] < wy - 0.06) { m.ellipsoid([b[0], b[1], b[2]], 0.03, 0.03, 0.03, [200, 235, 255], { alpha: 0.7 }); } });
+        }
+        m.tube([0, 0.06, 0], [0, top, 0], 0.5, [200, 225, 255], { alpha: 0.16 }, 40);
+        m.arc(0, 0, 0.5, 0, Math.PI * 2, top, 'rgba(225,240,255,0.95)', 2);
+        (spec.marks || []).forEach(function (mk) { var y = 0.06 + (H - 0.08) * mk.at / (spec.max || 1); m.arc(0, 0, 0.505, -Math.PI * 0.95, -Math.PI * 0.05, y, 'rgba(255,200,110,0.95)', 1.8); m.label([0.78, y, -0.25], mk.label, { small: true }); });
         m.label([0, top + 0.18, 0], spec.valueText || '', { strong: true });
         return { model: m, cam: { yaw: 0, pitch: 0.3, dist: 3.4, cy: 0.72 } };
     };
 
     // a spiral of steps around a pole: the current one is orange (view.selected)
     SCENES.spiral = function (spec, view) {
+        // a spiral of round platforms climbing a lit pole: done steps blue-orange, the current one glows orange
         var m = new Model(), st = spec.steps || [], n = st.length || 1, sel = view ? view.selected || 0 : 0, centers = [];
         floor(m, 1.2);
-        m.tube([0, 0, 0], [0, 0.4 + n * (1.1 / n), 0], 0.05, [90, 110, 150]);
+        m.tube([0, 0, 0], [0, 0.35 + 1.1, 0], 0.045, [120, 150, 200]);
+        m.ellipsoid([0, 1.47, 0], 0.07, 0.07, 0.07, [140, 200, 255], { glow: true });
         st.forEach(function (s, i) {
-            var a = i * (Math.PI * 2 / Math.max(5, n)) - Math.PI / 2, y = 0.12 + i * (1.1 / n), p = [Math.cos(a) * 0.72, y, Math.sin(a) * 0.72];
-            m.box(p[0], y - 0.05, p[2], 0.3, 0.1, 0.3, i === sel ? ORANGE : i < sel ? mix(BLUE, ORANGE, 0.35) : BLUE, { id: i });
-            m.tube([Math.cos(a) * 0.08, y, Math.sin(a) * 0.08], [Math.cos(a) * 0.57, y, Math.sin(a) * 0.57], 0.015, [90, 110, 150]);
-            m.label([p[0], y + 0.15, p[2]], String(i + 1), { strong: i === sel, small: i !== sel });
-            centers.push([p[0], y + 0.06, p[2]]);
+            var a = i * (Math.PI * 2 / Math.max(5, n)) - Math.PI / 2, y = 0.12 + i * (1.1 / n), p = [Math.cos(a) * 0.72, y, Math.sin(a) * 0.72], on = i === sel;
+            m.tube([p[0], y - 0.06, p[2]], [p[0], y + 0.03, p[2]], on ? 0.2 : 0.16, on ? ORANGE : i < sel ? mix(BLUE, ORANGE, 0.4) : [40, 120, 230], { id: i, glow: on }, 28);
+            m.tube([Math.cos(a) * 0.06, y - 0.02, Math.sin(a) * 0.06], [Math.cos(a) * 0.56, y - 0.02, Math.sin(a) * 0.56], 0.014, [110, 135, 180]);
+            if (on) { torus(m, 0.27, 0.01, 0, Math.PI * 2, y - 0.015, [255, 180, 110], { glow: true }, false, true, p); }
+            m.label([p[0], y + 0.17, p[2]], String(i + 1), { strong: on, small: !on });
+            centers.push([p[0], y + 0.04, p[2]]);
         });
-        if (centers.length > 1) { m.path(centers, 'rgba(255,178,122,0.5)', 1.4); }
-        return { model: m, cam: { yaw: 0, pitch: 0.34, dist: 4.3, cy: 0.74 } };   // framed a little low: the current step is written over the top of the stage
+        if (centers.length > 1) { m.path(centers, 'rgba(255,178,122,0.65)', 1.6); }
+        return { model: m, cam: { yaw: 0, pitch: 0.36, dist: 4.3, cy: 0.74 } };   // framed a little low: the current step is written over the top of the stage
     };
 
     // ------------------------------------------------------------------ legends (the same data as text)
@@ -702,7 +987,9 @@
     function build(slot, type, spec) {
         if (!SCENES[type]) { return; }
         slot.setAttribute('data-v3d-on', '1');
-        var start = Math.max(0, spec.start || 0), scene = SCENES[type](spec, { selected: start });
+        var start = Math.max(0, spec.start || 0);
+        lightBuild = true;
+        var scene; try { scene = SCENES[type](spec, { selected: start }); } finally { lightBuild = false; }
         var title = spec.title || '', id = 'v3d' + Math.random().toString(36).slice(2, 8);
         slot.innerHTML =
             '<figure class="v3d" aria-labelledby="' + id + '">' +
@@ -710,6 +997,7 @@
             '<figcaption><span class="v3d-title" id="' + id + '">' + esc(title) + '</span>' + (spec.sub ? '<span class="v3d-sub">' + esc(spec.sub) + '</span>' : '') + legend(type, spec, scene) + '</figcaption></figure>';
         var canvas = slot.querySelector('canvas'), tip = slot.querySelector('.v3d-tip');
         var v = new View(canvas, scene.model, scene.cam);
+        v.rebuild = function () { return SCENES[type](v.spec, v).model; };
         v.spec = spec; v.type = type; v.selected = type === 'stairs' || type === 'spiral' ? start : null; v.t0 = performance.now() - Math.random() * 6000;
         views.push(v);
         dragToTurn(slot.querySelector('.v3d-stage'), v);
@@ -718,7 +1006,7 @@
             var lst = slot.querySelector('.v3d-steps');
             v.auto = spec.auto === false ? 0 : (spec.steps || []).length; v.autoAt = performance.now();
             v.step = function (i) {
-                v.selected = i; v.model = SCENES[type](spec, v).model; v.dirty = true;
+                v.selected = i; lightBuild = !v.hq; try { v.model = SCENES[type](spec, v).model; } finally { lightBuild = false; } v.dirty = true;
                 lst.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === i); });
                 tip.hidden = false; tip.textContent = (i + 1) + '. ' + (spec.steps[i] ? spec.steps[i].text : '');
                 kick();
@@ -763,7 +1051,7 @@
                 }
             });
         }
-        v.draw();
+        v.dirty = true;   // drawn (and given its detailed model) once it is on screen
         kick();
     }
     // build (or rebuild) a scene in a slot from a spec, e.g. live in a workout
