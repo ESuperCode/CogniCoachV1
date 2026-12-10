@@ -266,3 +266,5 @@ html.clean #drillContent .ct-panel .muscle-diagram-heading {
 .ct-listen[aria-pressed="true"] > .ci { animation: ct-wave 1.1s ease-in-out infinite; }
 html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ct-listen[aria-pressed="true"] > .ci { animation: none; } }
+/* the timer's own bottom space is meant for what follows it on other screens; here the tool row follows */
+.card:has(> .clean-tools) > .timer-container { margin-bottom: 24px; }
