@@ -399,7 +399,7 @@
             ctx.clearRect(0, 0, W, H);
             var R = Math.min(W * 0.42, H * 0.7), r = R * 0.62, k = 0.52, depth = Math.max(10, R * 0.16);
             var cx = W / 2, cy = H / 2 - depth / 2;
-            var a = rot, total = rows.reduce(function (s, x) { return s + x.minutes; }, 0) || 1;
+            var a = rot, sum = rows.reduce(function (s, x) { return s + x.minutes; }, 0), total = sum || 1;
             segs = rows.map(function (x, i) { var a0 = a; a += (x.minutes / total) * Math.PI * 2; return { i: i, a0: a0, a1: a, row: x }; });
             // ease hover lift
             var animating = false;
@@ -439,9 +439,9 @@
             // centre label
             ctx.fillStyle = '#172033'; ctx.textAlign = 'center';
             ctx.font = '700 ' + Math.round(R * 0.2) + 'px Orbitron, sans-serif';
-            ctx.fillText(String(total), cx, cy + r * k * 0.55);
+            ctx.fillText(String(sum), cx, cy + r * k * 0.55);
             ctx.fillStyle = '#56657b'; ctx.font = Math.round(R * 0.09) + 'px "Space Mono", monospace';
-            ctx.fillText('minutes', cx, cy + r * k * 0.55 + R * 0.12);
+            ctx.fillText(sum === 1 ? 'minute' : 'minutes', cx, cy + r * k * 0.55 + R * 0.12);
             if (animating) { raf = requestAnimationFrame(draw); }
         }
         function inside(pt, poly) {
