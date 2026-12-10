@@ -285,6 +285,7 @@ html.a11y-reduce-motion .wl-stage-hint::before, html.a11y-reduce-motion .wl-map-
 .wl-map-label.is-center { color: #ffd2a6; }
 .wl-map-label.is-on { color: #05070d; background: linear-gradient(120deg, var(--orange), #ffb072); }
 .wl-map-label.is-off { opacity: 0.3; }
+.wl-map-label.is-hid { opacity: 0; }
 .wl-map-card { position: absolute; left: 18px; bottom: 18px; z-index: 3; max-width: min(320px, calc(100% - 36px)); padding: 14px 18px 16px; border-radius: 18px;
     background: rgba(9, 12, 20, 0.94); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px -20px rgba(5, 155, 255, 0.6); }
 .wl-map-card p { margin: 0; }

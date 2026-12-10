@@ -772,13 +772,23 @@
                 var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + hi + (sel >= 0 ? pts[sel].s : -1);
                 if (keyNow !== lastKey) {
                     lastKey = keyNow;
-                    var focus = sel >= 0 ? pts[sel].s : hi;
+                    var focus = sel >= 0 ? pts[sel].s : hi, boxes = [];
                     centers.forEach(function (c, i) {
                         var s = project(pv, apply(M, [c[0], i === general ? 1.25 : 1.05, c[1]]));
-                        var lw = labels[i].offsetWidth / 2 + 6, lx = Math.max(lw, Math.min(st.w - lw, (s[0] + 1) / 2 * st.w));
-                        labels[i].style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ((1 - s[1]) / 2 * st.h).toFixed(1) + 'px) translate(-50%, -100%)';
+                        var hw = labels[i].offsetWidth / 2, lw = hw + 6, lx = Math.max(lw, Math.min(st.w - lw, (s[0] + 1) / 2 * st.w)), ly = (1 - s[1]) / 2 * st.h;
+                        labels[i].style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) translate(-50%, -100%)';
                         labels[i].classList.toggle('is-on', focus === i);
                         labels[i].classList.toggle('is-off', focus >= 0 && focus !== i);
+                        boxes.push({ i: i, x0: lx - hw + 5, x1: lx + hw - 5, y0: ly - labels[i].offsetHeight + 3, y1: ly - 3, rank: i === focus ? -2e6 : i === general ? -1e6 : -(count[i] || 0) * 1e4 - ly });
+                    });
+                    // a label whose text would cover one already placed is hidden (pill padding may touch): the chosen sport first, then
+                    // Any sport, then sports with more drills, then the nearest; the sport list under the map names them all
+                    boxes.sort(function (a, b) { return a.rank - b.rank; });
+                    var kept = [];
+                    boxes.forEach(function (b) {
+                        var hit = kept.some(function (k) { return b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0; });
+                        labels[b.i].classList.toggle('is-hid', hit);
+                        if (!hit) { kept.push(b); }
                     });
                 }
                 if (!section.classList.contains('wl-map-live')) { section.classList.add('wl-map-live'); }
