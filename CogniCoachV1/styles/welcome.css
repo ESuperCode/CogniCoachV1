@@ -656,3 +656,42 @@ html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 12
     .wl-fit .wl-map-card .wl-fit-what { margin-top: 2px !important; font-size: 0.84rem; max-width: none; }
     .wl-fit .wl-fit-stage { height: 460px; }
 }
+
+/* ---- a real app screen, full length, to scroll (welcome.js SCREENS) ------------------------------ */
+.wl-screen-open { position: absolute; left: 50%; bottom: -11%; z-index: 6; display: flex; gap: 8px; transform: translateX(-50%); }
+.wl-screen-open button { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(143, 208, 255, 0.35); background: rgba(8, 12, 20, 0.9);
+    color: var(--text); font: 700 0.84rem 'Space Mono', monospace; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.wl-screen-open button:hover { border-color: var(--blue); background: rgba(5, 155, 255, 0.16); }
+.wl-screen-open button:focus-visible, .wl-screen button:focus-visible, .wl-screen-scroll:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+html.wl-screen-on { overflow: hidden; }
+.wl-screen { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px 18px 20px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 26px;
+    background: #0a0f18; color: var(--text); box-shadow: 0 40px 120px -30px rgba(5, 155, 255, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.wl-screen[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; }
+.wl-screen::backdrop { background: rgba(3, 5, 10, 0.78); backdrop-filter: blur(6px); }
+.wl-screen-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.wl-screen-top h2 { margin: 0; font-size: 1.15rem; }
+.wl-screen-top p { margin: 4px 0 0; color: var(--muted); font-size: 0.86rem; line-height: 1.4; }
+.wl-screen-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.wl-screen-x:hover { background: rgba(255, 255, 255, 0.12); }
+.wl-screen-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-w); }
+.wl-screen-tabs button { min-height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: 700 0.82rem 'Space Mono', monospace; cursor: pointer; }
+.wl-screen-tabs button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(120deg, #3fb4ff, #ffb072); }
+/* the phone: a dark bezel around the screen, which scrolls on its own */
+.wl-screen-phone { min-height: 0; height: min(700px, calc(100dvh - 210px)); padding: 9px; border-radius: 34px; background: linear-gradient(160deg, #1c2433, #0b0f17 60%, #161c28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -24px rgba(255, 109, 5, 0.5); }
+.wl-screen-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; border-radius: 26px; background: #eef3fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.wl-screen-scroll img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) {
+    .wl-screen-open button { padding: 7px 13px; font-size: 0.8rem; }
+    .wl-screen { padding: 14px 12px 14px; border-radius: 22px; }
+    .wl-screen-phone { height: calc(100dvh - 190px); border-radius: 28px; padding: 7px; }
+    .wl-screen-scroll { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .wl-screen[open] { animation: wl-screen-in 0.32s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes wl-screen-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+}
+html.a11y-reduce-motion .wl-screen[open] { animation: none; }
+
+/* hint sits just above the Workout/Drill/Recap row */
+.wl-phones .wl-stage-hint { bottom: calc(-11% + 52px); }

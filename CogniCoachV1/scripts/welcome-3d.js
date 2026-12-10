@@ -400,10 +400,12 @@
 
         var stage = new Stage(host, {
             className: 'wl-stage',
-            label: 'Three real screens from the CogniCoachAI app shown on 3D phones: a drill in progress, the workout screen and the session recap. Drag sideways or use the left and right arrow keys to turn them.',
+            label: 'Three real screens from the CogniCoachAI app shown on 3D phones: a drill in progress, the workout screen and the session recap. Drag sideways or use the left and right arrow keys to turn them; tap a phone, or use the Workout, Drill and Recap buttons below, to open its screen and scroll through it.',
             yaw: 0, maxDpr: 2,
             animates: function () { return true; },
             draw: draw,
+            // a tap on a phone opens its screen, full length, to scroll (scripts/welcome.js)
+            onTap: function (x, y) { var i = phoneAt({ x: x, y: y }); if (i >= 0 && window.CogniScreens) { window.CogniScreens.open(['session', 'home', 'recap'][i], stage.canvas); } },
             onFail: function () { host.classList.remove('wl-3d'); }
         });
         if (stage.failed) { return; }
@@ -452,6 +454,19 @@
             var bob = reduce ? 0 : Math.sin(t * 0.9 + i * 2.1) * 0.035;
             return mul(stageM, trs(ph.x, PH / 2 + 0.08 + bob + ph.lift, ph.z, ph.ry));
         }
+        // which phone is at a point on the canvas (nearest first), from the last frame drawn
+        var last = null;
+        function phoneAt(pt) {
+            if (!last) { return -1; }
+            var best = 1e9, hit = -1;
+            phones.forEach(function (ph, i) {
+                var m = phoneMatrix(last.stageM, ph, i, last.t), quad = [[-PW, -PH / 2, PD], [PW, -PH / 2, PD], [PW, PH / 2, PD], [-PW, PH / 2, PD]].map(function (p) {
+                    var s = project(last.pv, apply(m, p)); return [(s[0] + 1) / 2 * last.w, (1 - s[1]) / 2 * last.h, s[2]];
+                });
+                if (inQuad(pt, quad) && quad[0][2] < best) { best = quad[0][2]; hit = i; }
+            });
+            return hit;
+        }
         function draw(st, t) {
             st.resize();
             gl.viewport(0, 0, st.canvas.width, st.canvas.height);
@@ -466,18 +481,10 @@
             var stageM = trs(0, 0, 0, st.yaw);
 
             // which phone is under the pointer (lifts a little)
-            hover = -1;
-            if (st.pointer) {
-                var best = 1e9;
-                phones.forEach(function (ph, i) {
-                    var m = phoneMatrix(stageM, ph, i, t), quad = [[-PW, -PH / 2, PD], [PW, -PH / 2, PD], [PW, PH / 2, PD], [-PW, PH / 2, PD]].map(function (p) {
-                        var s = project(pv, apply(m, p)); return [(s[0] + 1) / 2 * st.w, (1 - s[1]) / 2 * st.h, s[2]];
-                    });
-                    if (inQuad(st.pointer, quad) && quad[0][2] < best) { best = quad[0][2]; hover = i; }
-                });
-            }
+            last = { pv: pv, stageM: stageM, t: t, w: st.w, h: st.h };
+            hover = st.pointer ? phoneAt(st.pointer) : -1;
             phones.forEach(function (ph, i) { ph.lift += ((i === hover ? 0.1 : 0) - ph.lift) * 0.15; });
-            st.canvas.style.cursor = hover >= 0 ? 'grab' : '';
+            st.canvas.style.cursor = hover >= 0 ? 'pointer' : '';
 
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

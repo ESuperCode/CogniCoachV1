@@ -268,4 +268,51 @@
         });
         acard.addEventListener('dragstart', function (e) { e.preventDefault(); });
     }
+
+    // ------------------------------------------------------------ a real app screen, full length, in a phone you can scroll
+    // The hero phones (3D or flat) and the Workout / Drill / Recap buttons open it.
+    var SCREENS = {
+        home: { title: 'Workout screen', h: 6009, src: 'assets/welcome/screen-home.webp',
+            note: 'Where every session starts: the coach’s plan for today, how you feel, and changes to today’s workout.',
+            alt: 'The whole workout screen: Start a workout with the coach’s plan for today (shooting, 30 minutes), how you feel today, change today’s workout, training guides by sport, common questions and your week in 3D.' },
+        session: { title: 'A drill in progress', h: 4610, src: 'assets/welcome/screen-session.webp',
+            note: 'Drill 2 of 6, written by the coach for a guard working on shooting.',
+            alt: 'The whole drill screen: drill 2 of 6, Blitz-Release Gate Drill, written for a guard working on shooting, with the steps, coach cues, the timer, an interval timer, the hands-free coach and the session in 3D.' },
+        recap: { title: 'Session recap', h: 3966, src: 'assets/welcome/screen-recap.webp',
+            note: 'What you see when the last drill ends.',
+            alt: 'The whole recap: session complete, 6 of 6 drills, 30 minutes, XP and Grit earned, a note from the coach, how hard the session was, what the coach learned and your workout in 3D.' }
+    };
+    var dlg = document.getElementById('wlScreen');
+    if (dlg && typeof dlg.showModal === 'function') {
+        var dImg = document.getElementById('wlScreenImg'), dScroll = dlg.querySelector('.wl-screen-scroll'), opener = null;
+        var show = function (key) {
+            var S = SCREENS[key]; if (!S) { return; }
+            document.getElementById('wlScreenTitle').textContent = S.title;
+            document.getElementById('wlScreenNote').textContent = S.note;
+            dImg.alt = S.alt; dImg.height = S.h; dImg.src = S.src;
+            dScroll.scrollTop = 0;
+            dlg.querySelectorAll('.wl-screen-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-screen') === key ? 'true' : 'false'); });
+        };
+        var open = function (key, from) {
+            show(key);
+            opener = from || document.activeElement;
+            document.documentElement.classList.add('wl-screen-on');
+            dlg.showModal();
+            dScroll.focus({ preventScroll: true });
+        };
+        dlg.addEventListener('close', function () {
+            document.documentElement.classList.remove('wl-screen-on');
+            if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+        });
+        dlg.addEventListener('click', function (e) {
+            if (e.target === dlg || e.target.closest('[data-screen-close]')) { dlg.close(); return; }
+            var b = e.target.closest('.wl-screen-tabs button'); if (b) { show(b.getAttribute('data-screen')); dScroll.focus({ preventScroll: true }); }
+        });
+        document.querySelectorAll('.wl-screen-open button').forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-screen'), b); }); });
+        // the flat phones (no 3D) open with a click as well
+        [['.wl-phone-l', 'session'], ['.wl-phone-c', 'home'], ['.wl-phone-r', 'recap']].forEach(function (x) {
+            var f = document.querySelector(x[0]); if (f) { f.addEventListener('click', function () { open(x[1]); }); }
+        });
+        window.CogniScreens = { open: open };
+    }
 })();
