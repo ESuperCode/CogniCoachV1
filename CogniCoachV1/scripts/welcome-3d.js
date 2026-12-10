@@ -277,18 +277,24 @@
         'attribute vec3 aP; uniform mat4 uPV, uM; varying vec2 vL;',
         'void main() { vL = aP.xz; gl_Position = uPV * uM * vec4(aP, 1.0); }'
     ].join('\n');
+    // fragment shaders run at mediump: on fp16 phones raw seconds lose their fraction after a few minutes and
+    // the motion steps. Hand them each rate's phase already wrapped to one turn instead.
+    function floorTime(gl, f, t) {
+        var T = Math.PI * 2;
+        gl.uniform3f(f.u.uW, (t * 0.3) % T, (t * 0.55) % T, (t * 0.42) % T);
+    }
     var FLOOR_FS = [
-        'uniform float uT, uR; uniform vec3 uPh[3]; uniform vec2 uVP; varying vec2 vL;',
+        'uniform vec3 uW; uniform float uR; uniform vec3 uPh[3]; uniform vec2 uVP; varying vec2 vL;',   // uW: three time phases, wrapped on the CPU (see floorTime)
         'const vec3 BLUE = vec3(0.02, 0.61, 1.0); const vec3 ORANGE = vec3(1.0, 0.43, 0.02);',
         'void main() {',
         '  float r = length(vL); float ang = atan(vL.y, vL.x);',
-        '  vec3 ringCol = mix(BLUE, ORANGE, 0.5 + 0.5 * sin(ang + uT * 0.3));',
+        '  vec3 ringCol = mix(BLUE, ORANGE, 0.5 + 0.5 * sin(ang + uW.x));',
         '  float ring = exp(-pow((r - uR) * 22.0, 2.0)) * 1.3 + exp(-pow((r - uR) * 5.0, 2.0)) * 0.22;',
         '  float outer = exp(-pow((r - uR - 0.42) * 46.0, 2.0)) * step(0.45, fract(ang * 36.0 / 6.28318)) * 0.55;',
         '  float inner = exp(-pow((r - uR * 0.62) * 40.0, 2.0)) * 0.18;',
         '  vec2 g = abs(fract(vL * 1.4) - 0.5); float grid = (1.0 - smoothstep(0.0, 0.025, min(g.x, g.y))) * (1.0 - smoothstep(1.5, 7.5, r)) * 0.07;',
         '  float disc = 1.0 - smoothstep(uR - 0.04, uR + 0.02, r);',
-        '  float h1 = mod(ang - uT * 0.55, 6.28318); float h2 = mod(-ang - uT * 0.42 + 2.0, 6.28318);',
+        '  float h1 = mod(ang - uW.y, 6.28318); float h2 = mod(-ang - uW.z + 2.0, 6.28318);',
         '  float comet = exp(-pow((r - uR) * 26.0, 2.0)) * (exp(-h1 * 2.2) + exp(-h2 * 2.2)) * 1.6;',
         '  vec3 col = comet * mix(vec3(0.5, 0.85, 1.0), vec3(1.0, 0.7, 0.35), step(exp(-h1 * 2.2), exp(-h2 * 2.2))) + vec3(0.022, 0.032, 0.06) * disc + ringCol * (ring + outer) + mix(BLUE, ORANGE, 0.5 + 0.5 * vL.x / uR) * (inner + 0.05 * disc * (1.0 - r / uR)) + vec3(0.35, 0.55, 0.9) * grid;',
         '  float sh = 0.0;',
@@ -474,7 +480,7 @@
             gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
             gl.useProgram(floor.p); bindMesh(gl, floor, floorMesh);
             gl.uniformMatrix4fv(floor.u.uPV, false, pv); gl.uniformMatrix4fv(floor.u.uM, false, stageM);
-            gl.uniform1f(floor.u.uT, reduce ? t * 0.3 : t); gl.uniform1f(floor.u.uR, RING); gl.uniform2f(floor.u.uVP, st.canvas.width, st.canvas.height);
+            floorTime(gl, floor, reduce ? t * 0.3 : t); gl.uniform1f(floor.u.uR, RING); gl.uniform2f(floor.u.uVP, st.canvas.width, st.canvas.height);
             var ph3 = [];
             phones.forEach(function (ph) { ph3.push(ph.x, ph.z, ph.lift); });
             gl.uniform3fv(floor.u.uPh, new Float32Array(ph3));
@@ -745,7 +751,7 @@
                 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
                 gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
                 gl.uniformMatrix4fv(floorP.u.uPV, false, pv); gl.uniformMatrix4fv(floorP.u.uM, false, M);
-                gl.uniform1f(floorP.u.uT, tt); gl.uniform1f(floorP.u.uR, R); gl.uniform1f(floorP.u.uRo, RO);
+                gl.uniform1f(floorP.u.uT, tt % (10 * Math.PI)); gl.uniform1f(floorP.u.uR, R);   // wrapped to the tint's period (mediump) gl.uniform1f(floorP.u.uRo, RO);
                 var cl = [];
                 centers.forEach(function (c, i) { cl.push(c[0], c[1], (hi === i || (sel >= 0 && pts[sel].s === i)) ? 1 : 0); });
                 gl.uniform3fv(floorP.u.uCl, new Float32Array(cl));
@@ -754,7 +760,7 @@
                 gl.blendFunc(gl.ONE, gl.ONE);
                 gl.useProgram(lineP.p); bindMesh(gl, lineP, lineMesh);
                 gl.uniformMatrix4fv(lineP.u.uPV, false, pv); gl.uniformMatrix4fv(lineP.u.uM, false, M);
-                gl.uniform1f(lineP.u.uT, tt); gl.uniform1f(lineP.u.uSel, sel >= 0 ? pts[sel].j : -9); gl.uniform1f(lineP.u.uHiA, hiA);
+                gl.uniform1f(lineP.u.uT, tt % (100 / 9));   // one pulse period gl.uniform1f(lineP.u.uSel, sel >= 0 ? pts[sel].j : -9); gl.uniform1f(lineP.u.uHiA, hiA);
                 drawMesh(gl, lineMesh, gl.LINES);
                 gl.useProgram(pointP.p); bindMesh(gl, pointP, pointMesh);
                 gl.uniformMatrix4fv(pointP.u.uPV, false, pv); gl.uniformMatrix4fv(pointP.u.uM, false, M);
@@ -1481,7 +1487,7 @@
             gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
             gl.useProgram(floor.p); bindMesh(gl, floor, floorMesh);
             gl.uniformMatrix4fv(floor.u.uPV, false, pv); gl.uniformMatrix4fv(floor.u.uM, false, M);
-            gl.uniform1f(floor.u.uT, phase); gl.uniform1f(floor.u.uR, RING); gl.uniform2f(floor.u.uVP, st.canvas.width, st.canvas.height);
+            floorTime(gl, floor, phase); gl.uniform1f(floor.u.uR, RING); gl.uniform2f(floor.u.uVP, st.canvas.width, st.canvas.height);
             gl.uniform3fv(floor.u.uPh, new Float32Array([0, 0, hop * 0.5, 99, 99, 0, 99, 99, 0]));
             drawMesh(gl, floorMesh);
 
