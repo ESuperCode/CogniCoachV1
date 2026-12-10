@@ -943,7 +943,7 @@
             sel = i;
             if (i >= 0) {
                 var s = slots[i], d = s.j >= 0 ? G.drills[s.j] : null;
-                live.textContent = 'Step ' + (i + 1) + ' of ' + slots.length + ', ' + SESS_SECTIONS[s.sec].name + ': ' + (d ? d[1] : '') + '.';
+                live.textContent = 'Step ' + (i + 1) + ' of ' + slots.length + ', ' + SESS_SECTIONS[s.sec].name + ': ' + (d ? d[1] : '') + '. Press Enter to open it.';
             }
             list.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('is-on', k === i); });
             stage.wake();
@@ -956,7 +956,7 @@
             var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 3.9 : 3.6;
             var dist = Math.max(half / Math.tan(fov / 2) / asp, 2.9 / Math.tan(fov / 2));
             var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
-            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, asp < 1.2 ? [0, 0.8, -1.1] : [0, 0.55, -0.45], [0, 1, 0]));
+            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, asp < 1.2 ? [0, 0.95, -1.75] : [0, 0.55, -0.45], [0, 1, 0]));
             var M = trsS(0, 0, 0, st.yaw, 1, 1, 1);
             var eyeW = apply(trsS(0, 0, 0, -st.yaw, 1, 1, 1), eye);
             hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
@@ -1022,7 +1022,7 @@
                 yaw: 0, maxDpr: 2,
                 animates: function () { return p0 || !reduce; },
                 draw: draw,
-                onTap: function (x, y) { var i = nearest(x, y); choose(i === sel ? -1 : i); },
+                onTap: function (x, y) { var i = nearest(x, y); if (i >= 0 && i === sel) { var a = list.querySelector('a[data-step="' + i + '"]'); if (a) { a.click(); return; } } choose(i); },
                 onKey: function (e) {
                     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                         e.preventDefault();
