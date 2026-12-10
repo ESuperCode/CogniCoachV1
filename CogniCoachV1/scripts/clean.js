@@ -1,8 +1,9 @@
 // ==========================================================================
-// Training page layout (html.clean; ?classic=1 shows the old layout). The drill, the timer, then one
-// row of tools (Listen, Hands-free, 3D demo, Muscles, Form check) instead of a long page; the muscle
-// map and the 3D preview open on demand, the "why this drill" part folds away, and the rating chips
-// appear once the drill is running. The session timeline stays on top.
+// Training page layout (html.clean; ?classic=1 shows the old layout). The drill, the timer, then the
+// tool row instead of a long page: a Hands-free coach bar with a Listen switch, and "Look closer"
+// segments (3D demo, Muscles, Form check). The muscle map and the 3D preview open on demand right under
+// the row, the "why this drill" part folds away, and the rating chips appear once the drill is running.
+// The session timeline stays on top.
 //
 // It only moves and hides the existing elements and presses the existing buttons, so the session
 // logic (script.js), Your coach, Coach Mode, Form check and the rest work unchanged.
@@ -120,7 +121,8 @@
         var cur = +(($('currentDrill') || {}).textContent || 0), tot = +(($('totalDrills') || {}).textContent || 0);
         if (!sub || !tot || !cur) { return; }
         var left = tot - cur + 1;
-        sub.textContent = left <= 1 ? 'Runs this last drill for you: reads and times it' : (cur === 1 ? 'Runs all ' + tot : 'Runs the ' + left + ' drills left') + (cur === 1 ? ' drills' : '') + ' for you: reads, times, moves on';
+        if (left <= 1) { sub.textContent = 'Runs this last drill for you: reads and times it'; return; }
+        sub.textContent = (cur === 1 ? 'Runs all ' + tot + ' drills' : 'Runs the ' + left + ' drills left') + ' for you: reads, times, moves on';
     }
     function onDrill() {
         buildSession();
