@@ -1158,14 +1158,14 @@
                 }
             });
 
-            var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + (rising ? age.toFixed(2) : '');
+            var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + '/' + sel + (rising ? age.toFixed(2) : '');
             if (keyNow !== lastKey) {
                 lastKey = keyNow;
                 // the label sits in the empty middle of the ring, so it never hides a building
                 var c = project(pv, [0, 0.05, 0]);
                 if (focus >= 0) {
                     var d = P[focus];
-                    tag.innerHTML = '<b>' + esc(d.name.replace(/ Program$/, '')) + '</b><span>' + d.weeks + ' weeks &times; ' + d.perWeek + ' a week</span><span>' + (d.sport ? esc(d.sport) : 'Any sport') + '</span>';
+                    tag.innerHTML = '<b>' + esc(d.name.replace(/ Program$/, '')) + '</b><span>' + d.weeks + ' weeks &times; ' + d.perWeek + ' a week</span><span>' + (d.sport ? esc(d.sport) : 'Any sport') + '</span>' + (focus === sel ? '<i>Tap again to open</i>' : '');
                     tag.setAttribute('data-any', d.sport ? '0' : '1');
                     tag.classList.add('is-on');
                 } else {

@@ -625,3 +625,5 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 @media (max-width: 400px) { .wl-prog-tag { padding: 8px 10px; font-size: 0.64rem; } .wl-prog-tag b { font-size: 0.8rem; } }
 .wl-top-links { padding-left: 16px; }
 @media (max-width: 1100px) { .wl-top-links a { font-size: 0.84rem; } }
+.wl-prog-tag i { margin-top: 4px; font-style: normal; color: #ffb072; }
+.wl-prog-tag[data-any="1"] i { color: #8fd0ff; }
