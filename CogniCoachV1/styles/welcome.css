@@ -620,7 +620,7 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 .wl-prog-list a[data-any="1"].is-on { border-color: #3fb4ff; background: rgba(5, 155, 255, 0.12); }
 @media (max-width: 760px) {
     .wl-prog-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .wl-prog-list a { display: grid; gap: 0; height: 100%; padding: 8px 12px; border-radius: 14px; line-height: 1.25; }
+    .wl-prog-list a { display: grid; align-content: start; gap: 0; height: 100%; padding: 8px 12px; border-radius: 14px; line-height: 1.25; }
     .wl-prog-list a span { font-size: 0.74rem; }
 }
 @media (max-width: 340px) { .wl-prog-list { grid-template-columns: 1fr; } }
