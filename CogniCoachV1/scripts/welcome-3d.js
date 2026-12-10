@@ -971,7 +971,8 @@
             gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
             gl.uniformMatrix4fv(floorP.u.uPV, false, pv);
             gl.uniformMatrix4fv(floorP.u.uM, false, mul(M, trsS(0, 0, OFF, 0, 1, 1, 1)));
-            gl.uniform1f(floorP.u.uT, t); gl.uniform1f(floorP.u.uR, L.R); gl.uniform1f(floorP.u.uA0, L.a0); gl.uniform1f(floorP.u.uA1, L.a1); gl.uniform1f(floorP.u.uP, reduce ? 0 : 1);
+            gl.uniform1f(floorP.u.uT, t % (100 / 12));   // one pulse period: keeps mediump time exact on a long visit
+            gl.uniform1f(floorP.u.uR, L.R); gl.uniform1f(floorP.u.uA0, L.a0); gl.uniform1f(floorP.u.uA1, L.a1); gl.uniform1f(floorP.u.uP, reduce ? 0 : 1);
             drawMesh(gl, floorMesh);
 
             gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
