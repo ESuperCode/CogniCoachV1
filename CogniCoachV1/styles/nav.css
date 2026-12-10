@@ -396,3 +396,5 @@ main > .cc-join { max-width: none; margin: 32px 0 0; padding: 0; }   /* in the m
     html.shell header.page-head { flex-wrap: wrap; gap: 8px; }
     html.shell header.page-head > div { flex: 1 1 100%; }
 }
+/* long page names ("Interval timer") fit the top bar on the narrowest phones */
+@media (max-width: 360px) { html.shell .shell-nav .sn-title { font-size: 0.9rem; letter-spacing: 0; } }
