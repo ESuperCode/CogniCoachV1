@@ -959,7 +959,7 @@
             st.resize();
             gl.viewport(0, 0, st.canvas.width, st.canvas.height);
             var L = layout();
-            var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 4.6 : 3.6;
+            var asp = st.w / st.h, fov = 0.6, pitch = 0.74, half = asp < 1.2 ? 4.6 : asp < 1.8 ? 4.3 : 3.6;
             var dist = Math.max(half / Math.tan(fov / 2) / asp, 2.9 / Math.tan(fov / 2));
             var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
             pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, asp < 1.2 ? [0, 0.6, -1.75] : [0, 0.55, -0.45], [0, 1, 0]));
