@@ -234,3 +234,8 @@ html.clean #drillContent .ct-panel .muscle-diagram-heading {
     margin: 0; font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none;
     color: var(--text-white, #172033) !important; background: none; -webkit-text-fill-color: currentColor; text-shadow: none; filter: none;
 }
+/* How do you feel today: three even choices in one row on phones */
+@media (max-width: 600px) {
+    .readiness-opts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .readiness-opts .adapt-chip { flex-direction: column; justify-content: center; gap: 4px; min-height: 62px; margin: 0; padding: 8px 4px; border-radius: 14px; font-size: 0.76rem; text-align: center; white-space: normal; }
+}
