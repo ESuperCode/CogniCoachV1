@@ -261,6 +261,7 @@ html.a11y-reduce-motion .btn:hover { transform: none !important; }
     .timer-container .flex-center { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .timer-container .flex-center .btn { width: 100%; margin: 0 !important; min-height: 48px; padding: 12px 10px; }
     .timer-container .flex-center #startTimerBtn { grid-column: 1 / -1; }
+    .timer-container .flex-center #skipToEndBtn:has(+ #pauseBtn:disabled) { grid-column: 1 / -1; }
     .muscle-groups label { width: auto; min-height: 32px; display: flex; align-items: center; font-size: 0.78rem; }
     .site-nav-link { min-height: 36px; }
 }
