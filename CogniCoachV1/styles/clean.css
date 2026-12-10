@@ -239,3 +239,24 @@ html.clean #drillContent .ct-panel .muscle-diagram-heading {
     .readiness-opts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .readiness-opts .adapt-chip { flex-direction: column; justify-content: center; gap: 4px; min-height: 62px; margin: 0; padding: 8px 4px; border-radius: 14px; font-size: 0.76rem; text-align: center; white-space: normal; }
 }
+/* Change today's workout, phones: even grids of choices instead of ragged rows */
+@media (max-width: 600px) {
+    #qsFocusChips { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #qsFocusChips .adapt-chip { width: 100%; margin: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; border-radius: 14px; }
+    #qsFocusChips .adapt-chip:first-child { grid-column: 1 / -1; }
+    #qsFocusChips .adapt-chip:first-child:nth-last-child(even) ~ .adapt-chip:last-child { grid-column: 1 / -1; }
+    #qsLengthChips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    #qsLengthChips .adapt-chip { width: 100%; min-width: 0 !important; margin: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }
+    #qsLengthChips .adapt-chip:last-child:nth-child(4n + 3) { grid-column: span 2; }
+    .qs-length-chips:has([data-wi-mode]) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .qs-length-chips [data-wi-mode] { width: 100%; min-width: 0 !important; margin: 0; padding-left: 4px; padding-right: 4px; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; border-radius: 14px; }
+}
+@media (max-width: 600px) { #qsLengthChips .adapt-chip { border-radius: 14px; white-space: nowrap; } }
+@media (max-width: 360px) {
+    #qsLengthChips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #qsLengthChips .adapt-chip:last-child:nth-child(4n + 3) { grid-column: auto; }
+    #qsLengthChips .adapt-chip:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+    .qs-length-chips [data-wi-mode], #qsFocusChips .adapt-chip { font-size: 0.72rem; padding-left: 4px; padding-right: 4px; }
+    .qs-length-chips:has([data-wi-mode]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qs-length-chips [data-wi-mode]:first-child { grid-column: 1 / -1; }
+}
