@@ -1069,7 +1069,7 @@
         var section = document.getElementById('programs');
         var host = document.getElementById('wlProg'), list = section && section.querySelector('.wl-prog-list'), live = document.getElementById('wlProgLive');
         if (!section || !host || !list || !window.WebGLRenderingContext) { return; }
-        var P = [], placed = [], sel = -1, hov = -1, listHov = -1, bornAt = 0, rising = false, pv = null, lastKey = '';
+        var P = [], placed = [], sel = -1, hov = -1, lastHov = -1, listHov = -1, bornAt = 0, rising = false, pv = null, lastKey = '';
         var stage = null, gl, boxP, floorP, boxMesh, floorMesh, tag = null;
         var BLUE = [0.05, 0.6, 1.0], ORANGE = [1.0, 0.45, 0.06];
         var R = 3.3, FOOT = 0.56, FLOOR = 0.17;
@@ -1161,6 +1161,7 @@
             var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus + '/' + sel + (rising ? age.toFixed(2) : '');
             if (keyNow !== lastKey) {
                 lastKey = keyNow;
+                if (hov !== lastHov) { lastHov = hov; list.querySelectorAll('a[data-prog]').forEach(function (a) { a.classList.toggle('is-hov', +a.getAttribute('data-prog') === hov); }); }
                 // the label sits in the empty middle of the ring, so it never hides a building
                 var c = project(pv, [0, 0.05, 0]);
                 if (focus >= 0) {
