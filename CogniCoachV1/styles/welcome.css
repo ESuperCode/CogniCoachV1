@@ -635,3 +635,7 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 .wl-stage-hint span { white-space: nowrap; }
 .wl-hero h1, .wl-section h2, .wl-final h2 { text-wrap: balance; }
 .wl-prog-list a.is-hov, .wl-prog-list a:hover, .wl-prog-list a:focus-visible { border-color: var(--blue); background: linear-gradient(rgba(5, 155, 255, 0.1), rgba(5, 155, 255, 0.1)), #080c14; }
+/* Drill map labels sit at fixed 3D points, so larger text made neighbours collide; they stay near
+   their normal size there (the sport list under the map carries the same names at the chosen size) */
+html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 12px; letter-spacing: 0.05em; }
+@media (max-width: 760px) { html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 10px; letter-spacing: 0.03em; } }
