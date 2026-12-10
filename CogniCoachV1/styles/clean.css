@@ -135,7 +135,8 @@ html.clean #drillContent .ct-panel.clean-show { margin-top: 16px; }
 @media (max-width: 360px) { .ct-hf-go { display: none; } .ct-hf { padding-right: 12px; } .ct-hf-text small { font-size: 0.7rem; } }
 html.a11y-text-xl .ct-run { grid-template-columns: minmax(0, 1fr); }
 html.a11y-text-xl .ct-look { grid-auto-flow: row; }
-html.a11y-text-xl .ct-seg { flex-direction: row; text-align: left; }
+html.a11y-text-xl .ct-seg { flex-direction: row; justify-content: flex-start; text-align: left; padding: 8px 14px; }
+html.a11y-text-xl .ct-seg[aria-expanded="true"]::after { display: none; }
 html.a11y-contrast .ct-hf { background: #0b1220; border: 2px solid #fff; }
 html.a11y-contrast .ct-listen, html.a11y-contrast .ct-look { background: #fff; box-shadow: none; border: 1px solid currentColor; }
 html.a11y-contrast .ct-seg[aria-expanded="true"] { outline: 2px solid currentColor; }
@@ -221,3 +222,9 @@ html.shell main > header.app-header .tagline { display: none; }
 /* Dashboard and Arena fill in from their scripts: their content shows once it is filled in (the inline
    script after the last one adds .page-ready), so nothing jumps while a slow connection loads them */
 html.gate:not(.page-ready) main > :not(.page-head):not(.page-tabs), html.gate:not(.page-ready) .site-footer { visibility: hidden; }
+/* the drill rating: three even choices in one row on phones (was two and one) */
+@media (max-width: 600px) {
+    html.clean #drillContent .adapt-fb-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    html.clean #drillContent .adapt-fb-opts .adapt-chip { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; margin: 0; padding: 8px 4px; border-radius: 14px; font-size: 0.76rem; text-align: center; white-space: normal; }
+}
+@media (max-width: 360px) { html.clean .timer-container .flex-center .btn { font-size: 0.82rem; letter-spacing: 0.02em; padding-left: 6px; padding-right: 6px; } }

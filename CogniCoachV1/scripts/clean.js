@@ -41,7 +41,7 @@
             '<span class="ct-hf-text"><b>Hands-free coach</b><small>Reads, times and moves on for you</small></span>' +
             '<span class="ct-hf-go" aria-hidden="true">' + ic('arrow-right', 20) + '</span></button>' +
             '<button type="button" class="clean-tool ct-listen" data-tool="listen" aria-pressed="false">' +
-            ic('volume', 20) + '<span class="ct-listen-label">Read aloud</span><span class="ct-switch" aria-hidden="true"></span></button>' +
+            ic('volume', 20) + '<span class="ct-listen-label">Listen</span><span class="ct-switch" aria-hidden="true"></span></button>' +
             '</div>' +
             '<div class="ct-look" role="group" aria-label="Look closer">' +
             LOOK.map(function (t) {
