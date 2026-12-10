@@ -689,7 +689,7 @@
                 if (i < 0) { card.hidden = true; return; }
                 var sp = G.sports[i];
                 card.innerHTML = '<p class="wl-map-meta">' + sp.n + ' drills</p><p class="wl-map-name">' + esc(sp.name) + '</p>' +
-                    '<a class="wl-map-open" href="' + esc(sp.page) + '">See them all <span aria-hidden="true">&rarr;</span></a>';
+                    '<a class="wl-map-open" href="' + esc(sp.page) + '">' + (sp.k === 'general' ? 'Open the first drill' : 'See them all') + ' <span aria-hidden="true">&rarr;</span></a>';   // "Any sport" has no public list page
                 card.hidden = false;
                 live.textContent = sp.name + ': ' + sp.n + ' drills.';
             }

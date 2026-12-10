@@ -375,7 +375,8 @@ const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today
 {
   const keys = Object.keys(lib), at = new Map(), out = { version: today, sports: [], drills: [], links: [], programs: programs.length };
   keys.forEach((k, si) => {
-    out.sports.push({ k, name: k === 'general' ? 'Any sport' : SPORTS[k].name, page: SPORTS[k].page, n: lib[k].length });
+    // the landing page is for signed-out visitors: "Any sport" opens its first public drill page, not programs.html (behind sign-in)
+    out.sports.push({ k, name: k === 'general' ? 'Any sport' : SPORTS[k].name, page: k === 'general' ? drillFile(k, lib[k][0]) : SPORTS[k].page, n: lib[k].length });
     for (const d of lib[k]) { at.set(k + ':' + d.id, out.drills.length); out.drills.push([si, d.name, drillFile(k, d), ['warmup', 'main', 'cooldown'].indexOf(d.phase), d.min]); }
   });
   const seen = new Set();
