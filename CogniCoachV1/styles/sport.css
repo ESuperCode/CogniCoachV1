@@ -355,3 +355,11 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
     .dp-head-actions .dp-timer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .dp-head-actions .dp-timer-go { flex: 1 1 auto; justify-content: center; }
 }
+/* timer, phones: the presets and the workout choices are even grids instead of ragged wrapping rows */
+@media (max-width: 560px) {
+    .it-presets { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .it-presets .it-chip { width: 100%; margin: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; border-radius: 14px; }
+    .it-presets .it-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .it-workout .it-presets:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .it-workout .it-presets:first-of-type .it-chip:last-child { grid-column: auto; }
+}
