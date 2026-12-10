@@ -388,14 +388,10 @@ const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today
     }
   }
   fs.writeFileSync(path.join(site, 'data', 'galaxy.json'), JSON.stringify(out));
-  // the landing page: its drill map legend and the numbers it quotes
+  // the landing page: the number of free programs it quotes (galaxy.json above feeds its session example)
   const wf = path.join(site, 'welcome.html');
   let w = fs.readFileSync(wf, 'utf8');
-  const legend = out.sports.map((x, i) => `                <li><a href="${x.page}" data-map-sport="${i}">${esc(x.name)} <span>${x.n} drills</span></a></li>`).join('\n');
-  w = replaceBetween(w, '<!-- map-legend -->', '<!-- /map-legend -->', legend, '<!-- /map-legend -->');
-  w = w.replace(/<b>\d+<\/b><span>expert drills<\/span>/, `<b>${out.drills.length}</b><span>expert drills</span>`)
-    .replace(/<b>\d+<\/b><span>free programs<\/span>/, `<b>${programs.length}</b><span>free programs</span>`)
-    .replace(/<span class="wl-map-n">\d+<\/span>/, `<span class="wl-map-n">${out.drills.length}</span>`);
+  w = w.replace(/<b>\d+<\/b><span>free programs<\/span>/, `<b>${programs.length}</b><span>free programs</span>`);
   fs.writeFileSync(wf, w);
 }
 touched.add('programs.html');

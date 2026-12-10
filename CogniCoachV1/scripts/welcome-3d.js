@@ -542,9 +542,9 @@
         stage.wake();
     }
 
-    // ------------------------------------------------------------------ drill map: the whole library on a disc, viewed from above
+    // ------------------------------------------------------------------ glowing points and pulsing arcs (the "how a drill is written" stage)
     var MAP_POINT_VS = [
-        'attribute vec3 aP; attribute vec3 aC; attribute vec3 aD;',   // aD: sport, drill index, size
+        'attribute vec3 aP; attribute vec3 aC; attribute vec3 aD;',   // aD: group, item index, size
         'uniform mat4 uPV, uM; uniform float uT, uPx, uHi, uSel, uHov;',
         'varying vec3 vC; varying float vRing, vA;',
         'void main() {',
@@ -579,235 +579,187 @@
         '  gl_FragColor = vec4(vC.rgb * a, a * 0.5);',
         '}'
     ].join('\n');
-    var MAP_FLOOR_FS = [
-        'uniform float uT, uR, uRo; uniform vec3 uCl[17]; varying vec2 vL;',
-        'const vec3 BLUE = vec3(0.02, 0.61, 1.0); const vec3 ORANGE = vec3(1.0, 0.43, 0.02);',
-        'void main() {',
-        '  float r = length(vL); float ang = atan(vL.y, vL.x);',
-        '  float rings = exp(-pow((r - uR) * 30.0, 2.0)) * 0.35 + exp(-pow((r - 1.15) * 34.0, 2.0)) * 0.3 + exp(-pow((r - uRo) * 50.0, 2.0)) * step(0.5, fract(ang * 48.0 / 6.28318)) * 0.4;',
-        '  float sp = abs(sin((ang + 1.5708) * 8.0)) * r; float spokes = (1.0 - smoothstep(0.0, 0.02, sp)) * smoothstep(1.15, 1.4, r) * (1.0 - smoothstep(uR - 0.7, uR - 0.3, r)) * 0.25;',
-        '  vec3 col = vec3(0.02, 0.03, 0.055) * (1.0 - smoothstep(uRo - 0.2, uRo + 0.3, r));',
-        '  vec3 tint = mix(BLUE, ORANGE, 0.5 + 0.5 * sin(ang * 2.0 + uT * 0.2));',
-        '  col += tint * (rings + spokes);',
-        '  float pads = 0.0;',
-        '  for (int i = 0; i < 17; i++) { vec2 d = vL - uCl[i].xy; float g = exp(-dot(d, d) * 3.2) * (0.07 + uCl[i].z * 0.3); col += (mod(float(i), 2.0) < 0.5 ? BLUE : ORANGE) * g; pads += g; }',
-        '  float a = clamp((1.0 - smoothstep(uRo - 0.2, uRo + 0.3, r)) * 0.55 + rings + spokes + pads, 0.0, 1.0) * (1.0 - smoothstep(uRo + 0.2, uRo + 1.4, r));',
-        '  gl_FragColor = vec4(col * (1.0 - smoothstep(uRo + 0.2, uRo + 1.4, r)), a);',
-        '}'
-    ].join('\n');
-    var PHASES = ['Warm-up', 'Main', 'Cool-down'];
 
-    function drillMap() {
-        var host = document.getElementById('wlMap');
-        if (!host) { return; }
-        var section = host.closest('section');
-        if (!window.WebGLRenderingContext) { section.classList.add('wl-map-flat'); return; }
-        var started = false;
-        function go() {
-            if (started) { return; } started = true;
-            fetch('data/galaxy.json').then(function (r) { return r.json(); }).then(build).catch(function () { section.classList.add('wl-map-flat'); });
+    // ------------------------------------------------------------------ how a drill is written: the twelve things the app sends for every
+    // drill (script.js buildDrillRequest, coach-adapt.js, programs.js, coach-profile.js) flow into one new drill above a core
+    var FIT_INPUTS = [
+        ['Your sport', 'Any sport, including one you type in yourself.'],
+        ['Today’s focus', 'What you want to get better at today.'],
+        ['Muscle group', 'The part of the body to work, when you pick one.'],
+        ['Your level', 'Beginner to advanced, so it is hard enough and no harder.'],
+        ['Drill length', 'Its minutes come from the time you said you have.'],
+        ['Session phase', 'Warm-up, main work, cool-down or recovery.'],
+        ['Where you train', 'Gym, park, court or your room shapes the space and kit it uses.'],
+        ['How you feel', 'Low energy or fired up turns the intensity down or up.'],
+        ['Your ratings', 'Too easy or too hard on one drill rewrites the next.'],
+        ['Program week', 'Inside a program, that week’s goal steers it.'],
+        ['Recent drills', 'The ones you just did are sent too, so the next one is new.'],
+        ['About you', 'What you tell your coach and what it learns from your training.']
+    ];
+    function fitStage() {
+        var section = document.getElementById('fitted');
+        var host = document.getElementById('wlFit'), list = document.getElementById('wlFitList'), live = document.getElementById('wlFitLive'), card = document.getElementById('wlFitCard');
+        if (!section || !host || !list || !window.WebGLRenderingContext) { return; }
+        var N = FIT_INPUTS.length, R = 3.0, CARD_Y = 1.95;
+        var nodes = FIT_INPUTS.map(function (x, i) {
+            var a = -Math.PI / 2 + i / N * Math.PI * 2;
+            return { x: Math.cos(a) * R, z: Math.sin(a) * R, h: 0.5 + (i % 3) * 0.16, col: i % 2 ? ORANGE : BLUE };
+        });
+        var stage = null, gl, boxP, lineP, pointP, floorP, boxMesh, lineMesh, pointMesh, floorMesh, labels = [];
+        var sel = -1, hov = -1, listHov = -1, pv = null, lastKey = '', hiA = 1;
+        var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+        function nearest(x, y) {
+            if (!pv) { return -1; }
+            var best = -1, bd = 40 * 40, m = trs(0, 0, 0, stage.yaw);
+            nodes.forEach(function (n, i) {
+                var sc = project(pv, apply(m, [n.x, n.h, n.z]));
+                var sx = (sc[0] + 1) / 2 * stage.w, sy = (1 - sc[1]) / 2 * stage.h, dd = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+                if (dd < bd) { bd = dd; best = i; }
+            });
+            return best;
         }
-        if ('IntersectionObserver' in window) {
-            var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '600px' });
-            io.observe(host);
-        } else { go(); }
-
-        function build(G) {
-            var NS = G.sports.length, R = 3.35, RO = 4.55;
-            var general = G.sports.findIndex(function (x) { return x.k === 'general'; });
-            var ring = G.sports.map(function (x, i) { return i; }).filter(function (i) { return i !== general; });
-            var centers = [];
-            G.sports.forEach(function (x, i) {
-                if (i === general) { centers[i] = [0, 0]; return; }
-                var k = ring.indexOf(i), a = k / ring.length * Math.PI * 2 + Math.PI / 2;
-                centers[i] = [Math.cos(a) * R, Math.sin(a) * R];
-            });
-            var colOf = function (i) { return i === general ? [1, 0.82, 0.6] : (ring.indexOf(i) % 2 ? ORANGE : BLUE); };
-            // drills: a sunflower spiral inside each sport's patch, pillar height from the drill's minutes
-            var count = {}, pts = [];
-            G.drills.forEach(function (d, j) {
-                var si = d[0], k = count[si] = (count[si] || 0) + 1, c = centers[si];
-                var rr = (si === general ? 0.21 : 0.19) * Math.sqrt(k - 0.5), th = k * 2.39996;
-                var y = 0.22 + Math.min(25, d[4]) * 0.034;
-                pts.push({ x: c[0] + Math.cos(th) * rr, y: y, z: c[1] + Math.sin(th) * rr, s: si, j: j });
-            });
-
-            var stage = new Stage(host, {
-                className: 'wl-map-gl',
-                label: 'A 3D map of all ' + G.drills.length + ' drills in the library, grouped by sport, with arcs between drills that the programs train together. Drag sideways or use the left and right arrow keys to turn it; the up and down arrow keys step through the sports. The same drills are listed by sport below.',
-                yaw: -0.35, maxDpr: 2,
-                animates: function () { return true; },
-                draw: draw,
-                onTap: tap,
-                onKey: key,
-                onFail: function () { section.classList.add('wl-map-flat'); }
-            });
-            if (stage.failed) { section.classList.add('wl-map-flat'); return; }
-            var gl = stage.gl, pointP, lineP, floorP;
-            try {
-                pointP = program(gl, MAP_POINT_VS, MAP_POINT_FS);
-                lineP = program(gl, MAP_LINE_VS, MAP_LINE_FS);
-                floorP = program(gl, FLOOR_VS, MAP_FLOOR_FS);
-            } catch (e) { stage.fail(); return; }
-
-            // points
-            var P = new Float32Array(pts.length * 3), C = new Float32Array(pts.length * 3), D = new Float32Array(pts.length * 3);
-            pts.forEach(function (p, i) {
-                var c = colOf(p.s), ph = G.drills[p.j][3], k = ph === 1 ? 1 : 0.7, w = ph === 1 ? 0.25 : 0;
-                P.set([p.x, p.y, p.z], i * 3);
-                C.set([(c[0] + (1 - c[0]) * w) * k, (c[1] + (1 - c[1]) * w) * k, (c[2] + (1 - c[2]) * w) * k], i * 3);
-                D.set([p.s, p.j, 0.26 + G.drills[p.j][4] * 0.006], i * 3);
-            });
-            var pointMesh = mesh(gl, { aP: [3, P], aC: [3, C], aD: [3, D] });
-
-            // lines: a pillar under every drill, then an arc for every program link
-            var LP = [], LC = [], LL = [];
-            pts.forEach(function (p) {
-                var c = colOf(p.s);
-                LP.push(p.x, 0, p.z, p.x, p.y, p.z); LC.push(c[0], c[1], c[2], 0.0, c[0], c[1], c[2], 0.55); LL.push(-1, 0, -1, -1, -1, 0, -1, -1);
-            });
-            var SEG = 22;
-            G.links.forEach(function (l, li) {
-                var a = pts[l[0]], b = pts[l[1]], dist = Math.hypot(a.x - b.x, a.z - b.z), lift = 0.06 + dist * 0.36, seed = (li * 0.618) % 1;
-                var ca = colOf(a.s), cb = colOf(b.s), prev = null;
-                for (var k = 0; k <= SEG; k++) {
-                    var t = k / SEG, u = 1 - t;
-                    var x = a.x * u + b.x * t, z = a.z * u + b.z * t, y = a.y * u + b.y * t + 4 * lift * t * u;
-                    var c = [ca[0] * u + cb[0] * t, ca[1] * u + cb[1] * t, ca[2] * u + cb[2] * t];
-                    var cur = [x, y, z, c, t];
-                    if (prev) {
-                        [prev, cur].forEach(function (q) { LP.push(q[0], q[1], q[2]); LC.push(q[3][0], q[3][1], q[3][2], 0.11); LL.push(q[4], seed, l[0], l[1]); });
-                    }
-                    prev = cur;
-                }
-            });
-            var lineMesh = mesh(gl, { aP: [3, new Float32Array(LP)], aC: [4, new Float32Array(LC)], aL: [4, new Float32Array(LL)] });
-            var floorMesh = mesh(gl, { aP: [3, new Float32Array([-6.5, 0, -6.5, 6.5, 0, -6.5, 6.5, 0, 6.5, -6.5, 0, 6.5])] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
-
-            // sport labels over the map
-            var labelBox = host.querySelector('.wl-map-labels');
-            var labels = G.sports.map(function (x, i) {
-                var el = document.createElement('span'); el.className = 'wl-map-label' + (i === general ? ' is-center' : ''); el.textContent = x.name;
-                labelBox.appendChild(el); return el;
-            });
-            var card = document.getElementById('wlMapCard'), live = document.getElementById('wlMapLive');
-            var hi = -1, sel = -1, hov = -1, pv = null, lastKey = '';
-            var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-
-            function showDrill(j) {
-                sel = j; hi = -1;
-                if (j < 0) { card.hidden = true; return; }
-                var d = G.drills[j], sp = G.sports[d[0]];
-                card.innerHTML = '<p class="wl-map-meta">' + esc(sp.name) + ' &middot; ' + PHASES[d[3]] + ' &middot; ' + d[4] + ' min</p><p class="wl-map-name">' + esc(d[1]) + '</p>' +
-                    '<a class="wl-map-open" href="' + esc(d[2]) + '">Open the drill <span aria-hidden="true">&rarr;</span></a>';
+        function choose(i) {
+            sel = i;
+            if (i < 0) { card.hidden = true; }
+            else {
+                card.innerHTML = '<p class="wl-map-meta">' + (i + 1) + ' of ' + N + ' &middot; sent with every drill</p><p class="wl-map-name">' + esc(FIT_INPUTS[i][0]) + '</p><p class="wl-fit-what">' + esc(FIT_INPUTS[i][1]) + '</p>';
                 card.hidden = false;
-                live.textContent = d[1] + ', ' + sp.name + ', ' + d[4] + ' minutes.';
+                live.textContent = FIT_INPUTS[i][0] + ': ' + FIT_INPUTS[i][1];
             }
-            function showSport(i) {
-                hi = i; sel = -1;
-                if (i < 0) { card.hidden = true; return; }
-                var sp = G.sports[i];
-                card.innerHTML = '<p class="wl-map-meta">' + sp.n + ' drills</p><p class="wl-map-name">' + esc(sp.name) + '</p>' +
-                    '<a class="wl-map-open" href="' + esc(sp.page) + '">' + (sp.k === 'general' ? 'Open the first drill' : 'See them all') + ' <span aria-hidden="true">&rarr;</span></a>';   // "Any sport" has no public list page
-                card.hidden = false;
-                live.textContent = sp.name + ': ' + sp.n + ' drills.';
-            }
-            function tap(x, y) {
-                var j = nearest(x, y, 22);
-                if (j >= 0) { showDrill(j); } else { showDrill(-1); }
-                stage.wake();
-            }
-            function key(e) {
-                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    var n = (hi < 0 ? (e.key === 'ArrowDown' ? 0 : NS - 1) : (hi + (e.key === 'ArrowDown' ? 1 : -1) + NS) % NS);
-                    showSport(n); stage.wake();
-                } else if (e.key === 'Escape') { showSport(-1); stage.wake(); }
-                else if (e.key === 'Enter' && !card.hidden) { var a = card.querySelector('a'); if (a) { a.click(); } }
-            }
-            function nearest(x, y, within) {
-                if (!pv) { return -1; }
-                var best = -1, bd = within * within, m = trs(0, 0, 0, stage.yaw);
-                pts.forEach(function (p, i) {
-                    var w = apply(m, [p.x, p.y, p.z]), s = project(pv, w);
-                    var sx = (s[0] + 1) / 2 * stage.w, sy = (1 - s[1]) / 2 * stage.h, dd = (sx - x) * (sx - x) + (sy - y) * (sy - y);
-                    if (dd < bd) { bd = dd; best = i; }
+            list.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('is-on', k === i); });
+            if (stage) { stage.wake(); }
+        }
+
+        function draw(st, t) {
+            st.resize();
+            gl.viewport(0, 0, st.canvas.width, st.canvas.height);
+            var asp = st.w / st.h, fov = 0.6, phone = asp < 1.1, pitch = phone ? 0.98 : 0.8;
+            var half = phone ? 4.05 : 4.3;
+            var dist = Math.max(half / Math.tan(fov / 2) / asp, (phone ? 3.3 : 3.5) / Math.tan(fov / 2));
+            var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
+            pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, phone ? 0.75 : 0.85, phone ? 1.05 : 0.35], [0, 1, 0]));
+            var M = trs(0, 0, 0, st.yaw), MS = trsS(0, 0, 0, st.yaw, 1, 1, 1);
+            hov = st.pointer ? nearest(st.pointer.x, st.pointer.y) : -1;
+            st.canvas.style.cursor = hov >= 0 ? 'pointer' : '';
+            var focus = sel >= 0 ? sel : hov >= 0 ? hov : listHov;
+            hiA += ((focus >= 0 ? 0.3 : 1) - hiA) * 0.14;
+            var tt = reduce ? 0 : t;
+
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            // the floor ring, the same track as the session and program stages
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+            gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
+            gl.uniformMatrix4fv(floorP.u.uPV, false, pv);
+            gl.uniformMatrix4fv(floorP.u.uM, false, mul(MS, trsS(0, 0, 0, -Math.PI / 2, 1, 1, 1)));
+            gl.uniform1f(floorP.u.uT, tt % (100 / 12)); gl.uniform1f(floorP.u.uR, R);
+            gl.uniform1f(floorP.u.uA0, -Math.PI - 0.1); gl.uniform1f(floorP.u.uA1, Math.PI + 0.1); gl.uniform1f(floorP.u.uP, reduce ? 0 : 1);
+            drawMesh(gl, floorMesh);
+
+            // the core and the drill being written over it
+            gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+            gl.useProgram(boxP.p); bindMesh(gl, boxP, boxMesh);
+            gl.uniformMatrix4fv(boxP.u.uPV, false, pv); gl.uniform3fv(boxP.u.uEye, eye);
+            var bob = reduce ? 0 : Math.sin(t * 1.3) * 0.05, glow = focus >= 0 ? 1 : 0;
+            [[1.25, 0.16, 0.08, 0, [0.05, 0.6, 1.0], 0], [0.86, 0.46, 0.39, Math.PI / 4, [0.05, 0.6, 1.0], 0], [0.62, 0.1, 0.67, 0, [1.0, 0.45, 0.06], 0],
+             [1.5, 0.07, CARD_Y + bob - 0.24, 0.12, [0.05, 0.6, 1.0], 0], [1.62, 0.08, CARD_Y + bob, 0.12, [1.0, 0.45, 0.06], 1]].forEach(function (b) {
+                var w = b[0], h = b[1], d = b[2] > 1 ? w * 0.62 : w;   // the core is square, the drills are cards
+                gl.uniform3fv(boxP.u.uCol, b[4]); gl.uniform3f(boxP.u.uS, w, h, d);
+                gl.uniform1f(boxP.u.uSel, b[5] ? (0.4 + glow * 0.6) : 0); gl.uniform1f(boxP.u.uDim, b[5] ? 0 : 0.3);
+                gl.uniformMatrix4fv(boxP.u.uM, false, mul(MS, trsS(0, b[2] + h / 2, 0, b[3], w, h, d)));
+                drawMesh(gl, boxMesh);
+            });
+
+            // the twelve streams, then the inputs (additive light)
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+            gl.useProgram(lineP.p); bindMesh(gl, lineP, lineMesh);
+            gl.uniformMatrix4fv(lineP.u.uPV, false, pv); gl.uniformMatrix4fv(lineP.u.uM, false, M);
+            gl.uniform1f(lineP.u.uT, (tt * 2.6) % (100 / 9)); gl.uniform1f(lineP.u.uSel, focus >= 0 ? focus : -9); gl.uniform1f(lineP.u.uHiA, hiA);
+            drawMesh(gl, lineMesh, gl.LINES);
+            gl.useProgram(pointP.p); bindMesh(gl, pointP, pointMesh);
+            gl.uniformMatrix4fv(pointP.u.uPV, false, pv); gl.uniformMatrix4fv(pointP.u.uM, false, M);
+            gl.uniform1f(pointP.u.uT, tt % 100); gl.uniform1f(pointP.u.uPx, 0.5 * st.canvas.height);
+            gl.uniform1f(pointP.u.uHi, focus >= 0 ? focus : -9); gl.uniform1f(pointP.u.uSel, sel >= 0 ? sel : -9); gl.uniform1f(pointP.u.uHov, hov >= 0 ? hov : -9);
+            drawMesh(gl, pointMesh, gl.POINTS);
+            gl.depthMask(true);
+
+            // labels over the inputs; one whose text would cover a placed one waits (the chosen one first, then the nearest)
+            var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + focus;
+            if (keyNow !== lastKey) {
+                lastKey = keyNow;
+                var boxes = [];
+                nodes.forEach(function (n, i) {
+                    var sc = project(pv, apply(M, [n.x, n.h + 0.22, n.z]));
+                    var el = labels[i], hw = el.offsetWidth / 2, lx = Math.max(hw + 6, Math.min(st.w - hw - 6, (sc[0] + 1) / 2 * st.w)), ly = (1 - sc[1]) / 2 * st.h;
+                    el.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) translate(-50%, -100%)';
+                    el.classList.toggle('is-on', focus === i);
+                    el.classList.toggle('is-off', focus >= 0 && focus !== i);
+                    boxes.push({ i: i, x0: lx - hw + 5, x1: lx + hw - 5, y0: ly - el.offsetHeight + 3, y1: ly - 3, rank: i === focus ? -1e6 : -ly });
                 });
-                return best;
+                boxes.sort(function (a, b) { return a.rank - b.rank; });
+                var kept = [];
+                boxes.forEach(function (b) {
+                    var hit = kept.some(function (k) { return b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0; });
+                    labels[b.i].classList.toggle('is-hid', hit);
+                    if (!hit) { kept.push(b); }
+                });
             }
-            // the legend highlights its sport on the map
-            section.querySelectorAll('[data-map-sport]').forEach(function (a) {
-                var i = +a.getAttribute('data-map-sport');
-                var on = function () { hi = i; stage.wake(); }, off = function () { if (sel < 0 && card.hidden) { hi = -1; } stage.wake(); };
-                a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
-                a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+            if (!section.classList.contains('wl-fit-live')) { section.classList.add('wl-fit-live'); }
+        }
+
+        function mount() {
+            section.classList.add('wl-fit-3d');
+            stage = new Stage(host, {
+                className: 'wl-map-gl',
+                label: 'How a drill is written: the twelve things the app sends for every drill stream into one new drill over a glowing core. Drag sideways or use the left and right arrow keys to turn it; the up and down arrow keys step through the twelve. The same twelve are listed below.',
+                yaw: 0, maxDpr: 2,
+                animates: function () { return !reduce; },
+                draw: draw,
+                onTap: function (x, y) { var i = nearest(x, y); choose(i === sel ? -1 : i); },
+                onKey: function (e) {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); choose(((sel < 0 ? (e.key === 'ArrowDown' ? -1 : 0) : sel) + (e.key === 'ArrowDown' ? 1 : -1) + N) % N); }
+                    else if (e.key === 'Escape') { choose(-1); }
+                },
+                onFail: function () { section.classList.remove('wl-fit-3d', 'wl-fit-live'); stage = null; }
             });
-
-            var hiA = 1;
-            function draw(st, t) {
-                st.resize();
-                gl.viewport(0, 0, st.canvas.width, st.canvas.height);
-                var asp = st.w / st.h, fov = 0.62, pitch = asp < 1.1 ? 1.02 : 0.86;
-                var dist = Math.max(RO * (asp < 1.1 ? 0.9 : 1.06) / Math.tan(fov / 2) / asp, RO * 0.98 / Math.tan(fov / 2));
-                var eye = [0, Math.sin(pitch) * dist, Math.cos(pitch) * dist];
-                pv = mul(persp(fov, asp, 0.1, 80), lookAt(eye, [0, 0.1, asp < 1.1 ? 0.35 : 0.75], [0, 1, 0]));
-                var M = trs(0, 0, 0, st.yaw);
-                hov = st.pointer ? nearest(st.pointer.x, st.pointer.y, 16) : -1;
-                st.canvas.style.cursor = hov >= 0 ? 'pointer' : '';
-                var target = sel >= 0 || hi >= 0 ? 0.35 : 1;
-                hiA += (target - hiA) * 0.12;
-                var tt = reduce ? t * 0.35 : t;
-
-                gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-                gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-                // floor
-                gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-                gl.useProgram(floorP.p); bindMesh(gl, floorP, floorMesh);
-                gl.uniformMatrix4fv(floorP.u.uPV, false, pv); gl.uniformMatrix4fv(floorP.u.uM, false, M);
-                gl.uniform1f(floorP.u.uT, tt % (10 * Math.PI)); gl.uniform1f(floorP.u.uR, R);   // wrapped to the tint's period (mediump) gl.uniform1f(floorP.u.uRo, RO);
-                var cl = [];
-                centers.forEach(function (c, i) { cl.push(c[0], c[1], (hi === i || (sel >= 0 && pts[sel].s === i)) ? 1 : 0); });
-                gl.uniform3fv(floorP.u.uCl, new Float32Array(cl));
-                drawMesh(gl, floorMesh);
-                // pillars and arcs, then the drills (additive light)
-                gl.blendFunc(gl.ONE, gl.ONE);
-                gl.useProgram(lineP.p); bindMesh(gl, lineP, lineMesh);
-                gl.uniformMatrix4fv(lineP.u.uPV, false, pv); gl.uniformMatrix4fv(lineP.u.uM, false, M);
-                gl.uniform1f(lineP.u.uT, tt % (100 / 9));   // one pulse period gl.uniform1f(lineP.u.uSel, sel >= 0 ? pts[sel].j : -9); gl.uniform1f(lineP.u.uHiA, hiA);
-                drawMesh(gl, lineMesh, gl.LINES);
-                gl.useProgram(pointP.p); bindMesh(gl, pointP, pointMesh);
-                gl.uniformMatrix4fv(pointP.u.uPV, false, pv); gl.uniformMatrix4fv(pointP.u.uM, false, M);
-                gl.uniform1f(pointP.u.uT, tt); gl.uniform1f(pointP.u.uPx, 0.5 * st.canvas.height);
-                gl.uniform1f(pointP.u.uHi, sel >= 0 ? pts[sel].s : hi); gl.uniform1f(pointP.u.uSel, sel >= 0 ? pts[sel].j : -9); gl.uniform1f(pointP.u.uHov, hov >= 0 ? pts[hov].j : -9);
-                drawMesh(gl, pointMesh, gl.POINTS);
-
-                // labels follow the map when it turns or resizes
-                var keyNow = st.yaw.toFixed(4) + st.w + 'x' + st.h + hi + (sel >= 0 ? pts[sel].s : -1);
-                if (keyNow !== lastKey) {
-                    lastKey = keyNow;
-                    var focus = sel >= 0 ? pts[sel].s : hi, boxes = [];
-                    centers.forEach(function (c, i) {
-                        var s = project(pv, apply(M, [c[0], i === general ? 1.25 : 1.05, c[1]]));
-                        var hw = labels[i].offsetWidth / 2, lw = hw + 6, lx = Math.max(lw, Math.min(st.w - lw, (s[0] + 1) / 2 * st.w)), ly = (1 - s[1]) / 2 * st.h;
-                        labels[i].style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) translate(-50%, -100%)';
-                        labels[i].classList.toggle('is-on', focus === i);
-                        labels[i].classList.toggle('is-off', focus >= 0 && focus !== i);
-                        boxes.push({ i: i, x0: lx - hw + 5, x1: lx + hw - 5, y0: ly - labels[i].offsetHeight + 3, y1: ly - 3, rank: i === focus ? -2e6 : i === general ? -1e6 : -(count[i] || 0) * 1e4 - ly });
-                    });
-                    // a label whose text would cover one already placed is hidden (pill padding may touch): the chosen sport first, then
-                    // Any sport, then sports with more drills, then the nearest; the sport list under the map names them all
-                    boxes.sort(function (a, b) { return a.rank - b.rank; });
-                    var kept = [];
-                    boxes.forEach(function (b) {
-                        var hit = kept.some(function (k) { return b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0; });
-                        labels[b.i].classList.toggle('is-hid', hit);
-                        if (!hit) { kept.push(b); }
-                    });
+            if (stage.failed) { section.classList.remove('wl-fit-3d'); stage = null; return; }
+            gl = stage.gl;
+            try {
+                boxP = program(gl, BOX_VS, BOX_FS); lineP = program(gl, MAP_LINE_VS, MAP_LINE_FS);
+                pointP = program(gl, MAP_POINT_VS, MAP_POINT_FS); floorP = program(gl, FLOOR_VS, SESS_FLOOR_FS);
+            } catch (e) { if (FORCE) { console.error(e); } stage.fail(); stage = null; return; }
+            var bg = boxGeometry();
+            boxMesh = mesh(gl, { aP: bg.aP, aN: bg.aN }, bg.idx);
+            floorMesh = mesh(gl, { aP: [3, new Float32Array([-7, 0, -7, 7, 0, -7, 7, 0, 7, -7, 0, 7])] }, new Uint16Array([0, 1, 2, 0, 2, 3]));
+            // a post under every input and an arc from it up into the drill; the pulses run toward the drill
+            var LP = [], LC = [], LL = [], PP = [], PC = [], PD = [], SEG = 30;
+            nodes.forEach(function (n, i) {
+                var c = n.col, seed = (i * 0.618) % 1;
+                LP.push(n.x, 0, n.z, n.x, n.h, n.z); LC.push(c[0], c[1], c[2], 0.0, c[0], c[1], c[2], 0.9); LL.push(-1, 0, -1, -1, -1, 0, -1, -1);
+                var p0 = [n.x, n.h, n.z], p1 = [n.x * 0.5, n.h + 1.9, n.z * 0.5], p2 = [n.x * 0.1, CARD_Y - 0.05, n.z * 0.1], prev = null;
+                for (var k = 0; k <= SEG; k++) {
+                    var t = k / SEG, u = 1 - t, q = [0, 1, 2].map(function (j) { return u * u * p0[j] + 2 * u * t * p1[j] + t * t * p2[j]; });
+                    var cc = [c[0] * u + t, c[1] * u + t * 0.82, c[2] * u + t * 0.6];
+                    if (prev) { [prev, [q, cc, t]].forEach(function (z) { LP.push(z[0][0], z[0][1], z[0][2]); LC.push(z[1][0], z[1][1], z[1][2], 0.5); LL.push(z[2], seed, i, i); }); }
+                    prev = [q, cc, t];
                 }
-                if (!section.classList.contains('wl-map-live')) { section.classList.add('wl-map-live'); }
-            }
+                PP.push(n.x, n.h, n.z); PC.push(c[0], c[1], c[2]); PD.push(i, i, 1.7);
+            });
+            lineMesh = mesh(gl, { aP: [3, new Float32Array(LP)], aC: [4, new Float32Array(LC)], aL: [4, new Float32Array(LL)] });
+            pointMesh = mesh(gl, { aP: [3, new Float32Array(PP)], aC: [3, new Float32Array(PC)], aD: [3, new Float32Array(PD)] });
+            var box = host.querySelector('.wl-map-labels');
+            labels = FIT_INPUTS.map(function (x) { var el = document.createElement('span'); el.className = 'wl-map-label'; el.textContent = x[0]; box.appendChild(el); return el; });
+            list.querySelectorAll('li').forEach(function (li, i) {
+                li.addEventListener('mouseenter', function () { listHov = i; if (stage) { stage.wake(); } });
+                li.addEventListener('mouseleave', function () { listHov = -1; if (stage) { stage.wake(); } });
+            });
             stage.wake();
         }
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); try { mount(); } catch (e) { if (FORCE) { console.error(e); } section.classList.remove('wl-fit-3d'); } } }, { rootMargin: '400px' });
+            io.observe(section);
+        } else { mount(); }
     }
 
     // ------------------------------------------------------------------ the shape of a session: steps on an arc
@@ -1568,7 +1520,7 @@
         try { heroStage(); } catch (e) { /* the plain CSS phones stay */ }
         try { sessionStage(); } catch (e) { /* the plain list stays */ }
         try { programStage(); } catch (e) { /* the plain list stays */ }
-        try { drillMap(); } catch (e) { var m = document.getElementById('library'); if (m) { m.classList.add('wl-map-flat'); } }
+        try { fitStage(); } catch (e) { /* the plain list stays */ }
         try { logoStage(); } catch (e) { var l = document.getElementById('wlLogo'); if (l && window.CogniBrand) { window.CogniBrand.mount(l); } }
     }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }

@@ -294,20 +294,27 @@ html.a11y-reduce-motion .wl-stage-hint::before, html.a11y-reduce-motion .wl-map-
 .wl-map-open { color: #ffb072; font-weight: 700; text-decoration: none; }
 .wl-map-open:hover { text-decoration: underline; }
 .wl-map-hint { position: absolute; right: 18px; bottom: 16px; z-index: 2; margin: 0; font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); pointer-events: none; opacity: 0; transition: opacity 0.6s; }
-.wl-map-live .wl-map-hint { opacity: 1; }
 .wl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .wl-map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; }
 .wl-map-legend a { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-w); background: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), #080c14;
     color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: border-color 0.2s, background 0.2s; }
 .wl-map-legend a span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
 .wl-map-legend a:hover, .wl-map-legend a:focus-visible { border-color: var(--blue); background: linear-gradient(rgba(5, 155, 255, 0.1), rgba(5, 155, 255, 0.1)), #080c14; }
-/* no 3D (old browser, software graphics or no scripts): a still picture of the same map */
-.wl-map-flat .wl-map-stage, html:not(.wl-js) .wl-map-stage { height: auto; aspect-ratio: 1084 / 576;
-    background: url(../assets/welcome/drill-map.webp) center / cover no-repeat, #070a11; }
-.wl-map-flat .wl-map-labels, .wl-map-flat .wl-map-card, .wl-map-flat .wl-map-hint, html:not(.wl-js) .wl-map-hint { display: none; }
-/* the live map is still loading: the same still picture, dimmed, until the first frame draws */
-.wl-map-wait:not(.wl-map-live):not(.wl-map-flat) .wl-map-stage { background: url(../assets/welcome/drill-map.webp) center / cover no-repeat, #070a11; }
-.wl-map-wait:not(.wl-map-live):not(.wl-map-flat) .wl-map-stage::after { content: ''; position: absolute; inset: 0; background: rgba(7, 10, 17, 0.35); }
+/* how a drill is written (#fitted): the 3D stage shows only once it can draw; the list of the twelve is always there */
+.wl-fit .wl-fit-stage { display: none; }
+.wl-fit-3d .wl-fit-stage { display: block; }
+.wl-fit-live .wl-map-hint { opacity: 1; }
+.wl-fit-what { margin: 6px 0 0 !important; color: var(--muted); font-size: 0.9rem; line-height: 1.45; max-width: 34ch; }
+.wl-fit-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; padding: 0; counter-reset: fit; }
+.wl-fit-list li { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line-w);
+    background: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), #080c14; transition: border-color 0.2s, background 0.2s; }
+.wl-fit-list li:nth-child(odd) { border-left: 3px solid rgba(5, 155, 255, 0.7); }
+.wl-fit-list li:nth-child(even) { border-left: 3px solid rgba(255, 109, 5, 0.7); }
+.wl-fit-list li b { font-size: 0.98rem; }
+.wl-fit-list li span { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+.wl-fit-list li.is-on { border-color: #ffb072; background: linear-gradient(rgba(255, 109, 5, 0.12), rgba(255, 109, 5, 0.12)), #080c14; }
+@media (max-width: 900px) { .wl-fit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .wl-fit-list { grid-template-columns: minmax(0, 1fr); gap: 8px; } .wl-fit-list li { padding: 11px 14px; } }
 
 /* versus */
 .wl-vs-title { text-align: center; font-size: clamp(1.5rem, 3vw, 2.2rem) !important; }
@@ -644,3 +651,8 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 12px; letter-spacing: 0.05em; }
 @media (max-width: 760px) { html.a11y-text-lg .wl-map-label, html.a11y-text-xl .wl-map-label { font-size: 10px; letter-spacing: 0.03em; } }
 @media (max-width: 360px) { .wl-map-card { grid-template-columns: minmax(0, 1fr); } .wl-map-card .wl-map-open { margin-top: 4px; } }
+@media (max-width: 760px) {
+    .wl-fit .wl-map-card { grid-template-columns: minmax(0, 1fr); }
+    .wl-fit .wl-map-card .wl-fit-what { margin-top: 2px !important; font-size: 0.84rem; max-width: none; }
+    .wl-fit .wl-fit-stage { height: 460px; }
+}

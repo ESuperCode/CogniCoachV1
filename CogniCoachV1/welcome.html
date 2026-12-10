@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zw" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zw" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zw" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zx" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zx" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zx" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
         </a>
         <nav class="wl-top-links" aria-label="Landing page">
             <a href="#edge">Why it wins</a>
-            <a href="#library">Drill map</a>
+            <a href="#fitted">Written for you</a>
             <a href="#motion">3D drills</a>
             <a href="#card">Athlete Card</a>
             <a href="#programs">Programs</a>
@@ -80,7 +80,7 @@
                 <p class="wl-fine">Free. No card. Works on any phone or computer.</p>
                 <ul class="wl-stats" aria-label="CogniCoachAI in numbers">
                     <li><b>200+</b><span>sports</span></li>
-                    <li><b>236</b><span>expert drills</span></li>
+                    <li><b>12</b><span>inputs per drill</span></li>
                     <li><b>24</b><span>free programs</span></li>
                     <li><b>0</b><span>minutes planning</span></li>
                 </ul>
@@ -150,14 +150,14 @@
         </section>
 
         <!-- 3a. the shape of a session (scripts/welcome-3d.js sessionStage): the plan shape the app starts from for each
-             length (script.js useDefaultWorkout), filled with the first library drills of the right phase for the sport -->
+             length (script.js useDefaultWorkout), with example drills of the right phase for the sport from data/galaxy.json -->
         <section class="wl-section wl-sess" id="session" aria-labelledby="wlSessTitle">
             <div class="wl-map-head">
                 <div>
                     <p class="wl-eyebrow">How a session is built</p>
                     <h2 id="wlSessTitle">Warm up, peak,<br><span class="wl-grad">wind down.</span></h2>
                 </div>
-                <p class="wl-section-lede">Pick a sport, a length and how you feel to see the shape your coach starts from, filled with real drills from the library. Taller steps are harder work. In the app each drill is then fitted to your focus and level too.</p>
+                <p class="wl-section-lede">Pick a sport, a length and how you feel to see the shape your coach starts from, with example drills in each step. Taller steps are harder work. In the app each drill is written fresh for you when you get to it.</p>
             </div>
             <div class="wl-sess-controls">
                 <div class="wl-seg" role="group" aria-label="Sport" id="wlSessSport">
@@ -194,41 +194,34 @@
             <p class="wl-sr" id="wlSessLive" aria-live="polite"></p>
         </section>
 
-        <!-- 3b. the whole drill library as a 3D map (scripts/welcome-3d.js; data/galaxy.json and the list below come from tools/build-drills.mjs) -->
-        <section class="wl-section wl-map" id="library" aria-labelledby="wlMapTitle">
+        <!-- 3b. how a drill is written: the twelve inputs sent with every drill request (scripts/welcome-3d.js fitStage, FIT_INPUTS) -->
+        <section class="wl-section wl-map wl-fit" id="fitted" aria-labelledby="wlFitTitle">
             <div class="wl-map-head">
                 <div>
-                    <p class="wl-eyebrow">The drill library</p>
-                    <h2 id="wlMapTitle"><span class="wl-map-n">236</span> drills.<br><span class="wl-grad">One map.</span></h2>
+                    <p class="wl-eyebrow">How a drill is made</p>
+                    <h2 id="wlFitTitle">No stock drills.<br><span class="wl-grad">Written for you.</span></h2>
                 </div>
-                <p class="wl-section-lede">Every drill in the library, grouped by sport and written step by step. Each pillar is a drill (taller means longer), and the arcs join drills that our free programs train in the same session. Turn the map and pick a drill to open it.</p>
+                <p class="wl-section-lede">Your coach writes each drill the moment you need it, never from a stock list. Every time, it weighs these twelve things, from your sport and level to how the last drill felt. Turn the scene and tap one to see what it changes.</p>
             </div>
-            <div class="wl-map-stage" id="wlMap">
+            <div class="wl-map-stage wl-fit-stage" id="wlFit">
                 <div class="wl-map-labels" aria-hidden="true"></div>
-                <div class="wl-map-card" id="wlMapCard" hidden></div>
-                <p class="wl-map-hint" aria-hidden="true">Drag to turn &middot; tap a drill</p>
+                <div class="wl-map-card" id="wlFitCard" hidden></div>
+                <p class="wl-map-hint" aria-hidden="true">Drag to turn &middot; tap an input</p>
             </div>
-            <p class="wl-sr" id="wlMapLive" aria-live="polite"></p>
-            <ul class="wl-map-legend" aria-label="Drills by sport">
-<!-- map-legend -->
-                <li><a href="basketball-drills.html" data-map-sport="0">Basketball <span>15 drills</span></a></li>
-                <li><a href="soccer-training.html" data-map-sport="1">Soccer <span>15 drills</span></a></li>
-                <li><a href="tennis-workout.html" data-map-sport="2">Tennis <span>14 drills</span></a></li>
-                <li><a href="football-drills.html" data-map-sport="3">Football <span>14 drills</span></a></li>
-                <li><a href="baseball-practice.html" data-map-sport="4">Baseball <span>14 drills</span></a></li>
-                <li><a href="volleyball-training.html" data-map-sport="5">Volleyball <span>14 drills</span></a></li>
-                <li><a href="swimming-training.html" data-map-sport="6">Swimming <span>13 drills</span></a></li>
-                <li><a href="cricket-practice.html" data-map-sport="7">Cricket <span>13 drills</span></a></li>
-                <li><a href="rugby-training.html" data-map-sport="8">Rugby <span>13 drills</span></a></li>
-                <li><a href="golf-training.html" data-map-sport="9">Golf <span>13 drills</span></a></li>
-                <li><a href="drill-any-sport-general-warm-up.html" data-map-sport="10">Any sport <span>20 drills</span></a></li>
-                <li><a href="running-training.html" data-map-sport="11">Running <span>13 drills</span></a></li>
-                <li><a href="hockey-training.html" data-map-sport="12">Hockey <span>13 drills</span></a></li>
-                <li><a href="lacrosse-drills.html" data-map-sport="13">Lacrosse <span>13 drills</span></a></li>
-                <li><a href="softball-practice.html" data-map-sport="14">Softball <span>13 drills</span></a></li>
-                <li><a href="pickleball-drills.html" data-map-sport="15">Pickleball <span>13 drills</span></a></li>
-                <li><a href="badminton-drills.html" data-map-sport="16">Badminton <span>13 drills</span></a></li>
-<!-- /map-legend -->
+            <p class="wl-sr" id="wlFitLive" aria-live="polite"></p>
+            <ul class="wl-fit-list" id="wlFitList" aria-label="What every drill is fitted to">
+                <li><b>Your sport</b> <span>Any sport, including one you type in yourself.</span></li>
+                <li><b>Today&rsquo;s focus</b> <span>What you want to get better at today.</span></li>
+                <li><b>Muscle group</b> <span>The part of the body to work, when you pick one.</span></li>
+                <li><b>Your level</b> <span>Beginner to advanced, so it is hard enough and no harder.</span></li>
+                <li><b>Drill length</b> <span>Its minutes come from the time you said you have.</span></li>
+                <li><b>Session phase</b> <span>Warm-up, main work, cool-down or recovery.</span></li>
+                <li><b>Where you train</b> <span>Gym, park, court or your room shapes the space and kit it uses.</span></li>
+                <li><b>How you feel</b> <span>Low energy or fired up turns the intensity down or up.</span></li>
+                <li><b>Your ratings</b> <span>Too easy or too hard on one drill rewrites the next.</span></li>
+                <li><b>Program week</b> <span>Inside a program, that week&rsquo;s goal steers it.</span></li>
+                <li><b>Recent drills</b> <span>The ones you just did are sent too, so the next one is new.</span></li>
+                <li><b>About you</b> <span>What you tell your coach and what it learns from your training.</span></li>
             </ul>
         </section>
 
@@ -239,7 +232,7 @@
                     <p class="wl-eyebrow">The motion engine</p>
                     <h2 id="wlMotionTitle">See any drill <span class="wl-grad">in 3D.</span></h2>
                 </div>
-                <p class="wl-section-lede">Not sure how a drill should look? Tap 3D demo and our motion engine turns the drill's description into an animation you can turn and replay. These three drills from our library were animated by it, straight from the drill descriptions quoted under them.</p>
+                <p class="wl-section-lede">Not sure how a drill should look? Tap 3D demo and our motion engine turns the drill's description into an animation you can turn and replay. These three drills were animated by it, straight from the drill descriptions quoted under them.</p>
             </div>
             <div class="wl-clips">
                 <figure class="wl-clip">
@@ -416,9 +409,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zw" defer></script>
-    <script src="scripts/account.js?v=20261210zw" defer></script>
-    <script src="scripts/welcome.js?v=20261210zw" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zw" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zx" defer></script>
+    <script src="scripts/account.js?v=20261210zx" defer></script>
+    <script src="scripts/welcome.js?v=20261210zx" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zx" defer></script>
 </body>
 </html>
