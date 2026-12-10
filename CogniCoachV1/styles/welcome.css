@@ -628,3 +628,4 @@ html.a11y-reduce-motion .wl-prog-tag { transition: none; }
 .wl-prog-tag i { margin-top: 4px; font-style: normal; color: #ffb072; }
 .wl-prog-tag[data-any="1"] i { color: #8fd0ff; }
 .wl-stage-hint span { white-space: nowrap; }
+.wl-hero h1, .wl-section h2, .wl-final h2 { text-wrap: balance; }
