@@ -347,7 +347,17 @@ function renderCompetitionChatLog() {
     if (competitionChatHistory.length === 0) {
         log.innerHTML = `<div class="comp-chat-msg comp-chat-assistant">${sport
             ? `Ask me anything about getting ready to compete in ${escapeCompetitionHtml(sport)}.`
-            : 'Pick a sport above to start chatting.'}</div>`;
+            : 'Pick a sport above to start chatting.'}</div>` + (sport ? `<div class="comp-starters" role="group" aria-label="Questions to start with">${
+            ['What should I do the day before?', 'How do I calm my nerves?', 'What should I eat on game day?']
+                .map(q => `<button type="button" class="comp-starter" data-q="${escapeCompetitionHtml(q)}">${escapeCompetitionHtml(q)}</button>`).join('')}</div>` : '');
+        // a starter question asks it straight away
+        log.querySelectorAll('.comp-starter').forEach(b => b.addEventListener('click', () => {
+            const input = document.getElementById('competitionChatInput');
+            const form = document.getElementById('competitionChatForm');
+            if (!input || !form) return;
+            input.value = b.dataset.q;
+            if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }));
         return;
     }
 

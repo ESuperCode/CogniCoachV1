@@ -43,13 +43,13 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/nav.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/profile.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/competition.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/clean.css?v=20261210zzu" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261210zzu" rel="stylesheet">
+    <link href="styles/style.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/nav.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/profile.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/competition.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/clean.css?v=20261210zzv" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261210zzv" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -77,8 +77,7 @@
             <div class="card dash-card dash-span-12">
                 <h2 class="card-title">Which sport are you competing in?</h2>
                 <p class="text-muted comp-subtext">
-                    Focus notes are built up automatically from your training sessions, sport by sport —
-                    they only show up here once you've trained for that sport at least once.
+                    Your focus notes for game day build up from your training in that sport.
                 </p>
                 <div class="form-group comp-sport-picker">
                     <select id="competitionSportSelect" aria-label="Sport"></select>
@@ -116,7 +115,7 @@
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
             <p class="v3d-intro">Drag a scene sideways to turn it. The same information is written under it.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="field" data-src="my-field"><script type="application/json">{"title":"Your sport"}</script></div><div class="v3d-slot" data-v3d="spiral"><script type="application/json">{"title":"Game day, step by step","sub":"A simple routine for match day.","steps":[{"text":"The night before: a normal dinner with carbohydrates, and a full night of sleep."},{"text":"3 to 4 hours before: a proper meal you know sits well."},{"text":"1 hour before: water, a small snack if you are hungry, pack your gear."},{"text":"20 minutes before: warm up, from easy jogging to quick game-speed moves."},{"text":"Play: drink at every break, focus on the next play, not the last one."},{"text":"After: water, a snack with protein and carbohydrates, an easy cool-down."}]}</script></div><div class="v3d-slot" data-v3d="ribbon" data-src="history-ribbon"><script type="application/json">{"title":"Your last 7 days","days":7,"sub":"Keep it light in the days before a game."}</script></div></div>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="field" data-src="my-field"><script type="application/json">{"title":"Your sport"}</script></div><div class="v3d-slot" data-v3d="spiral"><script type="application/json">{"title":"Game day, step by step","sub":"A simple routine for match day.","steps":[{"text":"The night before: a normal dinner with carbohydrates, and a full night of sleep."},{"text":"3 to 4 hours before: a proper meal you know sits well."},{"text":"1 hour before: water, a small snack if you are hungry, pack your gear."},{"text":"20 minutes before: warm up, from easy jogging to quick game-speed moves."},{"text":"Play: drink at every break, focus on the next play, not the last one."},{"text":"After: water, a snack with protein and carbohydrates, an easy cool-down."}]}</script></div><div class="v3d-slot" data-v3d="ribbon" data-src="history-ribbon"><script type="application/json">{"title":"Your last 7 days","days":7,"sub":"Keep it light in the days before a game.","hideEmpty":true}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -133,17 +132,17 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261210zzu"></script>
+    <script src="scripts/icons.js?v=20261210zzv"></script>
 
-    <script src="scripts/nav.js?v=20261210zzu"></script>
-    <script src="scripts/profile.js?v=20261210zzu"></script>
-    <script src="scripts/sport-normalize.js?v=20261210zzu"></script>
+    <script src="scripts/nav.js?v=20261210zzv"></script>
+    <script src="scripts/profile.js?v=20261210zzv"></script>
+    <script src="scripts/sport-normalize.js?v=20261210zzv"></script>
     <!-- Invisible bot check for the notes/chat requests on this page — see scripts/competition.js -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <div id="competitionTurnstileContainer" style="display:none;"></div>
-    <script src="scripts/competition.js?v=20261210zzu"></script>
-    <script src="scripts/benchmarks.js?v=20261210zzu"></script>
-    <script src="scripts/programs.js?v=20261210zzu"></script>
-    <script src="scripts/coach-profile.js?v=20261210zzu"></script>
+    <script src="scripts/competition.js?v=20261210zzv"></script>
+    <script src="scripts/benchmarks.js?v=20261210zzv"></script>
+    <script src="scripts/programs.js?v=20261210zzv"></script>
+    <script src="scripts/coach-profile.js?v=20261210zzv"></script>
 </body>
 </html>

@@ -123,3 +123,12 @@
         max-height: 260px;
     }
 }
+
+/* starter questions under the coach's first message */
+.comp-starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.comp-starter {
+    min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line, #dbe7f3);
+    background: #fff; color: #1559a8; font: inherit; font-size: 0.86rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.comp-starter:hover { border-color: var(--primary-blue, #1a6dcc); background: #eef5ff; }
+.comp-starter:focus-visible { outline: 3px solid var(--primary-blue, #1a6dcc); outline-offset: 2px; }
