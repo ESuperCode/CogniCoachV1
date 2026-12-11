@@ -174,7 +174,7 @@
             what = '<b>' + ic('trophy', 16) + ' Game day</b><small>No training. Your game notes are ready.</small>';
             action = '<a class="btn-chip wk-go" href="competition.html">Game notes</a>';
         } else {
-            what = '<b>Rest</b><small>Recovery is part of the plan.</small>';
+            what = '<b>Rest day</b>';   // one short line: a week with 4 rest days stays easy to scan
         }
         return '<li class="wk-row ' + cls + '"><span class="wk-day">' + esc(d.label) + '</span><span class="wk-what">' + what + '</span>' + action + '</li>';
     }

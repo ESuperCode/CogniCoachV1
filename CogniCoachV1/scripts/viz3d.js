@@ -1129,6 +1129,7 @@
         // minutes per sport (all time)
         'sport-split': function (spec) {
             var by = {};
+            if (spec.hideEmpty && !history().length) { return null; }
             history().forEach(function (r) { var s = r.sport || 'Other'; by[s] = (by[s] || 0) + minutes(r); });
             var sl = Object.keys(by).map(function (k) { return { label: k, value: by[k], note: by[k] + ' min' }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 7);
             if (!sl.length) { var sp = String(profile().defaultSport || 'Your sport'); sp = sp.charAt(0).toUpperCase() + sp.slice(1); sl = [{ label: sp, value: 1, note: 'no minutes yet' }]; }

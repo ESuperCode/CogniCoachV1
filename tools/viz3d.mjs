@@ -65,7 +65,7 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
 
   const PAGES = {
     'index.html': () => [slot('ribbon', { title: 'Your week, planned', days: 7, hideEmpty: true }, 'week-plan'), slot('ball', { title: 'Your sport' }, 'my-ball'), slot('heat', { title: 'Your last 5 weeks', hideEmpty: true }, 'history-heat')],
-    'dashboard.html': () => [slot('heat', { title: 'Your last 5 weeks' }, 'history-heat'), slot('plate', { title: 'Your sports' }, 'sport-split'), slot('gauge', { title: 'This week' }, 'week-gauge')],
+    'dashboard.html': () => [slot('heat', { title: 'Your last 5 weeks', hideEmpty: true }, 'history-heat'), slot('plate', { title: 'Your sports', hideEmpty: true }, 'sport-split'), slot('gauge', { title: 'This week' }, 'week-gauge')],
     'arena.html': () => [slot('rings', { title: "Today's quests" }, 'quests'), slot('podium', { title: 'Your best days' }, 'xp-podium'), slot('stack', { title: 'Your streak' }, 'streak')],
     'competition.html': () => [slot('field', { title: 'Your sport' }, 'my-field'), slot('spiral', gameDay), slot('ribbon', { title: 'Your last 7 days', days: 7, sub: 'Keep it light in the days before a game.' }, 'history-ribbon')],
     'timer.html': () => [slot('rings', { title: 'This set, live' }, 'timer-live'), slot('spiral', Object.assign({ followTimer: true }, intervalSteps)), slot('bubbles', presetBubbles)],

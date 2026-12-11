@@ -604,7 +604,8 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 .wk-what small { font-size: 0.78rem; color: var(--text-gray); line-height: 1.4; }
 .wk-go { text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
 .wk-train:first-child { border-color: var(--primary-blue); background: linear-gradient(135deg, #eaf3ff, #fff3e8); }
-.wk-rest { background: transparent; border-style: dashed; }
+.wk-rest { background: transparent; border-style: dashed; padding-block: 6px; }
+.wk-rest b { font-size: 0.86rem; }
 .wk-rest b { color: var(--text-gray); font-weight: 700; }
 .wk-done b { color: #1f7a4b; }
 .wk-game { border-color: rgba(255, 138, 52, 0.6); background: #fff6ec; }
