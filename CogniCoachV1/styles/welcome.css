@@ -778,3 +778,7 @@ html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after
 @media (max-width: 760px) { #start { scroll-margin-top: 22px; } }
 .wl-fit-only3d { display: none; }
 .wl-fit-3d .wl-fit-only3d { display: inline; }
+.wl-prog-only3d { display: none; }
+.wl-prog-3d .wl-prog-only3d { display: inline; }
+.wl-sess-only3d { display: none; }
+.wl-sess-3d .wl-sess-only3d { display: inline; }
