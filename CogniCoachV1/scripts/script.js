@@ -213,7 +213,7 @@ function ensureSkipToEndButton() {
         skipBtn.className = 'btn btn-secondary';
         skipBtn.style.display = 'none';
         skipBtn.style.marginLeft = '8px';
-        skipBtn.textContent = 'Skip to End';
+        skipBtn.textContent = 'Skip this drill';
         skipBtn.addEventListener('click', skipToEnd);
         startBtn.parentNode.insertBefore(skipBtn, startBtn.nextSibling);
     }

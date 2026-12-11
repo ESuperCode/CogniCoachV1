@@ -540,8 +540,10 @@
             '  <label for="coachAbout" class="coach-label">About you as an athlete</label>' +
             '  <textarea id="coachAbout" maxlength="' + MAX_ABOUT + '" rows="4" aria-describedby="coachAboutHint coachCount" placeholder="e.g. 16, point guard on my school team. Good shooter, want a quicker first step. Coming back from a sprained left ankle.">' + esc(c.about) + '</textarea>' +
             '  <div class="coach-row"><span id="coachAboutHint" class="coach-muted">Position, level, goals, injuries, anything a coach should know.</span><span id="coachCount" class="coach-muted" aria-live="polite"></span></div>' +
+            // before a first workout there is nothing learned yet: leave the empty list out (shorter on a phone)
+            (opts.start && !insights(c).length ? '' :
             '  <h3 class="coach-label">What your coach has learned</h3>' +
-            '  <div class="coach-learned-host">' + learnedHtml(c) + '</div>' +
+            '  <div class="coach-learned-host">' + learnedHtml(c) + '</div>') +
             '  <label class="coach-check"><input type="checkbox" id="coachLearn"' + (c.learn ? ' checked' : '') + '> Learn from my training</label>' +
             '  <p class="coach-muted coach-privacy">Friends never see this. It is sent to the AI with your requests, so leave out anything private.</p>' +
             (opts.start
