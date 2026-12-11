@@ -774,3 +774,5 @@ html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after
     .wl-dial-view { --dw: min(74vw, 56vh); top: 58%; }
     .wl-intro-lines { font-size: clamp(1.4rem, 6.6vw, 2rem); }
 }
+/* jumping to the hero (Skip intro, #start) clears the sticky bar on phones too */
+@media (max-width: 760px) { #start { scroll-margin-top: 22px; } }

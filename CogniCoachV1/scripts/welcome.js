@@ -370,7 +370,7 @@
     if (skip && heroStart) {
         skip.addEventListener('click', function (e) {
             e.preventDefault();
-            window.scrollTo({ top: heroStart.getBoundingClientRect().top + window.pageYOffset, behavior: 'instant' });
+            window.scrollTo({ top: heroStart.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(heroStart).scrollMarginTop) || 0), behavior: 'instant' });
             heroStart.focus({ preventScroll: true });
         });
     }
