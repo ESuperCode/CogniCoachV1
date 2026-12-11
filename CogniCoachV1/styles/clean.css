@@ -272,3 +272,13 @@ html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none;
 @media (prefers-reduced-motion: reduce) { .ct-listen[aria-pressed="true"] > .ci { animation: none; } }
 /* the timer's own bottom space is meant for what follows it on other screens; here the tool row follows */
 .card:has(> .clean-tools) > .timer-container { margin-bottom: 24px; }
+/* Session on a computer: tighter vertical rhythm so the drill, the clock and Start fit on one screen */
+@media (min-width: 901px) {
+    #drillContent #sessionTimeline { margin-bottom: 16px; }
+    #drillContent #drillName { margin-bottom: 10px; }
+    #drillContent #drillFocus { margin-bottom: 16px; }
+    #drillContent #drillDescription { margin-bottom: 16px; color: #46546a; }
+    #drillContent .timer-container { margin-top: 22px; margin-bottom: 18px; }
+    #drillContent #timerDisplay { font-size: 4.6rem; margin-bottom: 16px; }
+    #drillContent #timerStatus { margin-bottom: 14px; }
+}

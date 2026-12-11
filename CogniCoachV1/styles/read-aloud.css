@@ -123,3 +123,26 @@
 .session-dock button:focus-visible { outline: 3px solid #8fd0ff !important; outline-offset: 2px !important; box-shadow: none !important; }
 .ra-icon { display: inline-flex; }
 .sd-read .ci { vertical-align: middle; }
+
+/* ---- the same dock on a computer: a compact bar at the bottom right, only while the timer's own buttons are off screen ---- */
+@media (min-width: 901px) {
+    .session-dock:not([hidden]) {
+        position: fixed;
+        right: 24px;
+        bottom: 20px;
+        width: min(440px, calc(100vw - 320px));
+        z-index: 1500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 18px;
+        background: rgba(23, 32, 51, 0.94);
+        color: #fff;
+        box-shadow: 0 14px 36px rgba(10, 20, 40, 0.35);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        animation: sdIn 0.25s ease-out;
+    }
+}
+html.a11y-reduce-motion .session-dock { animation: none !important; }

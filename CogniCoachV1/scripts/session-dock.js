@@ -81,11 +81,13 @@
         if (!$('timerDisplay')) { return; }
         build();
         var timer = document.querySelector('.timer-container');
-        if (timer && 'IntersectionObserver' in window) {
+        // the dock stands in for the timer's own buttons: it shows whenever those are off screen
+        var row = ($('startTimerBtn') && $('startTimerBtn').closest('.flex-center')) || timer;
+        if (row && 'IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
                 timerVisible = entries[entries.length - 1].isIntersecting;
                 sync();
-            }, { threshold: 0.15 }).observe(timer);
+            }, { threshold: 0.6 }).observe(row);
         }
         var mo = new MutationObserver(sync);
         ['timerDisplay', 'startTimerBtn', 'pauseBtn', 'nextDrillContainer', 'drillContent'].forEach(function (id) {

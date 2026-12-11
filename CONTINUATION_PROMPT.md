@@ -9,7 +9,7 @@ HARD RULES
 - Cloudflare FREE plan only (Workers 10 ms CPU/request; heavy work client-side; SQLite Durable Objects fine; requests under 10 s).
 - Deploys: motion and accounts Workers deploy through GitHub Actions (.github/workflows/deploy-cognicoach-motion.yml, deploy-cognicoach-accounts.yml, on push to main touching their folder). Repo secrets: CLOUDFLARE_API_TOKEN, OPENAI_API_KEY, MOTION_DEV_CODE. Cloudflare account 00ed78486159dbce2f059215aeee83e9. The Cloudflare token in this environment is invalid.
 - The DRILL BACKEND (live `cognicoach-backend` Worker: /api/drill, /api/contact, /api/normalize-sport, /api/competition-notes, /api/competition-chat) is NOT deployed by Actions. Source: tests/CogniCoachVisualization(3D)/worker/drill_backend.js. To change it: edit, test locally (import in Node, stub Turnstile siteverify, real OpenAI through the proxy), commit, and SendUserFile it so the user pastes it into the Cloudflare dashboard. Stay backward compatible both ways.
-- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261210zzz); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
+- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261211a); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
 - No emoji anywhere: icons via scripts/icons.js (CogniIcons.svg(name, {size}) / <i data-icon="name">). The top nav has no icons. Unicode arrows in CSS content use `content: 'x' / ''` so screen readers skip them.
 - The currency is "Grit" everywhere users see it (code/data keep wallet.coins).
 - Keep it simple: one thing at a time (tabs), one-line explanations, rare controls behind "Change"/"Edit". No visible keyword clutter.
@@ -111,3 +111,4 @@ WORK SESSION Dec 11 17:34 UTC -> open-ended (user via another chat: work() with 
 - zzx: Aa panel. The Reduce motion description now reads 'Calms animations, scroll effects and moving 3D'.
 - zzy: Guides hub. The Sport skills chip filter opens on the profile's defaultSport when the URL has no ?sport (nav.js); All sports is one tap away.
 - zzz: Programs list opens filtered to the profile sport when there's no ?sport; any-sport programs stay listed.
+- 20261211a (the tag series continues 20261211a, b, ...): Session on a computer. Tighter vertical spacing (clean.css, min-width 901px; timer 4.6rem). The session dock (session-dock.js) now watches the Start/Pause row (threshold 0.6) instead of the whole timer, and shows on desktop too as a bottom-right bar (read-aloud.css), so Start is always reachable at 1280x800.
