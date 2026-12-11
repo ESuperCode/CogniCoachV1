@@ -146,3 +146,4 @@
     }
 }
 html.a11y-reduce-motion .session-dock { animation: none !important; }
+html.coach-on .session-dock, html.fc-open .session-dock { display: none !important; }
