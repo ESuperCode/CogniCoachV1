@@ -330,9 +330,9 @@
         var sports = (typeof PROFILE_SPORTS !== 'undefined' && PROFILE_SPORTS) || ['Basketball', 'Soccer', 'Tennis', 'Football', 'Baseball', 'Volleyball', 'Swimming', 'Cricket', 'Rugby', 'Golf'];
         var pickHtml = '<div class="tour-sports" role="group" aria-label="Your main sport">' + sports.map(function (sp) {
             return '<button type="button" class="tour-sport" data-t="sport" data-sport="' + esc(sp) + '" aria-pressed="' + (sp === chosen ? 'true' : 'false') + '">' + esc(sp) + '</button>';
-        }).join('') + '</div><p class="tour-sport-note">Not listed? Pick any and type yours on Quick Start.</p>';
+        }).join('') + '</div><p class="tour-sport-note">Not listed? Pick any for now. On the Workout page, tap Change, then Other, to type yours.</p>';
         var html = '<h2 class="tour-title" id="tourTitle">Welcome to CogniCoachAI</h2>' +
-            '<p class="tour-text">Your free AI coach. Tell it your sport and time, and it plans every drill.</p>' +
+            '<p class="tour-text">Your free AI coach. Tell it your sport, and it plans every session: the focus, the length and each drill.</p>' +
             '<p class="tour-q">What sport do you train?</p>' + pickHtml;
         if (!signedIn) {
             html += '<div class="tour-join">' +
