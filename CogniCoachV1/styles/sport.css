@@ -374,3 +374,6 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
     .it-card .it-clock { font-size: clamp(2.4rem, 11vh, 4rem); }
     .it-card .it-phase { font-size: 0.95rem; }
 }
+/* Plain links in page text: the site's blue, not the browser default (low specificity so styled links keep theirs) */
+:where(.sport-page) :where(p, li, td, dd) > a:not([class]) { color: #1559a8; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+:where(.sport-page) :where(p, li, td, dd) > a:not([class]):hover { color: #0b3f7d; text-decoration-thickness: 2px; }
