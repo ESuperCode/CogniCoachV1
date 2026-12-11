@@ -697,3 +697,5 @@ html.a11y-contrast .heatmap-cell[data-level="1"] { background: #7cc4f5; }
 html.a11y-contrast .heatmap-cell[data-level="2"] { background: #2f8fd8; }
 html.a11y-contrast .heatmap-cell[data-level="3"] { background: #0b4f96; }
 html.a11y-contrast .heatmap-months, html.a11y-contrast .heatmap-days { color: #172033; }
+/* personal records: the display font's zero is a slashed box that reads like an icon ('0', '0 min'), so the system face */
+.record-value { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }

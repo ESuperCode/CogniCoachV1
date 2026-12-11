@@ -13,6 +13,9 @@
 .ar-small { font-size: 0.8rem; color: var(--text-gray); }
 .ar-small.center { text-align: center; margin-top: 12px; }
 .ar-loading { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-gray); padding: 60px 0; }
+.ar-fail { display: grid; gap: 14px; justify-items: start; }
+.ar-fail-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ar-fail .ar-small { margin: 0; }
 .ar-error { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: #fdecec; color: #8a1c1c; font-size: 0.88rem; }
 .ar-link { border: 0; background: none; color: var(--primary-blue); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 4px; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; }
 .ar-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 30px 10px; }
@@ -298,3 +301,9 @@
 .lg-row.p3:not(.me) { background: linear-gradient(90deg, #fbe6d4, #ffffff 55%); }
 .lg-row.me { box-shadow: 0 0 0 1px #8cc4ff, 0 3px 0 #bcdcff, 0 14px 26px -12px rgba(26, 109, 204, 0.4); }
 html.a11y-contrast .lg-row.p1, html.a11y-contrast .lg-row.p2, html.a11y-contrast .lg-row.p3 { background: #ffffff; }
+
+/* one line that says what Grit is (new athletes start at 0 and see prices with no idea how to earn it) */
+.sh-how { margin: -4px 0 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-gray); }
+/* small counters: the display font's zero is a slashed box that reads like a broken icon ('0 Grit', '0 of 50 XP'),
+   so these use the system face, heavy, with even-width digits */
+.qs-ring-text b, .qs-streak-num b, .sh-bal b { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }

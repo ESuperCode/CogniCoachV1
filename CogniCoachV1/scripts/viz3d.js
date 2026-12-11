@@ -1111,6 +1111,7 @@
         },
         // your three best days by XP (last 30 days)
         'xp-podium': function (spec) {
+            if (spec.hideEmpty && !history().length) { return null; }
             var by = {}, lab = {};
             history().forEach(function (r) { var t = new Date(r.date); if (Date.now() - t > 30 * 864e5) { return; } var k = dkey(t); by[k] = (by[k] || 0) + (typeof r.xp === 'number' ? r.xp : minutes(r) + (r.completed ? 25 : 10)); lab[k] = WD[t.getDay()] + ' ' + t.getDate(); });
             var items = Object.keys(by).map(function (k) { return { label: lab[k], value: by[k] }; });
@@ -1148,6 +1149,7 @@
         },
         // one block per streak day
         'streak': function (spec) {
+            if (spec.hideEmpty && !history().length) { return null; }
             var days = {}; history().forEach(function (r) { days[dkey(r.date)] = 1; });
             var d = new Date(); if (!days[dkey(d)]) { d.setDate(d.getDate() - 1); } var n = 0; while (days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
             return Object.assign({ count: n, caption: n ? 'A ' + n + '-day streak: one block for every day in a row you trained.' : 'No streak yet: every day in a row you train adds a block.' }, spec);

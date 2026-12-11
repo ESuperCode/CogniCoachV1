@@ -31,6 +31,16 @@
     }
     function wireSignin(p) { $$('[data-signin]', p).forEach(function (b) { b.addEventListener('click', openAccount); }); }
     function errorBox(e) { return '<p class="ar-error" role="alert">' + ic('info', 18) + ' ' + esc(e.message || 'Something went wrong.') + '</p>'; }
+    // a whole tab that could not load: say so, offer to try again, and point to Quests (they work offline)
+    function errorPanel(p, e, tab) {
+        p.innerHTML = '<div class="ar-fail">' + errorBox(e) +
+            '<div class="ar-fail-acts"><button type="button" class="econ-btn econ-btn-primary" data-retry>' + ic('refresh', 16) + ' Try again</button>' +
+            (tab !== 'quests' ? '<button type="button" class="econ-btn" data-go-quests>' + ic('target', 16) + ' Open quests</button>' : '') + '</div>' +
+            (tab !== 'quests' ? '<p class="ar-small">Quests and the shop work without a connection; leagues and friends need one.</p>' : '') + '</div>';
+        var r = p.querySelector('[data-retry]'), q = p.querySelector('[data-go-quests]');
+        if (r) { r.addEventListener('click', function () { render(tab); }); }
+        if (q) { q.addEventListener('click', function () { select('quests', true); }); }
+    }
 
     // ------------------------------------------------------------------ tabs
     function select(tab, focus) {
@@ -70,7 +80,7 @@
         p.innerHTML = '<p class="ar-loading">' + ic('refresh', 18, 'spin') + ' Loading your league…</p>';
         var lg;
         try { var r = await S.sync(true); lg = r && r.league ? r.league : await S.call('/social/league'); }
-        catch (e) { p.innerHTML = errorBox(e); return; }
+        catch (e) { if (current === 'league') { errorPanel(p, e, 'league'); } return; }
         if (current !== 'league') { return; }
         var on = lg.leaguesOn !== false;
         var html = intro('Every XP you earn this week counts. Finish near the top of your group to move up a league on Monday.') + '<div class="lg-head">' + ic('league-' + lg.tier, 84) + '<div><h2>' + esc(lg.league) + ' League</h2>' +
@@ -141,7 +151,7 @@
             return;
         }
         p.innerHTML = '<p class="ar-loading">' + ic('refresh', 18, 'spin') + ' Loading friends…</p>';
-        try { await S.sync(true); social = await S.call('/social/me'); } catch (e) { p.innerHTML = errorBox(e); return; }
+        try { await S.sync(true); social = await S.call('/social/me'); } catch (e) { errorPanel(p, e, 'friends'); return; }
         if (current !== 'friends') { return; }
         var me = S.publicSummary() || {};
         var myColor = me.avatar;
@@ -326,7 +336,8 @@
     function shop(p) {
         var w = E.load(), rep = E.repairable(w), boost = E.boostActive(w), chests = w.inventory.chests;
         var html = intro('Spend Grit from training. What you own is in your bag.') +
-            '<div class="sh-head"><h2>Your bag</h2><span class="sh-bal">' + ic('coin', 30) + '<b>' + w.coins + '</b> Grit</span></div>';
+            '<div class="sh-head"><h2>Your bag</h2><span class="sh-bal">' + ic('coin', 30) + '<b>' + w.coins + '</b> Grit</span></div>' +
+            '<p class="sh-how">Grit is what you earn by training: every finished session, daily quest and league week pays some. Spend it below.</p>';
         // ---- bag: only what you actually have
         var bagItems = '';
         if (boost) {
