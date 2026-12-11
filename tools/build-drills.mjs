@@ -485,19 +485,14 @@ for (const m of Object.values(SPORTS)) {
     sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}${m.page}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
   }
 }
-if (!sm.includes(ORIGIN + 'timer.html')) {
-  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}timer.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
-}
 if (!sm.includes(ORIGIN + 'welcome.html')) {
   sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}welcome.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`);
 }
-if (!sm.includes(ORIGIN + 'guides.html')) {
-  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}guides.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n</urlset>`);
-}
-if (!sm.includes(ORIGIN + 'programs.html')) {
-  sm = sm.replace('</urlset>', `  <url>\n    <loc>${ORIGIN}programs.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`);
-}
 sm = sm.replace(new RegExp(`\\s*<url>\\s*<loc>${ORIGIN.replace(/[.]/g, '\\.')}drills\\.html</loc>[\\s\\S]*?</url>`), '');   // the old library address
+// pages behind the sign-in gate send crawlers to welcome.html, so they are noindex and not listed
+for (const g of ['', 'timer.html', 'guides.html', 'programs.html']) {
+  sm = sm.replace(new RegExp(`\\s*<url>\\s*<loc>${(ORIGIN + g).replace(/[.]/g, '\\.')}</loc>[\\s\\S]*?</url>`), '');
+}
 for (const page of touched) {
   const loc = `<loc>${ORIGIN}${page}</loc>`;
   sm = sm.replace(new RegExp(loc.replace(/[.?]/g, '\\$&') + '\\s*<lastmod>[^<]*</lastmod>'), `${loc}\n    <lastmod>${today}</lastmod>`);

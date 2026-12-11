@@ -17,7 +17,7 @@ ${gate ? '    ' + GATE + '\n' : ''}    <!-- ${mark} -->
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}">
     <link rel="canonical" href="${ORIGIN}${file}">
-    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="robots" content="${gate ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
     <meta name="theme-color" content="#059bff">
     <meta property="og:type" content="${ogType}">
     <meta property="og:site_name" content="CogniCoachAI">

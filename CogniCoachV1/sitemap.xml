@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://cognicoachai.com/CogniCoachV1/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <image:image><image:loc>https://cognicoachai.com/CogniCoachV1/og-image.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://cognicoachai.com/CogniCoachV1/about.html</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
@@ -1471,18 +1466,6 @@
     <priority>0.6</priority>
   </url>
   <!-- DRILL-PAGES:END -->
-  <url>
-    <loc>https://cognicoachai.com/CogniCoachV1/timer.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cognicoachai.com/CogniCoachV1/programs.html</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
   <!-- PROGRAM-PAGES:START -->
   <url>
     <loc>https://cognicoachai.com/CogniCoachV1/program-vertical-jump.html</loc>
@@ -1652,12 +1635,6 @@
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://cognicoachai.com/CogniCoachV1/guides.html</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <!-- GUIDE-PAGES:START -->
   <url>
