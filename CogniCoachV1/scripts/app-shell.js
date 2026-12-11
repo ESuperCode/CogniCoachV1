@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261211g';
+    var V = 'v=20261211h';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
@@ -227,7 +227,10 @@
     }
     function buildCoach() {
         coach = sheet('appCoach', 'cs', 'Ask your coach');
-        var ex = EXAMPLES.filter(function (x) { return x[0].test(path); })[0][1];
+        var ex = EXAMPLES.filter(function (x) { return x[0].test(path); })[0][1].slice();
+        // one question about your own sport first (not on drill pages, which already ask about that drill)
+        var mine = ''; try { mine = String(JSON.parse(localStorage.getItem('cognicoach-profile') || '{}').defaultSport || ''); } catch (e) {}
+        if (mine && !/^general$/i.test(mine) && !/^drill-/.test(path)) { ex = ['What should I work on to get better at ' + mine.toLowerCase() + '?'].concat(ex.slice(0, 2)); }
         coach.querySelector('.as-panel').innerHTML =
             '<div class="as-grab" aria-hidden="true"></div>' +
             '<div class="as-head"><span class="cs-av" aria-hidden="true">' + ic('whistle', 22) + '</span><div class="cs-hd"><h2 id="appCoachTitle">Ask your coach</h2>' +
