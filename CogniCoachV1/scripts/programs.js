@@ -342,6 +342,13 @@
                 var none = !ul.querySelector('.pg-item:not([hidden])'), sec = ul.closest('section');
                 if (sec) { sec.hidden = none; }
             });
+            // your sport's own programs first, under its name; All sports puts the list back
+            var st = document.getElementById('sportTitle'), at = document.getElementById('anyTitle');
+            var ss = st && st.closest('section'), as = at && at.closest('section');
+            if (ss && as) {
+                st.textContent = sport ? bar.querySelector('[data-sport="' + sport + '"]').textContent + ' programs' : 'Sport programs';
+                if (sport) { as.parentNode.insertBefore(ss, as); } else { ss.parentNode.insertBefore(as, ss); }
+            }
             if (count) { count.textContent = shown + ' program' + (shown === 1 ? '' : 's') + (sport ? ' for ' + bar.querySelector('[data-sport="' + sport + '"]').textContent : '') + '.'; }
         }
         bar.addEventListener('click', function (e) { var b = e.target.closest('[data-sport]'); if (b) { apply(b.getAttribute('data-sport')); } });
