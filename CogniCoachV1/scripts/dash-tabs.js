@@ -27,6 +27,9 @@
             b.tabIndex = on ? 0 : -1;
             p.hidden = !on;
         });
+        // the 3D scenes are about training stats, so they sit with the Stats tab only
+        var v3 = $('.v3d-sec');
+        if (v3) { v3.hidden = tab !== 'stats'; }
         if (focus) { $('#tab-' + tab).focus(); }
         if (location.hash.slice(1) !== tab) { try { history.replaceState(null, '', '#' + tab); } catch (e) {} }
         // charts measure themselves when they become visible
