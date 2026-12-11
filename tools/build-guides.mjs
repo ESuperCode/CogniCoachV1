@@ -84,7 +84,7 @@ ${(s.p || []).map((t) => `            <p>${md(t)}</p>`).join('\n')}${s.list ? `\
         author: { '@type': 'Organization', name: 'CogniCoachAI', url: ORIGIN },
         publisher: { '@type': 'Organization', name: 'CogniCoachAI', url: ORIGIN, logo: { '@type': 'ImageObject', url: ORIGIN + 'logo-512.png' } } },
       { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
         { '@type': 'ListItem', position: 2, name: 'Guides', item: ORIGIN + 'guides.html' },
         { '@type': 'ListItem', position: 3, name: g.short, item: url }] },
       { '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) }
@@ -148,7 +148,7 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
       isPartOf: { '@type': 'WebSite', '@id': 'https://cognicoachai.com/#website', name: 'CogniCoachAI', url: ORIGIN } },
     { '@type': 'ItemList', name: 'Training guides', numberOfItems: guides.length, itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: ORIGIN + guideFile(g) })) },
     { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+      { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
       { '@type': 'ListItem', position: 2, name: 'Guides', item: ORIGIN + 'guides.html' }] }
   ] };
   const hubMain = `    <main class="container sport-page guides-hub" id="main" tabindex="-1">

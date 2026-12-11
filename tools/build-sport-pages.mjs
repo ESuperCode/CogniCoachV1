@@ -22,7 +22,7 @@ export function buildSportPages({ site, ORIGIN, esc, V, count }) {
         isPartOf: { '@type': 'WebSite', '@id': 'https://cognicoachai.com/#website', name: 'CogniCoachAI', url: ORIGIN },
         about: { '@type': 'Thing', name: `${s.name} training` }, primaryImageOfPage: og },
       { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
         { '@type': 'ListItem', position: 2, name: s.name, item: url }] },
       { '@type': 'FAQPage', mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
     ] };

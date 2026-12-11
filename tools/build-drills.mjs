@@ -218,7 +218,7 @@ for (const [sport, meta] of Object.entries(SPORTS)) {
         supply: d.gear.toLowerCase() === 'none' ? [] : d.gear.split(/,\s*/).map((g) => ({ '@type': 'HowToSupply', name: g })),
         step: d.steps.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })) },
       { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
         { '@type': 'ListItem', position: 2, name: isGeneral ? 'Training programs' : meta.name, item: ORIGIN + meta.page },
         { '@type': 'ListItem', position: 3, name: d.name, item: url }] }
     ] };

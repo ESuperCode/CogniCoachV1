@@ -107,7 +107,7 @@ ${days}
         audience: { '@type': 'PeopleAudience', audienceType: p.who },
         provider: { '@type': 'Organization', name: 'CogniCoachAI', url: ORIGIN } },
       { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+        { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
         { '@type': 'ListItem', position: 2, name: 'Training programs', item: ORIGIN + 'programs.html' },
         { '@type': 'ListItem', position: 3, name: p.name, item: url }] },
       { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
@@ -199,7 +199,7 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
     { '@type': 'ItemList', name: 'Free training programs', numberOfItems: programs.length,
       itemListElement: programs.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: ORIGIN + programFile(x) })) },
     { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN },
+      { '@type': 'ListItem', position: 1, name: 'CogniCoachAI', item: ORIGIN + 'welcome.html' },
       { '@type': 'ListItem', position: 2, name: 'Training programs', item: ORIGIN + 'programs.html' }] }
   ] };
   const hubMain = `    <main class="container sport-page programs-hub" id="main" tabindex="-1">
