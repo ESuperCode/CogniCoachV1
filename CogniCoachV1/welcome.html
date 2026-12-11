@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zzg" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zzg" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zzg" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zzh" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zzh" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zzh" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#start">Skip to content</a>
@@ -72,10 +72,11 @@
              into the page. Shown unless the page was opened at a #link (the inline head script adds html.wl-intro-live, and
              html.wl-intro-calm with the app's Reduce motion setting: no camera moves, the steps only fade; html.wl-intro-soft with the
              device's reduced-motion setting: the scroll-linked turn and tilt stay (they move only as you scroll), the dive is left out). Decorative, hidden from screen readers. -->
-        <div class="wl-intro" aria-hidden="true">
+        <div class="wl-intro">
             <div class="wl-intro-pin">
-                <div class="wl-intro-lines"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
-                <div class="wl-dial-view">
+                <a class="wl-intro-skip" href="#start">Skip intro</a>
+                <div class="wl-intro-lines" aria-hidden="true"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
+                <div class="wl-dial-view" aria-hidden="true">
                     <div class="wl-dial">
                         <svg viewBox="-500 -500 1000 1000" focusable="false">
                             <g class="wl-dial-court"><circle r="470"/><circle r="215"/><path d="M-470 0H-215M215 0H470"/></g>
@@ -89,7 +90,7 @@
                         </svg>
                     </div>
                 </div>
-                <p class="wl-intro-cue"><span>Scroll</span></p>
+                <p class="wl-intro-cue" aria-hidden="true"><span>Scroll</span></p>
             </div>
         </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
@@ -460,9 +461,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zzg" defer></script>
-    <script src="scripts/account.js?v=20261210zzg" defer></script>
-    <script src="scripts/welcome.js?v=20261210zzg" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zzg" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zzh" defer></script>
+    <script src="scripts/account.js?v=20261210zzh" defer></script>
+    <script src="scripts/welcome.js?v=20261210zzh" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zzh" defer></script>
 </body>
 </html>

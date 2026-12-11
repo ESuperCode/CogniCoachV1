@@ -337,6 +337,8 @@
         var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
         if (ir.bottom < -20 || irun <= 0) { return; }
         var ip = clamp01(-ir.top / irun), st = intro.style;
+        // before the pin reaches the top, its foot is below the window by the top bar's height: lift the Skip link and cue
+        st.setProperty('--lift', Math.max(0, Math.round(ir.top)) + 'px');
         var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm || soft ? 0 : ease(clamp01((ip - 0.8) / 0.16));
         st.setProperty('--ip', ip.toFixed(4));
         st.setProperty('--tilt', (calm ? 0 : lerp(58, 0, ease(clamp01(ip / 0.55)))).toFixed(2) + 'deg');
@@ -363,9 +365,20 @@
         introRun();
     }
 
-    // One rAF-throttled scroll handler for the rest: the hero words drift up faster than the phones; the motion clips
-    // move at different speeds. Reduced motion: none of it runs.
-    if (!reduce && window.requestAnimationFrame) {
+    // Skip intro: jump straight to the hero (a smooth scroll would race through the whole dial) and move focus there
+    var skip = document.querySelector('.wl-intro-skip'), heroStart = document.getElementById('start');
+    if (skip && heroStart) {
+        skip.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.scrollTo({ top: heroStart.getBoundingClientRect().top + window.pageYOffset, behavior: 'instant' });
+            heroStart.focus({ preventScroll: true });
+        });
+    }
+
+    // The scroll-linked parallax below moves only while you scroll, so like the intro it runs with the device's
+    // reduced-motion setting too; only the app's own Reduce motion setting turns it off. One rAF-throttled handler:
+    // the hero words drift up faster than the phones; the motion clips move at different speeds.
+    if (!root.classList.contains('a11y-reduce-motion') && window.requestAnimationFrame) {
         var hero = document.querySelector('.wl-hero'), clips = document.querySelector('.wl-clips');
         var ticking = false;
         root.classList.add('wl-par');
