@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zzb" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zzb" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zzb" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zzc" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zzc" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zzc" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -67,17 +67,24 @@
     </header>
 
     <main id="main">
-        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): a pinned opening that plays as you start scrolling, then hands
-             over to the hero. Only with motion allowed and no #link (the inline script above adds html.wl-intro-live);
-             decorative, so hidden from screen readers: the hero below says the same. -->
+        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): a closed laptop that opens as you scroll, its screen lights up
+             with the real app, then the view flies into the screen and the page carries on. Only with motion allowed and no
+             #link (the inline head script adds html.wl-intro-live); decorative, hidden from screen readers. -->
         <div class="wl-intro" aria-hidden="true">
             <div class="wl-intro-pin">
-                <p class="wl-intro-word">Train</p>
-                <div class="wl-intro-lines"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Your coach writes <span class="wl-grad">every drill.</span></p></div>
-                <div class="wl-intro-stage">
-                    <div class="wl-intro-phone"><img src="assets/welcome/app-home.webp" width="600" height="1298" alt="" decoding="async"><i class="wl-intro-glare"></i></div>
+                <div class="wl-intro-lines"><p class="is-on">Your coach is <span class="wl-grad">one click away.</span></p><p>Pick your sport. Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
+                <div class="wl-lap-zoom">
+                    <div class="wl-lap-view">
+                        <div class="wl-lap">
+                            <div class="wl-lap-base"><i class="wl-lap-keys"></i><i class="wl-lap-pad"></i></div>
+                            <div class="wl-lap-lid">
+                                <div class="wl-lap-screen"><img src="assets/welcome/laptop-app-1080.webp" srcset="assets/welcome/laptop-app-1080.webp 1080w, assets/welcome/laptop-app.webp 2160w" sizes="(max-width: 760px) 100vw, 1440px" width="2160" height="1350" alt="" decoding="async"><i class="wl-lap-glare"></i></div>
+                                <div class="wl-lap-back"><img src="logo-192.png" alt="" width="64" height="64" loading="lazy" decoding="async"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p class="wl-intro-cue"><span>Scroll</span></p>
+                <p class="wl-intro-cue"><span>Scroll to open</span></p>
             </div>
         </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
@@ -128,35 +135,6 @@
                 <span>Basketball</span><span>Soccer</span><span>Tennis</span><span>Football</span><span>Volleyball</span><span>Baseball</span><span>Softball</span><span>Hockey</span><span>Lacrosse</span><span>Running</span><span>Swimming</span><span>Golf</span><span>Rugby</span><span>Cricket</span><span>Pickleball</span><span>Badminton</span><span>+ any sport you type</span>
             </div></div>
         </div>
-
-        <!-- 2b. scroll story (scripts/welcome.js "scroll story"): the pin holds while you scroll; the real screens scroll
-             inside the phone and the steps light up in turn. With reduced motion it is a plain list beside a still phone. -->
-        <section class="wl-story" id="story" aria-labelledby="wlStoryTitle">
-            <div class="wl-story-pin">
-                <p class="wl-story-ghost" aria-hidden="true"><span>Plan</span> <span>Train</span> <span>Recap</span></p>
-                <div class="wl-story-inner">
-                    <div class="wl-story-text">
-                        <p class="wl-eyebrow">One session, start to finish</p>
-                        <h2 id="wlStoryTitle">Scroll through <span class="wl-grad">a real session.</span></h2>
-                        <ol class="wl-story-steps">
-                            <li class="is-on"><h3>Plan</h3><p>Tell it your sport and how long you have. The coach plans today around your goal, your level and how your last workouts felt.</p></li>
-                            <li><h3>Train</h3><p>Each drill is written when you reach it. Read the steps, watch it in 3D, run the timer, then say if it was too easy or too hard.</p></li>
-                            <li><h3>Recap</h3><p>See the drills you finished, the minutes, the XP and Grit you earned, and a note from the coach about next time.</p></li>
-                        </ol>
-                    </div>
-                    <div class="wl-story-stage">
-                        <div class="wl-story-phone">
-                            <div class="wl-story-screen">
-                                <div class="wl-story-shot is-on"><img src="assets/welcome/screen-home.webp" width="600" height="6009" alt="The workout screen with the coach's plan for today: shooting, 30 minutes" loading="lazy" decoding="async"></div>
-                                <div class="wl-story-shot"><img src="assets/welcome/screen-session.webp" width="600" height="4610" alt="Drill 2 of 6, Blitz-Release Gate Drill, with its steps, coach cues and timer" loading="lazy" decoding="async"></div>
-                                <div class="wl-story-shot"><img src="assets/welcome/screen-recap.webp" width="600" height="3966" alt="Session complete: 6 of 6 drills, 30 minutes, XP and Grit earned, and a note from the coach" loading="lazy" decoding="async"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="wl-story-bar" aria-hidden="true"><i></i></div>
-            </div>
-        </section>
 
         <!-- 3. what sets it apart -->
         <section class="wl-section" id="edge" aria-labelledby="wlEdgeTitle">
@@ -477,9 +455,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zzb" defer></script>
-    <script src="scripts/account.js?v=20261210zzb" defer></script>
-    <script src="scripts/welcome.js?v=20261210zzb" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zzb" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zzc" defer></script>
+    <script src="scripts/account.js?v=20261210zzc" defer></script>
+    <script src="scripts/welcome.js?v=20261210zzc" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zzc" defer></script>
 </body>
 </html>

@@ -317,74 +317,66 @@
     }
 
     // ------------------------------------------------------------ scroll effects
-    // One rAF-throttled scroll handler. The hero words drift up and fade faster than the phones; the motion clips
-    // move at different speeds; and the scroll story pins while the real screens scroll inside its phone.
-    // Reduced motion: none of it runs and the story stays a plain list beside a still phone.
+    // One rAF-throttled scroll handler. The scroll intro opens a laptop and flies into its screen; the hero words drift
+    // up faster than the phones; the motion clips move at different speeds. Reduced motion: none of it runs.
     if (!reduce && window.requestAnimationFrame) {
         var root = document.documentElement;
         var hero = document.querySelector('.wl-hero'), clips = document.querySelector('.wl-clips');
-        var story = document.getElementById('story');
         var intro = document.querySelector('.wl-intro'), introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
-        var shots = story ? [].slice.call(story.querySelectorAll('.wl-story-shot')) : [];
-        var steps = story ? [].slice.call(story.querySelectorAll('.wl-story-steps li')) : [];
-        var ghost = story && story.querySelector('.wl-story-ghost');
-        var screen = story && story.querySelector('.wl-story-screen');
-        // how far (in source pixels of the 600px-wide capture) each screen scrolls while its step is lit
-        var DEPTH = [330, 1900, 1100];
-        var lastStep = -1, ticking = false;
+        var lapZoom = intro && intro.querySelector('.wl-lap-zoom'), lapScreen = intro && intro.querySelector('.wl-lap-screen'), lapBase = intro && intro.querySelector('.wl-lap-base'), lapBack = intro && intro.querySelector('.wl-lap-back'), lapY = 0, lapLines = intro && intro.querySelector('.wl-intro-lines');
+        var ticking = false;
         root.classList.add('wl-par');
-        if (story && shots.length === 3) { root.classList.add('wl-story-live'); }
         var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+        var lerp = function (a, b, t) { return a + (b - a) * t; };
+        // scroll intro, by progress ip: 0.04-0.48 the lid opens and the camera comes round and down; the screen lights
+        // from 0.2; 0.56-0.94 the view flies into the screen until it fills the window; the last 6% fades to the page
+        var introFrame = function (vw, vh) {
+            var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
+            if (ir.bottom < -20 || irun <= 0) { return; }
+            var ip = clamp01(-ir.top / irun), op = ease(clamp01((ip - 0.04) / 0.44)), fly = ease(clamp01((ip - 0.56) / 0.38));
+            var st = intro.style;
+            st.setProperty('--ip', ip.toFixed(4));
+            st.setProperty('--lid', (lerp(-89, 7, op) * (1 - fly)).toFixed(2) + 'deg');
+            st.setProperty('--tilt', (lerp(-60, -14, op) * (1 - fly)).toFixed(2) + 'deg');
+            st.setProperty('--yaw', (lerp(-24, 0, op)).toFixed(2) + 'deg');
+            st.setProperty('--ls', lerp(vw <= 760 ? 0.66 : 0.56, vw <= 760 ? 0.9 : 0.72, op).toFixed(4));
+            // keep the laptop centred (the closed one sits a little lower); frozen once the fly-in starts
+            if (fly === 0) {
+                lapZoom.style.transform = 'none';
+                var bb = [lapBase.getBoundingClientRect(), lapScreen.getBoundingClientRect(), lapBack.getBoundingClientRect()];
+                var top = Math.min(bb[0].top, bb[1].top, bb[2].top), bot = Math.max(bb[0].bottom, bb[1].bottom, bb[2].bottom);
+                lapY += vh * lerp(0.64, 0.64, op) - (top + bot) / 2;
+                st.setProperty('--lyp', lapY.toFixed(1) + 'px');
+            }
+            st.setProperty('--on', clamp01((op - 0.35) / 0.5).toFixed(3));
+            st.setProperty('--fly', fly.toFixed(4));
+            st.setProperty('--fade', clamp01((ip - 0.94) / 0.06).toFixed(3));
+            // the fly-in: scale the stage about the screen's centre until the screen covers the window
+            lapZoom.style.transform = 'none';
+            if (fly > 0) {
+                var r = lapScreen.getBoundingClientRect(), zr = lapZoom.getBoundingClientRect();
+                var cx = r.left + r.width / 2, cy = r.top + r.height / 2, S = vw <= 760 ? vw / r.width : Math.max(vw / r.width, vh / r.height) * 1.04, k = lerp(1, S, fly);
+                lapZoom.style.transformOrigin = (cx - zr.left).toFixed(1) + 'px ' + (cy - zr.top).toFixed(1) + 'px';
+                lapZoom.style.transform = 'translate3d(' + ((vw / 2 - cx) * fly).toFixed(1) + 'px,' + ((vh / 2 - cy) * fly).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+            }
+            var li = ip < 0.2 ? 0 : ip < 0.38 ? 1 : 2;
+            if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
+            lapLines.classList.toggle('is-gone', ip > 0.58);
+        };
         var frame = function () {
             ticking = false;
-            var vh = window.innerHeight || 800, y = window.pageYOffset || 0;
+            var vh = window.innerHeight || 800, vw = window.innerWidth || 1200;
+            if (intro && lapZoom && root.classList.contains('wl-intro-live')) { introFrame(vw, vh); }
             if (hero) { root.style.setProperty('--hy', clamp01(-hero.getBoundingClientRect().top / vh).toFixed(3)); }
-            // scroll intro: the phone stands up over the first 55%, the lines change at a third and two thirds, the last 20% clears it
-            if (intro && root.classList.contains('wl-intro-live')) {
-                var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
-                if (ir.bottom > -20 && irun > 0) {
-                    var ip = clamp01(-ir.top / irun), rise = clamp01(ip / 0.55);
-                    rise = 1 - Math.pow(1 - rise, 3);
-                    intro.style.setProperty('--ip', ip.toFixed(4));
-                    intro.style.setProperty('--rise', rise.toFixed(4));
-                    intro.style.setProperty('--out', clamp01((ip - 0.8) / 0.2).toFixed(4));
-                    var li = ip < 0.3 ? 0 : ip < 0.6 ? 1 : 2;
-                    if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
-                }
-            }
             if (clips) {
                 var r = clips.getBoundingClientRect();
                 if (r.bottom > -100 && r.top < vh + 100) { clips.style.setProperty('--py', Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / vh)).toFixed(3)); }
-            }
-            if (story && shots.length === 3) {
-                var sr = story.getBoundingClientRect(), run = sr.height - vh;
-                if (sr.bottom < -50 || sr.top > vh + 50 || run <= 0) { return; }
-                var p = clamp01(-sr.top / run);
-                story.style.setProperty('--sp', p.toFixed(4));
-                if (ghost) { ghost.style.setProperty('--gx', (p * Math.max(0, ghost.scrollWidth - window.innerWidth * 0.6)).toFixed(1) + 'px'); }
-                var w = screen.clientWidth, h = screen.clientHeight, seg = p * 3, k = Math.min(2, Math.floor(seg)), t = seg - k;
-                shots.forEach(function (s, i) {
-                    var img = s.firstElementChild, full = w * img.getAttribute('height') / 600;
-                    var travel = Math.max(0, Math.min(DEPTH[i] * w / 600, full - h));
-                    // own scroll: 0..1 through its step, held at the ends
-                    var own = i < k ? 1 : i > k ? 0 : clamp01((t - 0.06) / 0.8);
-                    img.style.transform = 'translate3d(0,' + (-own * travel).toFixed(1) + 'px,0)';
-                    // the next screen wipes up over the last 14% of the step before it
-                    var up = i === 0 ? 1 : i <= k ? 1 : i === k + 1 ? clamp01((t - 0.86) / 0.14) : 0;
-                    var e = up * up * (3 - 2 * up);
-                    s.style.transform = 'translate3d(0,' + ((1 - e) * 100).toFixed(2) + '%,0)';
-                    s.style.boxShadow = e > 0 && e < 1 ? '0 -18px 40px rgba(0,0,0,0.35)' : '';
-                });
-                var lit = t > 0.86 && k < 2 ? k + 1 : k;
-                if (lit !== lastStep) {
-                    lastStep = lit;
-                    steps.forEach(function (li, i) { li.classList.toggle('is-on', i === lit); li.classList.toggle('is-done', i < lit); });
-                }
             }
         };
         var onScroll = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(frame); } };
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
-        frame();
+        frame(); frame();   // twice: the second pass settles the laptop's centring
     }
 })();
