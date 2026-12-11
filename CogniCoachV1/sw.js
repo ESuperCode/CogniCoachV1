@@ -5,7 +5,7 @@
 //   Google Fonts               stale-while-revalidate
 //   never cached               AI and account services, the bot check, the pose model (assets/pose), POSTs
 // Bump VERSION to drop every saved copy.
-const VERSION = 'cc-20261211o';
+const VERSION = 'cc-20261211p';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
 const SHELL = ['./', 'index.html', 'welcome.html', 'programs.html', 'guides.html', 'timer.html', 'data/drills.json', 'logo-192.png', 'logo-48.webp', 'logo-192.webp', 'manifest.webmanifest'];

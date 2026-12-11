@@ -332,8 +332,11 @@
             return '<button type="button" class="tour-sport" data-t="sport" data-sport="' + esc(sp) + '" aria-pressed="' + (sp === chosen ? 'true' : 'false') + '">' + esc(sp) + '</button>';
         }).join('') + '</div><p class="tour-sport-note">Not listed? Pick any for now. On the Workout page, tap Change, then Other, to type yours.</p>';
         var html = '<h2 class="tour-title" id="tourTitle">Welcome to CogniCoachAI</h2>' +
-            '<p class="tour-text">Your free AI coach. Tell it your sport, and it plans every session: the focus, the length and each drill.</p>' +
-            '<p class="tour-q">What sport do you train?</p>' + pickHtml;
+            (chosen ? '<p class="tour-text">Your free AI coach plans every session for you: the focus, the length and each drill.</p>'
+                    : '<p class="tour-text">Your free AI coach. Tell it your sport, and it plans every session: the focus, the length and each drill.</p>') +
+            // the sport was already given at sign-up: say so instead of asking again
+            (chosen ? '<p class="tour-text">Set up for <b>' + esc(chosen.charAt(0).toUpperCase() + chosen.slice(1)) + '</b>. Change it any time on the Workout page.</p>'
+                    : '<p class="tour-q">What sport do you train?</p>' + pickHtml);
         if (!signedIn) {
             html += '<div class="tour-join">' +
                 '  <p class="tour-have">Save progress on every device: <button type="button" class="tour-link" data-t="create">Create free account</button> or <button type="button" class="tour-link" data-t="signin">Sign in</button></p>' +
