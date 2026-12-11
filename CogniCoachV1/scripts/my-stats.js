@@ -116,15 +116,16 @@
             '<div class="ms-legend-seq" aria-hidden="true"><span>0 min</span><i style="background:linear-gradient(90deg,' + SEQ.join(',') + ')"></i><span id="skyMax"></span></div>' +
             '<div class="ms-table" id="skyTable" tabindex="0" role="region" aria-label="Minutes per day" hidden>' + skyTable(sl) + '</div></figure>' +
 
-            '<figure class="ms-panel"><figcaption><span><b>Sport mix</b><small>Share of minutes</small></span>' +
+            // one sport at 100% tells you nothing: the mix shows from the second sport on
+            (mixRows(sl.cur, colors).length > 1 ? '<figure class="ms-panel"><figcaption><span><b>Sport mix</b><small>Share of minutes</small></span>' +
             '<span class="ms-tools"><button type="button" class="ms-tool ms-table-btn" aria-pressed="false" data-for="mixTable">Table</button></span></figcaption>' +
             '<div class="ms-canvas-wrap ms-donut-wrap"><canvas class="ms-donut" role="img" aria-label="' + esc(mixAria(sl.cur)) + '"></canvas><div class="ms-tip" hidden></div></div>' +
             '<ul class="ms-legend">' + mixRows(sl.cur, colors).map(function (m) {
                 return '<li><i style="background:' + m.color + '"></i><span>' + esc(m.name) + '</span><b>' + m.minutes + ' min</b><small>' + pct(m.share) + '</small></li>';
             }).join('') + '</ul>' +
-            '<div class="ms-table" id="mixTable" tabindex="0" role="region" aria-label="Minutes by sport" hidden>' + mixTable(sl.cur, colors) + '</div></figure>' +
+            '<div class="ms-table" id="mixTable" tabindex="0" role="region" aria-label="Minutes by sport" hidden>' + mixTable(sl.cur, colors) + '</div></figure>' : '') +
 
-            '<figure class="ms-panel ms-rate"><figcaption><span><b>Rating over time</b><small>Your OVR after each session, with rank tiers</small></span></figcaption>' +
+            '<figure class="ms-panel ms-rate' + (mixRows(sl.cur, colors).length > 1 ? '' : ' ms-wide') + '"><figcaption><span><b>Rating over time</b><small>Your OVR after each session, with rank tiers</small></span></figcaption>' +
             '<div class="ms-line-wrap"></div></figure>' +
 
             '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b><small>Minutes by weekday and time of day</small></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
@@ -158,7 +159,7 @@
         skyline = Skyline(host.querySelector('.ms-sky'), skyData(sl), host);
         host.querySelectorAll('[data-rot]').forEach(function (b) { b.addEventListener('click', function () { skyline.rotate(Number(b.dataset.rot) * Math.PI / 8); }); });
         if (donut) { donut.destroy(); }
-        donut = Donut(host.querySelector('.ms-donut'), mixRows(sl.cur, colors));
+        donut = host.querySelector('.ms-donut') ? Donut(host.querySelector('.ms-donut'), mixRows(sl.cur, colors)) : null;
         lineChart(host.querySelector('.ms-line-wrap'), all, sl.from);
     }
 
