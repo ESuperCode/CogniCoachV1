@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- the display settings chosen in the app (scripts/nav.js applies the same on app pages) -->
-    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');if(a.motion!=='reduce'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!/^#./.test(location.hash))h.classList.add('wl-intro-live');}catch(e){}</script>
+    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');if(!/^#./.test(location.hash)){h.classList.add('wl-intro-live');if(a.motion==='reduce'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))h.classList.add('wl-intro-calm');}}catch(e){}</script>
     <!-- Landing page for visitors who are not signed in. The app pages (index, dashboard, arena,
          competition, timer, programs and guides hubs) send signed-out visitors here; see the sign-in
          gate in tools/page-shell.mjs (GATE) and the copies in the hand-written app pages. -->
@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zzc" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zzc" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zzc" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zzd" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zzd" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zzd" rel="stylesheet">
 </head>
 <body>
     <a class="wl-skip" href="#main">Skip to content</a>
@@ -67,24 +67,28 @@
     </header>
 
     <main id="main">
-        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): a closed laptop that opens as you scroll, its screen lights up
-             with the real app, then the view flies into the screen and the page carries on. Only with motion allowed and no
-             #link (the inline head script adds html.wl-intro-live); decorative, hidden from screen readers. -->
+        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): the session dial. A ring of sports turns and stops on one,
+             the dial fills to the time you have, splits into the blocks of a session, then the view dives through its middle
+             into the page. Shown unless the page was opened at a #link (the inline head script adds html.wl-intro-live, and
+             html.wl-intro-calm with reduced motion: no camera moves, the steps only fade). Decorative, hidden from screen readers. -->
         <div class="wl-intro" aria-hidden="true">
             <div class="wl-intro-pin">
-                <div class="wl-intro-lines"><p class="is-on">Your coach is <span class="wl-grad">one click away.</span></p><p>Pick your sport. Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
-                <div class="wl-lap-zoom">
-                    <div class="wl-lap-view">
-                        <div class="wl-lap">
-                            <div class="wl-lap-base"><i class="wl-lap-keys"></i><i class="wl-lap-pad"></i></div>
-                            <div class="wl-lap-lid">
-                                <div class="wl-lap-screen"><img src="assets/welcome/laptop-app-1080.webp" srcset="assets/welcome/laptop-app-1080.webp 1080w, assets/welcome/laptop-app.webp 2160w" sizes="(max-width: 760px) 100vw, 1440px" width="2160" height="1350" alt="" decoding="async"><i class="wl-lap-glare"></i></div>
-                                <div class="wl-lap-back"><img src="logo-192.png" alt="" width="64" height="64" loading="lazy" decoding="async"></div>
-                            </div>
-                        </div>
+                <div class="wl-intro-lines"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
+                <div class="wl-dial-view">
+                    <div class="wl-dial">
+                        <svg viewBox="-500 -500 1000 1000" focusable="false">
+                            <g class="wl-dial-court"><circle r="470"/><circle r="215"/><path d="M-470 0H-215M215 0H470"/></g>
+                            <circle class="wl-dial-ticks" r="344" pathLength="600" transform="rotate(-90.3)"/>
+                            <circle class="wl-dial-track" r="300"/>
+                            <circle class="wl-dial-fill" r="300" pathLength="60" stroke-dasharray="0 60" transform="rotate(-90)"/>
+                            <g class="wl-dial-segs"><g class="wl-seg" style="--dx:0.309;--dy:-0.951;--i:0"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-0.25" transform="rotate(-90)"/><text x="121" y="-381" text-anchor="start"><tspan class="wl-seg-n">Warm-up</tspan><tspan x="121" dy="1.15em">6 min</tspan></text></g><g class="wl-seg" style="--dx:0.914;--dy:-0.407;--i:1"><circle r="300" pathLength="60" stroke-dasharray="9.50 60" stroke-dashoffset="-6.25" transform="rotate(-90)"/><text x="358" y="-167" text-anchor="start"><tspan class="wl-seg-n">Footwork</tspan><tspan x="358" dy="1.15em">10 min</tspan></text></g><g class="wl-seg" style="--dx:0.743;--dy:0.669;--i:2"><circle r="300" pathLength="60" stroke-dasharray="11.50 60" stroke-dashoffset="-16.25" transform="rotate(-90)"/><text x="291" y="272" text-anchor="start"><tspan class="wl-seg-n">Shooting</tspan><tspan x="291" dy="1.15em">12 min</tspan></text></g><g class="wl-seg" style="--dx:-0.358;--dy:0.934;--i:3"><circle r="300" pathLength="60" stroke-dasharray="10.50 60" stroke-dashoffset="-28.25" transform="rotate(-90)"/><text x="-140" y="376" text-anchor="end"><tspan class="wl-seg-n">Small-sided game</tspan><tspan x="-140" dy="1.15em">11 min</tspan></text></g><g class="wl-seg" style="--dx:-0.951;--dy:0.309;--i:4"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-39.25" transform="rotate(-90)"/><text x="-373" y="131" text-anchor="end"><tspan class="wl-seg-n">Cool-down</tspan><tspan x="-373" dy="1.15em">6 min</tspan></text></g></g>
+                            <g class="wl-dial-sports"><text transform="rotate(0) translate(0 -428)" class="is-pick">Basketball</text><text transform="rotate(36) translate(0 -428)">Soccer</text><text transform="rotate(72) translate(0 -428)">Tennis</text><text transform="rotate(108) translate(0 -428)">Swimming</text><text transform="rotate(144) translate(0 -428)">Volleyball</text><text transform="rotate(180) translate(0 -428)">Track</text><text transform="rotate(216) translate(0 -428)">Hockey</text><text transform="rotate(252) translate(0 -428)">Baseball</text><text transform="rotate(288) translate(0 -428)">Boxing</text><text transform="rotate(324) translate(0 -428)">Golf</text></g>
+                            <g class="wl-dial-ball"><circle r="88"/><path d="M-88 0H88M0-88V88M-62-62C-28-30-28 30-62 62M62-62C28-30 28 30 62 62"/></g>
+                            <g class="wl-dial-time"><text class="wl-dial-num" y="34">0</text><text class="wl-dial-unit" y="92">min</text></g>
+                        </svg>
                     </div>
                 </div>
-                <p class="wl-intro-cue"><span>Scroll to open</span></p>
+                <p class="wl-intro-cue"><span>Scroll</span></p>
             </div>
         </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
@@ -455,9 +459,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zzc" defer></script>
-    <script src="scripts/account.js?v=20261210zzc" defer></script>
-    <script src="scripts/welcome.js?v=20261210zzc" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zzc" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zzd" defer></script>
+    <script src="scripts/account.js?v=20261210zzd" defer></script>
+    <script src="scripts/welcome.js?v=20261210zzd" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zzd" defer></script>
 </body>
 </html>

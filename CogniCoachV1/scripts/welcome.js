@@ -317,57 +317,59 @@
     }
 
     // ------------------------------------------------------------ scroll effects
-    // One rAF-throttled scroll handler. The scroll intro opens a laptop and flies into its screen; the hero words drift
-    // up faster than the phones; the motion clips move at different speeds. Reduced motion: none of it runs.
+    // ------------------------------------------------------------ scroll intro: the session dial
+    // By progress ip through the pinned stretch: 0-0.26 the ring of sports turns and stops on basketball (picked from
+    // 0.2); 0-0.55 the camera rises from a low angle to straight above; 0.32-0.54 the dial fills to 45 minutes; 0.58-0.74
+    // it splits into the session's blocks; 0.8-0.96 the view dives through the middle; the last 7% fades to the page.
+    // With reduced motion (html.wl-intro-calm) the steps still follow the scroll, but nothing moves: CSS drops the
+    // camera, the turn, the split and the dive, and the lines only fade.
+    var root = document.documentElement;
+    var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var intro = root.classList.contains('wl-intro-live') ? document.querySelector('.wl-intro') : null;
+    var introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
+    var dialFill = intro && intro.querySelector('.wl-dial-fill'), dialNum = intro && intro.querySelector('.wl-dial-num'), dialLines = intro && intro.querySelector('.wl-intro-lines');
+    var calm = root.classList.contains('wl-intro-calm'), lastMin = -1;
+    var introFrame = function (vh) {
+        var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
+        if (ir.bottom < -20 || irun <= 0) { return; }
+        var ip = clamp01(-ir.top / irun), st = intro.style;
+        var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm ? 0 : ease(clamp01((ip - 0.8) / 0.16));
+        st.setProperty('--ip', ip.toFixed(4));
+        st.setProperty('--tilt', (calm ? 0 : lerp(58, 0, ease(clamp01(ip / 0.55)))).toFixed(2) + 'deg');
+        st.setProperty('--rot', (calm ? 0 : lerp(216, 0, ease(clamp01(ip / 0.26)))).toFixed(2) + 'deg');
+        st.setProperty('--pick', clamp01((ip - 0.2) / 0.08).toFixed(3));
+        st.setProperty('--minr', minr.toFixed(3));
+        st.setProperty('--split', ease(clamp01((ip - 0.58) / 0.16)).toFixed(3));
+        st.setProperty('--zoom', lerp(1, 9, zt * zt).toFixed(3));
+        st.setProperty('--zoom-out', (zt * 4).toFixed(3));
+        st.setProperty('--fade', clamp01((ip - 0.93) / 0.07).toFixed(3));
+        dialFill.setAttribute('stroke-dasharray', mins.toFixed(2) + ' 60');
+        var m = Math.round(mins);
+        if (m !== lastMin) { lastMin = m; dialNum.textContent = m; }
+        var li = ip < 0.3 ? 0 : ip < 0.56 ? 1 : 2;
+        if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
+        dialLines.classList.toggle('is-gone', ip > 0.8);
+    };
+    if (intro && dialFill && window.requestAnimationFrame) {
+        var introTick = false;
+        var introRun = function () { introTick = false; introFrame(window.innerHeight || 800); };
+        var introOn = function () { if (!introTick) { introTick = true; window.requestAnimationFrame(introRun); } };
+        window.addEventListener('scroll', introOn, { passive: true });
+        window.addEventListener('resize', introOn);
+        introRun();
+    }
+
+    // One rAF-throttled scroll handler for the rest: the hero words drift up faster than the phones; the motion clips
+    // move at different speeds. Reduced motion: none of it runs.
     if (!reduce && window.requestAnimationFrame) {
-        var root = document.documentElement;
         var hero = document.querySelector('.wl-hero'), clips = document.querySelector('.wl-clips');
-        var intro = document.querySelector('.wl-intro'), introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
-        var lapZoom = intro && intro.querySelector('.wl-lap-zoom'), lapScreen = intro && intro.querySelector('.wl-lap-screen'), lapBase = intro && intro.querySelector('.wl-lap-base'), lapBack = intro && intro.querySelector('.wl-lap-back'), lapY = 0, lapLines = intro && intro.querySelector('.wl-intro-lines');
         var ticking = false;
         root.classList.add('wl-par');
-        var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-        var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-        var lerp = function (a, b, t) { return a + (b - a) * t; };
-        // scroll intro, by progress ip: 0.04-0.48 the lid opens and the camera comes round and down; the screen lights
-        // from 0.2; 0.56-0.94 the view flies into the screen until it fills the window; the last 6% fades to the page
-        var introFrame = function (vw, vh) {
-            var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
-            if (ir.bottom < -20 || irun <= 0) { return; }
-            var ip = clamp01(-ir.top / irun), op = ease(clamp01((ip - 0.04) / 0.44)), fly = ease(clamp01((ip - 0.56) / 0.38));
-            var st = intro.style;
-            st.setProperty('--ip', ip.toFixed(4));
-            st.setProperty('--lid', (lerp(-89, 7, op) * (1 - fly)).toFixed(2) + 'deg');
-            st.setProperty('--tilt', (lerp(-60, -14, op) * (1 - fly)).toFixed(2) + 'deg');
-            st.setProperty('--yaw', (lerp(-24, 0, op)).toFixed(2) + 'deg');
-            st.setProperty('--ls', lerp(vw <= 760 ? 0.66 : 0.56, vw <= 760 ? 0.9 : 0.72, op).toFixed(4));
-            // keep the laptop centred (the closed one sits a little lower); frozen once the fly-in starts
-            if (fly === 0) {
-                lapZoom.style.transform = 'none';
-                var bb = [lapBase.getBoundingClientRect(), lapScreen.getBoundingClientRect(), lapBack.getBoundingClientRect()];
-                var top = Math.min(bb[0].top, bb[1].top, bb[2].top), bot = Math.max(bb[0].bottom, bb[1].bottom, bb[2].bottom);
-                lapY += vh * lerp(0.64, 0.64, op) - (top + bot) / 2;
-                st.setProperty('--lyp', lapY.toFixed(1) + 'px');
-            }
-            st.setProperty('--on', clamp01((op - 0.35) / 0.5).toFixed(3));
-            st.setProperty('--fly', fly.toFixed(4));
-            st.setProperty('--fade', clamp01((ip - 0.94) / 0.06).toFixed(3));
-            // the fly-in: scale the stage about the screen's centre until the screen covers the window
-            lapZoom.style.transform = 'none';
-            if (fly > 0) {
-                var r = lapScreen.getBoundingClientRect(), zr = lapZoom.getBoundingClientRect();
-                var cx = r.left + r.width / 2, cy = r.top + r.height / 2, S = vw <= 760 ? vw / r.width : Math.max(vw / r.width, vh / r.height) * 1.04, k = lerp(1, S, fly);
-                lapZoom.style.transformOrigin = (cx - zr.left).toFixed(1) + 'px ' + (cy - zr.top).toFixed(1) + 'px';
-                lapZoom.style.transform = 'translate3d(' + ((vw / 2 - cx) * fly).toFixed(1) + 'px,' + ((vh / 2 - cy) * fly).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
-            }
-            var li = ip < 0.2 ? 0 : ip < 0.38 ? 1 : 2;
-            if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
-            lapLines.classList.toggle('is-gone', ip > 0.58);
-        };
         var frame = function () {
             ticking = false;
-            var vh = window.innerHeight || 800, vw = window.innerWidth || 1200;
-            if (intro && lapZoom && root.classList.contains('wl-intro-live')) { introFrame(vw, vh); }
+            var vh = window.innerHeight || 800;
             if (hero) { root.style.setProperty('--hy', clamp01(-hero.getBoundingClientRect().top / vh).toFixed(3)); }
             if (clips) {
                 var r = clips.getBoundingClientRect();
@@ -377,6 +379,6 @@
         var onScroll = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(frame); } };
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
-        frame(); frame();   // twice: the second pass settles the laptop's centring
+        frame();
     }
 })();

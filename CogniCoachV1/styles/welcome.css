@@ -705,49 +705,61 @@ html.wl-par .wl-clips .wl-clip:nth-child(1) { --pk: 26px; }
 html.wl-par .wl-clips .wl-clip:nth-child(2) { --pk: -34px; }
 html.wl-par .wl-clips .wl-clip:nth-child(3) { --pk: 46px; }
 
-/* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js)
-   Shown only with html.wl-intro-live. The pin holds for 2.2 screens of scrolling. The script sets, on .wl-intro:
-   --ip progress 0..1, --lid lid angle, --tilt and --yaw the camera, --on how lit the screen is, --fade the hand-over;
-   and on .wl-lap-zoom the 2D fly-in (transform). The laptop is CSS 3D: a lid hinged on the back edge of the base. */
+/* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js): the session dial
+   Shown with html.wl-intro-live. The pin holds for 2.4 screens of scrolling. The script sets, on .wl-intro: --ip progress 0..1,
+   --tilt the camera (the dial lies on the floor and the camera rises until it looks straight down), --rot the sports ring,
+   --pick how far the chosen sport stands out, --split how far the session blocks have come apart, --zoom the dive through
+   the middle, --fade the hand-over; and the fill's dash, the minutes and the step classes (is-a, is-b, is-c).
+   html.wl-intro-calm (reduced motion): the same steps by scrolling, but no camera move, turn or dive; only fades. */
 .wl-intro { display: none; }
-html.wl-intro-live .wl-intro { display: block; position: relative; height: 320vh; }
+html.wl-intro-live .wl-intro { display: block; position: relative; height: 340vh; }
+html.wl-intro-calm .wl-intro { height: 260vh; }
 .wl-intro-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.wl-intro-pin::before { content: ''; position: absolute; left: 50%; top: 62%; width: 130vmin; height: 90vmin; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(5, 155, 255, calc(0.12 + var(--on, 0) * 0.3)), rgba(5, 155, 255, 0) 72%); }
+.wl-intro-pin::before { content: ''; position: absolute; left: 50%; top: 60%; width: 120vmin; height: 120vmin; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(5, 155, 255, 0.2), rgba(5, 155, 255, 0) 70%); }
 .wl-intro-pin::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: var(--fade, 0); pointer-events: none; z-index: 5; }
-.wl-intro-lines { position: absolute; left: 0; right: 0; top: clamp(86px, 14vh, 150px); z-index: 3; height: 3em; text-align: center; font-size: clamp(1.6rem, 4.4vw, 3.6rem); }
+.wl-intro-lines { position: absolute; left: 0; right: 0; top: clamp(78px, 12vh, 130px); z-index: 3; height: 3em; text-align: center; font-size: clamp(1.6rem, 4vw, 3.2rem); }
 .wl-intro-lines p { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 18em; padding: 0 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1em; line-height: 1.1; color: #fff;
     text-wrap: balance; opacity: 0; transform: translateY(36px); filter: blur(6px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1), filter 0.5s ease; }
 .wl-intro-lines p.is-on { opacity: 1; transform: none; filter: none; }
 .wl-intro-lines p.is-past { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
 .wl-intro-lines.is-gone p { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
+html.wl-intro-calm .wl-intro-lines p, html.wl-intro-calm .wl-intro-lines p.is-past, html.wl-intro-calm .wl-intro-lines.is-gone p { transform: none; filter: none; transition: opacity 0.3s linear; }
 
-/* the laptop: --lw is the screen width; the screen is 16:10 */
-.wl-lap-zoom { position: absolute; inset: 0; transform-origin: 50% 50%; }
-.wl-lap-view { position: absolute; left: 50%; top: 58%; --lw: min(54vw, 84vh, 860px); width: var(--lw); height: calc(var(--lw) * 0.625); margin: calc(var(--lw) * -0.3125) 0 0 calc(var(--lw) * -0.5); perspective: calc(var(--lw) * 3); perspective-origin: 50% 30%; }
-/* the rig turns and scales about the hinge (the lid's bottom edge); the script sets --lyp so the laptop stays centred */
-.wl-lap { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; transform: translateY(var(--lyp, 0px)) scale(var(--ls, 0.56)) rotateX(var(--tilt, -60deg)) rotateY(var(--yaw, 0deg)); }
-.wl-lap-lid { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; transform: rotateX(var(--lid, -90deg)); }
-.wl-lap-screen, .wl-lap-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: calc(var(--lw) * 0.022); }
-.wl-lap-screen { padding: calc(var(--lw) * 0.018); background: #05070c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 calc(var(--lw) * 0.12 * var(--on, 0)) rgba(5, 155, 255, calc(var(--on, 0) * 0.45)); }
-.wl-lap-screen img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--lw) * 0.006); opacity: var(--on, 0); filter: brightness(calc(0.4 + var(--on, 0) * 0.6)); }
-.wl-lap-glare { position: absolute; inset: calc(var(--lw) * 0.018); pointer-events: none; border-radius: calc(var(--lw) * 0.006);
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.16) 48%, rgba(255, 255, 255, 0) 62%) no-repeat; background-size: 260% 100%; background-position: calc(130% - var(--ip, 0) * 200%) 0; opacity: calc(1 - var(--fly, 0)); }
-.wl-lap-back { display: grid; place-items: center; transform: rotateY(180deg); background: linear-gradient(160deg, #2a3446, #121825 55%, #222b3b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
-.wl-lap-back img { width: calc(var(--lw) * 0.08); height: auto; border-radius: 22%; opacity: 0.9; filter: drop-shadow(0 0 calc(var(--lw) * 0.02) rgba(5, 155, 255, 0.8)); }
-/* the base lies flat, hinged to the lid's bottom edge, coming towards you */
-.wl-lap-base { position: absolute; left: -4%; right: -4%; top: 100%; height: calc(var(--lw) * 0.68); transform-origin: 50% 0; transform: rotateX(90deg); border-radius: 0 0 calc(var(--lw) * 0.03) calc(var(--lw) * 0.03);
-    background: linear-gradient(180deg, #1d2534, #2b3547 60%, #222b3b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 calc(var(--lw) * 0.012) 0 rgba(0, 0, 0, 0.45); }
-.wl-lap-keys { position: absolute; left: 8%; right: 8%; top: 9%; height: 46%; border-radius: calc(var(--lw) * 0.008);
-    background: repeating-linear-gradient(90deg, rgba(10, 14, 22, 0.95) 0 6.2%, transparent 6.2% 6.9%), #0a0e16;
-    -webkit-mask: repeating-linear-gradient(180deg, #000 0 15%, transparent 15% 17%); mask: repeating-linear-gradient(180deg, #000 0 15%, transparent 15% 17%);
-    box-shadow: 0 0 calc(var(--lw) * 0.03) rgba(5, 155, 255, calc(var(--on, 0) * 0.35)); }
-.wl-lap-pad { position: absolute; left: 34%; right: 34%; top: 62%; height: 28%; border-radius: calc(var(--lw) * 0.01); background: #273042; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+/* the dial: --dw is its size. It lies on the floor (rotateX) and the camera rises to look straight down */
+.wl-dial-view { position: absolute; left: 50%; top: 61%; --dw: min(76vmin, 760px); width: var(--dw); height: var(--dw); margin: calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2); perspective: calc(var(--dw) * 2.4); }
+.wl-dial { width: 100%; height: 100%; transform-origin: 50% 50%; transform: scale(var(--zoom, 1)) rotateX(var(--tilt, 58deg)) rotateZ(calc(var(--tilt, 58deg) * -0.35)); will-change: transform; }
+.wl-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wl-dial-court { fill: none; stroke: rgba(143, 208, 255, 0.16); stroke-width: 2; }
+.wl-dial-ticks { fill: none; stroke: rgba(143, 208, 255, 0.4); stroke-width: 16; stroke-dasharray: 1 9; }
+.wl-dial-track { fill: none; stroke: rgba(255, 255, 255, 0.07); stroke-width: 34; }
+.wl-dial-fill { fill: none; stroke: #059bff; stroke-width: 34; stroke-linecap: round; filter: drop-shadow(0 0 14px rgba(5, 155, 255, 0.7)); opacity: calc(1 - var(--split, 0) * 4); }
+.wl-dial-sports { transform: rotate(var(--rot, 0deg)); opacity: calc(1 - var(--split, 0) * 3); }
+.wl-dial-sports text { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 34px; text-anchor: middle; fill: rgba(220, 234, 255, calc(0.75 - var(--pick, 0) * 0.55)); letter-spacing: 0.04em; }
+.wl-dial-sports text.is-pick { fill: #ff6d05; font-size: calc(34px + var(--pick, 0) * 12px); filter: drop-shadow(0 0 calc(var(--pick, 0) * 12px) rgba(255, 109, 5, 0.8)); }
+.wl-dial-ball { fill: none; stroke: #ff6d05; stroke-width: 7; stroke-linecap: round; opacity: calc(var(--pick, 0) * (1 - var(--minr, 0) * 3)); }
+.wl-dial-time text { text-anchor: middle; fill: #fff; font-family: 'Orbitron', sans-serif; }
+.wl-dial-time { opacity: calc(var(--minr, 0) * 3 * (1 - var(--zoom-out, 0))); }
+.wl-dial-num { font-size: 132px; font-weight: 800; }
+.wl-dial-unit { font-size: 40px; font-weight: 600; fill: #8fd0ff !important; letter-spacing: 0.1em; }
+/* the session blocks: each moves out along its own middle direction (--dx, --dy) as the dial splits */
+.wl-seg { opacity: calc(var(--split, 0) * 6 - var(--i) * 0.6); transform: translate(calc(var(--dx) * var(--split, 0) * 46px), calc(var(--dy) * var(--split, 0) * 46px)); }
+.wl-seg circle { fill: none; stroke-width: 34; stroke-linecap: butt; }
+.wl-seg:nth-child(1) circle { stroke: #8fd0ff; }
+.wl-seg:nth-child(2) circle { stroke: #059bff; }
+.wl-seg:nth-child(3) circle { stroke: #ff6d05; }
+.wl-seg:nth-child(4) circle { stroke: #ffa24d; }
+.wl-seg:nth-child(5) circle { stroke: #5c7fa8; }
+.wl-seg text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 28px; fill: #9fb2cb; }
+.wl-seg .wl-seg-n { font-weight: 700; fill: #fff; font-size: 31px; }
+html.wl-intro-calm .wl-dial { transform: none; }
+html.wl-intro-calm .wl-seg { transform: none; }
 .wl-intro-cue { position: absolute; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
     font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9fb2cb; opacity: calc(1 - var(--ip, 0) * 8); }
 .wl-intro-cue::after { content: ''; width: 1px; height: 38px; background: linear-gradient(rgba(143, 208, 255, 0.9), rgba(143, 208, 255, 0)); animation: wlCue 1.8s ease-in-out infinite; transform-origin: top; }
+html.wl-intro-calm .wl-intro-cue::after { animation: none; }
 @keyframes wlCue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (max-width: 760px) {
-    .wl-lap-view { --lw: 84vw; top: 60%; }
+    .wl-dial-view { --dw: min(74vw, 56vh); top: 58%; }
     .wl-intro-lines { font-size: clamp(1.4rem, 6.6vw, 2rem); }
 }
