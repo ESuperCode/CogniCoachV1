@@ -97,6 +97,17 @@
         announce(plan[idx]);
         tick();
         paintButtons();
+        showClock();
+    }
+    // Keep the countdown on screen once it is running (phones on their side, short windows)
+    function showClock() {
+        var st = document.querySelector('.it-stage');
+        if (!st || !st.getBoundingClientRect) { return; }
+        var r = st.getBoundingClientRect(), bar = 76, vh = window.innerHeight;
+        if (r.top >= bar && r.bottom <= vh) { return; }
+        var calm = document.documentElement.classList.contains('a11y-reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var y = window.scrollY + r.top - bar - Math.max(0, (vh - bar - r.height - 130) / 2);
+        try { window.scrollTo({ top: Math.max(0, y), behavior: calm ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
     }
     function pause() {
         running = false;

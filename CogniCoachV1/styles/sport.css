@@ -364,3 +364,13 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
     .it-workout .it-presets:first-of-type .it-chip:last-child { grid-column: auto; }
 }
 .sport-kicker { text-wrap: balance; }
+/* Phone on its side / short screens: dial beside the buttons so the countdown never scrolls away */
+@media (orientation: landscape) and (max-height: 560px) {
+    .it-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: center; }
+    .it-card > * { grid-column: 1 / -1; }
+    .it-card .it-stage { grid-column: 1; grid-row: span 2; width: min(calc(100vh - 116px), 290px); margin: 0; }
+    .it-card .it-next { grid-column: 2; align-self: end; margin: 0 0 10px; }
+    .it-card .it-controls { grid-column: 2; align-self: start; }
+    .it-card .it-clock { font-size: clamp(2.4rem, 11vh, 4rem); }
+    .it-card .it-phase { font-size: 0.95rem; }
+}
