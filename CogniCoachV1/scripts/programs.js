@@ -346,7 +346,8 @@
         }
         bar.addEventListener('click', function (e) { var b = e.target.closest('[data-sport]'); if (b) { apply(b.getAttribute('data-sport')); } });
         // programs.html?sport=tennis opens filtered to that sport (links from the coach's plan)
-        var want = (new URLSearchParams(location.search).get('sport') || '').toLowerCase();
+        // ...and without one, on your own sport (programs for any sport stay listed; All is one tap away)
+        var want = (new URLSearchParams(location.search).get('sport') || (/^general$/i.test(mySport()) ? '' : mySport())).toLowerCase();
         if (want && bar.querySelector('[data-sport="' + want.replace(/[^a-z]/g, '') + '"]')) { apply(want.replace(/[^a-z]/g, '')); }
     })();
 })();
