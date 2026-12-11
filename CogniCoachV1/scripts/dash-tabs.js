@@ -39,7 +39,7 @@
 
     // ---- Home: a friendly first line and the one thing to do next ----
     function name() {
-        try { var s = window.CogniAccount && window.CogniAccount.session(); if (s && s.username) { return s.username; } } catch (e) {}
+        try { var s = (window.CogniAccount && window.CogniAccount.session()) || JSON.parse(localStorage.getItem('cognicoach-account') || 'null'); if (s && s.username) { return s.username; } } catch (e) {}
         try { var d = JSON.parse(localStorage.getItem('cognicoach-dashboard') || '{}'); if (d && d.username) { return d.username; } } catch (e) {}
         return '';
     }

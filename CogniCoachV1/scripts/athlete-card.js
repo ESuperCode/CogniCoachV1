@@ -19,7 +19,7 @@
     function fmtSaved(min) { return min >= 60 ? (Math.round(min / 6) / 10) + ' h' : min + ' m'; }
 
     function athleteName() {
-        try { var s = window.CogniAccount && window.CogniAccount.session(); if (s && s.username) { return s.username; } } catch (e) {}
+        try { var s = (window.CogniAccount && window.CogniAccount.session()) || JSON.parse(localStorage.getItem('cognicoach-account') || 'null'); if (s && s.username) { return s.username; } } catch (e) {}
         try { var d = JSON.parse(localStorage.getItem('cognicoach-dashboard') || '{}'); if (d && d.username) { return String(d.username); } } catch (e) {}
         return 'Athlete';
     }
