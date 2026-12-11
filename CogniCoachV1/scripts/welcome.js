@@ -317,128 +317,48 @@
     }
 
     // ------------------------------------------------------------ scroll effects
-    // ------------------------------------------------------------ scroll intro: the coach's board
-    // Five steps by progress ip (each a fifth of the pinned stretch): 0-0.2 the court is chalked in and the sport and
-    // time are written; 0.2-0.4 the players and cones are set down; 0.4-0.6 the drill is drawn (pass, cut, pass back,
-    // shot) with the ball travelling along it; 0.6-0.8 the notes are written while the camera finishes rising to straight
-    // above; 0.8-1 the view dives through the hoop and fades to the page.
-    // The steps resist: inside the intro a swipe, a wheel flick or an arrow/page key moves exactly one step (a short
-    // glide); the momentum of the same flick is swallowed. The scrollbar and links still go anywhere.
-    // With reduced motion (html.wl-intro-calm) the steps jump instead of gliding and CSS drops the camera and the dive.
+    // ------------------------------------------------------------ scroll intro: the session dial
+    // By progress ip through the pinned stretch: 0-0.26 the ring of sports turns and stops on basketball (picked from
+    // 0.2); 0-0.55 the camera rises from a low angle to straight above; 0.32-0.54 the dial fills to 45 minutes; 0.58-0.74
+    // it splits into the session's blocks; 0.8-0.96 the view dives through the middle; the last 7% fades to the page.
+    // With reduced motion (html.wl-intro-calm) the steps still follow the scroll, but nothing moves: CSS drops the
+    // camera, the turn, the split and the dive, and the lines only fade.
     var root = document.documentElement;
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var lerp = function (a, b, t) { return a + (b - a) * t; };
-    var seg = function (v, a, b) { return clamp01((v - a) / (b - a)); };
     var intro = root.classList.contains('wl-intro-live') ? document.querySelector('.wl-intro') : null;
-    var calm = root.classList.contains('wl-intro-calm');
-    if (intro && window.requestAnimationFrame) {
-        var introLines = [].slice.call(intro.querySelectorAll('.wl-intro-lines p')), introLine = 0;
-        var linesBox = intro.querySelector('.wl-intro-lines'), dots = [].slice.call(intro.querySelectorAll('.wl-intro-dots li'));
-        var draws = [].slice.call(intro.querySelectorAll('.wl-draw')).map(function (el) { var r = el.getAttribute('data-r').split(' '); return { el: el, a: +r[0], b: +r[1], v: -1 }; });
-        var writes = [].slice.call(intro.querySelectorAll('.wl-write')).map(function (el) { var r = el.getAttribute('data-r').split(' '); return { el: el, a: +r[0], b: +r[1], v: -1 }; });
-        var ball = intro.querySelector('.wl-ball'), ballPath = intro.querySelector('.wl-ball-path'), ballLen = ballPath.getTotalLength();
-        // the ball's path, by length: pass to 2, pass back on the cut, shot; the run between waits for the cut
-        var bp = [[0.40, 0.45, 0, 0.30], [0.45, 0.50, 0.30, 0.30], [0.50, 0.55, 0.30, 0.66], [0.55, 0.60, 0.66, 1]];
-        var introFrame = function () {
-            var vh = window.innerHeight || 800, ir = intro.getBoundingClientRect(), irun = ir.height - vh;
-            if (ir.bottom < -20 || irun <= 0) { return; }
-            var ip = clamp01(-ir.top / irun), st = intro.style, zt = calm ? 0 : ease(seg(ip, 0.8, 0.97));
-            st.setProperty('--ip', ip.toFixed(4));
-            st.setProperty('--tilt', (calm ? 0 : lerp(56, 0, ease(seg(ip, 0, 0.78)))).toFixed(2) + 'deg');
-            st.setProperty('--drop', seg(ip, 0.21, 0.38).toFixed(3));
-            st.setProperty('--ball', (ip > 0.395 && ip < 0.62 ? 1 : 0) + '');
-            st.setProperty('--swish', seg(ip, 0.59, 0.66).toFixed(3));
-            st.setProperty('--zoom', lerp(1, 14, zt * zt).toFixed(3));
-            st.setProperty('--fade', seg(ip, 0.9, 0.99).toFixed(3));
-            draws.forEach(function (d) { var v = +seg(ip, d.a, d.b).toFixed(3); if (v !== d.v) { d.v = v; d.el.style.strokeDashoffset = (1 - v).toFixed(3); } });
-            writes.forEach(function (w) { var v = +seg(ip, w.a, w.b).toFixed(3); if (v !== w.v) { w.v = v; w.el.setAttribute('width', (v * 450).toFixed(1)); } });
-            var f = 0;
-            for (var i = 0; i < bp.length; i++) { if (ip >= bp[i][0]) { f = lerp(bp[i][2], bp[i][3], seg(ip, bp[i][0], bp[i][1])); } }
-            var pt = ballPath.getPointAtLength(f * ballLen);
-            ball.setAttribute('cx', pt.x.toFixed(1)); ball.setAttribute('cy', pt.y.toFixed(1));
-            var li = Math.min(4, Math.round(ip * 5 - 0.1));
-            if (li < 0) { li = 0; }
-            if (li !== introLine) { introLine = li; introLines.forEach(function (el, k) { el.classList.toggle('is-on', k === li); el.classList.toggle('is-past', k < li); }); }
-            linesBox.classList.toggle('is-gone', ip > 0.86);
-            dots.forEach(function (d, k) { d.classList.toggle('is-on', k === Math.min(4, Math.round(ip * 5))); });
-        };
+    var introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
+    var dialFill = intro && intro.querySelector('.wl-dial-fill'), dialNum = intro && intro.querySelector('.wl-dial-num'), dialLines = intro && intro.querySelector('.wl-intro-lines');
+    var calm = root.classList.contains('wl-intro-calm'), lastMin = -1;
+    var introFrame = function (vh) {
+        var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
+        if (ir.bottom < -20 || irun <= 0) { return; }
+        var ip = clamp01(-ir.top / irun), st = intro.style;
+        var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm ? 0 : ease(clamp01((ip - 0.8) / 0.16));
+        st.setProperty('--ip', ip.toFixed(4));
+        st.setProperty('--tilt', (calm ? 0 : lerp(58, 0, ease(clamp01(ip / 0.55)))).toFixed(2) + 'deg');
+        st.setProperty('--rot', (calm ? 0 : lerp(216, 0, ease(clamp01(ip / 0.26)))).toFixed(2) + 'deg');
+        st.setProperty('--pick', clamp01((ip - 0.2) / 0.08).toFixed(3));
+        st.setProperty('--minr', minr.toFixed(3));
+        st.setProperty('--split', ease(clamp01((ip - 0.58) / 0.16)).toFixed(3));
+        st.setProperty('--zoom', lerp(1, 9, zt * zt).toFixed(3));
+        st.setProperty('--zoom-out', (zt * 4).toFixed(3));
+        st.setProperty('--fade', clamp01((ip - 0.93) / 0.07).toFixed(3));
+        dialFill.setAttribute('stroke-dasharray', mins.toFixed(2) + ' 60');
+        var m = Math.round(mins);
+        if (m !== lastMin) { lastMin = m; dialNum.textContent = m; }
+        var li = ip < 0.3 ? 0 : ip < 0.56 ? 1 : 2;
+        if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
+        dialLines.classList.toggle('is-gone', ip > 0.8);
+    };
+    if (intro && dialFill && window.requestAnimationFrame) {
         var introTick = false;
-        var introRun = function () { introTick = false; introFrame(); };
+        var introRun = function () { introTick = false; introFrame(window.innerHeight || 800); };
         var introOn = function () { if (!introTick) { introTick = true; window.requestAnimationFrame(introRun); } };
         window.addEventListener('scroll', introOn, { passive: true });
         window.addEventListener('resize', introOn);
         introRun();
-
-        // ---- one step per gesture
-        var gliding = false, glideEnd = -1e9, lastWheel = 0, wheelArmed = true;
-        var stops = function () {
-            var top = intro.getBoundingClientRect().top + window.pageYOffset, run = intro.offsetHeight - (window.innerHeight || 800), out = [];
-            for (var k = 0; k <= 5; k++) { out.push(Math.round(top + run * k / 5)); }
-            return out;
-        };
-        // the stop to go to from here in direction dir (1 down, -1 up), or -1 when the page should scroll as usual
-        var target = function (dir) {
-            var y = window.pageYOffset, sp = stops(), end = sp[5];
-            if (dir > 0) { if (y >= end - 2) { return -1; } for (var i = 1; i < sp.length; i++) { if (sp[i] > Math.max(y, sp[0]) + 2) { return sp[i]; } } return -1; }
-            if (y > end + 2 || y <= sp[0] + 2) { return -1; }
-            for (var j = sp.length - 1; j >= 0; j--) { if (sp[j] < y - 2) { return sp[j]; } }
-            return -1;
-        };
-        var glide = function (to) {
-            var from = window.pageYOffset, t0 = performance.now(), dur = calm ? 0 : 1100;
-            gliding = true;
-            var stepFn = function (now) {
-                var t = dur ? clamp01((now - t0) / dur) : 1;
-                window.scrollTo({ top: Math.round(lerp(from, to, ease(t))), behavior: 'instant' });
-                if (t < 1) { window.requestAnimationFrame(stepFn); } else { gliding = false; glideEnd = performance.now(); }
-            };
-            window.requestAnimationFrame(stepFn);
-        };
-        var busy = function () { return document.querySelector('dialog[open]') || document.body.style.overflow === 'hidden'; };
-        var lastDelta = 0;
-        window.addEventListener('wheel', function (e) {
-            if (e.ctrlKey || busy() || Math.abs(e.deltaY) < Math.abs(e.deltaX)) { return; }
-            var now = performance.now(), gap = now - lastWheel, d = Math.abs(e.deltaY), push = d >= 30 && d > lastDelta * 1.6;
-            lastWheel = now; lastDelta = d;
-            // one flick = one step: after a step, the rest of that flick (its momentum) is swallowed; the next step needs
-            // a pause in the wheel or a fresh, harder push
-            if (gap > 220 || (push && !gliding && now - glideEnd > 500)) { wheelArmed = true; }
-            if (gliding || (!wheelArmed && now - glideEnd < 2500)) { e.preventDefault(); return; }
-            var to = target(e.deltaY > 0 ? 1 : -1);
-            if (to < 0) { return; }
-            e.preventDefault();
-            wheelArmed = false;
-            glide(to);
-        }, { passive: false });
-        var ty = null, tMoved = false;
-        window.addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; tMoved = false; }, { passive: true });
-        window.addEventListener('touchmove', function (e) {
-            if (ty === null || busy()) { return; }
-            var dy = ty - e.touches[0].clientY;
-            if (Math.abs(dy) < 4 && !tMoved) { return; }
-            if (gliding || target(dy > 0 ? 1 : -1) >= 0) { tMoved = true; if (e.cancelable) { e.preventDefault(); } }
-        }, { passive: false });
-        window.addEventListener('touchend', function (e) {
-            if (ty === null || !tMoved) { ty = null; return; }
-            var dy = ty - (e.changedTouches[0] ? e.changedTouches[0].clientY : ty), to;
-            ty = null;
-            if (gliding || Math.abs(dy) < 24) { return; }
-            to = target(dy > 0 ? 1 : -1);
-            if (to >= 0) { glide(to); }
-        }, { passive: true });
-        window.addEventListener('keydown', function (e) {
-            var k = e.key, el = e.target, dir = 0;
-            if (e.altKey || e.ctrlKey || e.metaKey || busy()) { return; }
-            if (el && el.closest && el.closest('input, textarea, select, button, a, [contenteditable], [role="slider"], [tabindex]:not([tabindex="-1"])') && k === ' ') { return; }
-            if (el && el.closest && el.closest('input, textarea, select, [contenteditable], [role="slider"]')) { return; }
-            if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { dir = 1; } else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { dir = -1; }
-            if (!dir) { return; }
-            var to = gliding ? 0 : target(dir);
-            if (!gliding && to < 0) { return; }
-            e.preventDefault();
-            if (!gliding) { glide(to); }
-        });
     }
 
     // One rAF-throttled scroll handler for the rest: the hero words drift up faster than the phones; the motion clips
