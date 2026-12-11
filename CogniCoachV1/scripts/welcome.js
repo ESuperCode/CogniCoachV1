@@ -321,7 +321,9 @@
     // By progress ip through the pinned stretch: 0-0.26 the ring of sports turns and stops on basketball (picked from
     // 0.2); 0-0.55 the camera rises from a low angle to straight above; 0.32-0.54 the dial fills to 45 minutes; 0.58-0.74
     // it splits into the session's blocks; 0.8-0.96 the view dives through the middle; the last 7% fades to the page.
-    // With reduced motion (html.wl-intro-calm) the steps still follow the scroll, but nothing moves: CSS drops the
+    // With the device's reduced-motion setting (html.wl-intro-soft) it all still runs, as it moves only while you scroll,
+    // except the dive. With the app's own Reduce motion setting (html.wl-intro-calm) the steps still follow the scroll,
+    // but nothing moves: CSS drops the
     // camera, the turn, the split and the dive, and the lines only fade.
     var root = document.documentElement;
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -330,12 +332,12 @@
     var intro = root.classList.contains('wl-intro-live') ? document.querySelector('.wl-intro') : null;
     var introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
     var dialFill = intro && intro.querySelector('.wl-dial-fill'), dialNum = intro && intro.querySelector('.wl-dial-num'), dialLines = intro && intro.querySelector('.wl-intro-lines');
-    var calm = root.classList.contains('wl-intro-calm'), lastMin = -1;
+    var calm = root.classList.contains('wl-intro-calm'), soft = root.classList.contains('wl-intro-soft'), lastMin = -1;
     var introFrame = function (vh) {
         var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
         if (ir.bottom < -20 || irun <= 0) { return; }
         var ip = clamp01(-ir.top / irun), st = intro.style;
-        var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm ? 0 : ease(clamp01((ip - 0.8) / 0.16));
+        var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm || soft ? 0 : ease(clamp01((ip - 0.8) / 0.16));
         st.setProperty('--ip', ip.toFixed(4));
         st.setProperty('--tilt', (calm ? 0 : lerp(58, 0, ease(clamp01(ip / 0.55)))).toFixed(2) + 'deg');
         st.setProperty('--rot', (calm ? 0 : lerp(216, 0, ease(clamp01(ip / 0.26)))).toFixed(2) + 'deg');

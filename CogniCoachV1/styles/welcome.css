@@ -710,7 +710,8 @@ html.wl-par .wl-clips .wl-clip:nth-child(3) { --pk: 46px; }
    --tilt the camera (the dial lies on the floor and the camera rises until it looks straight down), --rot the sports ring,
    --pick how far the chosen sport stands out, --split how far the session blocks have come apart, --zoom the dive through
    the middle, --fade the hand-over; and the fill's dash, the minutes and the step classes (is-a, is-b, is-c).
-   html.wl-intro-calm (reduced motion): the same steps by scrolling, but no camera move, turn or dive; only fades. */
+   html.wl-intro-calm (the app's Reduce motion setting): the same steps by scrolling, but no camera move, turn or dive; only fades.
+   html.wl-intro-soft (the device's reduced-motion setting): everything scroll-linked stays, but no dive, no timed slides. */
 .wl-intro { display: none; }
 html.wl-intro-live .wl-intro { display: block; position: relative; height: 340vh; }
 html.wl-intro-calm .wl-intro { height: 260vh; }
@@ -729,7 +730,8 @@ html.wl-intro-calm .wl-intro { height: 260vh; }
 .wl-intro-lines p.is-on { opacity: 1; transform: none; filter: none; }
 .wl-intro-lines p.is-past { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
 .wl-intro-lines.is-gone p { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
-html.wl-intro-calm .wl-intro-lines p, html.wl-intro-calm .wl-intro-lines p.is-past, html.wl-intro-calm .wl-intro-lines.is-gone p { transform: none; filter: none; transition: opacity 0.3s linear; }
+html.wl-intro-calm .wl-intro-lines p, html.wl-intro-calm .wl-intro-lines p.is-past, html.wl-intro-calm .wl-intro-lines.is-gone p,
+html.wl-intro-soft .wl-intro-lines p, html.wl-intro-soft .wl-intro-lines p.is-past, html.wl-intro-soft .wl-intro-lines.is-gone p { transform: none; filter: none; transition: opacity 0.3s linear; }
 
 /* the dial: --dw is its size. It lies on the floor (rotateX) and the camera rises to look straight down */
 .wl-dial-view { position: absolute; left: 50%; top: 61%; --dw: min(76vmin, 760px); width: var(--dw); height: var(--dw); margin: calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2); perspective: calc(var(--dw) * 2.4); }
@@ -762,7 +764,7 @@ html.wl-intro-calm .wl-seg { transform: none; }
 .wl-intro-cue { position: absolute; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
     font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9fb2cb; opacity: calc(1 - var(--ip, 0) * 8); }
 .wl-intro-cue::after { content: ''; width: 1px; height: 38px; background: linear-gradient(rgba(143, 208, 255, 0.9), rgba(143, 208, 255, 0)); animation: wlCue 1.8s ease-in-out infinite; transform-origin: top; }
-html.wl-intro-calm .wl-intro-cue::after { animation: none; }
+html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after { animation: none; }
 @keyframes wlCue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (max-width: 760px) {
     .wl-dial-view { --dw: min(74vw, 56vh); top: 58%; }
