@@ -67,6 +67,12 @@
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
+    /* a comfortable tap target everywhere (was 35px tall in some cards) */
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 }
 
 .btn-chip:hover {

@@ -2097,3 +2097,5 @@ a.btn { text-decoration: none; }
 .drill-description { max-width: 64ch; margin-left: auto; margin-right: auto; }
 @media print { details > summary::after, details > summary::before { display: none !important; } }
 h1, h2, h3 { text-wrap: balance; }
+/* Plain links in the Workout page's guide text: the site's blue, not the browser default */
+:where(.seo-guides) :where(p, li) > a:not([class]) { color: #1559a8; text-underline-offset: 2px; }
