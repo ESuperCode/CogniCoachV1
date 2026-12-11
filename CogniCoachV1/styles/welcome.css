@@ -776,3 +776,5 @@ html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after
 }
 /* jumping to the hero (Skip intro, #start) clears the sticky bar on phones too */
 @media (max-width: 760px) { #start { scroll-margin-top: 22px; } }
+.wl-fit-only3d { display: none; }
+.wl-fit-3d .wl-fit-only3d { display: inline; }
