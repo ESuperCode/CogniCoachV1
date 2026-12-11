@@ -43,9 +43,11 @@
     }
 
     // ------------------------------------------------------------------ tabs
+    // before the first session the league has nothing to rank: start newcomers on Quests
+    function trained() { try { return (JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []).length > 0; } catch (e) { return true; } }
     function select(tab, focus) {
         tab = ALIAS[tab] || tab;
-        if (TABS.indexOf(tab) < 0) { tab = signedIn() ? 'league' : 'quests'; }
+        if (TABS.indexOf(tab) < 0) { tab = signedIn() && trained() ? 'league' : 'quests'; }
         current = tab;
         TABS.forEach(function (t) {
             var b = $('#tab-' + t), p = $('#panel-' + t);
@@ -437,7 +439,7 @@
                 if (n) { e.preventDefault(); select(n.dataset.tab, true); }
             });
         });
-        select(location.hash.slice(1) || (signedIn() ? 'league' : 'quests'));
+        select(location.hash.slice(1) || (signedIn() && trained() ? 'league' : 'quests'));
         window.addEventListener('hashchange', function () { var t = location.hash.slice(1); t = ALIAS[t] || t; if (t !== current && TABS.indexOf(t) >= 0) { select(t); } });
         document.addEventListener('cognicoach:wallet', dots);
         window.addEventListener('cognicoach:account', function () { setTimeout(function () { render(current); }, 600); });
