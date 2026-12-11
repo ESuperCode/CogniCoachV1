@@ -149,7 +149,7 @@
             '<div class="a11y-group">' +
             switchRow('a11yContrast', 'High contrast', 'Darker text and stronger outlines', prefs.contrast) +
             switchRow('a11yEasyRead', 'Easy-read font', 'Plain letters, normal spacing', prefs.easyRead) +
-            switchRow('a11yMotion', 'Reduce motion', 'Stops background animation' + (osReducedMotion() ? ' (your device asks for this)' : ''),
+            switchRow('a11yMotion', 'Reduce motion', 'Calms animations, scroll effects and moving 3D' + (osReducedMotion() ? ' (your device asks for this)' : ''),
                 prefs.motion === 'reduce' || (prefs.motion === 'auto' && osReducedMotion())) +
             '</div>';
         if (window.CogniReadAloud && window.CogniReadAloud.supported) {
