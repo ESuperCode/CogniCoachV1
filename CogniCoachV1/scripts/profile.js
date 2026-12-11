@@ -582,7 +582,7 @@ function openAdvancedSettings() {
                 </select>
             </div>
             <div class="form-group">
-                <label for="setDefaultSport">Default sport</label>
+                <label for="setDefaultSport">Main sport</label>
                 <select id="setDefaultSport">${sportOptionsHtml(profile.defaultSport)}</select>
                 <input type="text" id="setDefaultSportCustom" placeholder="Custom sport name" class="hidden mt-2">
                 <div class="form-group checkbox-row mt-2">
@@ -714,25 +714,23 @@ function renderProfileSummaryCard() {
     const profile = loadProfile();
     const cap = (x) => String(x || '').replace(/\b\w/g, (c) => c.toUpperCase());
     const sport = profile.defaultSport ? cap(profile.defaultSport) : '—';
-    // sports you have trained (history) or set up (preferences), counted once each whatever the case
-    const seen = new Set(Object.keys(profile.sportProfiles || {}).map((x) => x.toLowerCase()));
-    try { (JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []).forEach((r) => { if (r && r.sport) seen.add(String(r.sport).toLowerCase()); }); } catch (e) { /* ignore */ }
-    const sportsTrained = seen.size;
+    // the level the coach builds drills for (set from age unless picked by hand)
+    const level = cap(getEffectiveLevel(profile, profile.defaultSport) || '');
 
     container.innerHTML = `
-        <h2 class="card-title">Your Profile</h2>
+        <h2 class="card-title">Your profile</h2>
         <div class="stat-row prof-row">
             <div class="stat-pill">
-                <div class="stat-value">${profile.age != null ? profile.age : '—'}</div>
+                <div class="stat-value"${profile.age != null ? '' : ' style="font-size:1.1rem;"'}>${profile.age != null ? profile.age : 'Not set'}</div>
                 <div class="stat-label">Age</div>
             </div>
             <div class="stat-pill">
                 <div class="stat-value" style="font-size:1.1rem;">${sport}</div>
-                <div class="stat-label">Default Sport</div>
+                <div class="stat-label">Main sport</div>
             </div>
             <div class="stat-pill">
-                <div class="stat-value">${sportsTrained}</div>
-                <div class="stat-label">Sports Tracked</div>
+                <div class="stat-value" style="font-size:1.1rem;">${level || '—'}</div>
+                <div class="stat-label">Drill level</div>
             </div>
         </div>
         <div class="text-center mt-4">
