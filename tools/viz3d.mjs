@@ -121,8 +121,20 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
     };
   }
 
+  // Only the dashboard keeps its "In 3D" section: it shows the athlete's own training. On every other
+  // page the scenes repeated what the page already says in text, so they were removed (Dec 2026).
+  // index.html keeps the stylesheet for the session's own 3D (scripts/session-3d.js).
+  const KEEP = new Set(['dashboard.html']), KEEP_CSS = new Set(['dashboard.html', 'index.html']);
   let count = 0;
   for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
+    if (!KEEP.has(f)) {
+      const file = path.join(site, f);
+      let html = fs.readFileSync(file, 'utf8'), was = html;
+      html = html.replace(/\n?[ \t]*<!-- V3D:START -->[\s\S]*?<!-- V3D:END -->/, '');
+      if (!KEEP_CSS.has(f)) html = html.replace(/\n?[ \t]*<link href="styles\/viz3d\.css\?v=\w+" rel="stylesheet">/, '');
+      if (html !== was) fs.writeFileSync(file, html);
+      continue;
+    }
     const make = PAGES[f];
     if (!make) continue;
     const file = path.join(site, f);
