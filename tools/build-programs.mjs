@@ -167,7 +167,7 @@ ${faq.map(([q, a]) => `                <details><summary>${esc(q)}</summary><p>$
             <ul class="hub-list">
 ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.name)}</b><span>${weeksOf(x)} weeks · ${x.perWeek} a week · ${esc(x.level)}</span></a></li>`).join('\n')}
             </ul>
-            <p class="sport-sub">${guides.filter((g) => (g.programs || []).includes(p.id)).map((g) => `Read the guide: <a href="guide-${g.id}.html">${esc(g.short.toLowerCase())}</a>. `).join('')}See <a href="programs.html">all training programs</a>, the <a href="guides.html">training guides</a> or the free <a href="timer.html">interval timer</a>.</p>
+            <p class="sport-sub">${guides.filter((g) => (g.programs || []).includes(p.id)).map((g) => `Read the guide: <a href="guide-${g.id}.html">${esc(g.short.toLowerCase())}</a>. `).join('')}See <a href="programs.html">all training programs</a> or the <a href="guides.html">training guides</a>.</p>
         </section>
     </main>
     <script type="application/json" id="programData">${data}</script>`;

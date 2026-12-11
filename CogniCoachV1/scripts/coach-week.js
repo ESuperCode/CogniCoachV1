@@ -144,7 +144,7 @@
                 var next = iso(parseDay(d.iso) + 36e5 * 26).replace(/-/g, '');
                 lines.push('BEGIN:VEVENT', 'UID:cognicoach-game-' + ymd + '@cognicoachai.com', 'DTSTAMP:' + stamp,
                     'DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + next, 'SUMMARY:' + fold('Game day (' + p.sport + ')'),
-                    'DESCRIPTION:' + fold('Your game notes: ' + siteUrl('competition.html')), 'END:VEVENT');
+                    'DESCRIPTION:' + fold('No training today. Warm up well and play your game.'), 'END:VEVENT');
             }
         });
         lines.push('END:VCALENDAR');
@@ -171,8 +171,7 @@
         } else if (d.kind === 'done') {
             what = '<b>' + ic('check-circle', 16) + ' Done</b><small>' + esc(d.focus) + '</small>';
         } else if (d.kind === 'game') {
-            what = '<b>' + ic('trophy', 16) + ' Game day</b><small>No training. Your game notes are ready.</small>';
-            action = '<a class="btn-chip wk-go" href="competition.html">Game notes</a>';
+            what = '<b>' + ic('trophy', 16) + ' Game day</b><small>No training. Warm up well and play your game.</small>';
         } else {
             what = '<b>Rest day</b>';   // one short line: a week with 4 rest days stays easy to scan
         }

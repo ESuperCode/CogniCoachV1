@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>
-    <meta name="description" content="Your CogniCoachAI training dashboard: streak, level, Athlete Card, stats and history.">
+    <meta name="description" content="Your CogniCoachAI training dashboard: your week plan, streak, level, stats and history.">
     <meta name="robots" content="noindex,follow">
     <title>My Dashboard | CogniCoachAI</title>
     <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
@@ -12,15 +12,15 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261211u" rel="stylesheet">
-    <link href="styles/nav.css?v=20261211u" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261211u" rel="stylesheet">
-    <link href="styles/profile.css?v=20261211u" rel="stylesheet">
-    <link href="styles/athlete-card.css?v=20261211u" rel="stylesheet">
-    <link href="styles/my-stats.css?v=20261211u" rel="stylesheet">
-    <link href="styles/economy.css?v=20261211u" rel="stylesheet">
-    <link href="styles/clean.css?v=20261211u" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261211u" rel="stylesheet">
+    <link href="styles/style.css?v=20261211v" rel="stylesheet">
+    <link href="styles/nav.css?v=20261211v" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261211v" rel="stylesheet">
+    <link href="styles/profile.css?v=20261211v" rel="stylesheet">
+    <link href="styles/athlete-card.css?v=20261211v" rel="stylesheet">
+    <link href="styles/my-stats.css?v=20261211v" rel="stylesheet">
+    <link href="styles/economy.css?v=20261211v" rel="stylesheet">
+    <link href="styles/clean.css?v=20261211v" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261211v" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -38,18 +38,15 @@
         <header class="page-head">
             <div>
                 <h1 class="page-h1">Dashboard</h1>
-                <p class="page-sub">Your week, program, tests, Athlete Card and history</p>
+                <p class="page-sub">Your week, program, tests and history</p>
             </div>
             <button type="button" class="page-tour-btn" data-page-tour><i data-icon="info" data-size="16"></i> Tour this page</button>
             </header>
 
-        <div id="econHud" data-hide-new></div>
-
-        <!-- Five sections instead of one long page (scripts/dash-tabs.js). Every card keeps its id,
+        <!-- Four sections instead of one long page (scripts/dash-tabs.js). Every card keeps its id,
              so dashboard.js / dashboard-plus.js / athlete-card.js / my-stats.js render into them as before. -->
         <div class="page-tabs" role="tablist" aria-label="Dashboard sections">
             <button type="button" role="tab" id="tab-home" aria-controls="panel-home" data-tab="home"><i data-icon="home"></i><span>Home</span></button>
-            <button type="button" role="tab" id="tab-card" aria-controls="panel-card" data-tab="card"><i data-icon="shield"></i><span>Card</span></button>
             <button type="button" role="tab" id="tab-stats" aria-controls="panel-stats" data-tab="stats"><i data-icon="trend-up"></i><span>Stats</span></button>
             <button type="button" role="tab" id="tab-history" aria-controls="panel-history" data-tab="history"><i data-icon="calendar"></i><span>History</span></button>
             <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" data-tab="settings"><i data-icon="sliders"></i><span>Settings</span></button>
@@ -95,17 +92,7 @@
                     <h2 class="card-title">Train next</h2>
                     <div class="recommend-grid" id="recommendGrid"></div>
                 </div>
-                <a class="card dash-card dash-span-12 dash-link-row" id="dashCompetition" href="competition.html">
-                    <span class="dash-link-text"><b>Game day</b><small>Focus notes built from your training, plus a coach to ask before you play.</small></span>
-                    <span class="dash-link-go" aria-hidden="true">Open</span>
-                </a>
             </div>
-        </section>
-
-        <!-- CARD: Athlete Card, rank, frames, titles (scripts/athlete-card.js) -->
-        <section class="dash-panel" role="tabpanel" id="panel-card" aria-labelledby="tab-card" tabindex="-1" hidden>
-            <p class="dash-intro">Your rating and rank. Pick the frame and title friends see.</p>
-            <div class="dash-grid"><div class="dash-span-12" id="athleteCardMount"></div></div>
         </section>
 
         <!-- STATS: charts and analysis -->
@@ -225,30 +212,27 @@
             <div class="sf-brand"><b>CogniCoachAI</b><p>A free AI sports coach: it plans every drill so you can focus on training.</p>
                 <div class="sf-install" data-install-wrap hidden><button type="button" class="btn-chip" data-install-app hidden>Install the app</button><p data-install-ios hidden>Add it to your home screen: tap Share, then Add to Home Screen.</p></div></div>
             <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul><li><a href="basketball-drills.html">Basketball</a></li><li><a href="soccer-training.html">Soccer</a></li><li><a href="tennis-workout.html">Tennis</a></li><li><a href="football-drills.html">Football</a></li><li><a href="baseball-practice.html">Baseball</a></li><li><a href="volleyball-training.html">Volleyball</a></li><li><a href="swimming-training.html">Swimming</a></li><li><a href="cricket-practice.html">Cricket</a></li><li><a href="rugby-training.html">Rugby</a></li><li><a href="golf-training.html">Golf</a></li><li><a href="running-training.html">Running</a></li><li><a href="hockey-training.html">Hockey</a></li><li><a href="lacrosse-drills.html">Lacrosse</a></li><li><a href="softball-practice.html">Softball</a></li><li><a href="pickleball-drills.html">Pickleball</a></li><li><a href="badminton-drills.html">Badminton</a></li></ul></nav>
-            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="welcome.html">Welcome page</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Game day</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+            <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="welcome.html">Welcome page</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
         </div>
         <p class="sf-small">Free to use. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261211u"></script>
+    <script src="scripts/icons.js?v=20261211v"></script>
 
-    <script src="scripts/nav.js?v=20261211u"></script>
-    <script src="scripts/dash-tabs.js?v=20261211u"></script>
-    <script src="scripts/profile.js?v=20261211u"></script>
-    <script src="scripts/dashboard.js?v=20261211u"></script>
-    <script src="scripts/dashboard-plus.js?v=20261211u"></script>
-    <script src="scripts/athlete-stats.js?v=20261211u"></script>
-    <script src="scripts/economy.js?v=20261211u"></script>
-    <script src="scripts/economy-ui.js?v=20261211u"></script>
-    <script src="scripts/social.js?v=20261211u"></script>
-    <script src="scripts/athlete-card.js?v=20261211u"></script>
-    <script src="scripts/my-stats.js?v=20261211u"></script>
-    <script src="scripts/benchmarks.js?v=20261211u"></script>
-    <script src="scripts/programs.js?v=20261211u"></script>
-    <script src="scripts/coach-profile.js?v=20261211u"></script>
-    <script src="scripts/coach-week.js?v=20261211u"></script>
+    <script src="scripts/nav.js?v=20261211v"></script>
+    <script src="scripts/dash-tabs.js?v=20261211v"></script>
+    <script src="scripts/profile.js?v=20261211v"></script>
+    <script src="scripts/dashboard.js?v=20261211v"></script>
+    <script src="scripts/dashboard-plus.js?v=20261211v"></script>
+    <script src="scripts/athlete-stats.js?v=20261211v"></script>
+    <script src="scripts/economy.js?v=20261211v"></script>
+    <script src="scripts/my-stats.js?v=20261211v"></script>
+    <script src="scripts/benchmarks.js?v=20261211v"></script>
+    <script src="scripts/programs.js?v=20261211v"></script>
+    <script src="scripts/coach-profile.js?v=20261211v"></script>
+    <script src="scripts/coach-week.js?v=20261211v"></script>
     <script>(function(){function r(){setTimeout(function(){document.documentElement.classList.add('page-ready');},0);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',r);}else{r();}})();</script>
     <noscript><style>html.gate main > *, html.gate .site-footer { visibility: visible !important; }</style></noscript>
 </body>

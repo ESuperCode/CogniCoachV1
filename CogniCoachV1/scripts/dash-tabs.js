@@ -1,5 +1,5 @@
 // ==========================================================================
-// Dashboard tabs (dashboard.html): Home, Card, Stats, History, Settings.
+// Dashboard tabs (dashboard.html): Home, Stats, History, Settings.
 // One section at a time instead of a long page. The URL hash keeps the tab
 // (dashboard.html#stats), old links like #athleteCard still work, and the
 // arrow keys move between tabs. Also renders the Home tab's welcome card.
@@ -7,8 +7,8 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var TABS = ['home', 'card', 'stats', 'history', 'settings'];
-    var ALIAS = { athleteCard: 'card', myStats: 'stats', dashTests: 'stats', dashProgram: 'home', dashWeek: 'home', sessions: 'history', badges: 'history', account: 'settings' };
+    var TABS = ['home', 'stats', 'history', 'settings'];
+    var ALIAS = { athleteCard: 'stats', card: 'stats', myStats: 'stats', dashTests: 'stats', dashProgram: 'home', dashWeek: 'home', sessions: 'history', badges: 'history', account: 'settings' };
     var current = '';
 
     function $(s) { return document.querySelector(s); }
@@ -61,12 +61,11 @@
             else { line = 'Ready when you are. One session starts a new streak.'; }
         } else { line = 'Ready when you are.'; }
         var steps = hist.length ? '' : '<ol class="dw-steps">' +
-            '<li><span class="dw-n">1</span>Do a workout: pick your sport and time, press Start.</li>' +
-            '<li><span class="dw-n">2</span>Come back here for your streak, level and Athlete Card.</li>' +
-            '<li><span class="dw-n">3</span>Visit the Arena for daily quests and rewards.</li></ol>';
+            '<li><span class="dw-n">1</span>Do your first workout: your coach has it planned, just press Start.</li>' +
+            '<li><span class="dw-n">2</span>Come back here for your week plan, streak and progress.</li></ol>';
         el.innerHTML = '<div class="dw-text"><h2>' + esc(hello) + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc(line) + '</p>' + steps + '</div>' +
             '<div class="dw-actions"><a class="btn btn-primary dw-start" href="index.html">' + ic('play', 16) + ' Start training</a>' +
-            '<a class="btn btn-secondary" href="arena.html">' + ic('target', 16) + ' Quests &amp; leagues</a></div>';
+            '</div>';
     }
 
     function boot() {

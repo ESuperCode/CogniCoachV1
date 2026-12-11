@@ -28,6 +28,9 @@
     ];
     function panelFor(k) { return k === '3d' ? $('motionViewer') : k === 'muscles' ? document.querySelector('#drillContent .muscle-groups') : null; }
     function buildSession() {
+        // The drill tool row (Hands-free, Listen, 3D demo, Muscles, Form check) was removed in Dec 2026 to keep the
+        // drill screen to the drill, the timer and the rating. Its panels stay hidden (styles/clean.css).
+        if (true) { return; }
         var card = document.querySelector('#drillContent > .card');
         var timer = document.querySelector('#drillContent .timer-container');
         if (!card || !timer || tools) { return; }

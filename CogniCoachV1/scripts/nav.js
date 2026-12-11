@@ -45,17 +45,10 @@
 
 // The app shell's sections. `match` = other pages that belong to the section.
 const SHELL_SECTIONS = [
-    { group: 'Train', items: [
+    { group: '', items: [
         { href: 'index.html', label: 'Workout', icon: 'play', match: /^(index\.html)?$/ },
         { href: 'programs.html', label: 'Programs', icon: 'calendar', match: /^(programs?[.-]|drill-)/ },
-        { href: 'timer.html', label: 'Interval timer', icon: 'stopwatch', match: /^timer/ }
-    ] },
-    { group: 'You', items: [
         { href: 'dashboard.html', label: 'Dashboard', icon: 'trend-up', match: /^dashboard/ },
-        { href: 'arena.html', label: 'Arena', icon: 'trophy', match: /^arena/ },
-        { href: 'competition.html', label: 'Game day', icon: 'flag', match: /^competition/ }
-    ] },
-    { group: 'Learn', items: [
         { href: 'guides.html', label: 'Guides', icon: 'idea', match: /^guides?[.-]/ }
     ] }
 ];
@@ -66,8 +59,7 @@ const SHELL_SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-trainin
 // Phones: the name in the top bar and where its back arrow goes (sub-pages only; drill pages
 // go back to their sport, read from the page's breadcrumb once it has loaded).
 function shellPage(path) {
-    const roots = { 'index.html': 'Workout', 'programs.html': 'Programs', 'guides.html': 'Guides', 'dashboard.html': 'Dashboard', 'arena.html': 'Arena',
-        'competition.html': 'Game day', 'timer.html': 'Interval timer', 'about.html': 'About', 'contact.html': 'Contact' };
+    const roots = { 'index.html': 'Workout', 'programs.html': 'Programs', 'guides.html': 'Guides', 'dashboard.html': 'Dashboard', 'about.html': 'About', 'contact.html': 'Contact' };
     if (roots[path]) return { title: roots[path] };
     const sport = SHELL_SPORTS.find(([h]) => h === path);
     if (sport) return { title: sport[1] };
@@ -81,10 +73,8 @@ function shellIcon(name, size) { return window.CogniIcons ? window.CogniIcons.sv
 const NAV_LINKS = [
     { href: 'index.html', label: 'CogniCoach', brand: true },
     { href: 'dashboard.html', label: 'Dashboard' },
-    { href: 'arena.html', label: 'Arena' },
     { href: 'programs.html', label: 'Programs' },
     { href: 'guides.html', label: 'Guides' },
-    { href: 'competition.html', label: 'Game day' },
     { href: 'about.html', label: 'About Us' },
     { href: 'contact.html', label: 'Contact' }
 ];
@@ -139,7 +129,7 @@ class SiteNav extends HTMLElement {
             `<button type="button" class="sn-search" data-open-search aria-label="Search or ask your coach">${shellIcon('search', 18)}<span class="sn-search-text">Search</span><kbd class="sn-kbd" aria-hidden="true">/</kbd></button>` +
             `<button type="button" class="sn-coach" data-open-coach><span class="sn-coach-dot" aria-hidden="true">${shellIcon('message', 16)}</span><span>Ask your coach</span></button>` +
             `<div class="site-nav-links sn-groups" id="navLinks">` +
-            SHELL_SECTIONS.map((g) => `<div class="sn-group"><p class="sn-group-label">${g.group}</p>${g.items.map(link).join('')}</div>`).join('') +
+            SHELL_SECTIONS.map((g) => `<div class="sn-group">${g.group ? `<p class="sn-group-label">${g.group}</p>` : ''}${g.items.map(link).join('')}</div>`).join('') +
             `<details class="sn-group sn-sports"${isSport ? ' open' : ''}><summary class="sn-group-label sn-summary">Sports${shellIcon('chevron-down', 14)}</summary><div class="sn-sport-list">` +
             SHELL_SPORTS.map(([h, l]) => `<a href="${h}" class="sn-sport${h === path ? ' active' : ''}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div></details>` +
             `<div class="sn-group sn-small"><a href="about.html" class="sn-mini${path === 'about.html' ? ' active' : ''}">About</a><a href="contact.html" class="sn-mini${path === 'contact.html' ? ' active' : ''}">Contact</a></div>` +
@@ -193,8 +183,8 @@ class SiteNav extends HTMLElement {
     // during a workout - an unfinished workout is restored when you come back to it).
     addDrawer(path, isSport) {
         if (document.getElementById('navDrawer')) return;
-        const DESC = { 'index.html': 'Today\'s session, planned for you', 'programs.html': '4 to 6 week plans in your workouts', 'timer.html': 'Tabata, HIIT, EMOM',
-            'dashboard.html': 'Streak, week, tests and history', 'arena.html': 'Quests, leagues and the shop', 'competition.html': 'Notes and warm-up for game day',
+        const DESC = { 'index.html': 'Today\'s session, planned for you', 'programs.html': '4 to 6 week plans in your workouts',
+            'dashboard.html': 'Your week, progress and history',
             'guides.html': 'Training, food, sleep, game day' };
         const link = (it) => {
             const on = it.match.test(path);
@@ -211,7 +201,7 @@ class SiteNav extends HTMLElement {
             `<p class="nd-note" hidden>Your workout is saved. Open Workout again to carry on where you left off.</p>` +
             `<div class="nd-quick"><button type="button" class="nd-btn" data-open-search>${shellIcon('search', 18)}<span>Search</span></button>` +
             `<button type="button" class="nd-btn nd-coach" data-open-coach>${shellIcon('message', 18)}<span>Ask your coach</span></button></div>` +
-            SHELL_SECTIONS.map((g) => `<p class="nd-label">${g.group}</p>${g.items.map(link).join('')}`).join('') +
+            SHELL_SECTIONS.map((g) => `${g.group ? `<p class="nd-label">${g.group}</p>` : ''}${g.items.map(link).join('')}`).join('') +
             `<details class="nd-sports"${isSport ? ' open' : ''}><summary class="nd-label">Sports ${shellIcon('chevron-down', 14)}</summary><div class="nd-sport-list">` +
             SHELL_SPORTS.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('') + `</div></details>` +
             `<p class="nd-foot"><a href="dashboard.html#settings">Settings</a><a href="about.html">About</a><a href="contact.html">Contact</a></p>` +
@@ -295,7 +285,7 @@ class SiteNav extends HTMLElement {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
         if (/^(drill-|program-)/.test(path)) path = 'programs.html';   // drill and program pages live under Programs
-        const tabs = [['index.html', 'Train'], ['programs.html', 'Programs'], ['dashboard.html', 'Dashboard'], ['arena.html', 'Arena']];
+        const tabs = [['index.html', 'Train'], ['programs.html', 'Programs'], ['dashboard.html', 'Dashboard'], ['guides.html', 'Guides']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
         navEl.setAttribute('aria-label', 'Sections');
@@ -357,7 +347,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261211u';
+    const v = 'v=20261211v';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -371,7 +361,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261211u';
+    const v = 'v=20261211v';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -392,7 +382,7 @@ function loadSiteExtras() {
     // 3D scenes: only the dashboard (Stats) and the workout (session 3D) still have them
     if (/(?:^|\/)(?:dashboard|index)\.html$|\/$/.test(location.pathname)) extras.push({ css: null, js: 'scripts/viz3d.js' });
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261211u';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261211v';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

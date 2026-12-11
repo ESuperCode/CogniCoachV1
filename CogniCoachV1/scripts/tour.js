@@ -69,28 +69,12 @@
           text: 'Press Start when you are ready. Once it runs, rate the drill (too hard, just right, too easy) and the next drills adjust. Next Drill appears when time is up.' },
         { demo: true, open: 'rate', target: '#drillContent .adapt-feedback', title: 'Tell your coach',
           text: 'Once a drill is running, rate it: too hard, just right or too easy. The next drills adjust, and too hard or too easy shows an easier or harder version straight away.' },
-        { demo: true, target: '#drillContent .clean-tools', alt: '#coachModeBtn', title: 'Your tools',
-          text: 'Everything else is one tap away in this row: Listen, Hands-free, 3D demo, Muscles and Form check. Tap one to open it, tap again to close it.' },
-        { demo: true, target: '#drillContent [data-tool="listen"]', alt: '#drillContent .ra-bar', title: 'Listen',
-          text: 'Reads the drill and its coach cues out loud, so you can keep your eyes on the ball. The Aa button at the top sets voice, speed, text size and contrast.' },
-        { demo: true, target: '#drillContent [data-tool="handsfree"]', alt: '#coachModeBtn', title: 'Hands-free (Coach Mode)',
-          text: 'A full-screen timer you can see across the gym. It reads each drill, counts you in, calls halfway and time, rests you and moves on. Turn on the mic and say "pause", "next", "show me" or "check my form".' },
-        { demo: true, open: 'muscles', target: '#drillContent .muscle-groups', title: 'Muscles',
-          text: 'The muscles each drill trains light up on the body map. Tap Edit to add your own.' },
-        { demo: 'play', open: '3d', target: '#motionViewer .motion-stage', title: '3D demo',
-          text: 'Turns any drill into a 3D athlete doing it - it starts building as soon as you open it. Here is this drill.' },
-        { demo: 'controls', open: '3d', target: '#motionViewer', group: ['#motionViewer .motion-controls', '#motionViewer .motion-help'], title: 'Make it yours',
-          text: 'Pause, scrub frame by frame, flip between right- and left-handed, and click the athlete then use the arrow keys to turn it.' },
-        { demo: true, target: '#drillContent [data-tool="form"]', alt: '#formCheckBtn', title: 'Form check',
-          text: 'Prop up your phone or laptop 2-3 m away and press Turn on camera. It counts your reps, calls out fixes as you go, tells you when you beat your personal best and gives you a coach note after the set. The video never leaves your device.' },
         { target: 'site-nav a[href="dashboard.html"]', smallTarget: '.bottom-tabs a[href="dashboard.html"], #navMenuBtn', nav: true, title: 'Your dashboard',
-          text: 'Your streak, Athlete Card, stats and past sessions. The first time you open it, a short tour shows you around.' },
+          text: 'Your week plan, streak, stats and past sessions. The first time you open it, a short tour shows you around.' },
         { target: 'site-nav .sn-coach', smallTarget: '#navMenuBtn', nav: true, title: 'Ask your coach',
           text: 'Got a question about training, food, sleep or game day? Ask your coach from any page and get a short answer made for you. The Guides have more to read.' },
         { target: 'site-nav a[href="programs.html"]', smallTarget: '.bottom-tabs a[href="programs.html"], #navMenuBtn', nav: true, title: 'Training programs',
           text: 'Free 4 to 6 week plans: vertical jump, speed, preseason and more. Fit one into your usual workouts and every workout includes the next program session, so it takes no extra time. Your Dashboard tracks your progress.' },
-        { target: 'site-nav a[href="arena.html"]', smallTarget: '#navMenuBtn', nav: true, title: 'The Arena and everything else',
-          text: 'Daily quests, the shop, weekly leagues and friends: every session earns XP and Grit to spend in the Arena. On a phone, the menu button at the top left opens every part of CogniCoach.' },
         { target: '#navAccount', nav: true, title: 'Sync everywhere',
           text: 'With a free account your profile and training follow you to every device you sign in on.' },
         { kind: 'hero', id: 'finale', title: "You're all set",
@@ -101,18 +85,18 @@
     // in context the first time a real drill opens (SESSION_STEPS). ?tour=1 replays the full tour.
     var SHORT_STEPS = [
         { kind: 'hero', id: 'welcome' },
-        { target: '#quickStartCard', group: ['#sportSwitcher', '#quickStartCard .qs-length'], title: 'Pick your sport and time',
-          text: 'That is all CogniCoach needs. Edit adds where you are - it is optional.' },
+        { target: '#quickStartCard', group: ['#sportSwitcher', '#quickStartCard .qs-length'], title: 'Today’s plan',
+          text: 'Your coach picked today’s focus and length. Change either if you like. Edit adds where you are - it is optional.' },
         { target: '#quickStartCard .qs-focus', title: 'What to work on',
           text: "Leave it on Coach's pick, tap an area, or type or say exactly what you want to work on." },
         { target: '#readinessCheck', title: 'How do you feel?',
           text: 'Optional. Low energy gets you easier drills, fired up gets harder ones.' },
         { target: '#quickStartBtn', title: 'Press Start',
-          text: 'Your coach builds the session drill by drill. The first time, we will point out the tools on the drill screen.' },
+          text: 'Your coach builds the session drill by drill.' },
         { target: 'site-nav a[href="dashboard.html"]', smallTarget: '.bottom-tabs a[href="dashboard.html"], #navMenuBtn', nav: true, title: 'After you train',
-          text: 'Dashboard shows your progress. Arena has daily quests and rewards. Both are in the menu, and on a phone also in the tabs along the bottom.' },
+          text: 'Dashboard shows your week plan and progress. It is in the menu, and on a phone also in the tabs along the bottom.' },
         { kind: 'hero', id: 'finale', title: "You're all set",
-          text: 'Pick your time, press Start, and your first drill is on its way.' }
+          text: 'Press Start, and your first drill is on its way.' }
     ];
     var SESSION_KEY = 'cognicoach-tour-session-done';
     var SESSION_STEPS = [
@@ -122,21 +106,15 @@
           text: 'Your whole session at a glance: done drills are checked and the current one fills up as its timer runs.' },
         { target: '#drillContent .timer-container', title: 'Start when ready',
           text: 'Press Start. Once it runs, rate the drill (too hard, just right, too easy) and the next drills adjust. Next Drill appears when time is up.' },
-        { target: '#drillContent .clean-tools', alt: '#coachModeBtn', title: 'Your tools',
-          text: 'Listen reads the drill aloud. Hands-free runs the whole session full screen. 3D demo shows an athlete doing it. Muscles shows what it trains.' },
-        { target: '#drillContent [data-tool="form"]', alt: '#formCheckBtn', title: 'Check your form',
-          text: 'Your camera counts reps and calls out fixes, and your coach writes a note after the set. The video stays on your device.' }
     ];
 
     // ---- page tours (dashboard.html, arena.html) ----
     var PAGE_TOURS = {
         dashboard: { key: 'cognicoach-tour-dashboard-done', steps: [
             { kind: 'hero', id: 'page-intro', title: 'Your dashboard', next: 'Show me around',
-              text: 'Everything about your training lives here, split into five tabs so you only see one thing at a time.' },
-            { target: '#econHud', title: 'Your day in one line',
-              text: 'Your streak (and Streak Freezes), your Grit, today’s XP goal and any chests to open. Tap one to jump to the Arena.' },
-            { target: '.page-tabs', title: 'Five tabs',
-              text: 'Home is today. Card is your Athlete Card. Stats has charts. History lists past sessions and badges. Settings holds your profile and data.' },
+              text: 'Everything about your training lives here, split into four tabs so you only see one thing at a time.' },
+            { target: '.page-tabs', title: 'Four tabs',
+              text: 'Home is today and your week. Stats has your tests and charts. History lists past sessions and badges. Settings holds your profile and data.' },
             { tab: 'home', target: '#dashWelcome', title: 'Home',
               text: 'Start here: how your week is going, and a way back into a session you did not finish.' },
             { tab: 'home', target: '#dashWeek', title: 'Your week',
@@ -145,10 +123,6 @@
               text: 'On a training program, this shows how far you are, the next session and its key work. Not on one yet? It suggests programs for your sport.' },
             { tab: 'home', target: '#dashOverview', title: 'At a glance',
               text: 'This week’s sessions and minutes, your streak and favourite sport. Your level and weekly goal are just below.' },
-            { tab: 'card', target: '#athleteCard .ac-card', title: 'Your Athlete Card',
-              text: 'Your overall rating and rank. Three sessions get you ranked, and climbing ranks unlocks new card frames.' },
-            { tab: 'card', target: '#athleteCard .ac-pick', title: 'Make it yours',
-              text: 'Choose the frame and title your friends see. Frames you buy in the shop show up here too.' },
             { tab: 'stats', target: '#dashTests', title: 'Your tests',
               text: 'Log a vertical jump, a sprint time, push-ups or your own test. Each one shows your latest result, how much you have improved since your first, and your best. Programs tell you which tests to do.' },
             { tab: 'stats', target: '#myStatsMount', group: ['#myStats .ms-head', '#myStats .ms-kpis'], title: 'Stats',
@@ -157,38 +131,13 @@
               text: 'Every session you have finished, filterable by sport. Your streak calendar and badges are further down.' },
             { tab: 'settings', target: '#profileSummaryCard', title: 'Settings',
               text: 'Your sport, level and training preferences, your account, and backup or restore of your data.' },
-            { kind: 'hero', id: 'finale', title: 'Next stop: the Arena', cta: 'Show me the Arena', href: 'arena.html?tour=1', home: 'home',
-              text: 'Daily quests, the shop and weekly leagues with friends. Want a quick look?' }
-        ] },
-        arena: { key: 'cognicoach-tour-arena-done', steps: [
-            { kind: 'hero', id: 'page-intro', title: 'Welcome to the Arena', next: 'Show me around',
-              text: 'Training earns XP and Grit. The Arena is where you use them: daily quests, the shop, weekly leagues and friends.' },
-            { target: '#arenaHud', title: 'Your streak, Grit and goal',
-              text: 'The same strip you see on every page. The ring fills with today’s XP; the chest shows rewards waiting for you.' },
-            { target: '.page-tabs', title: 'Four tabs',
-              text: 'Quests for today’s goals, League for this week’s competition, Friends to train together, and Shop for your bag and items.' },
-            { tab: 'quests', target: '#panel-quests .qs-goal', title: 'Daily goal',
-              text: 'Fill the ring with XP from training to earn a chest. Tap Change to pick an easier or harder goal.' },
-            { tab: 'quests', target: '#panel-quests .qs-list', title: 'Daily quests',
-              text: 'Three new quests every day. When one is done, press its button to collect the Grit. Finish all three for a Silver Chest.' },
-            { tab: 'quests', target: '#panel-quests .qs-streak', title: 'Keep your streak',
-              text: 'Train every day to grow your streak. A Streak Freeze covers a day off so it doesn’t reset.' },
-            { tab: 'league', target: '#panel-league', title: 'Weekly league',
-              text: 'With a free account you join a group of up to 30 athletes. Earn the most XP this week to move up a league, from Amateur to Olympian.' },
-            { tab: 'friends', target: '#panel-friends', title: 'Friends',
-              text: 'Add friends by their @handle, compare weekly XP, see each other’s Athlete Cards and send a cheer.' },
-            { tab: 'shop', target: '#panel-shop .bg-list', title: 'Your bag',
-              text: 'Chests to open, boosts to switch on, your Streak Freezes and frames. Switch on Double XP right before you train.' },
-            { tab: 'shop', target: '#panel-shop .sh-grid', group: ['#panel-shop .sh-grid .sh-item:nth-child(1)', '#panel-shop .sh-grid .sh-item:nth-child(2)'], title: 'The shop',
-              text: 'Spend Grit on Streak Freezes, XP Boosts, chests and card frames.' },
-            { kind: 'hero', id: 'finale', title: 'Go earn some Grit', cta: 'Start training', href: 'index.html', home: 'quests',
-              text: 'Every session you finish fills your goal, moves your quests forward and climbs your league.' }
+            { kind: 'hero', id: 'finale', title: 'That is your dashboard', cta: 'Start training', href: 'index.html', home: 'home',
+              text: 'It fills in as you train. Your next session is already planned.' }
         ] }
     };
     function pageName() {
         if ($('#quickStartCard')) { return 'app'; }
         if ($('#panel-home') && $('.page-tabs')) { return 'dashboard'; }
-        if ($('main.arena')) { return 'arena'; }
         return '';
     }
     var page = '';   // set when a tour starts

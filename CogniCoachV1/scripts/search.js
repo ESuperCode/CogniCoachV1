@@ -13,7 +13,6 @@
         { t: 'Ask your coach a question', u: 'guides.html?ask', k: 'Ask' },
         { t: 'Your week', u: 'dashboard.html#dashWeek', k: 'Dashboard' },
         { t: 'Your tests: jump, sprint, push-ups', u: 'dashboard.html#dashTests', k: 'Dashboard' },
-        { t: 'Game day (Competition Mode)', u: 'competition.html', k: 'Page' },
         { t: 'Interval timer: Tabata, HIIT, EMOM', u: 'timer.html', k: 'Tool' },
         { t: 'Guides', u: 'guides.html', k: 'Page' }
     ];

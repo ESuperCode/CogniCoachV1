@@ -137,7 +137,7 @@
             readNext(rec) +
             '<div class="recap-actions">' +
             '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start new session</button>' +
-            '<a class="btn btn-secondary" href="dashboard.html#card">See your Athlete Card</a>' +
+            '<a class="btn btn-secondary" href="dashboard.html">See your progress</a>' +
             '</div>';
         var title = card.querySelector('.recap-title');
         if (title) { title.focus({ preventScroll: true }); }
@@ -209,16 +209,9 @@
         if (d.levelUp) { hi.push('<li class="rc-up" role="status">' + icon('trend-up', 20) + ' Level up! You are now <b>' + esc(d.levelUp) + '</b></li>'); }
         var rank = rankLine(d.h);
         if (rank && /recap-rank-up/.test(rank)) { hi.push('<li class="rc-up">' + rank.replace(/^<p[^>]*>|<\/p>$/g, '') + '</li>'); }
-        if (rw && rw.chests && rw.chests.length) {
-            hi.push('<li class="rc-chest">' + icon('chest-' + rw.chests[0].tier, 32) + '<span>' + (rw.milestone ? '<b>' + rw.milestone + '-day streak!</b> ' : '') +
-                rw.chests.length + ' chest' + (rw.chests.length > 1 ? 's' : '') + ' earned</span>' +
-                '<button type="button" class="btn-chip" data-open-chests>' + icon('gift', 16) + ' Open</button></li>');
-        } else if (d.st > 1) {
+        if (d.st > 1) {
             hi.push('<li>' + icon('flame', 20) + ' <b>' + d.st + '-day streak</b></li>');
         }
-        var claim = E ? E.claimableCount() : 0;
-        if (claim) { hi.push('<li><a href="arena.html#quests">' + icon('target', 18) + ' ' + claim + ' quest reward' + (claim > 1 ? 's' : '') + ' ready in the Arena</a></li>'); }
-        var coins = rw ? rw.coins + rw.levelCoins : 0;
         card.innerHTML =
             '<div class="recap-medal" aria-hidden="true"><div class="recap-coin">' + icon('trophy-gold', 58) + '</div></div>' +
             '<h2 class="recap-title" tabindex="-1">Session complete</h2>' +
@@ -226,7 +219,7 @@
             '<div class="recap-grid rc-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
             tile(d.mins, 'Minutes') +
-            tile('+' + (rw ? rw.xp : d.earned), 'XP' + (coins ? ' · +' + coins + ' Grit' : '')) +
+            tile('+' + (rw ? rw.xp : d.earned), 'XP') +
             '</div>' +
             (hi.length ? '<ul class="rc-high">' + hi.join('') + '</ul>' : '') +
             '<div class="recap-advice"><span class="recap-advice-label">Coach’s note</span>' + esc(advice(rec)) + '</div>' +
@@ -287,23 +280,8 @@
 
     function icon(n, s) { return window.CogniIcons ? window.CogniIcons.svg(n, { size: s || 24 }) : ''; }
 
-    // XP (with boost), coins, chests and today's goal/quests from scripts/economy.js
-    function rewards(rw) {
-        var E = window.CogniEconomy;
-        if (!rw || !E) { return ''; }
-        var q = E.quests(), claim = E.claimableCount();
-        var C = 2 * Math.PI * 15, frac = Math.min(1, q.goal ? q.todayXp / q.goal : 0);
-        var chestIcons = rw.chests.map(function (c) { return icon('chest-' + c.tier, 40); }).join('');
-        return '<div class="recap-rewards">' +
-            '<div class="rr-item">' + icon('xp', 40) + '<div><b>+' + rw.xp + ' XP</b>' + (rw.mult > 1 ? '<span class="rr-boost">' + icon('boost', 16) + ' ' + rw.mult + 'x boost</span>' : '<small>' + rw.base + ' base</small>') + '</div></div>' +
-            '<div class="rr-item">' + icon('coin', 40) + '<div><b>+' + (rw.coins + rw.levelCoins) + '</b><small>Grit' + (rw.levelCoins ? ' (incl. level-up bonus)' : '') + '</small></div></div>' +
-            '<div class="rr-item rr-goal"><svg viewBox="0 0 36 36" width="40" height="40" aria-hidden="true"><circle cx="18" cy="18" r="15" class="econ-ring-bg"/><circle cx="18" cy="18" r="15" class="econ-ring-fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>' +
-            '<div><b>' + q.todayXp + '/' + q.goal + '</b><small>' + (q.goalDone ? 'daily goal done' : 'daily XP goal') + '</small></div></div>' +
-            (rw.chests.length ? '<div class="rr-chests"><span class="rr-chest-icons">' + chestIcons + '</span><span>' + (rw.milestone ? '<b>' + rw.milestone + '-day streak!</b> ' : '') + 'You earned ' + rw.chests.length + ' chest' + (rw.chests.length > 1 ? 's' : '') + '</span>' +
-                '<button type="button" class="econ-btn econ-btn-primary" data-open-chests>' + icon('gift', 18) + ' Open</button></div>' : '') +
-            (claim ? '<a class="rr-claim" href="arena.html#quests">' + icon('target', 18) + ' ' + claim + ' quest reward' + (claim > 1 ? 's' : '') + ' ready to claim ' + icon('arrow-right', 16) + '</a>' : '') +
-            '</div>';
-    }
+    // Grit, chests, boosts and quests were removed from the app (Dec 2026): the recap shows XP and level only.
+    function rewards() { return ''; }
 
     // Rank change from this session (scripts/athlete-stats.js), e.g. placement finished or a promotion.
     function rankLine(h) {

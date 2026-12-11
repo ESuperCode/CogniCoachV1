@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261211u';
+    var V = 'v=20261211v';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
@@ -144,20 +144,12 @@
             '<div class="as-scroll">' +
             '<button type="button" class="am-search" data-open-search>' + ic('search', 18) + '<span>Search anything or ask your coach</span></button>' +
             '<a class="am-hero" href="index.html"><span class="am-hero-k">' + esc(st.workout) + '</span><span class="am-hero-t">Start today\'s workout</span><span class="am-hero-d">Your coach plans every drill. Press Start and follow along.</span><span class="am-hero-go" aria-hidden="true">' + ic('play', 22) + '</span></a>' +
-            group('Train', [
+            group('Go to', [
                 { href: 'index.html', icon: 'play', title: 'Workout', desc: 'Today\'s session, planned for you. Change the focus, time or place.', stat: st.workout === 'Start here' ? '' : st.workout },
                 { href: 'programs.html', icon: 'calendar', title: 'Programs', desc: '4 to 6 week plans (jump higher, get faster, preseason) built into your workouts.', stat: st.program },
-                { href: 'timer.html', icon: 'stopwatch', title: 'Interval timer', desc: 'Tabata, HIIT and EMOM. Also splits your drills into work and rest.', stat: st.timer },
-                { href: 'competition.html', icon: 'flag', title: 'Game day', desc: 'Before a game: your coach\'s notes for your sport, a warm-up and a chat.' }
-            ]) +
-            group('Track', [
-                { href: 'dashboard.html', icon: 'trend-up', title: 'Dashboard', desc: 'Your streak, week plan, Athlete Card, stats and every past session.', stat: st.dash },
-                { href: 'dashboard.html#dashTests', icon: 'target', title: 'Your tests', desc: 'Log a vertical jump, sprint or push-up test and watch it improve.' },
-                { href: 'arena.html', icon: 'trophy', title: 'Arena', desc: 'Daily quests, leagues, friends and the shop. Workouts earn XP and Grit.', stat: st.arena }
-            ]) +
-            group('Learn', [
-                { btn: true, attr: ' data-open-coach', icon: 'message', title: 'Ask your coach', desc: 'Ask anything about training, food, sleep or game day. Answers in seconds.' },
-                { href: 'guides.html', icon: 'idea', title: 'Guides', desc: '19 short guides: training, home workouts, sleep, food and game day.' }
+                { href: 'dashboard.html', icon: 'trend-up', title: 'Dashboard', desc: 'Your week, your progress and every past session.', stat: st.dash },
+                { href: 'guides.html', icon: 'idea', title: 'Guides', desc: 'Short guides on training, home workouts, sleep, food and game day.' },
+                { btn: true, attr: ' data-open-coach', icon: 'message', title: 'Ask your coach', desc: 'Ask anything about training, food, sleep or game day. Answers in seconds.' }
             ]) +
             '<h3 class="am-h">Sports</h3><div class="am-sports">' + SPORTS.map(function (s) { return '<a href="' + s[0] + '"' + (s[0] === path ? ' aria-current="page"' : '') + '>' + s[1] + '</a>'; }).join('') + '</div>' +
             group('Settings and help', [
