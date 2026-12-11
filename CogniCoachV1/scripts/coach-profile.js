@@ -368,6 +368,13 @@
     // Today's plan, plus (when a training program is fitted into workouts) the program session it includes.
     function planToday(sport) {
         var p = planTodayBase(sport);
+        // already trained today: the plan is still there, but say it is an extra
+        try {
+            var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+            if (p && !/recovery/i.test(p.tone) && history().some(function (r) { return new Date(r.date) >= t0; })) {
+                p = Object.assign({}, p, { tone: 'Extra session', why: 'You already trained today. If you want more: ' + p.why.charAt(0).toLowerCase() + p.why.slice(1) });
+            }
+        } catch (e) {}
         var b = p && !/recovery/i.test(p.tone) && window.CogniPrograms && window.CogniPrograms.blendFor ? window.CogniPrograms.blendFor(sport) : null;
         if (b) {
             p.minutes = Math.max(p.minutes, 30);
