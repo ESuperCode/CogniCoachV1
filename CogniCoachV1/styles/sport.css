@@ -377,3 +377,6 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
 /* Plain links in page text: the site's blue, not the browser default (low specificity so styled links keep theirs) */
 :where(.sport-page) :where(p, li, td, dd) > a:not([class]) { color: #1559a8; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 :where(.sport-page) :where(p, li, td, dd) > a:not([class]):hover { color: #0b3f7d; text-decoration-thickness: 2px; }
+/* hero: jump straight to the free drills on a sport page */
+.sport-jump { display: inline-block; margin-left: 4px; color: #1559a8; font-weight: 700; text-underline-offset: 3px; padding: 6px 0; }
+#drills { scroll-margin-top: 76px; }
