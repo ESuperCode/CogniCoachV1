@@ -97,7 +97,7 @@
           "name": "Is CogniCoachAI free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. CogniCoachAI is free to use and you can start a workout without an account. A free account only adds syncing, so your history, streak and settings follow you to other devices."
+            "text": "Yes. CogniCoachAI is free to use. You need a free account to start a workout; it also keeps your history, streak and settings in sync on every device."
           }
         },
         {
@@ -172,18 +172,18 @@
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- workout-only and below-the-fold styles load without blocking the first paint (media swap) -->
-    <link href="styles/style.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/nav.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/profile.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/motion-viewer.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/session-timeline.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/read-aloud.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/coach.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/economy.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/form-check.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/workout-intervals.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="styles/clean.css?v=20261210zzh" rel="stylesheet">
-    <link href="styles/viz3d.css?v=20261210zzh" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/style.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/nav.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/profile.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/motion-viewer.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/session-timeline.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/read-aloud.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/coach.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/economy.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/form-check.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/workout-intervals.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="styles/clean.css?v=20261210zzi" rel="stylesheet">
+    <link href="styles/viz3d.css?v=20261210zzi" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
     <site-nav></site-nav>
@@ -507,7 +507,7 @@
             
                 <h2 class="seo-guides-title" id="homeFaqTitle">Questions</h2>
                 <div class="home-faq" aria-labelledby="homeFaqTitle">
-                    <details><summary>Is CogniCoachAI free?</summary><p>Yes. CogniCoachAI is free to use and you can start a workout without an account. A free account only adds syncing, so your history, streak and settings follow you to other devices.</p></details>
+                    <details><summary>Is CogniCoachAI free?</summary><p>Yes. CogniCoachAI is free to use. You need a free account to start a workout; it also keeps your history, streak and settings in sync on every device.</p></details>
                     <details><summary>Which sports does CogniCoachAI support?</summary><p>Basketball, soccer, tennis, football, baseball, volleyball, swimming, cricket, rugby, golf, running, hockey, lacrosse, softball, pickleball and badminton have ready-made guides, and you can type any other sport. The AI writes drills for that sport, your space and your time.</p></details>
                     <details><summary>How does CogniCoachAI build a training session?</summary><p>Pick your sport and how long you have. The AI plans a warm-up, main work, cool-down and recovery, then writes each drill as you go. Rate a drill too easy or too hard, or tell it you are low on energy, and the next drills adjust.</p></details>
                     <details><summary>Can I train hands-free?</summary><p>Yes. Coach Mode reads each drill aloud, counts you in, runs the timer, rests you and moves on. You can also use voice commands such as pause, next and show me to watch a 3D demo of the drill.</p></details>
@@ -522,7 +522,7 @@
         <section class="card sport-block v3d-sec" aria-labelledby="v3dTitle">
             <h2 id="v3dTitle">In 3D</h2>
             <p class="v3d-intro">Drag a scene sideways to turn it. The same information is written under it.</p>
-            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon" data-src="week-plan"><script type="application/json">{"title":"Your week, planned","days":7}</script></div><div class="v3d-slot" data-v3d="ball" data-src="my-ball"><script type="application/json">{"title":"Your sport"}</script></div><div class="v3d-slot" data-v3d="heat" data-src="history-heat"><script type="application/json">{"title":"Your last 5 weeks"}</script></div></div>
+            <div class="v3d-grid"><div class="v3d-slot" data-v3d="ribbon" data-src="week-plan"><script type="application/json">{"title":"Your week, planned","days":7,"hideEmpty":true}</script></div><div class="v3d-slot" data-v3d="ball" data-src="my-ball"><script type="application/json">{"title":"Your sport"}</script></div><div class="v3d-slot" data-v3d="heat" data-src="history-heat"><script type="application/json">{"title":"Your last 5 weeks","hideEmpty":true}</script></div></div>
         </section>
         <!-- V3D:END -->
     </main>
@@ -534,41 +534,41 @@
             <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul><li><a href="basketball-drills.html">Basketball</a></li><li><a href="soccer-training.html">Soccer</a></li><li><a href="tennis-workout.html">Tennis</a></li><li><a href="football-drills.html">Football</a></li><li><a href="baseball-practice.html">Baseball</a></li><li><a href="volleyball-training.html">Volleyball</a></li><li><a href="swimming-training.html">Swimming</a></li><li><a href="cricket-practice.html">Cricket</a></li><li><a href="rugby-training.html">Rugby</a></li><li><a href="golf-training.html">Golf</a></li><li><a href="running-training.html">Running</a></li><li><a href="hockey-training.html">Hockey</a></li><li><a href="lacrosse-drills.html">Lacrosse</a></li><li><a href="softball-practice.html">Softball</a></li><li><a href="pickleball-drills.html">Pickleball</a></li><li><a href="badminton-drills.html">Badminton</a></li></ul></nav>
             <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="welcome.html">Welcome page</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
         </div>
-        <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
+        <p class="sf-small">Free to use. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 <!-- FOOTER:END -->
     
-<script src="scripts/icons.js?v=20261210zzh"></script>    
-<script src="scripts/nav.js?v=20261210zzh"></script>
-<script src="scripts/profile.js?v=20261210zzh"></script>
-<script src="scripts/sport-normalize.js?v=20261210zzh"></script>
+<script src="scripts/icons.js?v=20261210zzi"></script>    
+<script src="scripts/nav.js?v=20261210zzi"></script>
+<script src="scripts/profile.js?v=20261210zzi"></script>
+<script src="scripts/sport-normalize.js?v=20261210zzi"></script>
 <!-- Invisible bot check for drill generation only — see scripts/script.js (getTurnstileToken) -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <div id="turnstileContainer" style="display:none;"></div>
 <!-- Separate invisible bot check for background Competition Mode note-taking — see scripts/competition.js -->
 <div id="competitionTurnstileContainer" style="display:none;"></div>
-<script src="scripts/competition.js?v=20261210zzh"></script>
-<script src="scripts/drill-fallback.js?v=20261210zzh"></script>
-<script src="scripts/script.js?v=20261210zzh"></script>
-<script src="scripts/app-simple.js?v=20261210zzh"></script>
-<script src="scripts/motion-viewer.js?v=20261210zzh"></script>
-<script src="scripts/session-timeline.js?v=20261210zzh"></script>
-<script src="scripts/read-aloud.js?v=20261210zzh"></script>
-<script src="scripts/session-dock.js?v=20261210zzh"></script>
-<script src="scripts/coach-adapt.js?v=20261210zzh"></script>
-<script src="scripts/coach-mode.js?v=20261210zzh"></script>
-<script src="scripts/benchmarks.js?v=20261210zzh"></script>
-<script src="scripts/programs.js?v=20261210zzh"></script>
-<script src="scripts/workout-intervals.js?v=20261210zzh"></script>
-<script src="scripts/session-3d.js?v=20261210zzh"></script>
-<script src="scripts/coach-profile.js?v=20261210zzh"></script>
-<script src="scripts/coach-cues.js?v=20261210zzh"></script>
-<script src="scripts/form-check.js?v=20261210zzh"></script>
-<script src="scripts/athlete-stats.js?v=20261210zzh"></script>
-<script src="scripts/economy.js?v=20261210zzh"></script>
-<script src="scripts/economy-ui.js?v=20261210zzh"></script>
-<script src="scripts/social.js?v=20261210zzh"></script>
-<script src="scripts/session-recap.js?v=20261210zzh"></script>
-<script src="scripts/clean.js?v=20261210zzh"></script>
+<script src="scripts/competition.js?v=20261210zzi"></script>
+<script src="scripts/drill-fallback.js?v=20261210zzi"></script>
+<script src="scripts/script.js?v=20261210zzi"></script>
+<script src="scripts/app-simple.js?v=20261210zzi"></script>
+<script src="scripts/motion-viewer.js?v=20261210zzi"></script>
+<script src="scripts/session-timeline.js?v=20261210zzi"></script>
+<script src="scripts/read-aloud.js?v=20261210zzi"></script>
+<script src="scripts/session-dock.js?v=20261210zzi"></script>
+<script src="scripts/coach-adapt.js?v=20261210zzi"></script>
+<script src="scripts/coach-mode.js?v=20261210zzi"></script>
+<script src="scripts/benchmarks.js?v=20261210zzi"></script>
+<script src="scripts/programs.js?v=20261210zzi"></script>
+<script src="scripts/workout-intervals.js?v=20261210zzi"></script>
+<script src="scripts/session-3d.js?v=20261210zzi"></script>
+<script src="scripts/coach-profile.js?v=20261210zzi"></script>
+<script src="scripts/coach-cues.js?v=20261210zzi"></script>
+<script src="scripts/form-check.js?v=20261210zzi"></script>
+<script src="scripts/athlete-stats.js?v=20261210zzi"></script>
+<script src="scripts/economy.js?v=20261210zzi"></script>
+<script src="scripts/economy-ui.js?v=20261210zzi"></script>
+<script src="scripts/social.js?v=20261210zzi"></script>
+<script src="scripts/session-recap.js?v=20261210zzi"></script>
+<script src="scripts/clean.js?v=20261210zzi"></script>
 </body>
 </html>

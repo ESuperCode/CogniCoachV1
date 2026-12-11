@@ -271,7 +271,7 @@
             go.hidden = true;
             var choice = box.querySelector('.pg-fit');
             if (choice) { choice.hidden = false; }
-            status.textContent = s ? 'You are on the ' + s.def.name + ' now. Starting this one replaces it.' : 'Free, no account needed. Your coach plans every session from it and adjusts to how you feel.';
+            status.textContent = s ? 'You are on the ' + s.def.name + ' now. Starting this one replaces it.' : 'Free. Your coach plans every session from it and adjusts to how you feel.';
             box.classList.remove('pg-on');
         }
     }

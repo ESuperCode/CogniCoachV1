@@ -435,7 +435,7 @@ const footer = `    <footer class="site-footer">
             <nav class="sf-col" aria-label="Sports"><h2>Sports</h2><ul>${Object.entries(SPORTS).filter(([s]) => s !== 'general').map(([, m]) => `<li><a href="${m.page}">${m.name}</a></li>`).join('')}</ul></nav>
             <nav class="sf-col" aria-label="CogniCoachAI"><h2>CogniCoachAI</h2><ul><li><a href="index.html">Start training</a></li><li><a href="welcome.html">Welcome page</a></li><li><a href="programs.html">Training programs</a></li><li><a href="guides.html">Training guides</a></li><li><a href="timer.html">Interval timer</a></li><li><a href="competition.html">Competition Mode</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
         </div>
-        <p class="sf-small">Free, no account needed. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
+        <p class="sf-small">Free to use. Drills are for healthy athletes; stop if anything hurts and ask a coach or doctor.</p>
     </footer>`;
 // Search results cut titles after about 60 characters and descriptions after about 160:
 // drop the brand from long titles (then shorten at a colon) and end long descriptions at a sentence or word.

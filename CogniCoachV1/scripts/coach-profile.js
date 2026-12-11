@@ -600,6 +600,45 @@
 
     document.addEventListener('cognicoach:coach', function () { paintHosts(); paintPlan(); });
     ['focus', 'workoutLength'].forEach(function (id) { document.addEventListener('input', function (e) { if (e.target && e.target.id === id) { paintPlan(); } }); });
+    // Finishing the first-run welcome refreshes Quick Start (profile.js refreshQuickStartUI), which puts back the
+    // sport's default focus and length and left the card saying 'Using this plan' over an All-round 60 min form.
+    // Put the coach's plan back when it had been filled in automatically, then repaint the card from the real fields.
+    if (typeof window.refreshQuickStartUI === 'function') {
+        var origRefresh = window.refreshQuickStartUI;
+        window.refreshQuickStartUI = function () {
+            var host = document.querySelector('[data-coach-plan]'), p = host && host._plan;
+            var f = document.getElementById('focus'), l = document.getElementById('workoutLength');
+            var wasPlan = !!(p && f && l && f.value === p.focus && Number(l.value) === p.minutes);
+            var r = origRefresh.apply(this, arguments);
+            if (wasPlan) {
+                var np = host._plan && host._plan.focus ? host._plan : p;
+                setTimeout(function () {
+                    paintPlan();
+                    var q = host._plan || np;
+                    if (q && f && l && !f.dataset.userEdited) {
+                        f.value = q.focus; f.dispatchEvent(new Event('input', { bubbles: true }));
+                        l.value = String(Math.max(15, Math.min(180, q.minutes))); l.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    paintPlan();
+                }, 0);
+            } else { setTimeout(paintPlan, 0); }
+            return r;
+        };
+    }
+    // The tour opens 'Change today's workout' to point at what is inside; close it again when the tour ends
+    // (it is folded by default so the first screen shows the plan and one Start button).
+    (function () {
+        var adj = document.getElementById('qsAdjust');
+        if (!adj || !window.MutationObserver) { return; }
+        // the athlete's own choice: open/closed as last toggled outside the tour (the tour opens it just before it starts)
+        var root = document.documentElement, wasOn = root.classList.contains('tour-on'), openBefore = adj.open;
+        adj.addEventListener('toggle', function () { if (!root.classList.contains('tour-on') && !document.querySelector('.tour-root, #tourRoot')) { openBefore = adj.open; } });
+        new MutationObserver(function () {
+            var on = root.classList.contains('tour-on');
+            if (!on && wasOn && !openBefore) { adj.open = false; }
+            wasOn = on;
+        }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    })();
     window.addEventListener('cognicoach:synced', paintPlan);
     document.addEventListener('cognicoach:program', paintPlan);
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(paintPlan, 300); }); } else { setTimeout(paintPlan, 300); }

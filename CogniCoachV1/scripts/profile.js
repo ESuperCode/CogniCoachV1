@@ -60,6 +60,8 @@ function loadProfile() {
 
 function saveProfile(profile) {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    // tell the page (e.g. viz3d.js redraws the scenes about your sport when it changes)
+    try { document.dispatchEvent(new CustomEvent('cognicoach:profile', { detail: { sport: profile && profile.defaultSport || '' } })); } catch (e) {}
 }
 
 // -- Age / skill-level math ---------------------------------------------

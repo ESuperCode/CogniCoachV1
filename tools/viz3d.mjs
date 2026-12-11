@@ -61,10 +61,10 @@ export function addViz3d({ site, lib, SPORTS, programs, guides, programFile, gui
   const presetBubbles = { title: 'Timer presets', sub: 'Bigger bubble: a longer set. Pick one from the list.', unit: 'min', items: presets.bars.map((b) => ({ label: b.label, short: b.short, value: b.value, href: b.href })) };
 const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills.length);
   const libClock = { title: 'A typical drill', sub: 'The average drill in the library.', value: avgMin, max: 60, unit: 'min', valueText: avgMin + ' min', caption: `The average free drill takes about ${avgMin} minutes, from ${Math.min(...allDrills.map((x) => x.d.min))} to ${Math.max(...allDrills.map((x) => x.d.min))}.` };
-  const appBall = { title: 'What CogniCoach does', sport: 'general', tags: ['Workouts', 'Programs', 'Guides', 'Interval timer', 'Game day', 'Arena'], caption: 'Everything here is free, with or without an account.' };
+  const appBall = { title: 'What CogniCoach does', sport: 'general', tags: ['Workouts', 'Programs', 'Guides', 'Interval timer', 'Game day', 'Arena'], caption: 'Everything here is free.' };
 
   const PAGES = {
-    'index.html': () => [slot('ribbon', { title: 'Your week, planned', days: 7 }, 'week-plan'), slot('ball', { title: 'Your sport' }, 'my-ball'), slot('heat', { title: 'Your last 5 weeks' }, 'history-heat')],
+    'index.html': () => [slot('ribbon', { title: 'Your week, planned', days: 7, hideEmpty: true }, 'week-plan'), slot('ball', { title: 'Your sport' }, 'my-ball'), slot('heat', { title: 'Your last 5 weeks', hideEmpty: true }, 'history-heat')],
     'dashboard.html': () => [slot('heat', { title: 'Your last 5 weeks' }, 'history-heat'), slot('plate', { title: 'Your sports' }, 'sport-split'), slot('gauge', { title: 'This week' }, 'week-gauge')],
     'arena.html': () => [slot('rings', { title: "Today's quests" }, 'quests'), slot('podium', { title: 'Your best days' }, 'xp-podium'), slot('stack', { title: 'Your streak' }, 'streak')],
     'competition.html': () => [slot('field', { title: 'Your sport' }, 'my-field'), slot('spiral', gameDay), slot('ribbon', { title: 'Your last 7 days', days: 7, sub: 'Keep it light in the days before a game.' }, 'history-ribbon')],

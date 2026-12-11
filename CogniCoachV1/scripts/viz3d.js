@@ -976,6 +976,8 @@
         if (slot.getAttribute('data-v3d-on')) { return; }
         var type = slot.getAttribute('data-v3d'), spec = {};
         try { var js = slot.querySelector('script[type="application/json"]'); if (js) { spec = JSON.parse(js.textContent || '{}'); } } catch (e) {}
+        // kept for a rebuild (building replaces the slot's contents, settings script included)
+        if (slot.__spec0) { spec = JSON.parse(slot.__spec0); } else { slot.__spec0 = JSON.stringify(spec); }
         var src = slot.getAttribute('data-src');
         if (src && SOURCES[src]) {
             slot.setAttribute('data-v3d-on', 'wait');
@@ -1081,6 +1083,7 @@
         // the last 5 weeks as a calendar of columns, ending today
         'history-heat': function (spec) {
             var n = spec.days || 35, h = history(), by = {}, total = 0, active = 0;
+            if (spec.hideEmpty && !h.length) { return null; }   // nothing to show a brand-new athlete yet
             h.forEach(function (r) { var k = dkey(r.date); by[k] = (by[k] || 0) + minutes(r); });
             var days = [], wd = [];
             for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var v = by[dkey(d)] || 0; total += v; if (v) { active++; } days.push({ label: d.toDateString(), value: v }); if (i < 7) { wd.push(WD[d.getDay()].charAt(0)); } }
@@ -1089,6 +1092,7 @@
         // minutes on each of the last N days, as a ribbon
         'history-ribbon': function (spec) {
             var n = spec.days || 7, h = history(), by = {}, pts = [], total = 0;
+            if (spec.hideEmpty && !h.length) { return null; }
             h.forEach(function (r) { var k = dkey(r.date); by[k] = (by[k] || 0) + minutes(r); });
             for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var v = by[dkey(d)] || 0; total += v; pts.push({ label: i === 0 ? 'Today' : WD[d.getDay()] + ' ' + d.getDate(), short: i === 0 ? 'Today' : WD[d.getDay()].charAt(0), value: v }); }
             return Object.assign({ type: 'ribbon', unit: 'min', points: pts, sub: total ? total + ' minutes in the last ' + n + ' days.' : 'Your workouts draw this line.' }, spec);
@@ -1202,7 +1206,23 @@
         }
     };
 
-    function boot() { scan(); }
+    // scenes about your sport are rebuilt when it changes (e.g. picked in the first-run welcome after the page drew them)
+    var SPORT_SOURCES = ['my-ball', 'sport-split', 'my-field', 'focus-body'], lastSport = null;
+    document.addEventListener('cognicoach:profile', function (e) {
+        var sp = String((e.detail && e.detail.sport) || '');
+        if (lastSport === null) { lastSport = String(profile().defaultSport || ''); }
+        if (sp === lastSport) { return; }
+        lastSport = sp;
+        SPORT_SOURCES.forEach(function (src) {
+            document.querySelectorAll('[data-src="' + src + '"]').forEach(function (slot) {
+                if (slot.getAttribute('data-v3d-on') === 'wait') { return; }
+                if (slot.__v3d) { var i = views.indexOf(slot.__v3d); if (i >= 0) { views.splice(i, 1); } slot.__v3d = null; }
+                slot.removeAttribute('data-v3d-on'); slot.hidden = false;
+                mount(slot);
+            });
+        });
+    });
+    function boot() { lastSport = String(profile().defaultSport || ''); scan(); }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
     window.Cogni3D = { scan: scan, mount: mount, render: render, scenes: SCENES, sources: SOURCES };
 })();

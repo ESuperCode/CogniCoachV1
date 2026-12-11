@@ -85,7 +85,7 @@ ${JSON.stringify(ld, null, 1)}
             <h1>${esc(s.h1)}</h1>
             <p class="sport-lead">${esc(s.lead)}</p>
             <a class="btn btn-primary" href="index.html?sport=${encodeURIComponent(s.app)}">${esc(s.cta)}</a>
-            <p class="sport-note">Free, and no account needed.</p>
+            <p class="sport-note">Free. All you need is a free account.</p>
         </header>
 
         <section class="card sport-block" aria-labelledby="focusTitle">

@@ -134,7 +134,7 @@ ${days}
             <div class="pg-start">
                 <button type="button" class="btn btn-primary" data-program-enroll>Start this program</button>
                 <a class="btn btn-primary" data-program-go href="index.html" hidden>Start session 1</a>
-                <p class="pg-status" data-program-status aria-live="polite">Free, no account needed. Your coach plans every session from it and adjusts to how you feel.</p>
+                <p class="pg-status" data-program-status aria-live="polite">Free. Your coach plans every session from it and adjusts to how you feel.</p>
             </div>
             <p class="pg-who"><b>Who it is for:</b> ${esc(p.who)}</p>
             <p class="pg-who"><b>Equipment:</b> ${esc(p.gear)}</p>
@@ -208,7 +208,7 @@ ${others.map((x) => `                <li><a href="${programFile(x)}"><b>${esc(x.
         <section class="card sport-hero">
             <p class="sport-kicker">Free · ${programs.length} programs</p>
             <h1>Training programs</h1>
-            <p class="sport-lead">Pick a 4 to 6 week plan. Your AI coach builds every session from it, adjusts to how you feel each day, and tracks your progress. Free, no account needed.</p>
+            <p class="sport-lead">Pick a 4 to 6 week plan. Your AI coach builds every session from it, adjusts to how you feel each day, and tracks your progress. All free.</p>
             <p class="pg-status pg-hub-on" data-program-hub hidden></p>
         </section>
 
