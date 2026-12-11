@@ -99,7 +99,7 @@
             var cn = JSON.parse(localStorage.getItem('cognicoach-competition-notes') || '{}') || {};
             Object.keys(cn).forEach(function (sp) {
                 var n = cn[sp] && Array.isArray(cn[sp].notes) ? cn[sp].notes.slice(0, 2) : [];
-                if (n.length) { out.push({ id: 'compnotes:' + sp, sport: sp, text: 'Competition Mode focus for ' + sp + ': ' + n.join('; '), ctx: 'competition focus: ' + n.join('; ').slice(0, 160) }); }
+                if (n.length) { out.push({ id: 'compnotes:' + sp, sport: sp, text: 'Game day focus for ' + sp + ': ' + n.join('; '), ctx: 'competition focus: ' + n.join('; ').slice(0, 160) }); }
             });
         } catch (e) {}
         return out;
@@ -543,7 +543,7 @@
             '<div class="coach-dialog" role="dialog" aria-modal="true" aria-labelledby="coachDlgTitle">' +
             '  <div class="coach-head"><h2 id="coachDlgTitle">Your coach</h2><button type="button" class="coach-x" data-coach-close aria-label="Close">' + ic('close', 20) + '</button></div>' +
             (opts.start ? '  <p class="coach-ask">Before you start: tell your coach a little about you, so every drill fits you.</p>' : '') +
-            '  <p class="coach-intro">What you write here and what your coach learns go into every drill and into Competition Mode, so it coaches you, not just your sport.</p>' +
+            '  <p class="coach-intro">What you write here and what your coach learns go into every drill and into your Game day notes, so it coaches you, not just your sport.</p>' +
             '  <label for="coachAbout" class="coach-label">About you as an athlete</label>' +
             '  <textarea id="coachAbout" maxlength="' + MAX_ABOUT + '" rows="4" aria-describedby="coachAboutHint coachCount" placeholder="e.g. 16, point guard on my school team. Good shooter, want a quicker first step. Coming back from a sprained left ankle.">' + esc(c.about) + '</textarea>' +
             '  <div class="coach-row"><span id="coachAboutHint" class="coach-muted">Position, level, goals, injuries, anything a coach should know.</span><span id="coachCount" class="coach-muted" aria-live="polite"></span></div>' +
