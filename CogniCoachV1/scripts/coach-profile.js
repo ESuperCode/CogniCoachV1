@@ -645,7 +645,27 @@
     document.addEventListener('cognicoach:program', paintPlan);
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(paintPlan, 300); }); } else { setTimeout(paintPlan, 300); }
     window.addEventListener('cognicoach:synced', paintHosts);
-    document.addEventListener('cognicoach:session-end', function () { setTimeout(paintHosts, 100); });
+    // after a session the plan moves on (it is no longer the first session, the focus rotates): show the new
+    // plan, and if the form still holds the old one untouched, fill in the new one
+    var planAtStart = null;
+    document.addEventListener('cognicoach:drill-loading', function () {
+        if (planAtStart) { return; }
+        try { planAtStart = planToday(window.__quickStartSportOverride || (typeof loadProfile === 'function' && loadProfile().defaultSport) || ''); } catch (e) {}
+    });
+    document.addEventListener('cognicoach:session-end', function () {
+        setTimeout(function () {
+            paintHosts();
+            var f = document.getElementById('focus'), l = document.getElementById('workoutLength'), old = planAtStart;
+            planAtStart = null;
+            var sport = ''; try { sport = window.__quickStartSportOverride || (typeof loadProfile === 'function' && loadProfile().defaultSport) || ''; } catch (e) {}
+            var p = planToday(sport);
+            if (p && old && f && l && f.value === old.focus && Number(l.value) === old.minutes && (p.focus !== old.focus || p.minutes !== old.minutes)) {
+                f.value = p.focus; f.dispatchEvent(new Event('input', { bubbles: true }));
+                l.value = String(Math.max(15, Math.min(180, p.minutes))); l.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            paintPlan();
+        }, 100);
+    });
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', paintHosts); } else { paintHosts(); }
 
     window.CogniCoachProfile = { context: context, apply: apply, strip: strip, forChat: forChat, insights: insights,
