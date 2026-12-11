@@ -504,7 +504,7 @@
             }
         });
         wrap.querySelector('input[name="password"]').addEventListener('input', function (e) { strength(wrap, e.target.value); });
-        wrap.querySelector('form').addEventListener('input', function () { wrap.querySelector('.acct-error').textContent = ''; });
+        wrap.querySelector('form').addEventListener('input', function (e) { wrap.querySelector('.acct-error').textContent = ''; if (e && e.target && e.target.removeAttribute) { e.target.removeAttribute('aria-invalid'); } });
         wrap.querySelector('form').addEventListener('change', function () { wrap.querySelector('.acct-error').textContent = ''; });
         var sportSel = wrap.querySelector('select[name="sport"]');
         if (sportSel) {
@@ -584,11 +584,16 @@
         var user = f.username ? f.username.value.trim() : '';
         var pw = f.password.value;
         err.textContent = '';
+        [f.username, f.password, f.confirm].forEach(function (el) { if (el) { el.removeAttribute('aria-invalid'); } });
+        // say which field needs fixing, and put the cursor there
+        function bad(el, msg) { err.textContent = msg; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } }
+        if (tab !== 'password' && !user) { bad(f.username, 'Enter your username.'); return; }
         if (tab !== 'password' && !/^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/.test(user)) {
-            err.textContent = 'Usernames are 3-24 characters: letters, numbers, dots, dashes or underscores.'; return;
+            bad(f.username, 'Usernames are 3-24 characters: letters, numbers, dots, dashes or underscores.'); return;
         }
-        if (pw.length < 8) { err.textContent = 'Passwords need at least 8 characters.'; return; }
-        if (tab !== 'login' && f.confirm.value !== pw) { err.textContent = "The passwords don't match."; return; }
+        if (!pw) { bad(f.password, 'Enter your password.'); return; }
+        if (pw.length < 8) { bad(f.password, 'Passwords need at least 8 characters.'); return; }
+        if (tab !== 'login' && f.confirm.value !== pw) { bad(f.confirm, "The passwords don't match."); return; }
         var sportPick = '';
         if (tab === 'signup') {
             sportPick = f.sport.value === '__other__' ? f.sportOther.value.trim() : f.sport.value;

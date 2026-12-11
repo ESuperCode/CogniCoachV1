@@ -287,3 +287,5 @@
 .acct-field select:focus, .acct-other:focus { outline: none; border-color: var(--primary-blue); box-shadow: 0 0 0 4px var(--glow-blue); }
 .acct-field em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.8; }
 .acct-hint { margin: -4px 0 0; font-size: 0.72rem; color: var(--text-gray); }
+/* the field the error message is about (scripts/account.js sets aria-invalid) */
+.acct-wrap [aria-invalid="true"], #accountModal [aria-invalid="true"] { border-color: #ff6b6b !important; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.25); }
