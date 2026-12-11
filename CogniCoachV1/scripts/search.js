@@ -35,11 +35,23 @@
         sc -= miss * 3;
         if (t === q) { sc += 10; }
         if (/^(Page|Ask|Dashboard|Tool|Settings)$/.test(item.k)) { sc += 1.5; }
-        if (/^(Program|Guide|Sport)$/.test(item.k)) { sc += 1; }
+        // a guide or program is a better first stop than one drill; your own sport comes first
+        if (/^(Program|Guide|Sport)$/.test(item.k)) { sc += 2.5; }
+        if (MY && (t.indexOf(MY) >= 0 || item.k.toLowerCase().indexOf(MY) >= 0)) { sc += 3; }
         return sc;
     }
     // little words people type in questions ("how do I get faster?") that should not have to match
     var STOP = /^(how|do|does|i|im|i'm|my|me|to|the|a|an|is|are|can|what|which|should|for|of|in|on|at|and|or|with|get|you|your|it|be|best|way|ways|tips)$/;
+    var MY = (function () { try { return String(JSON.parse(localStorage.getItem('cognicoach-profile') || '{}').defaultSport || '').toLowerCase(); } catch (e) { return ''; } })();
+    if (MY === 'general') { MY = ''; }
+    // pain and injury words: point to rest and recovery, and say plainly when to see a professional
+    var PAIN = /\b(sore|soreness|pain|painful|hurt|hurts|injury|injured|ache|aching|sprain|sprained|strain|swollen)\b/;
+    var PAIN_ITEMS = [
+        { t: 'Pain that is sharp, swollen or lasts more than a few days: stop and see a doctor or physio', u: 'guide-signs-of-overtraining.html', k: 'Safety' },
+        { t: 'How to recover after training', u: 'guide-recovery-after-training.html', k: 'Guide' },
+        { t: 'Rest days', u: 'guide-rest-days.html', k: 'Guide' },
+        { t: 'Signs of overtraining', u: 'guide-signs-of-overtraining.html', k: 'Guide' }
+    ];
     function search(q) {
         q = q.trim().toLowerCase();
         if (!q) { return QUICK.slice(); }
@@ -48,11 +60,12 @@
         if (!words.length) { words = all; }
         var out = (data || []).map(function (it) { return { it: it, sc: score(it, words, q) }; }).filter(function (x) { return x.sc > 0; })
             .sort(function (a, b) { return b.sc - a.sc; }).slice(0, 7).map(function (x) { return x.it; });
+        if (PAIN.test(q)) { out = PAIN_ITEMS.concat(out.filter(function (x) { return !PAIN_ITEMS.some(function (p) { return p.u === x.u; }); })).slice(0, 7); }
         if (q.length >= 3) { out.push({ t: 'Ask your coach: “' + q + '”', u: 'guides.html?ask=' + encodeURIComponent(q), k: 'Ask', ask: true, q: q }); }
         if (q.length >= 3 && !out.some(function (x) { return !x.ask; })) { out = out.filter(function (x) { return x.ask; }); }
         return out;
     }
-    function iconFor(k) { return /^Ask/.test(k) ? 'message' : /^Drill/.test(k) ? 'dumbbell' : k === 'Program' ? 'calendar' : k === 'Guide' ? 'idea' : k === 'Sport' ? 'runner' : k === 'Tool' ? 'stopwatch' : (k === 'Dashboard' || k === 'Progress') ? 'trend-up' : k === 'Settings' ? 'sliders' : 'chevron-right'; }
+    function iconFor(k) { return /^Ask/.test(k) ? 'message' : /^Drill/.test(k) ? 'dumbbell' : k === 'Program' ? 'calendar' : k === 'Guide' ? 'idea' : k === 'Sport' ? 'runner' : k === 'Tool' ? 'stopwatch' : k === 'Safety' ? 'heart' : (k === 'Dashboard' || k === 'Progress') ? 'trend-up' : k === 'Settings' ? 'sliders' : 'chevron-right'; }
     function paint() {
         results = search(input.value);
         active = Math.min(active, Math.max(0, results.length - 1));
