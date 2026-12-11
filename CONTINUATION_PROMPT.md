@@ -9,7 +9,7 @@ HARD RULES
 - Cloudflare FREE plan only (Workers 10 ms CPU/request; heavy work client-side; SQLite Durable Objects fine; requests under 10 s).
 - Deploys: motion and accounts Workers deploy through GitHub Actions (.github/workflows/deploy-cognicoach-motion.yml, deploy-cognicoach-accounts.yml, on push to main touching their folder). Repo secrets: CLOUDFLARE_API_TOKEN, OPENAI_API_KEY, MOTION_DEV_CODE. Cloudflare account 00ed78486159dbce2f059215aeee83e9. The Cloudflare token in this environment is invalid.
 - The DRILL BACKEND (live `cognicoach-backend` Worker: /api/drill, /api/contact, /api/normalize-sport, /api/competition-notes, /api/competition-chat) is NOT deployed by Actions. Source: tests/CogniCoachVisualization(3D)/worker/drill_backend.js. To change it: edit, test locally (import in Node, stub Turnstile siteverify, real OpenAI through the proxy), commit, and SendUserFile it so the user pastes it into the Cloudflare dashboard. Stay backward compatible both ways.
-- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261211h); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
+- Cache busting: every page links its CSS/JS with ?v=TAG (currently 20261211i); scripts/nav.js uses the same tag for the extras it loads; sw.js VERSION = 'cc-' + TAG. Bump all three whenever CSS/JS changes (sed over every file; the scratchpad ship.sh does it).
 - No emoji anywhere: icons via scripts/icons.js (CogniIcons.svg(name, {size}) / <i data-icon="name">). The top nav has no icons. Unicode arrows in CSS content use `content: 'x' / ''` so screen readers skip them.
 - The currency is "Grit" everywhere users see it (code/data keep wallet.coins).
 - Keep it simple: one thing at a time (tabs), one-line explanations, rare controls behind "Change"/"Edit". No visible keyword clutter.
@@ -119,3 +119,4 @@ WORK SESSION Dec 11 17:34 UTC -> open-ended (user via another chat: work() with 
 - 20261211f: Landing 'Written for you'. 'Turn the scene and tap one...' only shows when the 3D scene is live (.wl-fit-only3d under .wl-fit-3d), so devices without it don't get a hint pointing at nothing.
 - 20261211g: Same for the Session ('Taller steps are harder work.', .wl-sess-only3d) and Programs ('Each building...Turn the ring', .wl-prog-only3d) intros: shown only when their 3D is live.
 - 20261211h: The Ask your coach panel (app-shell.js) puts one question about the profile sport first ('What should I work on to get better at basketball?'), except on drill pages.
+- 20261211i: Landing How it works, step 2 is now 'Check today’s plan' (the coach picks focus and length; you can change them).
