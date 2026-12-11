@@ -399,7 +399,7 @@
             return prog;
         }
         if (!hs.length) {
-            return { focus: areas[0], minutes: 30, tone: 'First session', why: 'A shorter all-round ' + sport + ' session to see where you are. Your coach plans from here.' };
+            return { focus: areas[0], minutes: 30, tone: 'First session', why: 'A shorter ' + sport + ' session built around ' + String(areas[0]).toLowerCase() + ', to see where you are. Your coach plans the rest from here.' };
         }
         if (lastHard && days !== null && days <= 1) {
             return { focus: 'Recovery and mobility', minutes: Math.min(30, usual), tone: 'Recovery day', why: 'Your last session felt very hard (' + lastE.rpe + '/10). A lighter one today helps you come back stronger.' };
