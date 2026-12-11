@@ -36,12 +36,12 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261210zzd" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261210zzd" rel="stylesheet">
-    <link href="styles/account.css?v=20261210zzd" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261210zze" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261210zze" rel="stylesheet">
+    <link href="styles/account.css?v=20261210zze" rel="stylesheet">
 </head>
 <body>
-    <a class="wl-skip" href="#main">Skip to content</a>
+    <a class="wl-skip" href="#start">Skip to content</a>
     <canvas class="wl-field" id="wlField" aria-hidden="true"></canvas>
     <div class="wl-blob wl-blob-a" aria-hidden="true"></div>
     <div class="wl-blob wl-blob-b" aria-hidden="true"></div>
@@ -67,32 +67,67 @@
     </header>
 
     <main id="main">
-        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): the session dial. A ring of sports turns and stops on one,
-             the dial fills to the time you have, splits into the blocks of a session, then the view dives through its middle
-             into the page. Shown unless the page was opened at a #link (the inline head script adds html.wl-intro-live, and
-             html.wl-intro-calm with reduced motion: no camera moves, the steps only fade). Decorative, hidden from screen readers. -->
+        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): the coach's board. A tactics board lies on the table; step by
+             step the court is chalked in, the drill is set up (players, cones), every rep is drawn and the ball goes in, the
+             notes are written, then the view dives through the hoop into the page. Each swipe, wheel flick or arrow key moves
+             one step. Shown unless the page was opened at a #link (html.wl-intro-live from the inline head script;
+             html.wl-intro-calm with reduced motion: no camera moves, steps jump and only fade). Decorative, hidden from
+             screen readers. -->
         <div class="wl-intro" aria-hidden="true">
             <div class="wl-intro-pin">
-                <div class="wl-intro-lines"><p class="is-on">Pick your sport.</p><p>Say how long you have.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
-                <div class="wl-dial-view">
-                    <div class="wl-dial">
-                        <svg viewBox="-500 -500 1000 1000" focusable="false">
-                            <g class="wl-dial-court"><circle r="470"/><circle r="215"/><path d="M-470 0H-215M215 0H470"/></g>
-                            <circle class="wl-dial-ticks" r="344" pathLength="600" transform="rotate(-90.3)"/>
-                            <circle class="wl-dial-track" r="300"/>
-                            <circle class="wl-dial-fill" r="300" pathLength="60" stroke-dasharray="0 60" transform="rotate(-90)"/>
-                            <g class="wl-dial-segs"><g class="wl-seg" style="--dx:0.309;--dy:-0.951;--i:0"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-0.25" transform="rotate(-90)"/><text x="121" y="-381" text-anchor="start"><tspan class="wl-seg-n">Warm-up</tspan><tspan x="121" dy="1.15em">6 min</tspan></text></g><g class="wl-seg" style="--dx:0.914;--dy:-0.407;--i:1"><circle r="300" pathLength="60" stroke-dasharray="9.50 60" stroke-dashoffset="-6.25" transform="rotate(-90)"/><text x="358" y="-167" text-anchor="start"><tspan class="wl-seg-n">Footwork</tspan><tspan x="358" dy="1.15em">10 min</tspan></text></g><g class="wl-seg" style="--dx:0.743;--dy:0.669;--i:2"><circle r="300" pathLength="60" stroke-dasharray="11.50 60" stroke-dashoffset="-16.25" transform="rotate(-90)"/><text x="291" y="272" text-anchor="start"><tspan class="wl-seg-n">Shooting</tspan><tspan x="291" dy="1.15em">12 min</tspan></text></g><g class="wl-seg" style="--dx:-0.358;--dy:0.934;--i:3"><circle r="300" pathLength="60" stroke-dasharray="10.50 60" stroke-dashoffset="-28.25" transform="rotate(-90)"/><text x="-140" y="376" text-anchor="end"><tspan class="wl-seg-n">Small-sided game</tspan><tspan x="-140" dy="1.15em">11 min</tspan></text></g><g class="wl-seg" style="--dx:-0.951;--dy:0.309;--i:4"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-39.25" transform="rotate(-90)"/><text x="-373" y="131" text-anchor="end"><tspan class="wl-seg-n">Cool-down</tspan><tspan x="-373" dy="1.15em">6 min</tspan></text></g></g>
-                            <g class="wl-dial-sports"><text transform="rotate(0) translate(0 -428)" class="is-pick">Basketball</text><text transform="rotate(36) translate(0 -428)">Soccer</text><text transform="rotate(72) translate(0 -428)">Tennis</text><text transform="rotate(108) translate(0 -428)">Swimming</text><text transform="rotate(144) translate(0 -428)">Volleyball</text><text transform="rotate(180) translate(0 -428)">Track</text><text transform="rotate(216) translate(0 -428)">Hockey</text><text transform="rotate(252) translate(0 -428)">Baseball</text><text transform="rotate(288) translate(0 -428)">Boxing</text><text transform="rotate(324) translate(0 -428)">Golf</text></g>
-                            <g class="wl-dial-ball"><circle r="88"/><path d="M-88 0H88M0-88V88M-62-62C-28-30-28 30-62 62M62-62C28-30 28 30 62 62"/></g>
-                            <g class="wl-dial-time"><text class="wl-dial-num" y="34">0</text><text class="wl-dial-unit" y="92">min</text></g>
+                <div class="wl-intro-lines"><p class="is-on">Your coach starts with a blank board.</p><p>Pick your sport and how long you have.</p><p>It sets up every drill for you.</p><p>Then draws each rep, step by step.</p><p>Written for you. <span class="wl-grad">Never pulled from a list.</span></p></div>
+                <div class="wl-board-view">
+                    <div class="wl-board">
+                        <svg viewBox="0 0 1000 900" focusable="false">
+                            <defs>
+                                <filter id="wlChalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+                                <mask id="wlPassA" maskUnits="userSpaceOnUse"><path class="wl-draw" stroke-dashoffset="1" data-r="0.40 0.45" d="M500 600L248 432" pathLength="1" stroke="#fff" stroke-width="30" fill="none"/></mask>
+                                <mask id="wlPassB" maskUnits="userSpaceOnUse"><path class="wl-draw" stroke-dashoffset="1" data-r="0.50 0.55" d="M248 432L486 286" pathLength="1" stroke="#fff" stroke-width="30" fill="none"/></mask>
+                                <clipPath id="wlW0"><rect class="wl-write" data-r="0.12 0.19" x="60" y="716" width="0" height="60"/></clipPath>
+                                <clipPath id="wlW1"><rect class="wl-write" data-r="0.61 0.67" x="60" y="776" width="0" height="60"/></clipPath>
+                                <clipPath id="wlW2"><rect class="wl-write" data-r="0.66 0.72" x="505" y="716" width="0" height="60"/></clipPath>
+                                <clipPath id="wlW3"><rect class="wl-write" data-r="0.71 0.78" x="505" y="776" width="0" height="60"/></clipPath>
+                            </defs>
+                            <g class="wl-chalk">
+                                <path class="wl-draw" stroke-dashoffset="1" data-r="0.02 0.17" pathLength="1" d="M60 690V60H940V690"/>
+                                <path class="wl-draw" stroke-dashoffset="1" data-r="0.05 0.18" pathLength="1" d="M359 60V394H641V60"/>
+                                <path class="wl-draw" stroke-dashoffset="1" data-r="0.08 0.19" pathLength="1" d="M394 394A106 106 0 0 0 606 394A106 106 0 0 0 394 394"/>
+                                <path class="wl-draw" stroke-dashoffset="1" data-r="0.06 0.19" pathLength="1" d="M113 60V310A418 418 0 0 0 887 310V60"/>
+                                <path class="wl-draw" stroke-dashoffset="1" data-r="0.10 0.19" pathLength="1" d="M447 130H553M500 130V139"/>
+                                <circle class="wl-draw wl-hoop" data-r="0.12 0.19" pathLength="1" cx="500" cy="152" r="13"/>
+                                <path d="M60 704H940" class="wl-draw" data-r="0.10 0.18" pathLength="1"/>
+                                <path class="wl-pass" d="M500 600L248 432" mask="url(#wlPassA)"/>
+                                <path class="wl-pass" d="M248 432L486 286" mask="url(#wlPassB)"/>
+                                <path class="wl-draw wl-run" data-r="0.45 0.50" pathLength="1" d="M500 600C590 520 560 380 500 300"/>
+                                <path class="wl-draw wl-run" data-r="0.45 0.50" pathLength="1" d="M478 318L500 300L510 326"/>
+                                <path class="wl-draw wl-shot" data-r="0.55 0.60" pathLength="1" d="M492 280Q500 190 500 160"/>
+                            </g>
+                            <g class="wl-marks">
+                                <g transform="translate(330 525)"><path class="wl-mk wl-cone" style="--i:0" d="M0 -22L19 12H-19Z"/></g>
+                                <g transform="translate(670 525)"><path class="wl-mk wl-cone" style="--i:1" d="M0 -22L19 12H-19Z"/></g>
+                                <g transform="translate(500 470)"><path class="wl-mk wl-cone" style="--i:2" d="M0 -22L19 12H-19Z"/></g>
+                                <g transform="translate(500 600)"><g class="wl-mk wl-pl" style="--i:3"><circle r="28"/><text y="10">1</text></g></g>
+                                <g transform="translate(248 432)"><g class="wl-mk wl-pl" style="--i:4"><circle r="28"/><text y="10">2</text></g></g>
+                                <g transform="translate(800 250)"><g class="wl-mk wl-pl" style="--i:5"><circle r="28"/><text y="10">3</text></g></g>
+                            </g>
+                            <path class="wl-ball-path" d="M500 600L248 432L486 286Q500 190 500 152" fill="none" stroke="none"/>
+                            <circle class="wl-ball" r="13" cx="500" cy="600"/>
+                            <circle class="wl-swish" cx="500" cy="152" r="13"/>
+                            <g class="wl-notes">
+                                <text x="60" y="760" clip-path="url(#wlW0)">Basketball, 45 min</text>
+                                <text x="60" y="820" clip-path="url(#wlW1)">Drill 2 of 6: give-and-go</text>
+                                <text x="505" y="760" clip-path="url(#wlW2)">3 sets x 2 min, rest 45 s</text>
+                                <text x="505" y="820" clip-path="url(#wlW3)" class="wl-note-cue">Cue: hard cut to the rim</text>
+                            </g>
                         </svg>
                     </div>
                 </div>
+                <ol class="wl-intro-dots"><li></li><li></li><li></li><li></li><li></li></ol>
                 <p class="wl-intro-cue"><span>Scroll</span></p>
             </div>
         </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
-        <section class="wl-hero" aria-labelledby="wlHeroTitle">
+        <section class="wl-hero" id="start" tabindex="-1" aria-labelledby="wlHeroTitle">
             <div class="wl-hero-copy">
                 <p class="wl-kicker"><span class="wl-live" aria-hidden="true"></span> Free AI sports coach</p>
                 <h1 id="wlHeroTitle">Stop planning.<br><span class="wl-grad">Start training.</span></h1>
@@ -459,9 +494,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261210zzd" defer></script>
-    <script src="scripts/account.js?v=20261210zzd" defer></script>
-    <script src="scripts/welcome.js?v=20261210zzd" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261210zzd" defer></script>
+    <script src="scripts/brand3d.js?v=20261210zze" defer></script>
+    <script src="scripts/account.js?v=20261210zze" defer></script>
+    <script src="scripts/welcome.js?v=20261210zze" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261210zze" defer></script>
 </body>
 </html>

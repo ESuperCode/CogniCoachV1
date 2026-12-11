@@ -705,61 +705,63 @@ html.wl-par .wl-clips .wl-clip:nth-child(1) { --pk: 26px; }
 html.wl-par .wl-clips .wl-clip:nth-child(2) { --pk: -34px; }
 html.wl-par .wl-clips .wl-clip:nth-child(3) { --pk: 46px; }
 
-/* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js): the session dial
-   Shown with html.wl-intro-live. The pin holds for 2.4 screens of scrolling. The script sets, on .wl-intro: --ip progress 0..1,
-   --tilt the camera (the dial lies on the floor and the camera rises until it looks straight down), --rot the sports ring,
-   --pick how far the chosen sport stands out, --split how far the session blocks have come apart, --zoom the dive through
-   the middle, --fade the hand-over; and the fill's dash, the minutes and the step classes (is-a, is-b, is-c).
-   html.wl-intro-calm (reduced motion): the same steps by scrolling, but no camera move, turn or dive; only fades. */
+/* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js): the coach's board
+   Shown with html.wl-intro-live. Five steps, one screen of scrolling each (the script moves one step per swipe, wheel flick
+   or key). The script sets on .wl-intro: --ip progress 0..1, --tilt the camera (the board lies on the table; the camera
+   rises until it looks straight down), --drop how far the players and cones are set down, --ball whether the ball shows,
+   --swish the made shot, --zoom the dive through the hoop, --fade the hand-over; on the board's chalk lines the dash
+   offset (drawing), on the notes the clip width (writing), the ball's position, and the step classes.
+   html.wl-intro-calm (reduced motion): the same steps, but no camera move or dive; steps jump and lines only fade. */
 .wl-intro { display: none; }
-html.wl-intro-live .wl-intro { display: block; position: relative; height: 340vh; }
-html.wl-intro-calm .wl-intro { height: 260vh; }
+html.wl-intro-live .wl-intro { display: block; position: relative; height: 600vh; }
 .wl-intro-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.wl-intro-pin::before { content: ''; position: absolute; left: 50%; top: 60%; width: 120vmin; height: 120vmin; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(5, 155, 255, 0.2), rgba(5, 155, 255, 0) 70%); }
+.wl-intro-pin::before { content: ''; position: absolute; left: 50%; top: 60%; width: 130vmin; height: 110vmin; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(5, 155, 255, 0.18), rgba(5, 155, 255, 0) 72%); }
 .wl-intro-pin::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: var(--fade, 0); pointer-events: none; z-index: 5; }
-.wl-intro-lines { position: absolute; left: 0; right: 0; top: clamp(78px, 12vh, 130px); z-index: 3; height: 3em; text-align: center; font-size: clamp(1.6rem, 4vw, 3.2rem); }
-.wl-intro-lines p { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 18em; padding: 0 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1em; line-height: 1.1; color: #fff;
+.wl-intro-lines { position: absolute; left: 0; right: 0; top: clamp(76px, 11vh, 120px); z-index: 3; height: 3em; text-align: center; font-size: clamp(1.5rem, 3.4vw, 2.8rem); }
+.wl-intro-lines p { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 20em; padding: 0 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1em; line-height: 1.12; color: #fff;
     text-wrap: balance; opacity: 0; transform: translateY(36px); filter: blur(6px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1), filter 0.5s ease; }
 .wl-intro-lines p.is-on { opacity: 1; transform: none; filter: none; }
 .wl-intro-lines p.is-past { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
 .wl-intro-lines.is-gone p { opacity: 0; transform: translateY(-36px); filter: blur(6px); }
 html.wl-intro-calm .wl-intro-lines p, html.wl-intro-calm .wl-intro-lines p.is-past, html.wl-intro-calm .wl-intro-lines.is-gone p { transform: none; filter: none; transition: opacity 0.3s linear; }
 
-/* the dial: --dw is its size. It lies on the floor (rotateX) and the camera rises to look straight down */
-.wl-dial-view { position: absolute; left: 50%; top: 61%; --dw: min(76vmin, 760px); width: var(--dw); height: var(--dw); margin: calc(var(--dw) / -2) 0 0 calc(var(--dw) / -2); perspective: calc(var(--dw) * 2.4); }
-.wl-dial { width: 100%; height: 100%; transform-origin: 50% 50%; transform: scale(var(--zoom, 1)) rotateX(var(--tilt, 58deg)) rotateZ(calc(var(--tilt, 58deg) * -0.35)); will-change: transform; }
-.wl-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.wl-dial-court { fill: none; stroke: rgba(143, 208, 255, 0.16); stroke-width: 2; }
-.wl-dial-ticks { fill: none; stroke: rgba(143, 208, 255, 0.4); stroke-width: 16; stroke-dasharray: 1 9; }
-.wl-dial-track { fill: none; stroke: rgba(255, 255, 255, 0.07); stroke-width: 34; }
-.wl-dial-fill { fill: none; stroke: #059bff; stroke-width: 34; stroke-linecap: round; filter: drop-shadow(0 0 14px rgba(5, 155, 255, 0.7)); opacity: calc(1 - var(--split, 0) * 4); }
-.wl-dial-sports { transform: rotate(var(--rot, 0deg)); opacity: calc(1 - var(--split, 0) * 3); }
-.wl-dial-sports text { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 34px; text-anchor: middle; fill: rgba(220, 234, 255, calc(0.75 - var(--pick, 0) * 0.55)); letter-spacing: 0.04em; }
-.wl-dial-sports text.is-pick { fill: #ff6d05; font-size: calc(34px + var(--pick, 0) * 12px); filter: drop-shadow(0 0 calc(var(--pick, 0) * 12px) rgba(255, 109, 5, 0.8)); }
-.wl-dial-ball { fill: none; stroke: #ff6d05; stroke-width: 7; stroke-linecap: round; opacity: calc(var(--pick, 0) * (1 - var(--minr, 0) * 3)); }
-.wl-dial-time text { text-anchor: middle; fill: #fff; font-family: 'Orbitron', sans-serif; }
-.wl-dial-time { opacity: calc(var(--minr, 0) * 3 * (1 - var(--zoom-out, 0))); }
-.wl-dial-num { font-size: 132px; font-weight: 800; }
-.wl-dial-unit { font-size: 40px; font-weight: 600; fill: #8fd0ff !important; letter-spacing: 0.1em; }
-/* the session blocks: each moves out along its own middle direction (--dx, --dy) as the dial splits */
-.wl-seg { opacity: calc(var(--split, 0) * 6 - var(--i) * 0.6); transform: translate(calc(var(--dx) * var(--split, 0) * 46px), calc(var(--dy) * var(--split, 0) * 46px)); }
-.wl-seg circle { fill: none; stroke-width: 34; stroke-linecap: butt; }
-.wl-seg:nth-child(1) circle { stroke: #8fd0ff; }
-.wl-seg:nth-child(2) circle { stroke: #059bff; }
-.wl-seg:nth-child(3) circle { stroke: #ff6d05; }
-.wl-seg:nth-child(4) circle { stroke: #ffa24d; }
-.wl-seg:nth-child(5) circle { stroke: #5c7fa8; }
-.wl-seg text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 28px; fill: #9fb2cb; }
-.wl-seg .wl-seg-n { font-weight: 700; fill: #fff; font-size: 31px; }
-html.wl-intro-calm .wl-dial { transform: none; }
-html.wl-intro-calm .wl-seg { transform: none; }
+/* the board: --bw its width (10:9). It lies on the table (rotateX) and the camera rises to look straight down */
+.wl-board-view { position: absolute; left: 50%; top: 60%; --bw: min(72vh, 64vw, 760px); width: var(--bw); height: calc(var(--bw) * 0.9); margin: calc(var(--bw) * -0.45) 0 0 calc(var(--bw) * -0.5); perspective: calc(var(--bw) * 2.2); }
+.wl-board { position: relative; width: 100%; height: 100%; border-radius: calc(var(--bw) * 0.024); transform-origin: 50% 16.9%;
+    transform: translateY(calc(var(--tilt, 56deg) / 56deg * var(--bw) * 0.04)) scale(var(--zoom, 1)) rotateX(var(--tilt, 56deg)) rotateZ(calc(var(--tilt, 56deg) * -0.24));
+    background: radial-gradient(120% 90% at 30% 20%, #1b3346, #0f1f2d 55%, #0b1722); box-shadow: 0 0 0 calc(var(--bw) * 0.014) #3a4658, 0 calc(var(--bw) * 0.02) 0 calc(var(--bw) * 0.014) #1c242f, 0 calc(var(--bw) * 0.06) calc(var(--bw) * 0.1) rgba(0, 0, 0, 0.6); }
+.wl-board::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.5;
+    background: radial-gradient(40% 30% at 70% 70%, rgba(255, 255, 255, 0.05), transparent), radial-gradient(30% 24% at 20% 80%, rgba(255, 255, 255, 0.04), transparent); }
+.wl-board svg { position: relative; display: block; width: 100%; height: 100%; }
+.wl-chalk { fill: none; stroke: rgba(236, 243, 255, 0.86); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: url(#wlChalk); }
+.wl-intro .wl-draw { stroke-dasharray: 1 1; }
+.wl-chalk .wl-hoop { stroke: #ff6d05; stroke-width: 6; }
+.wl-chalk .wl-pass { stroke: #8fd0ff; stroke-width: 6; stroke-dasharray: 16 14; }
+.wl-chalk .wl-run, .wl-chalk .wl-shot { stroke: #8fd0ff; stroke-width: 6; }
+.wl-chalk .wl-shot { stroke: #ffb37a; }
+.wl-mk { opacity: clamp(0, calc(var(--drop, 0) * 6 - var(--i) * 0.9), 1); transform: scale(calc(1.9 - clamp(0, calc(var(--drop, 0) * 6 - var(--i) * 0.9), 1) * 0.9)); transform-box: fill-box; transform-origin: center; }
+.wl-cone { fill: #ff6d05; stroke: #ffc08a; stroke-width: 2; }
+.wl-pl circle { fill: #059bff; stroke: #e6f4ff; stroke-width: 4; }
+.wl-pl text { fill: #fff; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 28px; text-anchor: middle; }
+.wl-ball { fill: #ff8a2b; stroke: #ffe0c4; stroke-width: 3; opacity: var(--ball, 0); filter: drop-shadow(0 0 8px rgba(255, 109, 5, 0.9)); }
+.wl-swish { fill: none; stroke: #ff6d05; stroke-width: 4; opacity: calc(var(--swish, 0) * (1 - var(--swish, 0)) * 4); transform: scale(calc(1 + var(--swish, 0) * 3)); transform-box: fill-box; transform-origin: center; }
+.wl-notes text { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 28px; fill: rgba(236, 243, 255, 0.9); filter: url(#wlChalk); }
+.wl-notes .wl-note-cue { fill: #ffb37a; }
+/* where you are: one dot per step */
+.wl-intro-dots { position: absolute; right: clamp(12px, 3vw, 36px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; z-index: 3; opacity: calc(1 - var(--fade, 0) * 3); }
+.wl-intro-dots li { width: 8px; height: 8px; border-radius: 50%; background: rgba(159, 178, 203, 0.35); transition: background 0.3s, transform 0.3s; }
+.wl-intro-dots li.is-on { background: #ff6d05; transform: scale(1.4); }
+html.wl-intro-calm .wl-board { transform: none; }
+html.wl-intro-calm .wl-mk { transform: none; }
 .wl-intro-cue { position: absolute; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
-    font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9fb2cb; opacity: calc(1 - var(--ip, 0) * 8); }
+    font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9fb2cb; opacity: calc(1 - var(--ip, 0) * 12); }
 .wl-intro-cue::after { content: ''; width: 1px; height: 38px; background: linear-gradient(rgba(143, 208, 255, 0.9), rgba(143, 208, 255, 0)); animation: wlCue 1.8s ease-in-out infinite; transform-origin: top; }
 html.wl-intro-calm .wl-intro-cue::after { animation: none; }
 @keyframes wlCue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (max-width: 760px) {
-    .wl-dial-view { --dw: min(74vw, 56vh); top: 58%; }
-    .wl-intro-lines { font-size: clamp(1.4rem, 6.6vw, 2rem); }
+    .wl-board-view { --bw: min(80vw, 60vh); top: 58%; }
+    .wl-intro-lines { font-size: clamp(1.3rem, 6vw, 1.9rem); }
+    .wl-intro-dots { right: 8px; gap: 9px; }
+    .wl-intro-dots li { width: 6px; height: 6px; }
 }
