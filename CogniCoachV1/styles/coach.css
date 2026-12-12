@@ -387,6 +387,11 @@ html.a11y-reduce-motion .recap-coin { animation: none; }
     font: inherit; font-size: 0.85rem; color: #b42318; text-decoration: underline; text-underline-offset: 3px;
 }
 .end-early-link:hover { color: #8a1a12; }
+.end-early-confirm { margin: 14px auto 0; max-width: 420px; padding: 14px 16px; border: 1px solid #f1c4bf; border-radius: 12px; background: #fff6f5; text-align: center; }
+.end-early-confirm p { margin: 0 0 10px; color: #1d2939; font-size: 0.95rem; }
+.end-early-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.end-early-actions .btn { min-height: 44px; }
+.end-early-actions .btn-danger { background: #b42318; color: #fff; border-color: #b42318; }
 .muscle-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -0.5rem -1rem 0.5rem; padding: 0 1rem 0.5rem; background: var(--dark-gray); }
 .muscle-groups .muscle-head .muscle-diagram-heading { margin: 0; padding: 0; text-align: left; }
 .muscle-edit-btn { box-shadow: none; }

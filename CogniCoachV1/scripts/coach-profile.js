@@ -372,7 +372,7 @@
         try {
             var t0 = new Date(); t0.setHours(0, 0, 0, 0);
             if (p && !/recovery/i.test(p.tone) && history().some(function (r) { return new Date(r.date) >= t0; })) {
-                p = Object.assign({}, p, { tone: 'Extra session', why: 'You already trained today. If you want more: ' + p.why.charAt(0).toLowerCase() + p.why.slice(1) });
+                p = Object.assign({}, p, { tone: 'Extra session', why: 'You already trained today, so this one is optional. ' + p.why });
             }
         } catch (e) {}
         var b = p && !/recovery/i.test(p.tone) && window.CogniPrograms && window.CogniPrograms.blendFor ? window.CogniPrograms.blendFor(sport) : null;

@@ -1582,15 +1582,46 @@ function sessionComplete() {
     if (doneTitle) { doneTitle.setAttribute('tabindex', '-1'); doneTitle.focus(); }
 }
 
-// End session early
+// End session early: ask on the page (no browser pop-up), then show the recap for the drills that were done.
+// With no drill finished yet there is nothing to recap, so it goes back to the setup screen.
 function endSessionEarly() {
-    if (confirm('Are you sure you want to end the session early?')) {
-        if (appState.session.timerInterval) {
-            clearInterval(appState.session.timerInterval);
+    const link = document.querySelector('.end-early-link');
+    if (!link) { return; }
+    let box = document.getElementById('endEarlyConfirm');
+    if (box) { box.querySelector('[data-end-yes]').focus(); return; }
+    const done = appState.session.currentDrillIndex, total = appState.session.drills.length;
+    box = document.createElement('div');
+    box.id = 'endEarlyConfirm';
+    box.className = 'end-early-confirm';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'End the session early?');
+    box.innerHTML = '<p>' + (done > 0
+        ? 'End now? You finished ' + done + ' of ' + total + ' drills, and they will be saved.'
+        : 'End now? You have not finished a drill yet, so nothing will be saved.') + '</p>' +
+        '<div class="end-early-actions"><button type="button" class="btn btn-secondary" data-end-no>Keep going</button>' +
+        '<button type="button" class="btn btn-danger" data-end-yes>End session</button></div>';
+    link.hidden = true;
+    link.after(box);
+    const close = () => { box.remove(); link.hidden = false; link.focus(); };
+    box.querySelector('[data-end-no]').addEventListener('click', close);
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); } });
+    box.querySelector('[data-end-yes]').addEventListener('click', () => {
+        box.remove(); link.hidden = false;
+        if (appState.session.timerInterval) { clearInterval(appState.session.timerInterval); appState.session.timerInterval = null; }
+        if (done > 0) {
+            logSessionToHistory(false);
+            document.getElementById('drillContent').classList.add('hidden');
+            document.getElementById('sessionComplete').classList.remove('hidden');
+            emitSessionEvent('session-end', { completed: false, early: true });
+            document.getElementById('sessionComplete').scrollIntoView({ block: 'start' });
+            const t = document.querySelector('#sessionComplete .drill-name, #sessionComplete .recap-title');
+            if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
+        } else {
+            returnToSetup();
+            window.scrollTo(0, 0);
         }
-        logSessionToHistory(false);
-        returnToSetup();
-    }
+    });
+    box.querySelector('[data-end-yes]').focus();
 }
 
 // Log a completed (or partially completed) session for the dashboard's

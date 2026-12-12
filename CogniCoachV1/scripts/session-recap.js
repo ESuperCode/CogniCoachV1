@@ -113,7 +113,7 @@
         }
         card.innerHTML =
             '<div class="recap-medal" aria-hidden="true"><div class="recap-coin">' + icon('trophy-gold', 58) + '</div></div>' +
-            '<h2 class="recap-title" tabindex="-1">Session complete</h2>' +
+            '<h2 class="recap-title" tabindex="-1">' + (rec.completed ? 'Session complete' : 'Session saved') + '</h2>' +
             '<p class="recap-sub">' + esc(rec.sport) + (rec.focus && rec.focus !== 'General' ? ' · ' + esc(rec.focus) : '') + '</p>' +
             (before.index !== after.index ? '<p class="recap-levelup" role="status">Level up! You are now <b>' + esc(after.cur.name) + '</b></p>' : '') +
             rankLine(h) +
@@ -142,7 +142,7 @@
         var title = card.querySelector('.recap-title');
         if (title) { title.focus({ preventScroll: true }); }
         card.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        confetti(card);
+        if (rec.completed) { confetti(card); }
         var ob = card.querySelector('[data-open-chests]');
         if (ob && window.CogniEconomyUI) {
             ob.addEventListener('click', function () {
@@ -214,7 +214,7 @@
         }
         card.innerHTML =
             '<div class="recap-medal" aria-hidden="true"><div class="recap-coin">' + icon('trophy-gold', 58) + '</div></div>' +
-            '<h2 class="recap-title" tabindex="-1">Session complete</h2>' +
+            '<h2 class="recap-title" tabindex="-1">' + (rec.completed ? 'Session complete' : 'Session saved') + '</h2>' +
             '<p class="recap-sub">' + esc(rec.sport) + (rec.focus && rec.focus !== 'General' ? ' · ' + esc(rec.focus) : '') + '</p>' +
             '<div class="recap-grid rc-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
@@ -268,7 +268,7 @@
         var title = card.querySelector('.recap-title');
         if (title) { title.focus({ preventScroll: true }); }
         card.scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('a11y-reduce-motion') ? 'auto' : 'smooth' });
-        confetti(card);
+        if (d.rec.completed) { confetti(card); }
         var ob = card.querySelector('[data-open-chests]');
         if (ob && window.CogniEconomyUI) {
             ob.addEventListener('click', function () {
@@ -311,6 +311,6 @@
     }
 
     document.addEventListener('cognicoach:session-end', function (e) {
-        if (e.detail && e.detail.completed) { setTimeout(render, 30); }
+        if (e.detail && (e.detail.completed || e.detail.early)) { setTimeout(render, 30); }
     });
 })();
