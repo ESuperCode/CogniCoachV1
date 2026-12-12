@@ -81,19 +81,24 @@
         if (!$('timerDisplay')) { return; }
         build();
         var timer = document.querySelector('.timer-container');
-        // the dock stands in for the timer's own buttons: it shows whenever those are off screen
+        // the dock stands in for the timer's own buttons: it shows whenever the button that matters now (Start/Pause,
+        // or Next drill once a drill is done) is off screen. While the big clock is on screen it drops its own clock.
         var row = ($('startTimerBtn') && $('startTimerBtn').closest('.flex-center')) || timer;
-        // ...and the big clock is off screen too, so it never shows a second clock under the first one
-        var clock = $('timerDisplay');
+        var nextWrap = $('nextDrillContainer'), clock = $('timerDisplay');
         if (row && 'IntersectionObserver' in window) {
             var seen = new Map();
             var io = new IntersectionObserver(function (entries) {
                 entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); });
-                timerVisible = Array.from(seen.values()).some(Boolean);
+                var nextOn = nextWrap && nextWrap.style.display !== 'none';
+                timerVisible = !!seen.get(nextOn ? nextWrap : row);
+                dock.classList.toggle('sd-noclock', !!seen.get(clock));
                 sync();
             }, { threshold: 0.6 });
             io.observe(row);
+            if (nextWrap) { io.observe(nextWrap); }
             if (clock && clock !== row) { io.observe(clock); }
+            // Next drill appearing changes which button matters: re-check right away
+            if (nextWrap) { new MutationObserver(function () { io.unobserve(row); io.observe(row); if (nextWrap) { io.unobserve(nextWrap); io.observe(nextWrap); } }).observe(nextWrap, { attributes: true, attributeFilter: ['style'] }); }
         }
         var mo = new MutationObserver(sync);
         ['timerDisplay', 'startTimerBtn', 'pauseBtn', 'nextDrillContainer', 'drillContent'].forEach(function (id) {

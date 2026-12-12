@@ -147,3 +147,6 @@
 }
 html.a11y-reduce-motion .session-dock { animation: none !important; }
 html.coach-on .session-dock, html.fc-open .session-dock { display: none !important; }
+/* the big clock is on screen: no second clock in the dock, the main button takes the room */
+.session-dock.sd-noclock .sd-time { display: none; }
+.session-dock.sd-noclock .sd-main { flex: 1 1 auto; }
