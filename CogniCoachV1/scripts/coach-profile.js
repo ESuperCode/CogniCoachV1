@@ -455,6 +455,14 @@
                 l.value = String(Math.max(15, Math.min(180, p.minutes))); l.dispatchEvent(new Event('input', { bubbles: true }));
             }
             var using = f && l && f.value === p.focus && Number(l.value) === p.minutes;
+            // came from a link with its own focus (a drill page's "Train this in a session"): show that, one plan only
+            if (!using && f && qp.get('focus') && f.value === qp.get('focus')) {
+                hostEl.innerHTML = '<div class="qp-text"><span class="qp-k">Today’s workout</span>' +
+                    '<b>' + esc(f.value) + ' · ' + esc(l.value) + ' min</b><span class="qp-why">Built around the drill you picked. Your coach plans the rest of the session around it.</span></div>' +
+                    '<button type="button" class="btn-chip" data-plan-use>Use the coach’s plan instead</button>';
+                hostEl._plan = p;
+                return;
+            }
             hostEl.innerHTML = '<div class="qp-text"><span class="qp-k">Coach’s plan for today · ' + esc(p.tone) + '</span>' +
                 '<b>' + esc(p.focus) + ' · ' + p.minutes + ' min</b><span class="qp-why">' + esc(p.why) + '</span>' +
                 '<span class="qp-links"><a class="qp-week" href="dashboard.html#home">See your whole week</a>' +
