@@ -157,13 +157,12 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
         <section class="card sport-hero">
             <p class="sport-kicker">Free · ${guides.length} guides</p>
             <h1>Training guides</h1>
-            <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day. Not here? Ask your coach below.</p>
+            <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day. Not here? Ask your coach at the bottom.</p>
         </section>
 
         <nav class="pg-filter gd-jump" aria-label="Guide topics">
 ${CATS.filter((c) => guides.some((g) => g.category === c)).map((c) => `            <a class="btn-chip" href="#${c.toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(CAT_TITLES[c] || c)} <span class="gd-n">${guides.filter((g) => g.category === c).length}</span></a>`).join('\n')}
         </nav>
-${askBox('Ask your coach', ['What should I do today if my legs are sore?', 'What should I eat after practice?', 'How do I get faster at home?'])}
 ${CATS.filter((c) => guides.some((g) => g.category === c)).map((c, i) => `
         <section class="card sport-block" id="${c.toLowerCase().replace(/[^a-z]+/g, '-')}" aria-labelledby="cat${i}">
             <h2 id="cat${i}">${esc(CAT_TITLES[c] || c)}</h2>
@@ -176,6 +175,7 @@ ${[...new Set(guides.filter((g) => g.category === c).map(sportOf))].sort().map((
 ${guides.filter((g) => g.category === c).map((g) => ({ g, sp: c === 'Sport skills' ? sportOf(g) : '' })).sort((a, b) => a.sp.localeCompare(b.sp)).map(({ g, sp }) => `                <li${sp ? ` data-tags="${esc(sp)}"` : ''}><a href="${guideFile(g)}">${sp ? `<span class="gd-sport">${esc(sp)}</span>` : ''}<b>${esc(g.short)}</b><span class="pg-hl">${esc(g.lead.split('. ')[0])}.</span></a></li>`).join('\n')}
             </ul>
         </section>`).join('\n')}
+${askBox('Ask your coach', ['What should I do today if my legs are sore?', 'What should I eat after practice?', 'How do I get faster at home?'])}
         <section class="card sport-block" aria-labelledby="planTitle">
             <h2 id="planTitle">Want a full plan?</h2>
             <p class="sport-sub">See the free <a href="programs.html">training programs</a>, or let <a href="index.html">your AI coach</a> plan today’s session.</p>

@@ -331,6 +331,9 @@
         function apply(sport) {
             var shown = 0;
             bar.querySelectorAll('[data-sport]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sport') === sport ? 'true' : 'false'); });
+            // a sideways chip row (phones): bring the chosen sport into view without moving the page
+            var on = bar.querySelector('[aria-pressed="true"]');
+            if (on && bar.scrollWidth > bar.clientWidth) { bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetLeft - 16); }
             document.querySelectorAll('.pg-item[data-sports]').forEach(function (li) {
                 var s = li.getAttribute('data-sports').split(' ');
                 var ok = !sport || s.indexOf(sport) >= 0 || s.indexOf('all') >= 0;

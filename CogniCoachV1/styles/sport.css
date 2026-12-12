@@ -381,3 +381,9 @@ html.a11y-contrast .guide-main .dp-h2 { border-image: none; border-left-color: #
 .sport-jump { display: inline-block; margin-left: 4px; color: #1559a8; font-weight: 700; text-underline-offset: 3px; padding: 6px 0; }
 #drills { scroll-margin-top: 76px; }
 html.signed-in .guest-only { display: none; }
+/* phones: one row of sport chips you swipe sideways, so the programs start on the first screen */
+@media (max-width: 700px) {
+    .pg-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
+    .pg-filter::-webkit-scrollbar { display: none; }
+    .pg-filter .btn-chip { flex: none; }
+}
