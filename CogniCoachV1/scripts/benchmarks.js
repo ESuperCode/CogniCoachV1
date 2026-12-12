@@ -147,8 +147,11 @@
         s.entries.slice().sort(function (a, b) { return new Date(a.at) - new Date(b.at); }).forEach(function (x) { if (ids.indexOf(x.test) < 0 && def(x.test, s)) { ids.push(x.test); } });
         var head = '<div class="tst-head"><h2 class="card-title" id="tstTitle">Your tests</h2><button type="button" class="btn-chip" data-test-log="">' + ic('plus', 14) + ' Log a result</button></div>';
         if (!ids.length) {
-            var sug = (SUGGEST[mySport()] || ['vertical-jump', 'sprint-10m', 'push-ups']).map(function (id) { return def(id, s); });
-            host.innerHTML = head + '' +
+            // the tests of the program you follow come first, so the program and this list name the same test
+            var pr = null; try { pr = window.CogniPrograms && window.CogniPrograms.progress(); } catch (e) { pr = null; }
+            var ids0 = (pr && pr.tests && pr.tests.length ? pr.tests : []).concat(SUGGEST[mySport()] || ['vertical-jump', 'sprint-10m', 'push-ups']);
+            var sug = ids0.filter(function (id, i) { return ids0.indexOf(id) === i && def(id, s); }).slice(0, 3).map(function (id) { return def(id, s); });
+            host.innerHTML = head + '<p class="tst-sub">Pick a test to log your first result.</p>' +
                 '<div class="tst-sugg">' + sug.map(function (t) { return '<button type="button" class="btn-chip" data-test-log="' + t.id + '">' + esc(t.name) + '</button>'; }).join('') + '</div>';
         } else {
             host.innerHTML = head + '<p class="tst-sub">Latest result, change since your first test, and your best.</p><ul class="tst-grid">' + ids.map(function (id) { return tile(summary(id, s)); }).join('') + '</ul>';
