@@ -22,6 +22,8 @@
         const osReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (p.motion === 'reduce' || ((!p.motion || p.motion === 'auto') && osReduce)) h.classList.add('a11y-reduce-motion');
     } catch (e) {}
+    // signed in on this device: hide notes meant for visitors (e.g. "All you need is a free account")
+    try { const acc = JSON.parse(localStorage.getItem('cognicoach-account') || 'null'); if (acc && acc.token) document.documentElement.classList.add('signed-in'); } catch (e) {}
     // The clean look (styles/clean.css, scripts/clean.js) is the default; ?classic=1 switches back to the
     // old look for comparison (remembered on this device), ?classic=0 returns to the clean one.
     try {
@@ -66,12 +68,12 @@ function shellPage(path) {
     if (/^program-/.test(path)) return { title: 'Program', back: ['programs.html', 'Programs'] };
     if (/^guide-/.test(path)) return { title: 'Guide', back: ['guides.html', 'Guides'] };
     if (/^drill-/.test(path)) return { title: 'Drill', back: ['programs.html', 'Back'] };
-    return { title: 'CogniCoach' };
+    return { title: 'CogniCoachAI' };
 }
 function shellIcon(name, size) { return window.CogniIcons ? window.CogniIcons.svg(name, { size: size || 20 }) : ''; }
 
 const NAV_LINKS = [
-    { href: 'index.html', label: 'CogniCoach', brand: true },
+    { href: 'index.html', label: 'CogniCoachAI', brand: true },
     { href: 'dashboard.html', label: 'Dashboard' },
     { href: 'programs.html', label: 'Programs' },
     { href: 'guides.html', label: 'Guides' },
@@ -124,7 +126,7 @@ class SiteNav extends HTMLElement {
         this.innerHTML =
             `<button type="button" class="sn-burger" id="navMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navDrawer"><span class="sn-burger-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>` +
             (page.back ? `<a href="${page.back[0]}" class="sn-back" data-back>${shellIcon('chevron-right', 22)}<span class="sn-back-text">${page.back[1]}</span></a>` : '') +
-            `<a href="index.html" class="site-nav-link site-nav-brand" aria-label="CogniCoach home"><img src="logo-48.webp" width="48" height="48" alt="" class="site-nav-logo" decoding="async" onerror="this.style.display='none'"><span class="site-nav-text">CogniCoach</span></a>` +
+            `<a href="index.html" class="site-nav-link site-nav-brand" aria-label="CogniCoachAI home"><img src="logo-48.webp" width="48" height="48" alt="" class="site-nav-logo" decoding="async" onerror="this.style.display='none'"><span class="site-nav-text">CogniCoachAI</span></a>` +
             `<span class="sn-title" aria-hidden="true">${page.title}</span>` +
             `<button type="button" class="sn-search" data-open-search aria-label="Search or ask your coach">${shellIcon('search', 18)}<span class="sn-search-text">Search</span><kbd class="sn-kbd" aria-hidden="true">/</kbd></button>` +
             `<button type="button" class="sn-coach" data-open-coach><span class="sn-coach-dot" aria-hidden="true">${shellIcon('message', 16)}</span><span>Ask your coach</span></button>` +
@@ -195,7 +197,7 @@ class SiteNav extends HTMLElement {
         d.id = 'navDrawer';
         d.hidden = true;
         d.innerHTML = `<div class="nd-panel" role="dialog" aria-modal="true" aria-labelledby="navDrawerTitle">` +
-            `<div class="nd-head"><a href="index.html" class="nd-brand"><img src="logo-48.webp" width="32" height="32" alt="" decoding="async"><span id="navDrawerTitle">CogniCoach</span></a>` +
+            `<div class="nd-head"><a href="index.html" class="nd-brand"><img src="logo-48.webp" width="32" height="32" alt="" decoding="async"><span id="navDrawerTitle">CogniCoachAI</span></a>` +
             `<button type="button" class="nd-x" aria-label="Close menu">${shellIcon('close', 20)}</button></div>` +
             `<div class="nd-scroll">` +
             `<p class="nd-note" hidden>Your workout is saved. Open Workout again to carry on where you left off.</p>` +
@@ -347,7 +349,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261211z';
+    const v = 'v=20261212a';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -361,7 +363,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261211z';
+    const v = 'v=20261212a';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -382,7 +384,7 @@ function loadSiteExtras() {
     // 3D scenes: only the dashboard (Stats) and the workout (session 3D) still have them
     if (/(?:^|\/)dashboard\.html$/.test(location.pathname)) extras.push({ css: null, js: 'scripts/viz3d.js' });
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261211z';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261212a';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

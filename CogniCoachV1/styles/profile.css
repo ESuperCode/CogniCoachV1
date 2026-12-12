@@ -428,8 +428,8 @@
 .qs-details .quick-start-grid { margin-top: 14px; }
 .qs-details .quick-start-grid[hidden] { display: none; }
 .qs-details .form-group { margin-bottom: 12px; }
-.qs-more { display: flex; justify-content: center; margin: -10px 0 18px; }
-.qs-more .btn-chip { box-shadow: none; }
+.qp-using { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; color: #1a6b3a; }
+.qp-using .ci { color: #1a8a4a; }
 .advanced-setup summary .adv-sub { font-weight: 400; text-transform: none; letter-spacing: 0; }
 .seo-guides { margin-top: 40px; text-align: center; }
 .seo-guides-title { font-size: 1rem; color: var(--text-gray); letter-spacing: 0.08em; text-transform: uppercase; }

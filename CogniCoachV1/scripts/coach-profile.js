@@ -461,7 +461,8 @@
                 (/ease back/i.test(p.tone) ? '<a class="qp-week" href="guide-coming-back-after-a-break.html">Coming back after a break</a>' :
                     /recovery/i.test(p.tone) ? '<a class="qp-week" href="guide-recovery-after-training.html">How to recover</a>' : '') +
                 (p.program ? '' : '<a class="qp-week" href="programs.html' + (sport ? '?sport=' + encodeURIComponent(String(sport).toLowerCase()) : '') + '">Follow a program</a>') + '</span></div>' +
-                '<button type="button" class="btn-chip" data-plan-use aria-pressed="' + (using ? 'true' : 'false') + '">' + (using ? 'Using this plan' : 'Use this plan') + '</button>';
+                (using ? '<span class="qp-using">' + ic('check', 18) + ' Using this plan</span>'
+                    : '<button type="button" class="btn-chip" data-plan-use>Use this plan</button>');
             hostEl._plan = p;
         });
     }
@@ -474,7 +475,7 @@
         f.value = p.focus; f.dispatchEvent(new Event('input', { bubbles: true }));
         l.value = String(Math.max(15, Math.min(180, p.minutes))); l.dispatchEvent(new Event('input', { bubbles: true }));
         paintPlan();
-        var nb = document.querySelector('[data-plan-use]'); if (nb) { nb.focus(); }
+        var nb = document.querySelector('[data-coach-plan] .qp-using'); if (nb) { nb.setAttribute('tabindex', '-1'); nb.focus(); }
     });
     document.addEventListener('click', function (e) {   // sport changed on Quick Start
         if (e.target.closest && e.target.closest('[data-sport-pick], #sportSwitcherUse')) { setTimeout(paintPlan, 50); }
