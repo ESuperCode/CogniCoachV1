@@ -492,7 +492,8 @@
         var s = summary();
         document.querySelectorAll('[data-coach-summary]').forEach(function (host) {
             host.classList.toggle('coach-empty', s.empty);
-            host.innerHTML = '<p class="coach-sum"><span class="qs-sum-k">Your coach knows:</span> ' + s.html + '</p>' +
+            host.innerHTML = (s.empty ? '<p class="coach-sum">Tell your coach your position, level and goals, and every drill gets more personal.</p>'
+                : '<p class="coach-sum"><span class="qs-sum-k">Your coach knows:</span> ' + s.html + '</p>') +
                 '<button type="button" class="btn-chip" data-coach-edit aria-haspopup="dialog">' + (s.empty ? 'Tell your coach' : 'Edit') + '</button>';
         });
     }

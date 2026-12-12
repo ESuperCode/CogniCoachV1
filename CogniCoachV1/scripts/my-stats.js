@@ -542,7 +542,8 @@
         var MON = [1, 2, 3, 4, 5, 6, 0], wdM = MON.map(function (i) { return wd[i]; }), WDM = MON.map(function (i) { return WD[i]; });   // Monday first, like the rest of the app
         return bars(wdM, WDM, mw, 'ms-wd') +
             '<table class="a11y-sr-only"><caption>Minutes by weekday</caption><tbody>' + wdM.map(function (v, i) { return '<tr><th scope="row">' + WDM[i] + '</th><td>' + v + '</td></tr>'; }).join('') + '</tbody></table>' +
-            bars(tod, ['Morning', 'Afternoon', 'Evening', 'Night'], mt, 'ms-tod');
+            // time of day only says something once you have trained at two different times
+            (tod.filter(Boolean).length >= 2 ? bars(tod, ['Morning', 'Afternoon', 'Evening', 'Night'], mt, 'ms-tod') : '');
     }
     function feel(rs) {
         var f = { hard: 0, right: 0, easy: 0 };
