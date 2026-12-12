@@ -53,10 +53,10 @@
         var hist = [];
         try { hist = JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []; } catch (e) {}
         if (!hist.length) {
-            line = 'Your first session unlocks your streak, stats and Athlete Card.';
+            line = 'Your first session starts your streak and your stats.';
         } else if (E) {
             var st = E.streakInfo(), q = E.quests();
-            if (st.trainedToday) { line = 'Nice work today: ' + q.todayXp + ' XP earned' + (q.goalDone ? ' and your daily goal is done.' : ', ' + Math.max(0, q.goal - q.todayXp) + ' to your daily goal.'); }
+            if (st.trainedToday) { line = 'Nice work today. ' + (st.current > 1 ? 'That’s ' + st.current + ' days in a row.' : 'Come back tomorrow to start a streak.'); }
             else if (st.current) { line = 'You’re on a ' + st.current + '-day streak. Train today to keep it going.'; }
             else { line = 'Ready when you are. One session starts a new streak.'; }
         } else { line = 'Ready when you are.'; }

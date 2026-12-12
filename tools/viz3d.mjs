@@ -121,9 +121,8 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
     };
   }
 
-  // Only the dashboard keeps its "In 3D" section: it shows the athlete's own training. On every other
-  // page the scenes repeated what the page already says in text, so they were removed (Dec 2026).
-  const KEEP = new Set(['dashboard.html']), KEEP_CSS = new Set(['dashboard.html']);
+  // The "In 3D" sections were removed from every page (Dec 2026): they repeated what the page says in text.
+  const KEEP = new Set(), KEEP_CSS = new Set();
   let count = 0;
   for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
     if (!KEEP.has(f)) {

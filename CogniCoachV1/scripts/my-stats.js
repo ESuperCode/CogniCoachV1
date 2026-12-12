@@ -84,12 +84,14 @@
         }
         var all = CS.history().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
         if (!all.length) {
-            host.innerHTML = '<h2 class="card-title" id="myStatsTitle">My Stats</h2><p class="ms-empty">Finish a session and your stats, 3D charts and analysis show up here.</p>';
+            host.innerHTML = '<h2 class="card-title" id="myStatsTitle">My Stats</h2><p class="ms-empty">Finish a session and your stats show up here.</p>';
             return;
         }
         var sl = slice(all);
         var k = kpis(sl.cur, sl.days), kp = kpis(sl.prev, sl.days);
         var colors = sportColors(all);
+        // days counted from the first session when that is inside the range (same as the 'Active on' line)
+        var spanD = Math.min(sl.days, Math.ceil((Date.now() - new Date(all[0].date).getTime()) / DAY) + 1);
         var rangeName = { '28': 'last 4 weeks', '84': 'last 12 weeks', 'all': 'all time' }[range];
 
         host.innerHTML =
@@ -104,18 +106,11 @@
             kpi('Minutes', k.minutes, delta(k.minutes, kp.minutes)) +
             kpi('Avg session', k.avg + ' min', delta(k.avg, kp.avg)) +
             kpi('Finished', pct(k.completion), range === 'all' || !kp.sessions ? '' : ptsDelta(k.completion, kp.completion)) +
-            kpi('Active days', k.activeDays + ' / ' + Math.min(k.days, 9999), '') +
+            kpi('Active days', k.activeDays + ' / ' + spanD, '') +
             kpi('Intensity', k.intensity == null ? '—' : intensityWord(k.intensity), '') +
             '</div>' +
 
             '<div class="ms-grid">' +
-            '<figure class="ms-panel ms-wide"><figcaption><span><b>Training skyline</b><small>' + rangeName.charAt(0).toUpperCase() + rangeName.slice(1) + '</small></span>' +
-            '<span class="ms-tools"><button type="button" class="ms-tool" data-rot="-1" aria-label="Rotate left">' + ic('rotate-left', 18) + '</button><button type="button" class="ms-tool" data-rot="1" aria-label="Rotate right">' + ic('rotate-right', 18) + '</button>' +
-            '<button type="button" class="ms-tool ms-table-btn" aria-pressed="false" data-for="skyTable">Table</button></span></figcaption>' +
-            '<div class="ms-canvas-wrap"><canvas class="ms-sky" role="img" aria-label="' + esc(skyAria(sl)) + '"></canvas><div class="ms-tip" hidden></div></div>' +
-            '<div class="ms-legend-seq" aria-hidden="true"><span>0 min</span><i style="background:linear-gradient(90deg,' + SEQ.join(',') + ')"></i><span id="skyMax"></span></div>' +
-            '<div class="ms-table" id="skyTable" tabindex="0" role="region" aria-label="Minutes per day" hidden>' + skyTable(sl) + '</div></figure>' +
-
             // one sport at 100% tells you nothing: the mix shows from the second sport on
             (mixRows(sl.cur, colors).length > 1 ? '<figure class="ms-panel"><figcaption><span><b>Sport mix</b><small>Share of minutes</small></span>' +
             '<span class="ms-tools"><button type="button" class="ms-tool ms-table-btn" aria-pressed="false" data-for="mixTable">Table</button></span></figcaption>' +
@@ -153,9 +148,6 @@
             });
         });
 
-        if (skyline) { skyline.destroy(); }
-        skyline = Skyline(host.querySelector('.ms-sky'), skyData(sl), host);
-        host.querySelectorAll('[data-rot]').forEach(function (b) { b.addEventListener('click', function () { skyline.rotate(Number(b.dataset.rot) * Math.PI / 8); }); });
         if (donut) { donut.destroy(); }
         donut = host.querySelector('.ms-donut') ? Donut(host.querySelector('.ms-donut'), mixRows(sl.cur, colors)) : null;
         if (host.querySelector('.ms-line-wrap')) { lineChart(host.querySelector('.ms-line-wrap'), all, sl.from); }
@@ -609,14 +601,6 @@
             var a = wi.slice(0, half).reduce(function (s, r) { return s + r.intensity; }, 0) / half;
             var b = wi.slice(half).reduce(function (s, r) { return s + r.intensity; }, 0) / (wi.length - half);
             if (Math.abs(b - a) >= 0.4) { out.push([b > a ? 'flame' : 'leaf', 'Your training intensity has gone <b>' + (b > a ? 'up' : 'down') + '</b> recently (' + intensityWord(a).toLowerCase() + ' → ' + intensityWord(b).toLowerCase() + ').']); }
-        }
-        // projections
-        var st = CS.compute(all);
-        var spanDays = Math.max(7, Math.min(sl.days, (Date.now() - new Date(rs[0].date).getTime()) / DAY + 1));
-        var xpRate = rs.reduce(function (s, r) { return s + CS.xpOf(r); }, 0) / spanDays;
-        if (st.level.next && xpRate > 0) {
-            var dl = Math.ceil((st.level.next.xp - st.xp) / xpRate);
-            out.push(['target', 'At this pace you reach <b>' + st.level.next.name + '</b> level in about <b>' + dl + ' day' + (dl === 1 ? '' : 's') + '</b> (' + (st.level.next.xp - st.xp) + ' XP to go).']);
         }
         return out;
     }

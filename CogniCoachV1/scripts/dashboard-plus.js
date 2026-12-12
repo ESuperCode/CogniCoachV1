@@ -184,7 +184,7 @@
                 '  <span class="acct-panel-avatar">' + esc(s.username.charAt(0).toUpperCase()) + '</span>' +
                 '  <div class="acct-panel-text"><div class="acct-panel-title">' + esc(s.username) + '</div>' +
                 '    <div class="acct-panel-sub"><i class="sync-dot-inline"></i><span id="dashSyncStatus">' + esc(A.statusText()) + '</span></div>' +
-                '    <p>Profile, history, dashboard, Competition notes and saved animations sync to this account.</p></div>' +
+                '    <p>Your profile and training history sync to this account.</p></div>' +
                 '  <div class="acct-panel-actions"><button class="dash-btn primary" id="dashSyncBtn" type="button">Sync now</button></div>' +
                 '</div>';
         } else {
@@ -193,7 +193,7 @@
                 '  <div class="acct-panel-icon" aria-hidden="true"><span class="cloud"></span><span class="arrow"></span></div>' +
                 '  <div class="acct-panel-text"><div class="acct-panel-title">Train on any device</div>' +
                 '    <p>Create a free account to back up everything on this device and pick up where you left off on your phone or another computer.</p>' +
-                '    <ul class="acct-perks"><li>Profile &amp; level</li><li>Session history</li><li>Competition notes</li><li>Saved animations</li></ul></div>' +
+                '    <ul class="acct-perks"><li>Profile &amp; level</li><li>Session history</li><li>Programs</li></ul></div>' +
                 '  <div class="acct-panel-actions">' +
                 '    <button class="dash-btn primary" id="dashSignUpBtn" type="button">Create free account</button>' +
                 '    <button class="dash-link" id="dashSignInBtn" type="button">I already have an account</button></div>' +

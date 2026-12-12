@@ -126,7 +126,7 @@
             { tab: 'stats', target: '#dashTests', title: 'Your tests',
               text: 'Log a vertical jump, a sprint time, push-ups or your own test. Each one shows your latest result, how much you have improved since your first, and your best. Programs tell you which tests to do.' },
             { tab: 'stats', target: '#myStatsMount', group: ['#myStats .ms-head', '#myStats .ms-kpis'], title: 'Stats',
-              text: 'Charts and a written analysis of your training. Pick a time range, drag the 3D charts to turn them, or press Table for the numbers.' },
+              text: 'Charts of your training. Pick a time range, or press Table for the numbers.' },
             { tab: 'history', target: '#dashSessions', title: 'History',
               text: 'Every session you have finished, filterable by sport. Your streak calendar and badges are further down.' },
             { tab: 'settings', target: '#profileSummaryCard', title: 'Settings',

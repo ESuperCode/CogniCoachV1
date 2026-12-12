@@ -9,7 +9,7 @@
 // ==========================================================================
 (function () {
     'use strict';
-    var V = 'v=20261212d';
+    var V = 'v=20261212e';
     var path = location.pathname.split('/').pop() || 'index.html';
     var SPORTS = [['basketball-drills.html', 'Basketball'], ['soccer-training.html', 'Soccer'], ['tennis-workout.html', 'Tennis'], ['football-drills.html', 'Football'],
         ['baseball-practice.html', 'Baseball'], ['volleyball-training.html', 'Volleyball'], ['swimming-training.html', 'Swimming'], ['cricket-practice.html', 'Cricket'],
@@ -49,7 +49,6 @@
             }
         } catch (e) {}
         var w = read('cognicoach-wallet', null);
-        if (w && w.coins) { out.arena = w.coins + ' Grit'; }
         var iv = read('cognicoach-interval-timer', {}) || {};
         out.timer = iv.wMode === 'off' ? 'Off in workouts' : iv.wMode === 'all' ? 'In every drill' : 'In conditioning drills';
         return out;

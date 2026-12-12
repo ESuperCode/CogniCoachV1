@@ -115,18 +115,12 @@
             '<div class="recap-medal" aria-hidden="true"><div class="recap-coin">' + icon('trophy-gold', 58) + '</div></div>' +
             '<h2 class="recap-title" tabindex="-1">' + (rec.completed ? 'Session complete' : 'Session saved') + '</h2>' +
             '<p class="recap-sub">' + esc(rec.sport) + (rec.focus && rec.focus !== 'General' ? ' · ' + esc(rec.focus) : '') + '</p>' +
-            (before.index !== after.index ? '<p class="recap-levelup" role="status">Level up! You are now <b>' + esc(after.cur.name) + '</b></p>' : '') +
-            rankLine(h) +
             '<div class="recap-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
             tile(mins, 'Minutes trained') +
-            tile('+' + earned, 'XP earned') +
             tile(st + (st === 1 ? ' day' : ' days'), 'Streak') +
             '</div>' +
             rewards(rw) +
-            '<div class="recap-level"><div class="recap-level-row"><span><b>' + esc(lv.cur.name) + '</b> · ' + total + ' XP</span>' +
-            '<span>' + (lv.next ? (lv.next.xp - total) + ' XP to ' + esc(lv.next.name) : 'Top level') + '</span></div>' +
-            '<div class="recap-bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div></div>' +
             '<div class="recap-saved"><span class="recap-saved-num">' + PLANNING_MINUTES_SAVED + ' min</span> of planning saved today · <b>' +
             (savedTotal >= 60 ? (Math.round(savedTotal / 6) / 10) + ' hours' : savedTotal + ' min') + '</b> saved in total</div>' +
             (rated || readyWord ? '<p class="recap-ratings">' + (readyWord ? 'Started feeling: <b>' + readyWord + '</b>. ' : '') +
@@ -206,9 +200,6 @@
     function renderClean(card, d) {
         var rec = d.rec, rw = d.rw, E = window.CogniEconomy;
         var hi = [];
-        if (d.levelUp) { hi.push('<li class="rc-up" role="status">' + icon('trend-up', 20) + ' Level up! You are now <b>' + esc(d.levelUp) + '</b></li>'); }
-        var rank = rankLine(d.h);
-        if (rank && /recap-rank-up/.test(rank)) { hi.push('<li class="rc-up">' + rank.replace(/^<p[^>]*>|<\/p>$/g, '') + '</li>'); }
         if (d.st > 1) {
             hi.push('<li>' + icon('flame', 20) + ' <b>' + d.st + '-day streak</b></li>');
         }
@@ -219,7 +210,7 @@
             '<div class="recap-grid rc-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
             tile(d.mins, 'Minutes') +
-            tile('+' + (rw ? rw.xp : d.earned), 'XP') +
+            tile(d.st + (d.st === 1 ? ' day' : ' days'), 'Streak') +
             '</div>' +
             (hi.length ? '<ul class="rc-high">' + hi.join('') + '</ul>' : '') +
             '<div class="recap-advice"><span class="recap-advice-label">Coach’s note</span>' + esc(advice(rec)) + '</div>' +
@@ -227,8 +218,8 @@
             (window.CogniCoachProfile ? window.CogniCoachProfile.recapHtml() : '') +
             readNext(rec) +
             '<div class="recap-actions">' +
-            '<button class="btn btn-primary" type="button" onclick="returnToSetup()">Start next session</button>' +
-            '<a class="btn btn-secondary" href="dashboard.html">See your progress</a>' +
+            '<a class="btn btn-primary" href="dashboard.html">See your progress</a>' +
+            '<button class="btn btn-secondary" type="button" onclick="returnToSetup()">Start another session</button>' +
             '<button class="btn btn-secondary rc-share" type="button">' + icon('share', 18) + ' Share</button>' +
             '</div><p class="rc-share-msg" aria-live="polite"></p>';
         // Share the session (the phone's share sheet, or copy a link on a computer)
@@ -284,27 +275,6 @@
     function rewards() { return ''; }
 
     // Rank change from this session (scripts/athlete-stats.js), e.g. placement finished or a promotion.
-    function rankLine(h) {
-        var CS = window.CogniStats;
-        if (!CS || !h.length) { return ''; }
-        var prevH = h.slice(0, -1);
-        var last = new Date(h[h.length - 1].date).getTime();
-        var before = CS.rankFor(prevH.length ? CS.rating(prevH, last) : 50, prevH.length);
-        var nowOvr = CS.rating(h, last);
-        var after = CS.rankFor(nowOvr, h.length);
-        var order = function (r) { return r.placed ? r.index * 3 + ['III', 'II', 'I'].indexOf(r.division || 'I') : -1; };
-        var badge = function (r) {
-            return '<span class="recap-rank-badge" style="--tier:' + (r.placed ? r.tier.color : '#7b8798') + ';--tier-light:' + (r.placed ? r.tier.light : '#dfe5ee') + '">' +
-                (r.placed ? (r.division || icon('star', 18)) : '?') + '</span>';
-        };
-        var msg;
-        if (!before.placed && after.placed) { msg = 'Placement complete! You are ranked <b>' + esc(after.label) + '</b>.'; }
-        else if (!after.placed) { msg = 'Placement: <b>' + (CS.PLACEMENT - after.toGo) + ' of ' + CS.PLACEMENT + '</b> sessions done. ' + after.toGo + ' more to get your rank.'; }
-        else if (order(after) > order(before)) { msg = 'Ranked up! <b>' + esc(before.label) + '</b> \u2192 <b>' + esc(after.label) + '</b>' + (after.index > before.index ? ' - new card frame unlocked.' : '.'); }
-        else { msg = 'Rank: <b>' + esc(after.label) + '</b> \u00b7 OVR ' + nowOvr + (after.next ? ' \u00b7 ' + after.pointsToNext + ' to ' + esc(after.next) : ''); }
-        var up = (!before.placed && after.placed) || (after.placed && order(after) > order(before));
-        return '<p class="recap-rank' + (up ? ' recap-rank-up' : '') + '"' + (up ? ' role="status"' : '') + '>' + badge(after) + '<span>' + msg + '</span></p>';
-    }
 
     function tile(num, label) {
         return '<div class="recap-tile"><span class="recap-num">' + esc(num) + '</span><span class="recap-label">' + esc(label) + '</span></div>';

@@ -352,7 +352,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261212d';
+    const v = 'v=20261212e';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -366,7 +366,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261212d';
+    const v = 'v=20261212e';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -385,9 +385,8 @@ function loadSiteExtras() {
         { css: null, js: 'scripts/pwa.js' }
     ];
     // 3D scenes: only the dashboard (Stats) and the workout (session 3D) still have them
-    if (/(?:^|\/)dashboard\.html$/.test(location.pathname)) extras.push({ css: null, js: 'scripts/viz3d.js' });
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261212d';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261212e';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
@@ -448,8 +447,8 @@ customElements.define('site-nav', SiteNav);
         const band = document.createElement(main ? 'section' : 'aside');
         band.className = 'cc-join';
         band.setAttribute('aria-label', 'Create a free account');
-        band.innerHTML = '<div class="cc-join-in"><div><p class="cc-join-title">Train with the AI coach that sees you move.</p>' +
-            '<p class="cc-join-sub">Full sessions planned in seconds, hands-free Coach Mode and live form feedback through your camera. Free.</p></div>' +
+        band.innerHTML = '<div class="cc-join-in"><div><p class="cc-join-title">Get a coach that plans every session for you.</p>' +
+            '<p class="cc-join-sub">Name your sport and it writes today’s drills for your level, then adjusts as you go. Free, no card.</p></div>' +
             '<a class="cc-join-btn" href="welcome.html">Start free</a></div>';
         if (main) main.appendChild(band); else foot.parentNode.insertBefore(band, foot);
     };
