@@ -1,3 +1,6 @@
+/* icons from scripts/icons.js sit on the text line */
+.ci { display: inline-block; vertical-align: middle; flex: 0 0 auto; }
+.ci-wrap { display: inline-flex; align-items: center; }
 /* ==========================================================================
    Simpler layouts (html.clean, on by default; ?classic=1 shows the old layouts).
    Layout only: the site's own theme (colours, fonts, buttons, cards, interactive background)
