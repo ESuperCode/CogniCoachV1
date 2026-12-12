@@ -123,8 +123,7 @@ const avgMin = Math.round(allDrills.reduce((a, x) => a + x.d.min, 0) / allDrills
 
   // Only the dashboard keeps its "In 3D" section: it shows the athlete's own training. On every other
   // page the scenes repeated what the page already says in text, so they were removed (Dec 2026).
-  // index.html keeps the stylesheet for the session's own 3D (scripts/session-3d.js).
-  const KEEP = new Set(['dashboard.html']), KEEP_CSS = new Set(['dashboard.html', 'index.html']);
+  const KEEP = new Set(['dashboard.html']), KEEP_CSS = new Set(['dashboard.html']);
   let count = 0;
   for (const f of fs.readdirSync(site).filter((f) => f.endsWith('.html'))) {
     if (!KEEP.has(f)) {

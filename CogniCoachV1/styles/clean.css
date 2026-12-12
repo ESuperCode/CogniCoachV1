@@ -278,7 +278,10 @@ html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none;
     #drillContent #drillName { margin-bottom: 10px; }
     #drillContent #drillFocus { margin-bottom: 16px; }
     #drillContent #drillDescription { margin-bottom: 16px; color: #46546a; }
-    #drillContent .timer-container { margin-top: 22px; margin-bottom: 18px; }
-    #drillContent #timerDisplay { font-size: 4.6rem; margin-bottom: 16px; }
-    #drillContent #timerStatus { margin-bottom: 14px; }
+    #drillContent .timer-container { margin-top: 14px; margin-bottom: 18px; }
+    #drillContent #timerDisplay { font-size: 4.6rem; margin-bottom: 12px; }
+    #drillContent .timer-progress { margin-bottom: 14px; }
+    #drillContent #timerStatus { margin-bottom: 12px; }
+    /* before Start the button says it all: the status line stays for screen readers only */
+    #drillContent #timerStatus[data-idle] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 }

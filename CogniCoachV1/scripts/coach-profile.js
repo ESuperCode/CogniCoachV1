@@ -596,16 +596,8 @@
         if (b) { e.preventDefault(); open(); }
     });
 
-    // Starting a workout with nothing filled in always asks first (every time, until it is filled in).
-    var passThrough = false;
-    document.addEventListener('click', function (e) {
-        if (passThrough) { return; }
-        var b = e.target.closest && e.target.closest('#quickStartBtn, [onclick="startSession()"]');
-        if (!b || load().about.trim()) { return; }
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        open({ start: true, onContinue: function () { passThrough = true; try { b.click(); } finally { passThrough = false; } } });
-    }, true);
+    // Starting a workout never stops to ask: the Tell your coach chip on the Workout page and the recap after
+    // the first session ask instead (Dec 2026: the form in front of the first Start put people off).
 
     document.addEventListener('cognicoach:coach', function () { paintHosts(); paintPlan(); });
     ['focus', 'workoutLength'].forEach(function (id) { document.addEventListener('input', function (e) { if (e.target && e.target.id === id) { paintPlan(); } }); });

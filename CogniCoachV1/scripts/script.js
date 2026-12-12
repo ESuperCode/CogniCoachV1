@@ -843,7 +843,7 @@ async function loadCurrentDrill() {
         document.getElementById('drillContent').classList.remove('hidden');
         document.getElementById('drillName').textContent = 'Error Loading Drill';
         document.getElementById('drillDescription').innerHTML = 'There was an error loading the drill. Please try again.';
-        document.getElementById('timerStatus').textContent = 'Unable to load the drill.';
+        delete document.getElementById('timerStatus').dataset.idle; document.getElementById('timerStatus').textContent = 'Unable to load the drill.';
     }
 }
 
@@ -1363,6 +1363,7 @@ function prepareTimer(seconds) {
     document.getElementById('pauseBtn').disabled = true;
     document.getElementById('pauseBtn').setAttribute('aria-pressed', 'false');
     document.getElementById('timerStatus').textContent = 'Drill loaded. Start when you are ready.';
+    document.getElementById('timerStatus').dataset.idle = '1';
 
     updateTimerDisplay();
     saveState();
@@ -1385,6 +1386,7 @@ function startTimer() {
     document.getElementById('startTimerBtn').style.display = 'none';
     document.getElementById('pauseBtn').textContent = 'Pause';
     document.getElementById('pauseBtn').disabled = false;
+    delete document.getElementById('timerStatus').dataset.idle;
     document.getElementById('timerStatus').textContent = 'Timer is running.';
 
     updateTimerDisplay();
