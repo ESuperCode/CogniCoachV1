@@ -72,13 +72,15 @@
 
 .about-feature-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.95rem;
+    font-weight: 700;
+    font-size: 1rem;
     margin-bottom: 8px;
     color: var(--text-white);
 }
 
 .about-feature-desc {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
     color: var(--text-gray);
     line-height: 1.5;
 }
