@@ -1697,15 +1697,7 @@ function logSessionToHistory(completed) {
             try { window.CogniPrograms.complete(prog); } catch (e) { console.warn('Program progress failed:', e); }
         }
     }
-    // XP (with any active boost), coins, chests - scripts/economy.js; the recap shows them.
     window.__lastSessionReward = null;
-    if (window.CogniEconomy) {
-        try {
-            const res = window.CogniEconomy.awardSession(record, appState.session);
-            Object.assign(record, res.fields);
-            window.__lastSessionReward = res.reward;
-        } catch (e) { console.warn('Economy reward failed:', e); }
-    }
 
     try {
         const history = JSON.parse(localStorage.getItem('cognicoach-history') || '[]');

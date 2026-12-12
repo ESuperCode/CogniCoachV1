@@ -45,8 +45,8 @@
         var rated = (f.hard || 0) + (f.right || 0) + (f.easy || 0);
         if (rated && f.easy > f.hard && f.easy >= rated / 2) {
             return rec.readiness === 'high'
-                ? 'Even fired up, this felt light. Raise your level in Advanced Setup and the coach will start you higher.'
-                : 'You found this one light. Next session, pick “Fired up” before you start or raise your level in Advanced Setup.';
+                ? 'Even fired up, this felt light. Raise your level under “Build my own plan” and the coach will start you higher.'
+                : 'You found this one light. Next session, pick “Fired up” before you start or raise your level under “Build my own plan”.';
         }
         if (rated && f.hard > f.easy && f.hard >= rated / 2) { return 'That was a grind. Good work. Sleep and water now, and try “Low energy” next time if you are still sore.'; }
         if (rec.readiness === 'low') { return 'You trained on a low-energy day. That is how consistency is built. Get some recovery in before the next one.'; }

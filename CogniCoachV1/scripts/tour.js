@@ -62,7 +62,7 @@
         { target: '#advancedSetup', title: 'Build my own plan',
           text: 'Pick muscle groups, set your level, or drag drills into your own warm-up, main work and cool-down timeline.' },
         { demo: 'enter', target: '#drillContent .drill-display', title: 'Inside a session',
-          text: "Here's a sample drill. Each one tells you exactly what to do, the coach cues to remember, and Why this drill opens how it helps you." },
+          text: "Here's a sample drill. Each one tells you exactly what to do and the coach cues to remember. Tap “Why this drill” to see how it helps you." },
         { demo: true, target: '#sessionTimeline', title: 'Where you are',
           text: 'Your timeline from warm-up to cool-down: finished drills get a check, the one you are on fills up as its timer runs, and All drills lists everything ahead.' },
         { demo: true, target: '#drillContent .timer-container', title: 'Timed for you',
@@ -86,14 +86,14 @@
     var SHORT_STEPS = [
         { kind: 'hero', id: 'welcome' },
         { target: '#quickStartCard', group: ['#sportSwitcher', '#quickStartCard .qs-length'], title: 'Today’s plan',
-          text: 'Your coach picked today’s focus and length. Change them if you like, or just start. Dashboard, Programs and Guides are in the menu.' },
-        { kind: 'hero', id: 'finale', title: "You're all set", cta: 'Start my first workout', start: true,
+          text: 'Your coach picked today’s focus and length. Change them if you like, or just start. Your dashboard, programs and guides are one tap away.' },
+        { kind: 'hero', id: 'finale', title: "You're all set", cta: 'Start workout', start: true,
           text: 'Your first drill is on its way the moment you press Start.' }
     ];
     var SESSION_KEY = 'cognicoach-tour-session-done';
     var SESSION_STEPS = [
         { target: '#drillContent .drill-display', title: 'Your first drill',
-          text: 'Read what to do and the coach cues. Why this drill opens how it helps you.' },
+          text: 'Read what to do and the coach cues. Tap “Why this drill” to see how it helps you.' },
         { target: '#sessionTimeline', title: 'Where you are',
           text: 'Your whole session at a glance: done drills are checked and the current one fills up as its timer runs.' },
         { target: '#drillContent .timer-container', title: 'Start when ready',
@@ -458,7 +458,7 @@
             if (g) { window.CogniAccount.renderGoogleButton(g); }
         }
         var numbered = list.filter(function (x) { return x.kind !== 'hero'; });
-        card.querySelector('.tour-step-num').textContent = hero ? '' : ('Step ' + (numbered.indexOf(step) + 1) + ' of ' + numbered.length);
+        card.querySelector('.tour-step-num').textContent = hero || numbered.length < 2 ? '' : ('Step ' + (numbered.indexOf(step) + 1) + ' of ' + numbered.length);
         card.querySelector('.tour-dots').innerHTML = list.map(function (s, i) { return '<i class="' + (i === idx ? 'on' : i < idx ? 'done' : '') + '"></i>'; }).join('');
         card.querySelector('.tour-back').style.visibility = idx > 0 ? 'visible' : 'hidden';
         var nextBtn = card.querySelector('.tour-next');

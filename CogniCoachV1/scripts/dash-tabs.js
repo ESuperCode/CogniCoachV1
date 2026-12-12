@@ -43,23 +43,33 @@
         try { var d = JSON.parse(localStorage.getItem('cognicoach-dashboard') || '{}'); if (d && d.username) { return d.username; } } catch (e) {}
         return '';
     }
+    // days in a row with a session, counting today only once trained (else from yesterday)
+    function streak(hist) {
+        var key = function (d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+        var act = {};
+        hist.forEach(function (r) { var d = new Date(r.date); if (!isNaN(d)) { act[key(d)] = true; } });
+        var d = new Date(), today = key(d), n = 0;
+        if (!act[today]) { d.setDate(d.getDate() - 1); }
+        while (act[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+        return { current: n, trainedToday: !!act[today] };
+    }
     function welcome() {
         var el = $('#dashWelcome');
         if (!el) { return; }
         var h = new Date().getHours();
         var hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
         var n = name();
-        var E = window.CogniEconomy, line;
+        var line;
         var hist = [];
         try { hist = JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []; } catch (e) {}
         if (!hist.length) {
             line = 'Your first session starts your streak and your stats.';
-        } else if (E) {
-            var st = E.streakInfo(), q = E.quests();
+        } else {
+            var st = streak(hist);
             if (st.trainedToday) { line = 'Nice work today. ' + (st.current > 1 ? 'That’s ' + st.current + ' days in a row.' : 'Come back tomorrow to start a streak.'); }
             else if (st.current) { line = 'You’re on a ' + st.current + '-day streak. Train today to keep it going.'; }
             else { line = 'Ready when you are. One session starts a new streak.'; }
-        } else { line = 'Ready when you are.'; }
+        }
         var steps = hist.length ? '' : '<ol class="dw-steps">' +
             '<li><span class="dw-n">1</span>Do your first workout: your coach has it planned, just press Start.</li>' +
             '<li><span class="dw-n">2</span>Come back here for your week plan, streak and progress.</li></ol>';

@@ -475,7 +475,7 @@
             '    <button type="submit" class="btn btn-primary acct-submit"><span class="label"></span><span class="acct-spin" aria-hidden="true"></span></button>' +
             '  </form>' +
             (isPw ? '' : '  <div class="acct-google-wrap"><div class="acct-or"><span>or</span></div><div class="acct-google" id="acctGoogle"></div></div>') +
-            (isPw ? '' : '  <p class="acct-note">Saves your training on every device you sign in on. Anything you did before signing up is kept.</p>') +
+            (isPw ? '' : '  <p class="acct-note">Saves your training on every device you sign in on.</p>') +
             '</div>';
         document.body.appendChild(wrap);
         if (window.CogniBrand) { window.CogniBrand.mount(wrap.querySelector('.acct-brand')); }
