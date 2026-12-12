@@ -161,3 +161,13 @@ Run until usage limits run out: (1) start a separate critic subagent (general-pu
 - 20261212p: search.js ALT synonyms (vertical->jump, endurance->stamina, stretching->flexib...) and more stop words (increase, improve, build, better...).
 - 20261212q: FIX for o: economy.css also held the dashboard page tabs / Tour button / welcome card styles; moved to styles/page-tabs.css (dashboard.html, before clean.css). .ci base rule now at the top of clean.css. Lesson: screenshot pages after deleting a stylesheet.
 - Not done from critic 3: guest trial / password recovery (needs backend); sprint test 20 m vs 10 m mismatch and Stats test pills; dashboard Home progress strip, calendar month labels, 12 badges height; Ask input clipping long questions; AI error linking matching guides.
+- 20261212r-t: Stats tests list the followed program's tests first; Ask box grows and links matching guides when the coach can't answer; History shows earned badges only (rest in details#badgeMore), calendar always labels the current month.
+- Critic round 4 (2026-12-12) fixes, tags u-za:
+- 20261212u: session dock while running = clock + Pause + Done/Skip (.sd-done mirrors #skipToEndBtn; .sd-running hides Read aloud on phones); IntersectionObserver rootMargin -96px bottom so things under the dock count as hidden. script.js drillCountsNow()/doneLabel(): the button says 'Skip this drill' until the drill has run long enough to count, then 'Done, next drill'.
+- 20261212v: landing intro phones 185vh (calm 160vh); first line 'Any sport you play.' (the dial is not a picker).
+- 20261212w: search stem()/stemRe() (dribbling->dribbl, layups->layup), loose slice(0,-2) match removed; .menu-status contrast; effort 1-10 chips 5 per row under 480px.
+- 20261212x: empty coach summary is a plain invitation (no 'knows: nothing yet'); Stats time-of-day bars only with 2+ times of day.
+- 20261212y: html.signed-in hides the footer's .sf-inner (only the safety line stays).
+- 20261212z: dashboard greeting adds 'N sessions so far, the last one <when>'; guide pages have no Ask example chips (they repeated the FAQ); askBox accepts [] (tools/build-guides.mjs).
+- 20261212za: About claims match the app (no 'Premium ai models', offline library mentioned), bold readable feature titles, 'Ready to train?' card.
+- Not done from critic 4 (need the user): guest trial without an account (the sign-in gate is the user's rule); landing (dark) vs app (light) visual mismatch; dashboard Home two-column desktop layout; sport/program page length.
