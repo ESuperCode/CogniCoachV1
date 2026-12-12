@@ -22,6 +22,14 @@
         if (data) { return Promise.resolve(data); }
         return fetch('data/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; return d; }).catch(function () { data = QUICK; return data; });
     }
+    function stem(w) {
+        if (w.length > 5 && /ing$/.test(w)) { w = w.slice(0, -3); }
+        else if (w.length > 4 && /ed$/.test(w)) { w = w.slice(0, -2); }
+        else if (w.length > 3 && /[^s]s$/.test(w)) { w = w.slice(0, -1); }
+        if (w.length > 4 && /e$/.test(w)) { w = w.slice(0, -1); }
+        return w;
+    }
+    function stemRe(w) { return new RegExp('\\b' + stem(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
     function score(item, words, q) {
         var t = item.t.toLowerCase(), s = (item.s || '') + ' ' + item.k.toLowerCase(), sc = 0, miss = 0;
         for (var i = 0; i < words.length; i++) {
@@ -29,7 +37,9 @@
             // a word people use for the same thing ("vertical" for jumping higher) counts as a match in the title
             if (alt && t.indexOf(w) < 0 && s.indexOf(w) < 0 && alt.some(function (a) { return t.indexOf(a) >= 0; })) { sc += 3; continue; }
             if (t.indexOf(w) === 0) { sc += 6; } else if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)) { sc += 4; } else if (t.indexOf(w) >= 0) { sc += 2; }
-            else if (s.indexOf(w) >= 0) { sc += 1; } else if (w.length > 4 && t.indexOf(w.slice(0, -2)) >= 0) { sc += 1; } else { miss++; }
+            else if (s.indexOf(w) >= 0) { sc += 1; }
+            // word endings: "dribbling" finds "dribble", "layups" finds "layup", "drills" finds "drill" (only at the start of a word)
+            else if (stemRe(w).test(t)) { sc += 3; } else if (stemRe(w).test(s)) { sc += 1; } else { miss++; }
         }
         // questions in plain words: a word or two may be missing, but most of them have to match
         if (miss > Math.floor(words.length / 3)) { return 0; }
