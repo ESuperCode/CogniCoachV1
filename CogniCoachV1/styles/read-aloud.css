@@ -150,3 +150,7 @@ html.coach-on .session-dock, html.fc-open .session-dock { display: none !importa
 /* the big clock is on screen: no second clock in the dock, the main button takes the room */
 .session-dock.sd-noclock .sd-time { display: none; }
 .session-dock.sd-noclock .sd-main { flex: 1 1 auto; }
+/* while a drill runs: Done (or Skip before it counts) next to Pause; on phones it takes Read aloud's place */
+.sd-done { flex: 0 0 auto; min-width: 84px; padding: 0 14px; background: #ff8a34; color: #1b0f00; font-size: 0.9rem; }
+.sd-done[hidden] { display: none; }
+@media (max-width: 900px) { .session-dock.sd-running .sd-read { display: none; } }

@@ -8,7 +8,7 @@
 (function () {
     'use strict';
 
-    var dock, timeEl, fillEl, mainBtn, readBtn;
+    var dock, timeEl, fillEl, mainBtn, readBtn, doneBtn;
     var timerVisible = true, sessionOn = false;
 
     function $(id) { return document.getElementById(id); }
@@ -25,12 +25,15 @@
             '<button type="button" class="sd-time"><span class="a11y-sr-only">Go to the timer, time left </span><span class="sd-clock">00:00</span>' +
             '<span class="sd-track" aria-hidden="true"><span class="sd-fill"></span></span></button>' +
             '<button type="button" class="sd-read" aria-pressed="false">' + ic('volume', 22) + '<span class="a11y-sr-only">Read drill aloud</span></button>' +
-            '<button type="button" class="sd-main">Start</button>';
+            '<button type="button" class="sd-main">Start</button>' +
+            '<button type="button" class="sd-done" hidden>Done</button>';
         document.body.appendChild(dock);
         timeEl = dock.querySelector('.sd-clock');
         fillEl = dock.querySelector('.sd-fill');
         mainBtn = dock.querySelector('.sd-main');
         readBtn = dock.querySelector('.sd-read');
+        doneBtn = dock.querySelector('.sd-done');
+        doneBtn.addEventListener('click', function () { var b = $('skipToEndBtn'); if (b) { b.click(); } setTimeout(sync, 50); });
 
         dock.querySelector('.sd-time').addEventListener('click', function () {
             var t = document.querySelector('.timer-container');
@@ -67,6 +70,11 @@
         mainBtn.textContent = label || 'Timer';
         mainBtn.disabled = !target;
         mainBtn.className = 'sd-main' + (label === 'Start' || label === 'Next drill' ? ' sd-go' : '');
+        // while the drill runs: Pause plus Done (or Skip, before it has run long enough to count)
+        var skip = $('skipToEndBtn'), running = !!(pause && !pause.disabled && skip && skip.style.display !== 'none' && label !== 'Start' && label !== 'Next drill');
+        doneBtn.hidden = !running;
+        if (running) { doneBtn.textContent = /^Done/.test(skip.textContent) ? 'Done' : 'Skip'; doneBtn.setAttribute('aria-label', skip.textContent.trim()); }
+        dock.classList.toggle('sd-running', running);
 
         var drill = $('drillContent');
         sessionOn = !!(drill && !drill.classList.contains('hidden') && $('sessionView') && $('sessionView').classList.contains('active'));
@@ -93,7 +101,7 @@
                 timerVisible = !!seen.get(nextOn ? nextWrap : row);
                 dock.classList.toggle('sd-noclock', !!seen.get(clock));
                 sync();
-            }, { threshold: 0.6 });
+            }, { threshold: 0.6, rootMargin: '0px 0px -96px 0px' });   // the strip under the dock does not count as on screen
             io.observe(row);
             if (nextWrap) { io.observe(nextWrap); }
             if (clock && clock !== row) { io.observe(clock); }

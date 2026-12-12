@@ -1389,8 +1389,7 @@ function startTimer() {
     document.getElementById('pauseBtn').disabled = false;
     delete document.getElementById('timerStatus').dataset.idle;
     document.getElementById('timerStatus').textContent = 'Timer is running.';
-    const doneBtn = document.getElementById('skipToEndBtn');
-    if (doneBtn) doneBtn.textContent = 'Done, next drill';
+    doneLabel();
 
     updateTimerDisplay();
     emitSessionEvent('timer', { state: 'running', remaining: appState.session.timeRemaining, total: appState.session.totalTime });
@@ -1400,6 +1399,7 @@ function startTimer() {
             appState.session.timeRemaining--;
             const tr = sessionTrack().trained, ix = appState.session.currentDrillIndex;
             tr[ix] = (tr[ix] || 0) + 1;
+            doneLabel();
 
             updateTimerDisplay();
             emitSessionEvent('timer', { state: 'tick', remaining: appState.session.timeRemaining, total: appState.session.totalTime });
@@ -1533,10 +1533,21 @@ function trainedMinutes() {
     return Math.max(1, Math.round(secs / 60));
 }
 
+// the drill counts once it ran this long; until then the button honestly says Skip
+function drillCountsNow() {
+    const s = sessionTrack();
+    return !!s.timerStarted && (s.trained[s.currentDrillIndex] || 0) >= Math.min(30, Math.max(5, (s.totalTime || 0) / 4));
+}
+function doneLabel() {
+    const b = document.getElementById('skipToEndBtn');
+    if (!b) return;
+    const t = drillCountsNow() ? 'Done, next drill' : 'Skip this drill';
+    if (b.textContent !== t) b.textContent = t;
+}
 // Skip this drill (before Start: no credit) / Done, next drill (while it runs: counts once it ran long enough)
 function skipToEnd() {
     const s = sessionTrack(), idx = s.currentDrillIndex;
-    if (s.timerStarted && (s.trained[idx] || 0) >= Math.min(30, Math.max(5, (s.totalTime || 0) / 4))) { s.done[idx] = true; }
+    if (drillCountsNow()) { s.done[idx] = true; }
     try {
         if (appState.session.timerInterval) {
             clearInterval(appState.session.timerInterval);
