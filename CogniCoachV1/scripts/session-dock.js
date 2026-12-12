@@ -73,7 +73,7 @@
         // while the drill runs: Pause plus Done (or Skip, before it has run long enough to count)
         var skip = $('skipToEndBtn'), running = !!(pause && !pause.disabled && skip && skip.style.display !== 'none' && label !== 'Start' && label !== 'Next drill');
         doneBtn.hidden = !running;
-        if (running) { doneBtn.textContent = /^Done/.test(skip.textContent) ? 'Done' : 'Skip'; doneBtn.setAttribute('aria-label', skip.textContent.trim()); }
+        if (running) { doneBtn.textContent = /^Done/.test(skip.textContent) ? 'Done, next' : 'Skip drill'; }
         dock.classList.toggle('sd-running', running);
 
         var drill = $('drillContent');

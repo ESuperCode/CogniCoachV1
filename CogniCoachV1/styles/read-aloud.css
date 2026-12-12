@@ -154,3 +154,7 @@ html.coach-on .session-dock, html.fc-open .session-dock { display: none !importa
 .sd-done { flex: 0 0 auto; min-width: 84px; padding: 0 14px; background: #ff8a34; color: #1b0f00; font-size: 0.9rem; }
 .sd-done[hidden] { display: none; }
 @media (max-width: 900px) { .session-dock.sd-running .sd-read { display: none; } }
+/* while a drill runs, Done is the big button and Pause the small one */
+.session-dock.sd-running .sd-done { flex: 1 1 auto; }
+.session-dock.sd-running .sd-main { flex: 0 0 auto; min-width: 84px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+.sd-done { white-space: nowrap; }

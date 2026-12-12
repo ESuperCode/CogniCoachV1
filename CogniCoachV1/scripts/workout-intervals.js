@@ -148,7 +148,7 @@
         if (dock) {
             var tag = dock.querySelector('.sd-phase');
             if (!tag) { tag = document.createElement('span'); tag.className = 'sd-phase'; tag.setAttribute('aria-hidden', 'true'); dock.insertBefore(tag, dock.firstChild); }
-            tag.textContent = (ph.kind === 'work' ? 'Work ' : 'Rest ') + fmt(ph.left);
+            tag.textContent = (ph.kind === 'work' ? 'Work ' : 'Rest ') + fmt(ph.left) + ' · ' + Math.min(ph.round, iv.rounds) + '/' + iv.rounds;
         }
         var cm = document.querySelector('.coach-mode');
         if (cm) {

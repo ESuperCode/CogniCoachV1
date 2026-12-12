@@ -25,3 +25,7 @@ html[data-wi="work"] .coach-mode .wi-cm { color: #8fd0ff; }
 .qs-wi .qs-length-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .qs-wi-note { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-gray, #56657b); }
 html.a11y-reduce-motion .wi-live { transition: none; }
+/* one clock in the dock: during intervals the work/rest clock replaces the drill clock */
+.session-dock .sd-phase ~ .sd-time { display: none; }
+.session-dock .sd-phase { flex: 1 1 auto; font-size: 0.85rem; white-space: nowrap; }
+.wi-round { white-space: nowrap; }
