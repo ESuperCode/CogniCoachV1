@@ -333,10 +333,20 @@
     var introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
     var dialFill = intro && intro.querySelector('.wl-dial-fill'), dialNum = intro && intro.querySelector('.wl-dial-num'), dialLines = intro && intro.querySelector('.wl-intro-lines');
     var calm = root.classList.contains('wl-intro-calm'), soft = root.classList.contains('wl-intro-soft'), lastMin = -1;
+    var heroEl = document.getElementById('start'), lastHand = -1;
+    var setHand = function (f) {
+        if (f === lastHand) { return; }
+        lastHand = f;
+        intro.style.setProperty('--fade', f.toFixed(3));
+        intro.classList.toggle('is-done', f >= 1);
+        if (heroEl) { heroEl.style.opacity = f >= 1 ? '' : f.toFixed(3); }
+    };
     var introFrame = function (vh) {
         var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
-        if (ir.bottom < -20 || irun <= 0) { return; }
+        if (ir.bottom < -20 || irun <= 0) { setHand(1); return; }
         var ip = clamp01(-ir.top / irun), st = intro.style;
+        // the hero sits under the last screen of the pin (see welcome.css): cross-fade dial out, hero in
+        setHand(clamp01((ip - 0.86) / 0.14));
         // before the pin reaches the top, its foot is below the window by the top bar's height: lift the Skip link and cue
         st.setProperty('--lift', Math.max(0, Math.round(ir.top)) + 'px');
         var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm || soft ? 0 : ease(clamp01((ip - 0.8) / 0.16));
@@ -348,7 +358,6 @@
         st.setProperty('--split', ease(clamp01((ip - 0.58) / 0.16)).toFixed(3));
         st.setProperty('--zoom', lerp(1, 9, zt * zt).toFixed(3));
         st.setProperty('--zoom-out', (zt * 4).toFixed(3));
-        st.setProperty('--fade', clamp01((ip - 0.93) / 0.07).toFixed(3));
         dialFill.setAttribute('stroke-dasharray', mins.toFixed(2) + ' 60');
         var m = Math.round(mins);
         if (m !== lastMin) { lastMin = m; dialNum.textContent = m; }
@@ -363,6 +372,8 @@
         window.addEventListener('scroll', introOn, { passive: true });
         window.addEventListener('resize', introOn);
         introRun();
+        // tabbing into the hero while it is still faded under the dial: jump to where it stands in full
+        if (heroEl) { heroEl.addEventListener('focusin', function () { if (lastHand < 1) { window.scrollTo({ top: heroEl.getBoundingClientRect().top + window.pageYOffset, behavior: 'instant' }); } }); }
     }
 
     // Skip intro: jump straight to the hero (a smooth scroll would race through the whole dial) and move focus there

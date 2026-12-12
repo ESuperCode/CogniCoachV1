@@ -706,24 +706,31 @@ html.wl-par .wl-clips .wl-clip:nth-child(2) { --pk: -34px; }
 html.wl-par .wl-clips .wl-clip:nth-child(3) { --pk: 46px; }
 
 /* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js): the session dial
-   Shown with html.wl-intro-live. The pin holds for 2.4 screens of scrolling (7.2 on computers). The script sets, on .wl-intro: --ip progress 0..1,
+   Shown with html.wl-intro-live. The pin holds for 1.1 screens of scrolling (1.6 on computers). The script sets, on .wl-intro: --ip progress 0..1,
    --tilt the camera (the dial lies on the floor and the camera rises until it looks straight down), --rot the sports ring,
    --pick how far the chosen sport stands out, --split how far the session blocks have come apart, --zoom the dive through
    the middle, --fade the hand-over; and the fill's dash, the minutes and the step classes (is-a, is-b, is-c).
    html.wl-intro-calm (the app's Reduce motion setting): the same steps by scrolling, but no camera move, turn or dive; only fades.
    html.wl-intro-soft (the device's reduced-motion setting): everything scroll-linked stays, but no dive, no timed slides. */
 .wl-intro { display: none; }
-html.wl-intro-live .wl-intro { display: block; position: relative; height: 340vh; }
-html.wl-intro-calm .wl-intro { height: 260vh; }
-/* computers (mouse or trackpad): three times the scrolling, so a wheel or trackpad flick does not rush through it */
+html.wl-intro-live .wl-intro { display: block; position: relative; height: 210vh; }
+html.wl-intro-calm .wl-intro { height: 170vh; }
+/* computers (mouse or trackpad): a little more scrolling, so a wheel or trackpad flick does not rush through it */
 @media (min-width: 761px) and (pointer: fine) {
-    html.wl-intro-live .wl-intro { height: 820vh; }
-    html.wl-intro-calm .wl-intro { height: 580vh; }
+    html.wl-intro-live .wl-intro { height: 260vh; }
+    html.wl-intro-calm .wl-intro { height: 200vh; }
 }
 .wl-intro-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .wl-intro-pin::before { content: ''; position: absolute; left: 50%; top: 60%; width: 120vmin; height: 120vmin; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(5, 155, 255, 0.2), rgba(5, 155, 255, 0) 70%); }
-.wl-intro-pin::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: var(--fade, 0); pointer-events: none; z-index: 5; }
+/* hand-off: the hero is pulled up one screen so it already stands in place under the pin's last screen; the script
+   cross-fades the dial out and the hero in over the end of the pin (no screen of empty black, no hard band).
+   The pin floats above the hero but lets clicks through except on Skip; once faded it is hidden. */
+.wl-intro-pin { opacity: calc(1 - var(--fade, 0)); }
+html.wl-intro-live .wl-intro { z-index: 3; margin-bottom: -100vh; margin-bottom: -100svh; }
+html.wl-intro-live .wl-intro, html.wl-intro-live .wl-intro-pin { pointer-events: none; }
+html.wl-intro-live .wl-intro-skip { pointer-events: auto; }
+.wl-intro.is-done .wl-intro-pin { visibility: hidden; }
 .wl-intro-lines { position: absolute; left: 0; right: 0; top: clamp(78px, 12vh, 130px); z-index: 3; height: 3em; text-align: center; font-size: clamp(1.6rem, 4vw, 3.2rem); }
 .wl-intro-lines p { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 18em; padding: 0 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1em; line-height: 1.1; color: #fff;
     text-wrap: balance; opacity: 0; transform: translateY(36px); filter: blur(6px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1), filter 0.5s ease; }
