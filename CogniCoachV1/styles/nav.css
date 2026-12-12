@@ -172,6 +172,10 @@ html.a11y-contrast .site-footer { background: #0b1220 !important; }
 html.a11y-contrast .site-footer .sf-brand b { background: none; -webkit-text-fill-color: #ffffff; color: #ffffff; }
 html.a11y-contrast .site-footer .sf-brand p, html.a11y-contrast .site-footer .sf-small, html.a11y-contrast .site-footer .sf-col h2 { color: #ffffff; }
 html.in-session .site-footer, html.coach-on .site-footer { display: none; }
+/* signed in: everything in the footer is already in the sidebar / menu, so only the safety line stays */
+html.signed-in .site-footer .sf-inner { display: none; }
+html.signed-in .site-footer { margin-top: 24px; padding-top: 16px; }
+html.signed-in .site-footer .sf-small { margin-top: 0; }
 .sf-install { margin-top: 10px; }
 .sf-install[hidden], .sf-install [hidden] { display: none; }
 .sf-install .btn-chip { min-height: 40px; }
