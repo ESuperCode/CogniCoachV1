@@ -1160,7 +1160,8 @@ function renderDrill(drill, drillData) {
     document.getElementById('currentDrill').textContent = appState.session.currentDrillIndex + 1;
     document.getElementById('totalDrills').textContent = appState.session.drills.length;
     const drillNameEl = document.getElementById('drillName');
-    drillNameEl.textContent = drillData.name || 'Drill';
+    // hyphenated words stay on one line ("Ball-handling", not "Ball- / handling")
+    drillNameEl.innerHTML = String(drillData.name || 'Drill').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/(\S+-\S+)/g, '<span class="nobr">$1</span>');
     // the 3D animation request names the sport, so a drill is never read as another sport's movement
     drillNameEl.dataset.sport = appState.setup.sport || '';
     // This is innerHTML so <br> tags within the description are used as newlines instead of displaying <br> tags in the text

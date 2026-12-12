@@ -127,3 +127,10 @@
     .st-list li .st-sec { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .st-seg.current::after, .st-here { animation: none; } }
+
+/* phones: a short phase sits under too narrow a segment for its name, so the key becomes a plain wrapping row */
+@media (max-width: 520px) {
+    .st-labels { flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
+    .st-label { flex: 0 0 auto !important; overflow: visible; }
+    .st-label span { overflow: visible; }
+}

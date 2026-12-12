@@ -49,7 +49,7 @@
 const SHELL_SECTIONS = [
     { group: '', items: [
         { href: 'index.html', label: 'Workout', icon: 'play', match: /^(index\.html)?$/ },
-        { href: 'programs.html', label: 'Programs', icon: 'calendar', match: /^(programs?[.-]|drill-)/ },
+        { href: 'programs.html', label: 'Programs', icon: 'calendar', match: /^programs?[.-]/ },
         { href: 'dashboard.html', label: 'Dashboard', icon: 'trend-up', match: /^dashboard/ },
         { href: 'guides.html', label: 'Guides', icon: 'idea', match: /^guides?[.-]/ }
     ] }
@@ -150,6 +150,9 @@ class SiteNav extends HTMLElement {
             if (/^drill-/.test(path) && lastCrumb && !/^(\.\/|index\.html)?$/.test(lastCrumb.getAttribute('href'))) {
                 back.setAttribute('href', lastCrumb.getAttribute('href'));
                 back.querySelector('.sn-back-text').textContent = lastCrumb.textContent.replace(/\s+(drills|training|practice|workout)$/i, '');
+                // a drill page lives under its sport: mark that sport in the Sports list (not Programs)
+                const sp = this.querySelector('.sn-sport[href="' + lastCrumb.getAttribute('href') + '"]');
+                if (sp) { sp.classList.add('active'); sp.setAttribute('aria-current', 'true'); const d = sp.closest('details'); if (d) d.open = true; }
             }
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixBack); else fixBack();
@@ -286,7 +289,7 @@ class SiteNav extends HTMLElement {
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
         let path = window.location.pathname.split('/').pop() || 'index.html';
-        if (/^(drill-|program-)/.test(path)) path = 'programs.html';   // drill and program pages live under Programs
+        if (/^program-/.test(path)) path = 'programs.html';   // program pages live under Programs (drill pages under their sport)
         const tabs = [['index.html', 'Train'], ['programs.html', 'Programs'], ['dashboard.html', 'Dashboard'], ['guides.html', 'Guides']];
         const navEl = document.createElement('nav');
         navEl.className = 'bottom-tabs';
@@ -306,7 +309,7 @@ class SiteNav extends HTMLElement {
         let path = window.location.pathname.split('/').pop();
         if (!path) path = 'index.html';
         // a drill page or a program page counts as its hub
-        if (/^drill-/.test(path)) path = 'programs.html';
+        if (/^drill-/.test(path)) path = '';   // drill pages sit under their sport, not a tab
         if (/^program-/.test(path)) path = 'programs.html';
         if (/^guide-/.test(path)) path = 'guides.html';
         this.querySelectorAll('.site-nav-link').forEach(link => {
@@ -349,7 +352,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261212c';
+    const v = 'v=20261212d';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -363,7 +366,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261212c';
+    const v = 'v=20261212d';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -384,7 +387,7 @@ function loadSiteExtras() {
     // 3D scenes: only the dashboard (Stats) and the workout (session 3D) still have them
     if (/(?:^|\/)dashboard\.html$/.test(location.pathname)) extras.push({ css: null, js: 'scripts/viz3d.js' });
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261212c';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261212d';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {
