@@ -303,11 +303,14 @@ html.shell .sn-coach-dot { display: grid; place-items: center; width: 28px; heig
     html.shell .shell-tabs .st-coach-dot svg { color: #fff; }
     html.shell .shell-tabs .st-coach .st-label { color: #fff; }
     html.shell .shell-tabs .st-coach:active .st-coach-dot { transform: scale(0.94); }
-    html.shell body { padding-bottom: env(safe-area-inset-bottom); }
-    /* anything scrolled to or focused lands clear of the top bar (and the timer dock in a session) */
-    html.shell { scroll-padding-top: 72px; }
+    html.shell body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+    /* anything scrolled to or focused lands clear of the top bar and the dock (or the timer dock in a session) */
+    html.shell { scroll-padding-top: 72px; scroll-padding-bottom: 88px; }
     html.shell.in-session { scroll-padding-bottom: 80px; }
-    html.shell .bottom-tabs { display: none !important; }
+    html.shell .bottom-tabs:not(.shell-tabs) { display: none !important; }
+    html.shell .bottom-tabs.shell-tabs { display: grid; position: fixed; z-index: 900; grid-template-columns: repeat(4, 1fr); }
+    html.shell.in-session .bottom-tabs.shell-tabs, html.shell.kb-open .bottom-tabs.shell-tabs { display: none; }
+    html.shell.in-session body { padding-bottom: env(safe-area-inset-bottom); }
 
     /* ---- ☰ and the sidebar that slides in ---- */
     html.shell .shell-nav .sn-burger {

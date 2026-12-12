@@ -85,7 +85,7 @@ class SiteNav extends HTMLElement {
     connectedCallback() {
         this.classList.add('site-nav');
         this.id = 'siteNav';
-        if (document.documentElement.classList.contains('shell')) { this.renderShell(); return; }
+        if (document.documentElement.classList.contains('shell')) { this.renderShell(); this.addBottomTabs(); return; }
         const linkHtml = link => {
             const classes = 'site-nav-link' + (link.brand ? ' site-nav-brand' : '');
             const logo = link.brand
@@ -288,6 +288,25 @@ class SiteNav extends HTMLElement {
     // (styles/clean.css; hidden while training, in Coach Mode and with the form check open).
     addBottomTabs() {
         if (document.querySelector('.bottom-tabs')) return;
+        // app shell on phones: a floating dock with the same four places as the sidebar (styles/nav.css)
+        if (document.documentElement.classList.contains('shell')) {
+            const here = window.location.pathname.split('/').pop() || 'index.html';
+            const dock = document.createElement('nav');
+            dock.className = 'bottom-tabs shell-tabs';
+            dock.setAttribute('aria-label', 'Sections');
+            dock.innerHTML = SHELL_SECTIONS[0].items.map((it) => {
+                const on = it.match.test(here);
+                return `<a href="${it.href}"${on ? ' aria-current="page"' : ''}><span class="st-ic" aria-hidden="true">${shellIcon(it.icon, 20)}</span><span class="st-label">${it.label}</span></a>`;
+            }).join('');
+            document.body.appendChild(dock);
+            const sv = document.getElementById('sessionView');
+            if (sv) {
+                const sync = () => document.documentElement.classList.toggle('in-session', sv.classList.contains('active'));
+                new MutationObserver(sync).observe(sv, { attributes: true, attributeFilter: ['class'] });
+                sync();
+            }
+            return;
+        }
         let path = window.location.pathname.split('/').pop() || 'index.html';
         if (/^program-/.test(path)) path = 'programs.html';   // program pages live under Programs (drill pages under their sport)
         const tabs = [['index.html', 'Train'], ['programs.html', 'Programs'], ['dashboard.html', 'Dashboard'], ['guides.html', 'Guides']];
@@ -352,7 +371,7 @@ class SiteNav extends HTMLElement {
 // Search / ask (scripts/search.js): loaded on first use.
 function openSearch(from) {
     if (window.CogniSearch) { window.CogniSearch.open(from); return; }
-    const v = 'v=20261212f';
+    const v = 'v=20261212g';
     if (!document.querySelector('link[href^="styles/search.css"]')) {
         const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'styles/search.css?' + v; document.head.appendChild(l);
     }
@@ -366,7 +385,7 @@ function openSearch(from) {
 function openShellUI(what, from, question) {
     const go = () => { if (window.CogniShell) window.CogniShell.open(what, from, question); };
     if (window.CogniShell) { go(); return; }
-    const v = 'v=20261212f';
+    const v = 'v=20261212g';
     let s = document.querySelector('script[src^="scripts/app-shell.js"]');
     if (!s) { s = document.createElement('script'); s.src = 'scripts/app-shell.js?' + v; document.head.appendChild(s); }
     s.addEventListener('load', go, { once: true });
@@ -386,7 +405,7 @@ function loadSiteExtras() {
     ];
     // 3D scenes: only the dashboard (Stats) and the workout (session 3D) still have them
     if (document.documentElement.classList.contains('shell')) extras.push({ css: 'styles/app-shell.css', js: 'scripts/app-shell.js' });
-    const v = 'v=20261212f';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
+    const v = 'v=20261212g';   // bump with the ?v= on each page's own links so browsers fetch new files after a deploy
     extras.forEach(({ css: cssPath, js: jsPath }) => {
         const css = cssPath ? cssPath + '?' + v : null, js = jsPath + '?' + v;
         if (css && !document.querySelector(`link[href="${css}"]`)) {

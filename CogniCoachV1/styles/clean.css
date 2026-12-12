@@ -288,3 +288,5 @@ html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none;
 .nobr { white-space: nowrap; }
 /* phones: the drill title scales with the screen so one long word ("Ball-handling") still fits */
 @media (max-width: 600px) { #drillContent #drillName { font-size: clamp(1.3rem, 6.4vw, 2.1rem); line-height: 1.15; } }
+/* hover fills secondary buttons: a darker orange so the white label keeps 4.5:1 contrast */
+.btn-secondary:hover { background: #b34700; border-color: #b34700; color: #fff; }
