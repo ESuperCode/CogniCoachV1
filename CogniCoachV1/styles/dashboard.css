@@ -700,3 +700,9 @@ html.a11y-contrast .heatmap-months, html.a11y-contrast .heatmap-days { color: #1
 /* personal records: the display font's zero is a slashed box that reads like an icon ('0', '0 min'), so the system face */
 .record-value { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
 table.sessions .s-sport { text-transform: capitalize; }
+/* badges still to earn fold away under one line (scripts/dashboard.js renderBadges) */
+.badge-more { margin-top: 12px; }
+.badge-grid[hidden] + .badge-more { margin-top: 0; }
+.badge-more > summary { cursor: pointer; display: list-item; padding: 10px 0; font-weight: 700; color: var(--primary-blue, #1a6dcc); }
+.badge-more > summary:focus-visible { outline: 3px solid var(--primary-blue, #1a6dcc); outline-offset: 2px; border-radius: 8px; }
+.badge-more .badge-grid { margin-top: 8px; }

@@ -205,9 +205,12 @@ function renderHeatmap(history) {
             const m = +cells[k * 7].date.slice(5, 7) - 1;
             if (k === 0 || m !== +cells[(k - 1) * 7].date.slice(5, 7) - 1) marks.push({ k, m });
         }
+        // the current month always gets a name: if it started in the last weeks, it sits right-aligned at the end
+        const last = marks[marks.length - 1];
+        if (last && weeks - last.k < 3) { last.end = true; last.k = Math.max(0, weeks - 3); }
         months.innerHTML = marks
-            .filter((x, i) => (i + 1 >= marks.length || marks[i + 1].k - x.k >= 3) && weeks - x.k >= 2)
-            .map(x => `<span style="grid-column:${x.k + 1}">${names[x.m]}</span>`).join('');
+            .filter((x, i) => i + 1 >= marks.length || marks[i + 1].k - x.k >= 3)
+            .map(x => x.end ? `<span style="grid-column:${x.k + 1} / span 3;justify-self:end">${names[x.m]}</span>` : `<span style="grid-column:${x.k + 1}">${names[x.m]}</span>`).join('');
     }
 }
 
@@ -272,17 +275,27 @@ function renderBadges(history) {
     const grid = document.getElementById('badgeGrid');
     grid.innerHTML = '';
 
-    // Earned badges first, then the ones still to get.
-    badges.filter(b => b.unlocked).concat(badges.filter(b => !b.unlocked)).forEach(b => {
-        const el = document.createElement('div');
-        el.className = 'badge ' + (b.unlocked ? 'unlocked' : 'locked');
-        el.innerHTML = `
+    // Earned badges show; the ones still to get fold away under one line (they took a whole screen on phones).
+    const tileOf = b => `<div class="badge ${b.unlocked ? 'unlocked' : 'locked'}">
             <span class="badge-icon" aria-hidden="true">${window.CogniIcons ? window.CogniIcons.svg(b.icon, { size: 34 }) : ''}</span>
             <div class="badge-name">${b.name}</div>
             <div class="badge-desc">${b.desc}</div>
-        `;
-        grid.appendChild(el);
-    });
+        </div>`;
+    const got = badges.filter(b => b.unlocked), todo = badges.filter(b => !b.unlocked);
+    grid.innerHTML = got.map(tileOf).join('');
+    grid.hidden = !got.length;
+    let more = document.getElementById('badgeMore');
+    if (!more) {
+        more = document.createElement('details');
+        more.id = 'badgeMore';
+        more.className = 'badge-more';
+        grid.insertAdjacentElement('afterend', more);
+    }
+    const open = more.open;
+    more.hidden = !todo.length;
+    more.innerHTML = `<summary>${got.length ? 'Badges to earn next (' + todo.length + ')' : 'See the ' + todo.length + ' badges you can earn'}</summary>
+        <div class="badge-grid">${todo.map(tileOf).join('')}</div>`;
+    more.open = open;
 
     const unlockedCount = badges.filter(b => b.unlocked).length;
     document.getElementById('badgeCount').textContent = `${unlockedCount} / ${badges.length}`;
