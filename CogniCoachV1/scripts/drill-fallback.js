@@ -42,6 +42,9 @@
         var s = String(section || '').toLowerCase();
         return /warm/.test(s) ? 'warmup' : /cool|recover|stretch/.test(s) ? 'cooldown' : 'main';
     }
+    var STOP = { the: 1, and: 1, with: 1, for: 1, from: 1, into: 1, your: 1, each: 1, off: 1, out: 1, rep: 1, reps: 1, min: 1, sets: 1, set: 1, sec: 1, easy: 1 };
+    // short words count here ("box-to-box runs" -> box, runs), and plurals match the singular
+    function keyWords(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 2 && !STOP[w]; }).map(function (w) { return w.length > 4 ? w.replace(/s$/, '') : w; }); }
     function words(t) { return String(t || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 3; }); }
 
     function pick(request, opts) {
@@ -49,8 +52,11 @@
         opts = opts || {};
         return load().then(function () {
             var key = sportKey(request.sport), phase = phaseOf(request.section);
-            var focus = String(request.focus || '').split(' || ')[0];
-            var want = words(focus);
+            var full = String(request.focus || '').split(' || ')[0];
+            // a program session adds its key work to the focus (scripts/programs.js applyRequest): match that first
+            var m = /make this drill "([^"]+)"/.exec(full) || /around one of: ([^)]+)\)/.exec(full);
+            var work = m ? m[1].split('; ').map(function (w) { return keyWords(w); }).filter(function (w) { return w.length; }) : [];
+            var want = words(full.split(' (')[0]);
             var pools = [lib.sports[key].drills, lib.sports.general.drills];
             var best = null, bestScore = -1e9;
             pools.forEach(function (pool, pi) {
@@ -60,6 +66,11 @@
                     var score = -pi * 10 - (used[d.id] ? 100 : 0) + Math.random() * 0.5;
                     if (opts.instant && d.id === lastWarmup) { score -= 4; }   // a different warm-up from last time
                     want.forEach(function (w) { if (text.indexOf(w.slice(0, 5)) >= 0) { score += 3; } });
+                    var slug = d.id + ' ' + text;
+                    work.forEach(function (ws) {
+                        var hit = ws.filter(function (w) { return slug.indexOf(w) >= 0; }).length;
+                        score += hit * 5 + (hit === ws.length ? 10 : 0);
+                    });
                     if (score > bestScore) { bestScore = score; best = d; }
                 });
             });
