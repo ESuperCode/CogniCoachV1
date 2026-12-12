@@ -59,7 +59,7 @@ export function buildGuides({ site, ORIGIN, lib, esc, drillFile, V, today }) {
             <form class="ask-form" novalidate>
                 <label class="a11y-sr-only" for="askQ">Your question</label>
                 <textarea id="askQ" rows="2" maxlength="500" placeholder="e.g. What should I do today if my legs are sore?"></textarea>
-                <div class="ask-row"><div class="ask-ex" role="group" aria-label="Example questions">${examples.concat(['What should I eat before a game?', 'How do I train at home with no equipment?', 'How can I sleep better before games?']).slice(0, 3).map((q) => `<button type="button" class="ask-chip" data-ask-example>${esc(q)}</button>`).join('')}</div>
+                <div class="ask-row">${examples.length ? `<div class="ask-ex" role="group" aria-label="Example questions">${examples.slice(0, 3).map((q) => `<button type="button" class="ask-chip" data-ask-example>${esc(q)}</button>`).join('')}</div>` : '<div class="ask-ex"></div>'}
                 <button type="submit" class="btn btn-primary ask-go">Ask</button></div>
             </form>
             <div class="ask-out" aria-live="polite"></div>
@@ -101,7 +101,7 @@ ${body}
             <p class="sport-note">This guide is general advice for healthy athletes. Stop if anything hurts and ask a coach or doctor.</p>
         </article>
 
-${askBox('Ask your coach about ' + g.short.toLowerCase(), g.examples || (g.faq || []).map((f) => f[0]).filter((q) => q.length <= 60).slice(0, 3))}
+${askBox('Ask your coach about ' + g.short.toLowerCase(), g.examples || [])}
 ${progs.length ? `
         <section class="card sport-block" aria-labelledby="planTitle">
             <h2 id="planTitle">Follow a plan</h2>

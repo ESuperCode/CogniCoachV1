@@ -69,6 +69,10 @@
             if (st.trainedToday) { line = 'Nice work today. ' + (st.current > 1 ? 'That’s ' + st.current + ' days in a row.' : 'Come back tomorrow to start a streak.'); }
             else if (st.current) { line = 'You’re on a ' + st.current + '-day streak. Train today to keep it going.'; }
             else { line = 'Ready when you are. One session starts a new streak.'; }
+            // and where you stand: sessions so far and when the last one was
+            var last = new Date(hist[hist.length - 1].date), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(last).setHours(0, 0, 0, 0)) / 86400000);
+            var when = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+            line += ' ' + hist.length + ' session' + (hist.length === 1 ? '' : 's') + ' so far, the last one ' + when + '.';
         }
         var steps = hist.length ? '' : '<ol class="dw-steps">' +
             '<li><span class="dw-n">1</span>Do your first workout: your coach has it planned, just press Start.</li>' +
