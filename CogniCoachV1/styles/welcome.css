@@ -222,7 +222,7 @@ html.a11y-reduce-motion .wl-stage-hint::before, html.a11y-reduce-motion .wl-map-
 .wl-section-lede { max-width: 38em; margin: 20px 0 0; color: #c7d0de; font-size: 1.05rem; }
 
 /* what sets it apart */
-.wl-edge { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 48px; }
+.wl-edge { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 48px; max-width: 980px; }
 .wl-card {
     position: relative; padding: 28px 26px; border-radius: 22px; overflow: hidden;
     background: linear-gradient(165deg, rgba(23, 30, 47, 0.94), rgba(10, 14, 23, 0.94)); border: 1px solid var(--line-w);
