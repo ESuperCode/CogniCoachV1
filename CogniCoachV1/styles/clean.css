@@ -290,3 +290,6 @@ html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none;
 @media (max-width: 600px) { #drillContent #drillName { font-size: clamp(1.3rem, 6.4vw, 2.1rem); line-height: 1.15; } }
 /* hover fills secondary buttons: a darker orange so the white label keeps 4.5:1 contrast */
 .btn-secondary:hover { background: #b34700; border-color: #b34700; color: #fff; }
+/* reading text: the system sans-serif (as on the landing page), easier than a monospace for drill steps on a phone.
+   Headings keep Orbitron and small labels keep Space Mono where they set it. */
+html.clean body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
