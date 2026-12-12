@@ -138,6 +138,8 @@
 .acct-brand { height: 150px; margin: -18px -8px 0; }
 .acct-brand .brand3d { --b: 118px; }
 @media (max-width: 640px) { .acct-brand { height: 120px; } .acct-brand .brand3d { --b: 96px; } }
+/* short phone screens: the form and its button come first */
+@media (max-width: 640px) and (max-height: 860px) { .acct-brand { display: none; } }
 
 /* (legacy) spinning 3D cube */
 .acct-orb { width: 64px; height: 64px; margin: 0 auto 14px; perspective: 400px; }

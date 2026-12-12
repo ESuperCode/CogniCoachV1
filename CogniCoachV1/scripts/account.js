@@ -465,19 +465,17 @@
             '      <div class="acct-pw"><input name="password" type="password" autocomplete="current-password" required minlength="8">' +
             '      <button type="button" class="acct-eye" data-act="eye" aria-label="Show password"></button></div></label>' +
             '    <div class="acct-strength"><i></i><span></span></div>' +
-            '    <label class="acct-field acct-confirm"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password"></label>' +
+            (isPw ? '    <label class="acct-field acct-confirm"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password"></label>' : '') +
             (isPw ? '' :
             '    <div class="acct-about">' +
             '      <label class="acct-field"><span>Main sport</span><select name="sport">' + sportOptions(knownSport()) + '</select></label>' +
             '      <input class="acct-other" name="sportOther" placeholder="Enter your sport" maxlength="40" hidden>' +
-            '      <label class="acct-field"><span>Date of birth <em>(optional)</em></span><input name="dob" type="date" value="' + esc(knownDob()) + '"></label>' +
-            '      <p class="acct-hint">Sets your starting level - change it any time.</p>' +
             '    </div>') +
             '    <div class="acct-error" role="alert"></div>' +
             '    <button type="submit" class="btn btn-primary acct-submit"><span class="label"></span><span class="acct-spin" aria-hidden="true"></span></button>' +
             '  </form>' +
             (isPw ? '' : '  <div class="acct-google-wrap"><div class="acct-or"><span>or</span></div><div class="acct-google" id="acctGoogle"></div></div>') +
-            (isPw ? '' : '  <p class="acct-note">Syncs your profile, training history, dashboard, Competition notes and saved animations. Anything you did before signing up is added to your account. Your password is scrambled on this device before it is sent.</p>') +
+            (isPw ? '' : '  <p class="acct-note">Saves your training on every device you sign in on. Anything you did before signing up is kept.</p>') +
             '</div>';
         document.body.appendChild(wrap);
         if (window.CogniBrand) { window.CogniBrand.mount(wrap.querySelector('.acct-brand')); }
@@ -523,7 +521,7 @@
         wrap.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
         var title = { login: 'Welcome back', signup: 'Create your account', password: 'Change password' }[tab];
         var sub = { login: 'Sign in to pick up your training on any device.',
-            signup: 'Save your profile and training to the cloud - free.',
+            signup: 'Free. Pick your sport and your coach plans your first session.',
             password: 'Other devices will be signed out.' }[tab];
         wrap.querySelector('.acct-title').textContent = title;
         wrap.querySelector('.acct-sub').textContent = sub;
@@ -546,9 +544,8 @@
     }
 
     // ---- first-run questions on the create-account form (main sport, date of birth)
-    var SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Football', 'Baseball', 'Volleyball', 'Swimming', 'Cricket', 'Rugby', 'Golf'];
+    var SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Football', 'Baseball', 'Volleyball', 'Swimming', 'Cricket', 'Rugby', 'Golf', 'Running', 'Hockey', 'Lacrosse', 'Softball', 'Pickleball', 'Badminton'];
     function knownSport() { var p = readJSON('cognicoach-profile', {}) || {}; return p.defaultSport || ''; }
-    function knownDob() { var p = readJSON('cognicoach-profile', {}) || {}; return p.dob || ''; }
     function sportOptions(selected) {
         var list = typeof PROFILE_SPORTS !== 'undefined' ? PROFILE_SPORTS : SPORTS;
         var custom = selected && list.indexOf(selected) < 0;
@@ -593,7 +590,7 @@
         }
         if (!pw) { bad(f.password, 'Enter your password.'); return; }
         if (pw.length < 8) { bad(f.password, 'Passwords need at least 8 characters.'); return; }
-        if (tab !== 'login' && f.confirm.value !== pw) { bad(f.confirm, "The passwords don't match."); return; }
+        if (f.confirm && f.confirm.value !== pw) { bad(f.confirm, "The passwords don't match."); return; }
         var sportPick = '';
         if (tab === 'signup') {
             sportPick = f.sport.value === '__other__' ? f.sportOther.value.trim() : f.sport.value;
@@ -607,7 +604,7 @@
                 closeModal();
                 toast('Password updated. Other devices were signed out.', 'ok');
             } else {
-                if (tab === 'signup') { saveAbout(sportPick, f.dob.value); }   // stored before the first sync
+                if (tab === 'signup') { saveAbout(sportPick, f.dob ? f.dob.value : ''); }   // stored before the first sync
                 var r = await signIn(tab, user, pw);
                 closeModal();
                 if (tab === 'signup') {
