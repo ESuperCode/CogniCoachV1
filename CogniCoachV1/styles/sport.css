@@ -239,6 +239,10 @@ html.a11y-contrast .guide-main p.sport-kicker { color: #7a3a08; }
 .ask-link { margin: 0 0 6px; font-weight: 700; }
 .ask-note { margin: 0; font-size: 0.75rem; color: #56657b; }
 .ask-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff4e8; color: #7a3d00; font-size: 0.88rem; }
+.ask-err p { margin: 0; }
+.ask-err p + p, .ask-err ul { margin-top: 6px; }
+.ask-err ul { margin-bottom: 0; padding-left: 20px; }
+.ask-err a { color: #7a3d00; font-weight: 700; }
 .it-workout .it-presets { justify-content: flex-start; margin-bottom: 10px; }
 .it-workout .it-go { display: inline-flex; margin-top: 4px; }
 

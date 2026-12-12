@@ -43,11 +43,14 @@
             try { athlete = window.CogniCoachProfile ? window.CogniCoachProfile.context(sp) : ''; } catch (e) {}
             // the Worker reads at most 30 options: send the 30 that fit this question and sport best
             var qWords = (q + ' ' + sp).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; });
-            var opts = options().map(function (o, i) {
+            var scored = options().map(function (o, i) {
                 var t = String(o.title || '').toLowerCase() + ' ' + String(o.id || '').replace(/-/g, ' ');
                 var sc = qWords.reduce(function (n, w) { return n + (t.indexOf(w.slice(0, 5)) >= 0 ? 1 : 0); }, 0);
                 return { o: o, sc: sc, i: i };
-            }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; }).slice(0, 30).map(function (x) { return x.o; });
+            }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+            var opts = scored.slice(0, 30).map(function (x) { return x.o; });
+            // if the coach cannot answer, these pages on the site are the next best thing
+            var near = scored.filter(function (x) { return x.sc > 0 && x.o.url; }).slice(0, 3).map(function (x) { return x.o; });
             var ctrl = window.AbortController ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 12000);
             fetch(API + '/ask', {
@@ -71,8 +74,12 @@
                 ta.value = '';
             }).catch(function (e) {
                 var msg = e && e.name === 'AbortError' ? 'Your coach took too long to answer. Try again.' :
-                    (e && /limit|too many/i.test(e.message || '') ? e.message : 'Your coach could not answer just now. Check your connection and try again, or read the training guides.');
-                out.insertAdjacentHTML('afterbegin', '<p class="ask-err">' + esc(msg) + '</p>');
+                    (e && /limit|too many/i.test(e.message || '') ? e.message : 'Your coach could not answer just now. Check your connection and try again.');
+                var old = out.querySelector('.ask-err');
+                if (old) { old.remove(); }
+                out.insertAdjacentHTML('afterbegin', '<div class="ask-err"><p>' + esc(msg) + '</p>' + (near.length
+                    ? '<p>These may help now:</p><ul>' + near.map(function (o) { return '<li><a href="' + esc(o.url) + '">' + esc(o.title) + '</a></li>'; }).join('') + '</ul>'
+                    : '<p><a href="guides.html">Browse the training guides</a></p>') + '</div>');
             }).then(function () {
                 clearTimeout(timer);
                 busy = false;
@@ -82,10 +89,15 @@
         }
         form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
         ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
+        // the box grows with the question, so a long one is never cut off
+        var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 220) + 'px'; };
+        ta.addEventListener('input', grow);
+        ta._grow = grow;
         host.addEventListener('click', function (e) {
             var b = e.target.closest('[data-ask-example]');
             if (!b) { return; }
             ta.value = b.textContent;
+            grow();
             submit();
         });
     }
@@ -98,7 +110,7 @@
             var ta = host.querySelector('textarea'), q = (params.get('ask') || '').trim().slice(0, 500);
             host.scrollIntoView({ block: 'start' });
             ta.focus({ preventScroll: true });
-            if (q) { ta.value = q; host.querySelector('.ask-form').requestSubmit ? host.querySelector('.ask-form').requestSubmit() : host.querySelector('.ask-go').click(); }
+            if (q) { ta.value = q; if (ta._grow) { ta._grow(); } host.querySelector('.ask-form').requestSubmit ? host.querySelector('.ask-form').requestSubmit() : host.querySelector('.ask-go').click(); }
         }
     }
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
