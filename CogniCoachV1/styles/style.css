@@ -2099,3 +2099,8 @@ a.btn { text-decoration: none; }
 h1, h2, h3 { text-wrap: balance; }
 /* Plain links in the Workout page's guide text: the site's blue, not the browser default */
 :where(.seo-guides) :where(p, li) > a:not([class]) { color: #1559a8; text-underline-offset: 2px; }
+
+/* Contrast: white text stays at least 4.5:1 along the whole blue-to-orange gradient (the lighter
+   #1a6dcc -> #ff8a34 fell to about 2.9:1 at the orange end). */
+.btn-primary, .btn.btn-primary { background: linear-gradient(135deg, #1a5fb4, #b34700); }
+html.a11y-contrast .btn-primary, html.a11y-contrast .btn.btn-primary { background: #0f56a8; }
