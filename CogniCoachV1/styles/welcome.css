@@ -706,15 +706,15 @@ html.wl-par .wl-clips .wl-clip:nth-child(2) { --pk: -34px; }
 html.wl-par .wl-clips .wl-clip:nth-child(3) { --pk: 46px; }
 
 /* ------------------------------------------------ scroll intro (welcome.html .wl-intro, scripts/welcome.js): the session dial
-   Shown with html.wl-intro-live. The pin holds for 1.1 screens of scrolling (1.6 on computers). The script sets, on .wl-intro: --ip progress 0..1,
+   Shown with html.wl-intro-live. The pin holds for 0.85 screens of scrolling (1.6 on computers). The script sets, on .wl-intro: --ip progress 0..1,
    --tilt the camera (the dial lies on the floor and the camera rises until it looks straight down), --rot the sports ring,
    --pick how far the chosen sport stands out, --split how far the session blocks have come apart, --zoom the dive through
    the middle, --fade the hand-over; and the fill's dash, the minutes and the step classes (is-a, is-b, is-c).
    html.wl-intro-calm (the app's Reduce motion setting): the same steps by scrolling, but no camera move, turn or dive; only fades.
    html.wl-intro-soft (the device's reduced-motion setting): everything scroll-linked stays, but no dive, no timed slides. */
 .wl-intro { display: none; }
-html.wl-intro-live .wl-intro { display: block; position: relative; height: 210vh; }
-html.wl-intro-calm .wl-intro { height: 170vh; }
+html.wl-intro-live .wl-intro { display: block; position: relative; height: 185vh; }
+html.wl-intro-calm .wl-intro { height: 160vh; }
 /* computers (mouse or trackpad): a little more scrolling, so a wheel or trackpad flick does not rush through it */
 @media (min-width: 761px) and (pointer: fine) {
     html.wl-intro-live .wl-intro { height: 260vh; }
