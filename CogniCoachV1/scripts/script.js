@@ -1359,7 +1359,7 @@ function prepareTimer(seconds) {
     document.getElementById('startTimerBtn').style.display = 'inline-block';
     ensureSkipToEndButton();
     const skipBtnEl = document.getElementById('skipToEndBtn');
-    if (skipBtnEl) skipBtnEl.style.display = 'inline-block';
+    if (skipBtnEl) { skipBtnEl.style.display = 'inline-block'; skipBtnEl.textContent = 'Skip this drill'; }
     document.getElementById('pauseBtn').textContent = 'Pause';
     document.getElementById('pauseBtn').disabled = true;
     document.getElementById('pauseBtn').setAttribute('aria-pressed', 'false');
@@ -1389,6 +1389,8 @@ function startTimer() {
     document.getElementById('pauseBtn').disabled = false;
     delete document.getElementById('timerStatus').dataset.idle;
     document.getElementById('timerStatus').textContent = 'Timer is running.';
+    const doneBtn = document.getElementById('skipToEndBtn');
+    if (doneBtn) doneBtn.textContent = 'Done, next drill';
 
     updateTimerDisplay();
     emitSessionEvent('timer', { state: 'running', remaining: appState.session.timeRemaining, total: appState.session.totalTime });
@@ -1396,6 +1398,8 @@ function startTimer() {
     appState.session.timerInterval = setInterval(() => {
         if (!appState.session.isPaused) {
             appState.session.timeRemaining--;
+            const tr = sessionTrack().trained, ix = appState.session.currentDrillIndex;
+            tr[ix] = (tr[ix] || 0) + 1;
 
             updateTimerDisplay();
             emitSessionEvent('timer', { state: 'tick', remaining: appState.session.timeRemaining, total: appState.session.totalTime });
@@ -1510,8 +1514,29 @@ function computeDrillTimes(totalSeconds, count) {
     return times.map(t => Math.max(1, Math.round(t)));
 }
 
-// Skip current drill to end of time and immediately continue to next drill
+// What was really trained: seconds the timer ran per drill (trained) and which drills count as done (done).
+// A drill counts once its time runs out, or when "Done, next drill" is pressed after at least 30 seconds
+// (or a quarter of its time). "Skip this drill" before Start gives no credit.
+function sessionTrack() {
+    const s = appState.session;
+    if (!s.trained) s.trained = {};
+    if (!s.done) s.done = {};
+    return s;
+}
+function drillsDoneCount() {
+    const s = sessionTrack();
+    return Object.keys(s.done).filter((k) => s.done[k] && Number(k) < s.drills.length).length;
+}
+function trainedMinutes() {
+    const s = sessionTrack();
+    const secs = Object.keys(s.trained).reduce((t, k) => t + (s.trained[k] || 0), 0);
+    return Math.max(1, Math.round(secs / 60));
+}
+
+// Skip this drill (before Start: no credit) / Done, next drill (while it runs: counts once it ran long enough)
 function skipToEnd() {
+    const s = sessionTrack(), idx = s.currentDrillIndex;
+    if (s.timerStarted && (s.trained[idx] || 0) >= Math.min(30, Math.max(5, (s.totalTime || 0) / 4))) { s.done[idx] = true; }
     try {
         if (appState.session.timerInterval) {
             clearInterval(appState.session.timerInterval);
@@ -1546,6 +1571,7 @@ function togglePause() {
 
 // Drill complete
 function drillComplete() {
+    sessionTrack().done[appState.session.currentDrillIndex] = true;
     appState.session.timerStarted = false;
     appState.session.timerInterval = null;
     document.getElementById('startTimerBtn').style.display = 'none';
@@ -1577,6 +1603,12 @@ function sessionComplete() {
         clearInterval(appState.session.timerInterval);
     }
 
+    // every drill skipped: nothing to save or celebrate
+    if (drillsDoneCount() === 0) {
+        returnToSetup();
+        window.scrollTo(0, 0);
+        return;
+    }
     logSessionToHistory(true);
     document.getElementById('drillContent').classList.add('hidden');
     document.getElementById('sessionComplete').classList.remove('hidden');
@@ -1592,7 +1624,7 @@ function endSessionEarly() {
     if (!link) { return; }
     let box = document.getElementById('endEarlyConfirm');
     if (box) { box.querySelector('[data-end-yes]').focus(); return; }
-    const done = appState.session.currentDrillIndex, total = appState.session.drills.length;
+    const done = drillsDoneCount(), total = appState.session.drills.length;
     box = document.createElement('div');
     box.id = 'endEarlyConfirm';
     box.className = 'end-early-confirm';
@@ -1632,7 +1664,8 @@ function endSessionEarly() {
 // zero drills were done aren't logged, since nothing happened.
 function logSessionToHistory(completed) {
     const drillsTotal = appState.session.drills.length;
-    const drillsCompleted = completed ? drillsTotal : appState.session.currentDrillIndex;
+    const drillsCompleted = drillsDoneCount();
+    completed = !!completed && drillsCompleted === drillsTotal;
 
     if (drillsCompleted <= 0) return;
 
@@ -1642,7 +1675,9 @@ function logSessionToHistory(completed) {
         location: appState.setup.location || '',
         focus: appState.setup.focus || '',
         level: appState.setup.level || 'intermediate',
-        workoutLength: appState.setup.workoutLength || 0,
+        workoutLength: trainedMinutes(),   // minutes the timer really ran
+        plannedLength: appState.setup.workoutLength || 0,
+        actual: true,
         drillsCompleted: drillsCompleted,
         drillsTotal: drillsTotal,
         completed: !!completed

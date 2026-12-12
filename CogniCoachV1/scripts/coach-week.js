@@ -74,7 +74,7 @@
         var first = cp ? cp.planToday(sp) : null;
         // later days use the athlete's usual length (today's may be shortened for today's reasons)
         var hs = h.filter(function (r) { return same(r.sport, sp); }).slice(-6);
-        var usual = hs.length ? Math.round(hs.reduce(function (a, r) { return a + (Number(r.workoutLength) || 45); }, 0) / hs.length / 5) * 5 : 45;
+        var usual = hs.length ? Math.round(hs.reduce(function (a, r) { return a + (Number(r.plannedLength || r.workoutLength) || 45); }, 0) / hs.length / 5) * 5 : 45;
         usual = Math.max(20, Math.min(120, usual));
         // order the areas the way the coach would: today's pick first, then goals / weak spots (planToday's
         // own order puts them first), then the rest

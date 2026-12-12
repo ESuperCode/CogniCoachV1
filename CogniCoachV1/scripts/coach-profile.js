@@ -146,7 +146,7 @@
             if (top.length && rs.length >= 2) { out.push({ id: 'focus:' + sport, sport: sport, text: 'Lately you have been working on ' + top.join(' and ') + ' in ' + sport + '.', ctx: 'recently working on ' + top.join(' and ') }); }
             // usual session length
             if (rs.length >= 3) {
-                var mins = Math.round(rs.slice(-6).reduce(function (a, r) { return a + (Number(r.workoutLength) || 0); }, 0) / Math.min(6, rs.length) / 5) * 5;
+                var mins = Math.round(rs.slice(-6).reduce(function (a, r) { return a + (Number(r.plannedLength || r.workoutLength) || 0); }, 0) / Math.min(6, rs.length) / 5) * 5;
                 if (mins) { out.push({ id: 'len:' + sport, sport: sport, text: 'You usually train ' + sport + ' for about ' + mins + ' minutes.' }); }
             }
         });
@@ -390,7 +390,7 @@
         var hs = h.filter(function (r) { return same(r.sport, sport); });
         var last = h[h.length - 1];
         var days = last ? Math.floor((Date.now() - new Date(last.date).getTime()) / DAY) : null;
-        var usual = hs.length ? Math.round(hs.slice(-6).reduce(function (a, r) { return a + (Number(r.workoutLength) || 45); }, 0) / Math.min(6, hs.length) / 5) * 5 : 45;
+        var usual = hs.length ? Math.round(hs.slice(-6).reduce(function (a, r) { return a + (Number(r.plannedLength || r.workoutLength) || 45); }, 0) / Math.min(6, hs.length) / 5) * 5 : 45;
         var lastE = c.efforts.length ? c.efforts[c.efforts.length - 1] : null;
         var lastHard = lastE && lastE.rpe >= 8 && Date.now() - new Date(lastE.at).getTime() < 2 * DAY;
         var weekStart = new Date(); weekStart.setHours(0, 0, 0, 0); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));

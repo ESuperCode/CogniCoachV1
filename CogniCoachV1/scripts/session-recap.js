@@ -21,7 +21,7 @@
     }
     function minutesOf(r) {
         var len = Number(r.workoutLength) || 0;
-        if (r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
+        if (!r.actual && r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
         return len;
     }
     function xpOfRecord(r) { return typeof r.xp === 'number' ? r.xp : minutesOf(r) + (r.completed ? 25 : 10); }
@@ -117,7 +117,7 @@
             '<p class="recap-sub">' + esc(rec.sport) + (rec.focus && rec.focus !== 'General' ? ' · ' + esc(rec.focus) : '') + '</p>' +
             '<div class="recap-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
-            tile(mins, 'Minutes trained') +
+            tile(mins, mins === 1 ? 'Minute trained' : 'Minutes trained') +
             tile(st + (st === 1 ? ' day' : ' days'), 'Streak') +
             '</div>' +
             rewards(rw) +
@@ -209,7 +209,7 @@
             '<p class="recap-sub">' + esc(rec.sport) + (rec.focus && rec.focus !== 'General' ? ' · ' + esc(rec.focus) : '') + '</p>' +
             '<div class="recap-grid rc-grid">' +
             tile(rec.drillsCompleted + '/' + rec.drillsTotal, 'Drills done') +
-            tile(d.mins, 'Minutes') +
+            tile(d.mins, d.mins === 1 ? 'Minute' : 'Minutes') +
             tile(d.st + (d.st === 1 ? ' day' : ' days'), 'Streak') +
             '</div>' +
             (hi.length ? '<ul class="rc-high">' + hi.join('') + '</ul>' : '') +

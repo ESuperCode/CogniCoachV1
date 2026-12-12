@@ -41,7 +41,7 @@
     }
     function minutesOf(r) {
         var len = Number(r.workoutLength) || 0;
-        if (r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
+        if (!r.actual && r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
         return len;
     }
     // XP is stored on each session since the economy update (boosts change it); older sessions use the formula.

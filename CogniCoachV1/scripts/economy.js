@@ -83,7 +83,7 @@
     }
     function minutesOf(r) {
         var len = Number(r.workoutLength) || 0;
-        if (r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
+        if (!r.actual && r.drillsTotal > 0 && !r.completed) { len = Math.round(len * (r.drillsCompleted || 0) / r.drillsTotal); }
         return len;
     }
     function ratedOf(r) { var f = r.feedback || {}; return (f.easy || 0) + (f.right || 0) + (f.hard || 0); }
