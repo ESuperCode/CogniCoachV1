@@ -86,17 +86,9 @@
     var SHORT_STEPS = [
         { kind: 'hero', id: 'welcome' },
         { target: '#quickStartCard', group: ['#sportSwitcher', '#quickStartCard .qs-length'], title: 'Today’s plan',
-          text: 'Your coach picked today’s focus and length. Change either if you like. Edit adds where you are - it is optional.' },
-        { target: '#quickStartCard .qs-focus', title: 'What to work on',
-          text: "Leave it on Coach's pick, tap an area, or type or say exactly what you want to work on." },
-        { target: '#readinessCheck', title: 'How do you feel?',
-          text: 'Optional. Low energy gets you easier drills, fired up gets harder ones.' },
-        { target: '#quickStartBtn', title: 'Press Start',
-          text: 'Your coach builds the session drill by drill.' },
-        { target: 'site-nav a[href="dashboard.html"]', smallTarget: '.bottom-tabs a[href="dashboard.html"], #navMenuBtn', nav: true, title: 'After you train',
-          text: 'Dashboard shows your week plan and progress. It is in the menu, and on a phone also in the tabs along the bottom.' },
-        { kind: 'hero', id: 'finale', title: "You're all set",
-          text: 'Press Start, and your first drill is on its way.' }
+          text: 'Your coach picked today’s focus and length. Change them if you like, or just start. Dashboard, Programs and Guides are in the menu.' },
+        { kind: 'hero', id: 'finale', title: "You're all set", cta: 'Start my first workout', start: true,
+          text: 'Your first drill is on its way the moment you press Start.' }
     ];
     var SESSION_KEY = 'cognicoach-tour-session-done';
     var SESSION_STEPS = [
@@ -533,6 +525,8 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (!skipped) {
             var btn = $('#quickStartBtn');
+            // the finale's button starts the workout itself
+            if (last && last.start && btn && !btn.disabled) { setTimeout(function () { btn.click(); }, 150); return; }
             if (btn && visible(btn)) {
                 setTimeout(function () { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
                 btn.classList.add('tour-glow');
