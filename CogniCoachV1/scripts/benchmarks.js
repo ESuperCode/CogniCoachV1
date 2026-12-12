@@ -148,7 +148,7 @@
         var head = '<div class="tst-head"><h2 class="card-title" id="tstTitle">Your tests</h2><button type="button" class="btn-chip" data-test-log="">' + ic('plus', 14) + ' Log a result</button></div>';
         if (!ids.length) {
             var sug = (SUGGEST[mySport()] || ['vertical-jump', 'sprint-10m', 'push-ups']).map(function (id) { return def(id, s); });
-            host.innerHTML = head + '<p class="tst-sub">Measure yourself every few weeks and watch the numbers move. Start with one:</p>' +
+            host.innerHTML = head + '' +
                 '<div class="tst-sugg">' + sug.map(function (t) { return '<button type="button" class="btn-chip" data-test-log="' + t.id + '">' + esc(t.name) + '</button>'; }).join('') + '</div>';
         } else {
             host.innerHTML = head + '<p class="tst-sub">Latest result, change since your first test, and your best.</p><ul class="tst-grid">' + ids.map(function (id) { return tile(summary(id, s)); }).join('') + '</ul>';

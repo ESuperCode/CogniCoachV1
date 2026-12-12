@@ -109,7 +109,7 @@
             '</div>' +
 
             '<div class="ms-grid">' +
-            '<figure class="ms-panel ms-wide"><figcaption><span><b>Training skyline</b><small>Every day of the ' + rangeName + '. Taller and darker = more minutes.</small></span>' +
+            '<figure class="ms-panel ms-wide"><figcaption><span><b>Training skyline</b><small>' + rangeName.charAt(0).toUpperCase() + rangeName.slice(1) + '</small></span>' +
             '<span class="ms-tools"><button type="button" class="ms-tool" data-rot="-1" aria-label="Rotate left">' + ic('rotate-left', 18) + '</button><button type="button" class="ms-tool" data-rot="1" aria-label="Rotate right">' + ic('rotate-right', 18) + '</button>' +
             '<button type="button" class="ms-tool ms-table-btn" aria-pressed="false" data-for="skyTable">Table</button></span></figcaption>' +
             '<div class="ms-canvas-wrap"><canvas class="ms-sky" role="img" aria-label="' + esc(skyAria(sl)) + '"></canvas><div class="ms-tip" hidden></div></div>' +
@@ -125,12 +125,10 @@
             }).join('') + '</ul>' +
             '<div class="ms-table" id="mixTable" tabindex="0" role="region" aria-label="Minutes by sport" hidden>' + mixTable(sl.cur, colors) + '</div></figure>' : '') +
 
-            '<figure class="ms-panel ms-rate' + (mixRows(sl.cur, colors).length > 1 ? '' : ' ms-wide') + '"><figcaption><span><b>Rating over time</b><small>Your OVR after each session, with rank tiers</small></span></figcaption>' +
-            '<div class="ms-line-wrap"></div></figure>' +
 
-            '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b><small>Minutes by weekday and time of day</small></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
+            '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
 
-            '<figure class="ms-panel"><figcaption><span><b>How drills felt</b><small>Your ratings during sessions</small></span></figcaption>' + feel(sl.cur) + '</figure>' +
+            (/ms-empty/.test(feel(sl.cur)) ? '' : '<figure class="ms-panel"><figcaption><span><b>How drills felt</b></span></figcaption>' + feel(sl.cur) + '</figure>') +
 
             '<div class="ms-panel ms-wide ms-analysis"><h3>What the numbers say</h3><ul>' +
             analysis(all, sl, k, kp).map(function (a) { return '<li><span class="ms-a-icon" aria-hidden="true">' + ic(a[0], 22) + '</span><span>' + a[1] + '</span></li>'; }).join('') +
@@ -160,7 +158,7 @@
         host.querySelectorAll('[data-rot]').forEach(function (b) { b.addEventListener('click', function () { skyline.rotate(Number(b.dataset.rot) * Math.PI / 8); }); });
         if (donut) { donut.destroy(); }
         donut = host.querySelector('.ms-donut') ? Donut(host.querySelector('.ms-donut'), mixRows(sl.cur, colors)) : null;
-        lineChart(host.querySelector('.ms-line-wrap'), all, sl.from);
+        if (host.querySelector('.ms-line-wrap')) { lineChart(host.querySelector('.ms-line-wrap'), all, sl.from); }
     }
 
     function kpi(label, value, d) {
@@ -603,8 +601,6 @@
         rs.forEach(function (r) { if (rd[r.readiness]) { rd[r.readiness][0]++; if (r.completed) { rd[r.readiness][1]++; } } });
         if (rd.low[0] >= 2 && rd.high[0] >= 2) {
             out.push(['battery-low', 'On <b>Fired up</b> days you finish ' + pct(rd.high[1] / rd.high[0]) + ' of sessions; on <b>Low energy</b> days, ' + pct(rd.low[1] / rd.low[0]) + '. The coach already eases off when you are low.']);
-        } else if (!rs.some(function (r) { return r.readiness; })) {
-            out.push(['message', 'Use the <b>How do you feel today?</b> check-in before sessions and this will show how energy affects your training.']);
         }
         // intensity trend
         var wi = rs.filter(function (r) { return typeof r.intensity === 'number'; });
@@ -622,8 +618,6 @@
             var dl = Math.ceil((st.level.next.xp - st.xp) / xpRate);
             out.push(['target', 'At this pace you reach <b>' + st.level.next.name + '</b> level in about <b>' + dl + ' day' + (dl === 1 ? '' : 's') + '</b> (' + (st.level.next.xp - st.xp) + ' XP to go).']);
         }
-        if (!st.rank.placed) { out.push(['medal', '<b>' + st.rank.toGo + '</b> more session' + (st.rank.toGo === 1 ? '' : 's') + ' to finish placement and get your rank.']); }
-        else if (st.rank.next) { out.push(['medal', 'You are <b>' + esc(st.rank.label) + '</b>. ' + st.rank.pointsToNext + ' more OVR gets you <b>' + esc(st.rank.next) + '</b> - a streak day is worth up to 2.']); }
         return out;
     }
 

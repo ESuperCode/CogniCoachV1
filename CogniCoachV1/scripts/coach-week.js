@@ -166,7 +166,7 @@
     function rowHtml(p, d) {
         var what, cls = 'wk-' + d.kind, action = '';
         if (d.kind === 'train') {
-            what = '<b>' + esc(d.focus) + '</b><small>' + d.minutes + ' min · ' + esc(d.tone) + (d.why ? ' · ' + esc(d.why) : '') + '</small>';
+            what = '<b>' + esc(d.focus) + '</b><small>' + d.minutes + ' min · ' + esc(d.tone) + '' + '</small>';
             action = '<a class="btn-chip wk-go" href="' + esc(startUrl(p.sport, d)) + '" aria-label="Start ' + esc(d.label) + ': ' + esc(d.focus) + '">' + 'Start</a>';
         } else if (d.kind === 'done') {
             what = '<b>' + ic('check-circle', 16) + ' Done</b><small>' + esc(d.focus) + '</small>';
@@ -188,18 +188,17 @@
         host.innerHTML =
             '<div class="wk-head"><h2 class="card-title">Your week</h2>' +
             '<button type="button" class="btn-chip wk-change" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="wkSettings">' + (open ? 'Done' : 'Change') + '</button></div>' +
-            '<p class="wk-sub">Planned by your coach: ' + trainN + ' ' + esc(p.sport) + ' session' + (trainN === 1 ? '' : 's') + ' in the next 7 days' + (p.program ? ' from your ' + esc(p.program) : '') + (p.hasGame ? ', built around your game' : '') + '.</p>' +
             '<div class="wk-settings" id="wkSettings"' + (open ? '' : ' hidden') + '>' +
             '<fieldset class="wk-days"><legend>Days you can train <span>(none picked: your coach spreads ' + p.goal + ' sessions out)</span></legend>' +
             [1, 2, 3, 4, 5, 6, 0].map(function (w) { return '<label class="wk-daypick"><input type="checkbox" value="' + w + '"' + (s.days.indexOf(w) >= 0 ? ' checked' : '') + '><span>' + WD[w] + '</span><span class="a11y-sr-only">' + WD_LONG[w] + '</span></label>'; }).join('') +
             '</fieldset>' +
             '<div class="wk-fields"><label>Usual time <input type="time" class="wk-time" value="' + esc(s.time) + '"></label>' +
             '<label>Next game <input type="date" class="wk-game" value="' + esc(s.game) + '" min="' + iso(Date.now()) + '"></label></div>' +
-            '<p class="wk-note">Sessions per week: ' + p.goal + (p.program ? ' (set by your program).' : ' (change it under This week).') + '</p>' +
+            '<p class="wk-note">Sessions per week: ' + p.goal + (p.program ? ' (set by your program).' : ' (change it under Weekly goal).') + '</p>' +
             '</div>' +
             '<ol class="wk-list">' + p.days.map(function (d) { return rowHtml(p, d); }).join('') + '</ol>' +
             '<div class="wk-actions"><button type="button" class="btn btn-secondary wk-ics">' + ic('calendar', 18) + ' Add to calendar</button>' +
-            '<span class="wk-hint">Each session gets a reminder 15 minutes before, with a link that starts it.</span></div>';
+            '</div>';
         host.querySelector('.wk-change').addEventListener('click', function () { host._open = !host._open; render(host); var b = host.querySelector('.wk-change'); if (b) { b.focus(); } });
         host.querySelector('.wk-ics').addEventListener('click', function () { downloadIcs(plan()); });
         var setEl = host.querySelector('.wk-settings');

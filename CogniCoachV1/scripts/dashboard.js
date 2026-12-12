@@ -232,9 +232,7 @@ function renderGoal(history, settings) {
     const weekStart = startOfWeek(new Date());
     const mins = history.filter(r => new Date(r.date) >= weekStart).reduce((t, r) => t + (Number(r.workoutLength) || 0), 0);
     document.getElementById('goalProgressText').textContent =
-        (done >= goal
-            ? `Goal reached: ${done} sessions, your goal was ${goal}.`
-            : `${done} of ${goal} sessions done.`) + ` ${mins} minutes trained this week.`;
+        (done >= goal ? `Goal reached: ${done} of ${goal}` : `${done} of ${goal} done`) + ` · ${mins} min this week`;
 }
 
 // -- Badges -----------------------------------------------------------------------

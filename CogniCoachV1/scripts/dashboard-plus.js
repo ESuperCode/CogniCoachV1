@@ -52,7 +52,7 @@
             '<div class="lvl-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct * 100) + '"><i style="width:' + Math.round(pct * 100) + '%"></i></div>' +
             '<div class="level-xp"><b>' + xp.toLocaleString() + ' XP</b>' +
             (next ? ' \u00b7 ' + (next.xp - xp).toLocaleString() + ' to <b>' + next.name + '</b>' : ' \u00b7 max level') + '</div></div></div>' +
-            '<div class="level-hint">XP comes from every minute you train, plus a bonus for finishing.</div>';
+            '';
     }
 
     // ---------------------------------------------------------------- records
