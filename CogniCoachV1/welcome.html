@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- the display settings chosen in the app (scripts/nav.js applies the same on app pages) -->
-    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');if(!/^#./.test(location.hash)){h.classList.add('wl-intro-live');if(a.motion==='reduce')h.classList.add('wl-intro-calm');else if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('wl-intro-soft');}}catch(e){}</script>
+    <script>try{var a=JSON.parse(localStorage.getItem('cognicoach-a11y')||'{}')||{},h=document.documentElement;if(a.textSize==='large')h.classList.add('a11y-text-lg');if(a.textSize==='xlarge')h.classList.add('a11y-text-xl');if(a.contrast)h.classList.add('a11y-contrast');if(a.motion==='reduce')h.classList.add('a11y-reduce-motion');}catch(e){}</script>
     <!-- Landing page for visitors who are not signed in. The app pages (index, dashboard, arena,
          competition, timer, programs and guides hubs) send signed-out visitors here; see the sign-in
          gate in tools/page-shell.mjs (GATE) and the copies in the hand-written app pages. -->
@@ -36,9 +36,9 @@
     </script>
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/welcome.css?v=20261213c" rel="stylesheet">
-    <link href="styles/brand3d.css?v=20261213c" rel="stylesheet">
-    <link href="styles/account.css?v=20261213c" rel="stylesheet">
+    <link href="styles/welcome.css?v=20261213d" rel="stylesheet">
+    <link href="styles/brand3d.css?v=20261213d" rel="stylesheet">
+    <link href="styles/account.css?v=20261213d" rel="stylesheet">
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://cognicoachai.com/#org", "name": "CogniCoachAI", "url": "https://cognicoachai.com/CogniCoachV1/welcome.html", "logo": "https://cognicoachai.com/CogniCoachV1/logo-512.png"}, {"@type": "WebSite", "@id": "https://cognicoachai.com/#website", "name": "CogniCoachAI", "url": "https://cognicoachai.com/CogniCoachV1/welcome.html", "publisher": {"@id": "https://cognicoachai.com/#org"}, "inLanguage": "en"}, {"@type": "FAQPage", "@id": "https://cognicoachai.com/CogniCoachV1/welcome.html#faq", "mainEntity": [{"@type": "Question", "name": "Is CogniCoachAI really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every workout, program, drill and guide is free. No trial and no card. A free account saves your history and streak on every device."}}, {"@type": "Question", "name": "Which sports does it cover?", "acceptedAnswer": {"@type": "Answer", "text": "Basketball, soccer, tennis, football, baseball, volleyball, swimming, cricket, rugby, golf, running, hockey, lacrosse, softball, pickleball and badminton have ready-made drills. For any other sport, type its name and your coach plans for it."}}, {"@type": "Question", "name": "How is it different from a workout app?", "acceptedAnswer": {"@type": "Answer", "text": "A workout app hands you a list. Your coach plans today’s focus and length from your training, writes each drill for your sport and level, and changes the next one when you say a drill was too easy or too hard."}}, {"@type": "Question", "name": "I only have 15 minutes. Is it worth it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. On a short day your coach plans fewer, longer drills, so the time goes on training, not on setting up."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Once you have opened it, a whole workout runs without a connection, using drills from the free library. You can also install it as an app on Android and computers."}}]}]}</script>
 </head>
 <body>
@@ -65,32 +65,6 @@
     </header>
 
     <main id="main">
-        <!-- 0. scroll intro (scripts/welcome.js "scroll intro"): the session dial. A ring of sports turns and stops on one,
-             the dial fills to the time you have, splits into the blocks of a session, then the view dives through its middle
-             into the page. Shown unless the page was opened at a #link (the inline head script adds html.wl-intro-live, and
-             html.wl-intro-calm with the app's Reduce motion setting: no camera moves, the steps only fade; html.wl-intro-soft with the
-             device's reduced-motion setting: the scroll-linked turn and tilt stay (they move only as you scroll), the dive is left out). Decorative, hidden from screen readers. -->
-        <div class="wl-intro">
-            <div class="wl-intro-pin">
-                <a class="wl-intro-skip" href="#start">Skip intro</a>
-                <div class="wl-intro-lines" aria-hidden="true"><p class="is-on">Any sport you play.</p><p>Your coach plans today.</p><p>Every drill, written <span class="wl-grad">for you.</span></p></div>
-                <div class="wl-dial-view" aria-hidden="true">
-                    <div class="wl-dial">
-                        <svg viewBox="-500 -500 1000 1000" focusable="false">
-                            <g class="wl-dial-court"><circle r="470"/><circle r="215"/><path d="M-470 0H-215M215 0H470"/></g>
-                            <circle class="wl-dial-ticks" r="344" pathLength="600" transform="rotate(-90.3)"/>
-                            <circle class="wl-dial-track" r="300"/>
-                            <circle class="wl-dial-fill" r="300" pathLength="60" stroke-dasharray="0 60" transform="rotate(-90)"/>
-                            <g class="wl-dial-segs"><g class="wl-seg" style="--dx:0.309;--dy:-0.951;--i:0"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-0.25" transform="rotate(-90)"/><text x="121" y="-381" text-anchor="start"><tspan class="wl-seg-n">Warm-up</tspan><tspan x="121" dy="1.15em">6 min</tspan></text></g><g class="wl-seg" style="--dx:0.914;--dy:-0.407;--i:1"><circle r="300" pathLength="60" stroke-dasharray="9.50 60" stroke-dashoffset="-6.25" transform="rotate(-90)"/><text x="358" y="-167" text-anchor="start"><tspan class="wl-seg-n">Footwork</tspan><tspan x="358" dy="1.15em">10 min</tspan></text></g><g class="wl-seg" style="--dx:0.743;--dy:0.669;--i:2"><circle r="300" pathLength="60" stroke-dasharray="11.50 60" stroke-dashoffset="-16.25" transform="rotate(-90)"/><text x="291" y="272" text-anchor="start"><tspan class="wl-seg-n">Shooting</tspan><tspan x="291" dy="1.15em">12 min</tspan></text></g><g class="wl-seg" style="--dx:-0.358;--dy:0.934;--i:3"><circle r="300" pathLength="60" stroke-dasharray="10.50 60" stroke-dashoffset="-28.25" transform="rotate(-90)"/><text x="-140" y="376" text-anchor="end"><tspan class="wl-seg-n">Small-sided game</tspan><tspan x="-140" dy="1.15em">11 min</tspan></text></g><g class="wl-seg" style="--dx:-0.951;--dy:0.309;--i:4"><circle r="300" pathLength="60" stroke-dasharray="5.50 60" stroke-dashoffset="-39.25" transform="rotate(-90)"/><text x="-373" y="131" text-anchor="end"><tspan class="wl-seg-n">Cool-down</tspan><tspan x="-373" dy="1.15em">6 min</tspan></text></g></g>
-                            <g class="wl-dial-sports"><text transform="rotate(0) translate(0 -428)" class="is-pick">Basketball</text><text transform="rotate(36) translate(0 -428)">Soccer</text><text transform="rotate(72) translate(0 -428)">Tennis</text><text transform="rotate(108) translate(0 -428)">Swimming</text><text transform="rotate(144) translate(0 -428)">Volleyball</text><text transform="rotate(180) translate(0 -428)">Track</text><text transform="rotate(216) translate(0 -428)">Hockey</text><text transform="rotate(252) translate(0 -428)">Baseball</text><text transform="rotate(288) translate(0 -428)">Boxing</text><text transform="rotate(324) translate(0 -428)">Golf</text></g>
-                            <g class="wl-dial-ball"><circle r="88"/><path d="M-88 0H88M0-88V88M-62-62C-28-30-28 30-62 62M62-62C28-30 28 30 62 62"/></g>
-                            <g class="wl-dial-time"><text class="wl-dial-num" y="34">0</text><text class="wl-dial-unit" y="92">min</text></g>
-                        </svg>
-                    </div>
-                </div>
-                <p class="wl-intro-cue" aria-hidden="true"><span>Scroll</span></p>
-            </div>
-        </div>
         <!-- 1. hero: the pitch, with real screens from the app -->
         <section class="wl-hero" id="start" tabindex="-1" aria-labelledby="wlHeroTitle">
             <div class="wl-hero-copy">
@@ -106,22 +80,19 @@
                 </ul>
 
             </div>
-            <div class="wl-phones" aria-label="Screens from the CogniCoachAI app">
-                <figure class="wl-phone wl-phone-l">
-                    <img src="assets/welcome/app-session.webp" width="600" height="1298" alt="A drill in progress: drill 2 of 6, Five-spot catch-and-shoot, with the steps and coach cues" loading="eager" decoding="async">
-                </figure>
-                <figure class="wl-phone wl-phone-c">
-                    <img src="assets/welcome/app-home.webp" width="600" height="1298" alt="The workout screen: the coach's plan for today, shooting for 30 minutes, and a Start workout button" fetchpriority="high" decoding="async">
-                </figure>
-                <figure class="wl-phone wl-phone-r">
-                    <img src="assets/welcome/app-recap.webp" width="600" height="1298" alt="Session complete: 6 of 6 drills, 30 minutes and a 1-day streak" loading="eager" decoding="async">
-                </figure>
-                <p class="wl-stage-hint" aria-hidden="true"><span>Real screens from the app</span> <span>&middot; drag to turn, tap one to scroll it</span></p>
-                <div class="wl-screen-open" role="group" aria-label="Open a screen and scroll through it">
-                    <button type="button" data-screen="home">Workout</button>
-                    <button type="button" data-screen="session">Drill</button>
-                    <button type="button" data-screen="recap">Recap</button>
-                </div>
+            <div class="wl-shot">
+                <!-- a small session dial behind the phone: the blocks of a 30-minute session draw in once (the old scroll intro's dial, as an accent) -->
+                <svg class="wl-shot-dial" viewBox="-360 -360 720 720" aria-hidden="true" focusable="false">
+                    <circle class="wl-shot-track" r="300"/>
+                    <circle class="wl-shot-ticks" r="338" pathLength="600"/>
+                    <g class="wl-shot-segs" transform="rotate(-90)"><circle r="300" pathLength="60" stroke="#f2c230" stroke-dasharray="5.5 60" stroke-dashoffset="-0" style="--i:0"/><circle r="300" pathLength="60" stroke="#ff7a2e" stroke-dasharray="9.5 60" stroke-dashoffset="-6" style="--i:1"/><circle r="300" pathLength="60" stroke="#ff7a2e" stroke-dasharray="11.5 60" stroke-dashoffset="-16" style="--i:2"/><circle r="300" pathLength="60" stroke="#ff7a2e" stroke-dasharray="10.5 60" stroke-dashoffset="-28" style="--i:3"/><circle r="300" pathLength="60" stroke="#3d8bd9" stroke-dasharray="5.5 60" stroke-dashoffset="-39" style="--i:4"/><circle r="300" pathLength="60" stroke="#34b36b" stroke-dasharray="5 60" stroke-dashoffset="-45" style="--i:5"/></g>
+                </svg>
+                <button type="button" class="wl-shot-phone" data-screen="session" aria-label="Open the drill screen and scroll through it">
+                    <img src="assets/welcome/app-session.webp" width="600" height="1298" alt="A drill in progress: drill 2 of 6, Five-spot catch-and-shoot, with the steps and coach cues" fetchpriority="high" decoding="async">
+                </button>
+                <p class="wl-shot-tag wl-shot-tag-a" aria-hidden="true"><b>30 min</b> planned for you</p>
+                <p class="wl-shot-tag wl-shot-tag-b" aria-hidden="true"><b>6 drills</b> warm-up to cool-down</p>
+                <p class="wl-shot-cap">A real screen from the app. <button type="button" class="wl-link-btn" data-screen="home">See the others</button></p>
             </div>
         </section>
 
@@ -257,9 +228,9 @@
         <p class="wl-foot-copy">&copy; 2026 CogniCoachAI. Drills are for healthy athletes: stop if anything hurts and ask a coach or doctor.</p>
     </footer>
 
-    <script src="scripts/brand3d.js?v=20261213c" defer></script>
-    <script src="scripts/account.js?v=20261213c" defer></script>
-    <script src="scripts/welcome.js?v=20261213c" defer></script>
-    <script src="scripts/welcome-3d.js?v=20261213c" defer></script>
+    <script src="scripts/brand3d.js?v=20261213d" defer></script>
+    <script src="scripts/account.js?v=20261213d" defer></script>
+    <script src="scripts/welcome.js?v=20261213d" defer></script>
+    <script src="scripts/welcome-3d.js?v=20261213d" defer></script>
 </body>
 </html>

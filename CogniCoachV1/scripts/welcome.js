@@ -57,7 +57,7 @@
         var bar = document.getElementById('wlDock');
         if (!bar || !('IntersectionObserver' in window)) { return; }
         var seen = {};
-        var watch = [document.querySelector('.wl-hero .wl-cta-row'), document.querySelector('.wl-pick-grid'), document.querySelector('.wl-final'), document.querySelector('.wl-intro'), document.querySelector('.wl-foot')].filter(Boolean);
+        var watch = [document.querySelector('.wl-hero .wl-cta-row'), document.querySelector('.wl-pick-grid'), document.querySelector('.wl-final'), document.querySelector('.wl-foot')].filter(Boolean);
         var io = new IntersectionObserver(function (es) {
             es.forEach(function (e) { seen[watch.indexOf(e.target)] = e.isIntersecting; });
             var any = Object.keys(seen).some(function (k) { return seen[k]; });
@@ -294,7 +294,7 @@
     }
 
     // ------------------------------------------------------------ a real app screen, full length, in a phone you can scroll
-    // The hero phones (3D or flat) and the Workout / Drill / Recap buttons open it.
+    // The hero phone and its 'See the others' link open it; tabs inside switch screens.
     var SCREENS = {
         home: { title: 'Workout screen', h: 1672, src: 'assets/welcome/screen-home.webp',
             note: 'Where every session starts: the coach’s plan for today, how you feel, and what Start gives you.',
@@ -332,83 +332,14 @@
             if (e.target === dlg || e.target.closest('[data-screen-close]')) { dlg.close(); return; }
             var b = e.target.closest('.wl-screen-tabs button'); if (b) { show(b.getAttribute('data-screen')); dScroll.focus({ preventScroll: true }); }
         });
-        document.querySelectorAll('.wl-screen-open button').forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-screen'), b); }); });
-        // the flat phones (no 3D) open with a click as well
-        [['.wl-phone-l', 'session'], ['.wl-phone-c', 'home'], ['.wl-phone-r', 'recap']].forEach(function (x) {
-            var f = document.querySelector(x[0]); if (f) { f.addEventListener('click', function () { open(x[1]); }); }
-        });
+        // the hero phone (drill screen) and its 'See the others' link open it
+        document.querySelectorAll('.wl-shot [data-screen]').forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-screen'), b); }); });
         window.CogniScreens = { open: open };
     }
 
     // ------------------------------------------------------------ scroll effects
-    // ------------------------------------------------------------ scroll intro: the session dial
-    // By progress ip through the pinned stretch: 0-0.26 the ring of sports turns and stops on basketball (picked from
-    // 0.2); 0-0.55 the camera rises from a low angle to straight above; 0.32-0.54 the dial fills to 45 minutes; 0.58-0.74
-    // it splits into the session's blocks; 0.8-0.96 the view dives through the middle; the last 7% fades to the page.
-    // With the device's reduced-motion setting (html.wl-intro-soft) it all still runs, as it moves only while you scroll,
-    // except the dive. With the app's own Reduce motion setting (html.wl-intro-calm) the steps still follow the scroll,
-    // but nothing moves: CSS drops the
-    // camera, the turn, the split and the dive, and the lines only fade.
     var root = document.documentElement;
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    var lerp = function (a, b, t) { return a + (b - a) * t; };
-    var intro = root.classList.contains('wl-intro-live') ? document.querySelector('.wl-intro') : null;
-    var introLines = intro ? [].slice.call(intro.querySelectorAll('.wl-intro-lines p')) : [], introLine = 0;
-    var dialFill = intro && intro.querySelector('.wl-dial-fill'), dialNum = intro && intro.querySelector('.wl-dial-num'), dialLines = intro && intro.querySelector('.wl-intro-lines');
-    var calm = root.classList.contains('wl-intro-calm'), soft = root.classList.contains('wl-intro-soft'), lastMin = -1;
-    var heroEl = document.getElementById('start'), lastHand = -1;
-    var setHand = function (f) {
-        if (f === lastHand) { return; }
-        lastHand = f;
-        intro.style.setProperty('--fade', f.toFixed(3));
-        intro.classList.toggle('is-done', f >= 1);
-        if (heroEl) { heroEl.style.opacity = f >= 1 ? '' : f.toFixed(3); }
-    };
-    var introFrame = function (vh) {
-        var ir = intro.getBoundingClientRect(), irun = ir.height - vh;
-        if (ir.bottom < -20 || irun <= 0) { setHand(1); return; }
-        var ip = clamp01(-ir.top / irun), st = intro.style;
-        // the hero sits under the last screen of the pin (see welcome.css): cross-fade dial out, hero in
-        setHand(clamp01((ip - 0.86) / 0.14));
-        // before the pin reaches the top, its foot is below the window by the top bar's height: lift the Skip link and cue
-        st.setProperty('--lift', Math.max(0, Math.round(ir.top)) + 'px');
-        var minr = clamp01((ip - 0.32) / 0.22), mins = 45 * ease(minr), zt = calm || soft ? 0 : ease(clamp01((ip - 0.8) / 0.16));
-        st.setProperty('--ip', ip.toFixed(4));
-        st.setProperty('--tilt', (calm ? 0 : lerp(58, 0, ease(clamp01(ip / 0.55)))).toFixed(2) + 'deg');
-        st.setProperty('--rot', (calm ? 0 : lerp(216, 0, ease(clamp01(ip / 0.26)))).toFixed(2) + 'deg');
-        st.setProperty('--pick', clamp01((ip - 0.2) / 0.08).toFixed(3));
-        st.setProperty('--minr', minr.toFixed(3));
-        st.setProperty('--split', ease(clamp01((ip - 0.58) / 0.16)).toFixed(3));
-        st.setProperty('--zoom', lerp(1, 9, zt * zt).toFixed(3));
-        st.setProperty('--zoom-out', (zt * 4).toFixed(3));
-        dialFill.setAttribute('stroke-dasharray', mins.toFixed(2) + ' 60');
-        var m = Math.round(mins);
-        if (m !== lastMin) { lastMin = m; dialNum.textContent = m; }
-        var li = ip < 0.3 ? 0 : ip < 0.56 ? 1 : 2;
-        if (li !== introLine) { introLine = li; introLines.forEach(function (el, i) { el.classList.toggle('is-on', i === li); el.classList.toggle('is-past', i < li); }); }
-        dialLines.classList.toggle('is-gone', ip > 0.8);
-    };
-    if (intro && dialFill && window.requestAnimationFrame) {
-        var introTick = false;
-        var introRun = function () { introTick = false; introFrame(window.innerHeight || 800); };
-        var introOn = function () { if (!introTick) { introTick = true; window.requestAnimationFrame(introRun); } };
-        window.addEventListener('scroll', introOn, { passive: true });
-        window.addEventListener('resize', introOn);
-        introRun();
-        // tabbing into the hero while it is still faded under the dial: jump to where it stands in full
-        if (heroEl) { heroEl.addEventListener('focusin', function () { if (lastHand < 1) { window.scrollTo({ top: heroEl.getBoundingClientRect().top + window.pageYOffset, behavior: 'instant' }); } }); }
-    }
-
-    // Skip intro: jump straight to the hero (a smooth scroll would race through the whole dial) and move focus there
-    var skip = document.querySelector('.wl-intro-skip'), heroStart = document.getElementById('start');
-    if (skip && heroStart) {
-        skip.addEventListener('click', function (e) {
-            e.preventDefault();
-            window.scrollTo({ top: heroStart.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(heroStart).scrollMarginTop) || 0), behavior: 'instant' });
-            heroStart.focus({ preventScroll: true });
-        });
-    }
 
     // The scroll-linked parallax below moves only while you scroll, so like the intro it runs with the device's
     // reduced-motion setting too; only the app's own Reduce motion setting turns it off. One rAF-throttled handler:
