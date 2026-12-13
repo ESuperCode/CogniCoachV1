@@ -121,7 +121,7 @@
             '<div class="ms-table" id="mixTable" tabindex="0" role="region" aria-label="Minutes by sport" hidden>' + mixTable(sl.cur, colors) + '</div></figure>' : '') +
 
 
-            '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b></span></figcaption>' + rhythm(sl.cur) + '</figure>' +
+            (sl.cur.length >= 8 ? '<figure class="ms-panel ms-rhythm"><figcaption><span><b>Training rhythm</b></span></figcaption>' + rhythm(sl.cur) + '</figure>' : '') +
 
             (/ms-empty/.test(feel(sl.cur)) ? '' : '<figure class="ms-panel"><figcaption><span><b>How drills felt</b></span></figcaption>' + feel(sl.cur) + '</figure>') +
 
@@ -570,7 +570,11 @@
             var ch = Math.round((k.minutes - kp.minutes) / kp.minutes * 100);
             out.push([ch >= 0 ? 'trend-up' : 'trend-down', 'You trained <b>' + Math.abs(ch) + '% ' + (ch >= 0 ? 'more' : 'less') + '</b> than the ' + (range === '28' ? 'previous 4 weeks' : 'previous 12 weeks') + ' (' + k.minutes + ' vs ' + kp.minutes + ' minutes).']);
         }
-        out.push(['calendar', 'Active on <b>' + k.activeDays + ' of ' + Math.min(sl.days, Math.ceil((Date.now() - new Date(all[0].date).getTime()) / DAY) + 1) + ' days</b>, about <b>' + (Math.round(rs.length / (sl.days / 7) * 10) / 10) + ' sessions a week</b>.']);
+        // the rate counts only the days since the first session (4 sessions in 11 days is not '1 a week'), and waits for two weeks of data
+        var span = Math.min(sl.days, Math.ceil((Date.now() - new Date(all[0].date).getTime()) / DAY) + 1);
+        var perWeek = Math.round(rs.length / (span / 7) * 10) / 10;
+        out.push(['calendar', 'Active on <b>' + k.activeDays + ' of ' + span + ' days</b>' + (span >= 14 ? ', about <b>' + perWeek + ' session' + (perWeek === 1 ? '' : 's') + ' a week</b>.' : '.')]);
+        if (rs.length < 8) { return out; }   // day-of-week and time-of-day patterns mean nothing with a handful of sessions
         var wd = [0, 0, 0, 0, 0, 0, 0], wdn = [0, 0, 0, 0, 0, 0, 0];
         rs.forEach(function (r) { var d = new Date(r.date).getDay(); wd[d] += CS.minutesOf(r); wdn[d]++; });
         var best = wd.indexOf(Math.max.apply(null, wd));

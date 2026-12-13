@@ -715,7 +715,7 @@ html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after
 .wl-pick .wl-section-lede { margin-left: auto; margin-right: auto; }
 .wl-pick-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 40px 0 0; padding: 0; text-align: left; }
 .wl-pick-grid li { display: flex; }
-.wl-sp { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 2px 10px; width: 100%; min-height: 78px; padding: 14px 16px 14px 20px; overflow: hidden;
+.wl-sp { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 2px 10px; width: 100%; min-height: 68px; padding: 14px 16px 14px 20px; overflow: hidden;
     border-radius: 18px; border: 1px solid var(--line-w); color: var(--text); text-align: left; cursor: pointer; font: inherit;
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), #0a0e18;
     box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -738,7 +738,7 @@ html.wl-intro-calm .wl-intro-cue::after, html.wl-intro-soft .wl-intro-cue::after
 @media (min-width: 761px) and (max-width: 1000px) { .wl-pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
     .wl-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
-    .wl-sp { grid-template-columns: minmax(0, 1fr); min-height: 66px; padding: 11px 10px 11px 16px; }
+    .wl-sp { grid-template-columns: minmax(0, 1fr); min-height: 56px; padding: 11px 10px 11px 16px; }
     .wl-sp-n { font-size: 0.9rem; }
     .wl-sp-m { font-size: 0.7rem; }
     .wl-sp-go { display: none; }
@@ -781,3 +781,8 @@ html.a11y-reduce-motion .wl-sp, html.a11y-reduce-motion .wl-sp-go, html.a11y-red
 html.a11y-contrast .wl-sp, html.a11y-contrast .wl-gp-list a { border-color: rgba(255, 255, 255, 0.45); }
 /* the hero's phones sit a little closer to the buttons on phones (the stats row above them is gone) */
 @media (max-width: 760px) { .wl-phones { margin-top: -48px; } .wl-hero-copy { position: relative; z-index: 2; } }
+/* the hero takes focus after Skip intro / #start only so reading continues there; it is not a control, so no ring */
+.wl-hero:focus { outline: none; }
+/* questions centred under their heading (the list used to fill only the left half on computers) */
+.wl-faq-wrap { text-align: center; }
+.wl-faq-wrap .wl-faq { margin-left: auto; margin-right: auto; text-align: left; }

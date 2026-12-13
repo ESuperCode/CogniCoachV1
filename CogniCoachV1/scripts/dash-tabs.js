@@ -59,13 +59,14 @@
         var h = new Date().getHours();
         var hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
         var n = name();
-        var line;
+        var line, trained = false;
         var hist = [];
         try { hist = JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []; } catch (e) {}
         if (!hist.length) {
             line = 'Your first session starts your streak and your stats.';
         } else {
             var st = streak(hist);
+            trained = st.trainedToday;
             if (st.trainedToday) { line = 'Nice work today. ' + (st.current > 1 ? 'That’s ' + st.current + ' days in a row.' : 'Come back tomorrow to start a streak.'); }
             else if (st.current) { line = 'You’re on a ' + st.current + '-day streak. Train today to keep it going.'; }
             else { line = 'Ready when you are. One session starts a new streak.'; }
@@ -87,8 +88,7 @@
             }
         } catch (e) {}
         el.innerHTML = '<div class="dw-text"><h2>' + esc(hello) + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc(line) + '</p>' + steps + '</div>' +
-            '<div class="dw-actions"><a class="btn btn-primary dw-start" href="index.html">' + ic('play', 16) + (resume ? ' Resume workout' : ' Start training') + '</a>' +
-            '</div>';
+            (trained && !resume ? '' : '<div class="dw-actions"><a class="btn btn-primary dw-start" href="index.html">' + ic('play', 16) + (resume ? ' Resume workout' : hist.length ? ' Start today’s workout' : ' Start training') + '</a></div>');
     }
 
     function boot() {

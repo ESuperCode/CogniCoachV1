@@ -32,7 +32,11 @@
         // a sport tile: sign-up opens with that sport already chosen (one less decision)
         var sp = b.getAttribute('data-sport');
         var sel = sp && document.querySelector('#accountModal select[name="sport"]');
-        if (sel) { sel.value = sp; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (sel) {
+            sel.value = sp; sel.dispatchEvent(new Event('change', { bubbles: true }));
+            var sub = document.querySelector('#accountModal .acct-sub');
+            if (sub && sp !== '__other__') { sub.textContent = 'Free. Your ' + sp.toLowerCase() + ' coach plans your first session as soon as you are in.'; }
+        }
     });
     window.addEventListener('cognicoach:account', function (e) {
         if (e.detail && e.detail.signedIn) { setTimeout(function () { location.replace(nextPage()); }, 900); }
@@ -53,7 +57,7 @@
         var bar = document.getElementById('wlDock');
         if (!bar || !('IntersectionObserver' in window)) { return; }
         var seen = {};
-        var watch = [document.querySelector('.wl-hero .wl-cta-row'), document.querySelector('.wl-pick-grid'), document.querySelector('.wl-final'), document.querySelector('.wl-intro')].filter(Boolean);
+        var watch = [document.querySelector('.wl-hero .wl-cta-row'), document.querySelector('.wl-pick-grid'), document.querySelector('.wl-final'), document.querySelector('.wl-intro'), document.querySelector('.wl-foot')].filter(Boolean);
         var io = new IntersectionObserver(function (es) {
             es.forEach(function (e) { seen[watch.indexOf(e.target)] = e.isIntersecting; });
             var any = Object.keys(seen).some(function (k) { return seen[k]; });

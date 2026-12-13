@@ -175,7 +175,7 @@ html.clean .recap .coach-recap li:nth-child(n+3) { display: none; }
 /* ==========================================================================
    Dashboard and Arena: fewer repeated blocks (Train is one tap away)
    ========================================================================== */
-html.clean .dash-welcome:not(:has(.dw-steps)) .dw-actions { display: none; }
+/* the welcome card's button is the page's one main action (dash-tabs.js; none once today's session is done) */
 html.clean #smartActions .resume-banner:has(.btn-secondary) { display: none; }
 html.clean #smartActions:has(> .resume-banner:only-child > .btn-secondary), #smartActions:empty { display: none; }   /* nothing to show: no empty grid row */
 html.clean #dashRecommend { display: none; }
@@ -296,3 +296,6 @@ html.a11y-reduce-motion .ct-listen[aria-pressed="true"] > .ci { animation: none;
 /* reading text: the system sans-serif (as on the landing page), easier than a monospace for drill steps on a phone.
    Headings keep Orbitron and small labels keep Space Mono where they set it. */
 html.clean body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+/* a new drill scrolls its card to the top: keep 'Drill 1 of 6' clear of the sticky phone top bar */
+.card:has(#drillName) { scroll-margin-top: 12px; }
+@media (max-width: 900px) { .card:has(#drillName) { scroll-margin-top: 76px; } }
