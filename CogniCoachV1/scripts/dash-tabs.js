@@ -77,8 +77,17 @@
         var steps = hist.length ? '' : '<ol class="dw-steps">' +
             '<li><span class="dw-n">1</span>Do your first workout: your coach has it planned, just press Start.</li>' +
             '<li><span class="dw-n">2</span>Come back here for your week plan, streak and progress.</li></ol>';
+        // one main action: carry on an unfinished workout, or start today's
+        var resume = '';
+        try {
+            var saved = JSON.parse(localStorage.getItem('cognicoach-state') || 'null');
+            if (saved && saved.session && saved.session.drills && saved.session.drills.length) {
+                resume = (saved.setup && saved.setup.sport) || 'your';
+                line = 'Your ' + resume + ' workout is waiting where you left it.';
+            }
+        } catch (e) {}
         el.innerHTML = '<div class="dw-text"><h2>' + esc(hello) + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc(line) + '</p>' + steps + '</div>' +
-            '<div class="dw-actions"><a class="btn btn-primary dw-start" href="index.html">' + ic('play', 16) + ' Start training</a>' +
+            '<div class="dw-actions"><a class="btn btn-primary dw-start" href="index.html">' + ic('play', 16) + (resume ? ' Resume workout' : ' Start training') + '</a>' +
             '</div>';
     }
 

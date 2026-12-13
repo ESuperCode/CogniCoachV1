@@ -175,6 +175,9 @@ function heatmapWeeks() {
 }
 
 function renderHeatmap(history) {
+    // a calendar of empty squares says nothing to a new athlete: it shows from the third session
+    const card = document.getElementById('streakCard');
+    if (card) card.hidden = (history || []).length < 3;
     const weeks = heatmapWeeks();
     const cells = buildHeatmapCells(history, weeks);
     const grid = document.getElementById('heatmapGrid');
@@ -375,7 +378,8 @@ function renderSmartActions(history) {
     // Resume an unfinished session, if one exists.
     try {
         const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-        if (saved && saved.session && saved.session.drills && saved.session.drills.length > 0) {
+        // the welcome card's main button already says Resume (dash-tabs.js); a second banner only competes with it
+        if (!document.querySelector('.dw-start') && saved && saved.session && saved.session.drills && saved.session.drills.length > 0) {
             const sport = (saved.setup && saved.setup.sport) || 'your workout';
             const banner = document.createElement('div');
             banner.className = 'resume-banner';

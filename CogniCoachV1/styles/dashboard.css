@@ -455,11 +455,14 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 .dash-link { border: 0; background: none; color: var(--primary-blue); font-family: 'Space Mono', monospace; font-size: 0.76rem; cursor: pointer; padding: 4px; }
 .dash-link:hover { text-decoration: underline; }
 
-.data-tools {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    margin-top: 18px; padding-top: 18px;
-    border-top: 1px solid var(--line, var(--light-gray));
-}
+.data-tools { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line, var(--light-gray)); }
+.data-tools > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; color: var(--text-gray); font-size: 0.86rem; font-weight: 600; list-style: none; }
+.data-tools > summary::-webkit-details-marker { display: none; }
+.data-tools > summary::after { content: '\25BE' / ''; font-size: 0.8rem; transition: transform 0.2s; }
+.data-tools[open] > summary::after { transform: rotate(180deg); }
+.data-tools > summary:hover { color: var(--primary-blue); }
+.data-tools-body { display: grid; gap: 10px; padding-top: 6px; }
+.data-tools-body p { margin: 0; color: var(--text-gray); font-size: 0.82rem; }
 .data-tools-title { font-family: 'Orbitron', sans-serif; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-white); }
 .data-tools-text p { margin: 4px 0 0; color: var(--text-gray); font-size: 0.78rem; }
 .data-tools-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -603,6 +606,8 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 .wk-what b { display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; color: var(--text-white, #172033); overflow-wrap: anywhere; }
 .wk-what small { font-size: 0.78rem; color: var(--text-gray); line-height: 1.4; }
 .wk-go { text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+.wk-later { padding: 0 10px; color: #1559a8; font-weight: 600; font-size: 0.86rem; }
+.wk-later:hover { text-decoration: underline; }
 .wk-train:first-child { border-color: var(--primary-blue); background: linear-gradient(135deg, #eaf3ff, #fff3e8); }
 .wk-rest { background: transparent; border-style: dashed; padding-block: 6px; }
 .wk-rest b { font-size: 0.86rem; }

@@ -29,6 +29,10 @@
         var mode = b.getAttribute('data-wl');
         if (mode === 'app') { location.href = nextPage(); return; }
         if (window.CogniAccount && window.CogniAccount.open) { window.CogniAccount.open(mode === 'login' ? 'login' : 'signup'); }
+        // a sport tile: sign-up opens with that sport already chosen (one less decision)
+        var sp = b.getAttribute('data-sport');
+        var sel = sp && document.querySelector('#accountModal select[name="sport"]');
+        if (sel) { sel.value = sp; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     });
     window.addEventListener('cognicoach:account', function (e) {
         if (e.detail && e.detail.signedIn) { setTimeout(function () { location.replace(nextPage()); }, 900); }
@@ -37,10 +41,26 @@
     if (signedIn()) {
         document.querySelectorAll('[data-wl="signup"]').forEach(function (b) {
             b.setAttribute('data-wl', 'app');
+            if (b.classList.contains('wl-sp')) { return; }
             b.innerHTML = 'Open CogniCoach <span aria-hidden="true">&rarr;</span>';
         });
         document.querySelectorAll('[data-wl="login"]').forEach(function (b) { b.hidden = true; });
     }
+
+    // ------------------------------------------------------------ sticky call to action on phones
+    // shows once the hero's buttons have scrolled away, hides again over the sport picker and the final call (they have their own)
+    (function () {
+        var bar = document.getElementById('wlDock');
+        if (!bar || !('IntersectionObserver' in window)) { return; }
+        var seen = {};
+        var watch = [document.querySelector('.wl-hero .wl-cta-row'), document.querySelector('.wl-pick-grid'), document.querySelector('.wl-final'), document.querySelector('.wl-intro')].filter(Boolean);
+        var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { seen[watch.indexOf(e.target)] = e.isIntersecting; });
+            var any = Object.keys(seen).some(function (k) { return seen[k]; });
+            bar.classList.toggle('is-on', !any && scrollY > 200);
+        });
+        watch.forEach(function (el) { io.observe(el); });
+    })();
 
     // ------------------------------------------------------------ pointer
     var W = innerWidth, H = innerHeight;

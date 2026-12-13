@@ -388,10 +388,10 @@ const prog = buildPrograms({ site, ORIGIN, SPORTS, lib, esc, drillFile, V, today
     }
   }
   fs.writeFileSync(path.join(site, 'data', 'galaxy.json'), JSON.stringify(out));
-  // the landing page: the number of free programs it quotes (galaxy.json above feeds its session example)
+  // the landing page: the number of free programs it quotes (the programs heading)
   const wf = path.join(site, 'welcome.html');
   let w = fs.readFileSync(wf, 'utf8');
-  w = w.replace(/<b>\d+<\/b><span>free programs<\/span>/, `<b>${programs.length}</b><span>free programs</span>`);
+  w = w.replace(/id="wlProgTitle">\d+ free programs/, `id="wlProgTitle">${programs.length} free programs`);
   fs.writeFileSync(wf, w);
 }
 touched.add('programs.html');

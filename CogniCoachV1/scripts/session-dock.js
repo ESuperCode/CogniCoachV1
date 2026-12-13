@@ -98,7 +98,9 @@
             var io = new IntersectionObserver(function (entries) {
                 entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); });
                 var nextOn = nextWrap && nextWrap.style.display !== 'none';
-                timerVisible = !!seen.get(nextOn ? nextWrap : row);
+                // computers: while the big clock is on screen the controls are right under it, so no second bar
+                // (it used to sit over Skip this drill with two clocks and two Start buttons in view)
+                timerVisible = !!seen.get(nextOn ? nextWrap : row) || (matchMedia('(min-width: 901px)').matches && !!seen.get(clock));
                 dock.classList.toggle('sd-noclock', !!seen.get(clock));
                 sync();
             }, { threshold: 0.6, rootMargin: '0px 0px -96px 0px' });   // the strip under the dock does not count as on screen

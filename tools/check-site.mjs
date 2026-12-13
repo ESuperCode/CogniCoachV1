@@ -73,9 +73,14 @@ for (const l of locs) if (!fs.existsSync(path.join(site, l))) bad('sitemap.xml',
 {
   const progs = JSON.parse(fs.readFileSync(path.join(site, 'data', 'programs.json'), 'utf8')).programs;
   const links = [...read('welcome.html').matchAll(/<a href="([^"]+)" data-prog="(\d+)"[^>]*>[^<]*<span>(\d+) weeks, (\d+) a week<\/span>/g)];
-  if (links.length !== progs.length) bad('welcome.html', `program list has ${links.length} programs, data/programs.json has ${progs.length}`);
-  const head = (/id="wlProgTitle">(\d+) plans/.exec(read('welcome.html')) || [])[1];
+  if (links.length && links.length !== progs.length) bad('welcome.html', `program list has ${links.length} programs, data/programs.json has ${progs.length}`);
+  const head = (/id="wlProgTitle">(\d+) (?:plans|free programs)/.exec(read('welcome.html')) || [])[1];
   if (head && +head !== progs.length) bad('welcome.html', `programs heading says ${head} plans, data/programs.json has ${progs.length}`);
+  // the featured programs (welcome.html .wl-gp-list) must link real program pages
+  for (const m of read('welcome.html').matchAll(/<li><a href="(program-[^"]+)"><span class="wl-gp-w">(\d+) weeks/g)) {
+    const pr = progs.find((p) => p.page === m[1]);
+    if (!pr || pr.weeks !== +m[2]) bad('welcome.html', `featured program ${m[1]} does not match data/programs.json`);
+  }
   links.forEach((m) => {
     const pr = progs[+m[2]];
     if (!pr || pr.page !== m[1] || pr.weeks !== +m[3] || pr.perWeek !== +m[4]) bad('welcome.html', `program list entry ${m[2]} (${m[1]}) does not match data/programs.json`);

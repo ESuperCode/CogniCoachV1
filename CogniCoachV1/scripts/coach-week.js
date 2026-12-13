@@ -167,7 +167,8 @@
         var what, cls = 'wk-' + d.kind, action = '';
         if (d.kind === 'train') {
             what = '<b>' + esc(d.focus) + '</b><small>' + d.minutes + ' min · ' + esc(d.tone) + '' + '</small>';
-            action = '<a class="btn-chip wk-go" href="' + esc(startUrl(p.sport, d)) + '" aria-label="Start ' + esc(d.label) + ': ' + esc(d.focus) + '">' + 'Start</a>';
+            // only today's row is a button; later days are a quiet link (one main action on the page)
+            action = '<a class="' + (d.label === 'Today' ? 'btn-chip wk-go' : 'wk-go wk-later') + '" href="' + esc(startUrl(p.sport, d)) + '" aria-label="Start ' + esc(d.label) + ': ' + esc(d.focus) + '">' + 'Start</a>';
         } else if (d.kind === 'done') {
             what = '<b>' + ic('check-circle', 16) + ' Done</b><small>' + esc(d.focus) + '</small>';
         } else if (d.kind === 'game') {

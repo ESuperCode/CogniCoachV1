@@ -12,14 +12,14 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="styles/style.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/nav.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/dashboard.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/profile.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/athlete-card.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/my-stats.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/page-tabs.css?v=20261212zd" rel="stylesheet">
-    <link href="styles/clean.css?v=20261212zd" rel="stylesheet">
+    <link href="styles/style.css?v=20261213a" rel="stylesheet">
+    <link href="styles/nav.css?v=20261213a" rel="stylesheet">
+    <link href="styles/dashboard.css?v=20261213a" rel="stylesheet">
+    <link href="styles/profile.css?v=20261213a" rel="stylesheet">
+    <link href="styles/athlete-card.css?v=20261213a" rel="stylesheet">
+    <link href="styles/my-stats.css?v=20261213a" rel="stylesheet">
+    <link href="styles/page-tabs.css?v=20261213a" rel="stylesheet">
+    <link href="styles/clean.css?v=20261213a" rel="stylesheet">
 </head>
 <body>
     <site-nav></site-nav>
@@ -137,7 +137,7 @@
                     </div>
                     <div class="sessions-scroll" id="sessionsTable"></div>
                 </div>
-                <div class="card dash-card dash-span-12">
+                <div class="card dash-card dash-span-12" id="streakCard">
                     <h2 class="card-title">Streak Calendar</h2>
                     <div class="heatmap-scroll">
                         <div class="heatmap-frame">
@@ -178,18 +178,18 @@
                 <div class="card dash-card dash-span-12 account-data-card">
                     <h2 class="card-title">Account &amp; Data</h2>
                     <div id="accountCardBody"></div>
-                    <div class="data-tools">
-                        <div class="data-tools-text">
-                            <div class="data-tools-title">Your data</div>
-                            <p>Download a backup, restore one, or wipe this device's training history.</p>
+                    <details class="data-tools">
+                        <summary>Backup and reset</summary>
+                        <div class="data-tools-body">
+                            <p>Your training syncs to your account. A backup file is only needed to move it by hand.</p>
+                            <div class="data-tools-actions">
+                                <button class="dash-btn" id="exportDataBtn" type="button"><span class="ico ico-down" aria-hidden="true"></span>Export</button>
+                                <button class="dash-btn" id="importDataBtn" type="button"><span class="ico ico-up" aria-hidden="true"></span>Import</button>
+                                <input type="file" id="importDataInput" accept="application/json,.json" hidden>
+                                <button class="dash-btn danger" id="clearHistoryBtn" type="button"><span class="ico ico-x" aria-hidden="true"></span>Clear history</button>
+                            </div>
                         </div>
-                        <div class="data-tools-actions">
-                            <button class="dash-btn" id="exportDataBtn" type="button"><span class="ico ico-down" aria-hidden="true"></span>Export</button>
-                            <button class="dash-btn" id="importDataBtn" type="button"><span class="ico ico-up" aria-hidden="true"></span>Import</button>
-                            <input type="file" id="importDataInput" accept="application/json,.json" hidden>
-                            <button class="dash-btn danger" id="clearHistoryBtn" type="button"><span class="ico ico-x" aria-hidden="true"></span>Clear history</button>
-                        </div>
-                    </div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -207,19 +207,19 @@
 <!-- FOOTER:END -->
 
 
-    <script src="scripts/icons.js?v=20261212zd"></script>
+    <script src="scripts/icons.js?v=20261213a"></script>
 
-    <script src="scripts/nav.js?v=20261212zd"></script>
-    <script src="scripts/dash-tabs.js?v=20261212zd"></script>
-    <script src="scripts/profile.js?v=20261212zd"></script>
-    <script src="scripts/dashboard.js?v=20261212zd"></script>
-    <script src="scripts/dashboard-plus.js?v=20261212zd"></script>
-    <script src="scripts/athlete-stats.js?v=20261212zd"></script>
-    <script src="scripts/my-stats.js?v=20261212zd"></script>
-    <script src="scripts/benchmarks.js?v=20261212zd"></script>
-    <script src="scripts/programs.js?v=20261212zd"></script>
-    <script src="scripts/coach-profile.js?v=20261212zd"></script>
-    <script src="scripts/coach-week.js?v=20261212zd"></script>
+    <script src="scripts/nav.js?v=20261213a"></script>
+    <script src="scripts/dash-tabs.js?v=20261213a"></script>
+    <script src="scripts/profile.js?v=20261213a"></script>
+    <script src="scripts/dashboard.js?v=20261213a"></script>
+    <script src="scripts/dashboard-plus.js?v=20261213a"></script>
+    <script src="scripts/athlete-stats.js?v=20261213a"></script>
+    <script src="scripts/my-stats.js?v=20261213a"></script>
+    <script src="scripts/benchmarks.js?v=20261213a"></script>
+    <script src="scripts/programs.js?v=20261213a"></script>
+    <script src="scripts/coach-profile.js?v=20261213a"></script>
+    <script src="scripts/coach-week.js?v=20261213a"></script>
     <script>(function(){function r(){setTimeout(function(){document.documentElement.classList.add('page-ready');},0);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',r);}else{r();}})();</script>
     <noscript><style>html.gate main > *, html.gate .site-footer { visibility: visible !important; }</style></noscript>
 </body>
