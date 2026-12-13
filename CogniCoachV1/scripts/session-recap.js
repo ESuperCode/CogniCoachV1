@@ -51,7 +51,7 @@
         if (rated && f.hard > f.easy && f.hard >= rated / 2) { return 'That was a grind. Good work. Sleep and water now, and try “Low energy” next time if you are still sore.'; }
         if (rec.readiness === 'low') { return 'You trained on a low-energy day. That is how consistency is built. Get some recovery in before the next one.'; }
         if (rated) { return 'Your ratings tuned this session as you went. Keep rating drills and the coach keeps getting sharper.'; }
-        return 'Tip: rate each drill (too easy / just right / too hard) and the coach will adjust the next ones for you.';
+        return 'Next time, rate each drill as you finish it (too easy, just right or too hard) and the coach adjusts the next ones for you.';
     }
 
     // ------------------------------------------------------------------ confetti

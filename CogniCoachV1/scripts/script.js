@@ -707,6 +707,7 @@ async function startSession() {
     }
 
     appState.session.currentDrillIndex = 0;
+    appState.session.finished = false;
     appState.session.startedAt = Date.now();   // XP boosts running when the session started still count
     appState.session.usedCoachMode = false;
 
@@ -1621,6 +1622,8 @@ function sessionComplete() {
         return;
     }
     logSessionToHistory(true);
+    appState.session.finished = true;
+    saveState();
     document.getElementById('drillContent').classList.add('hidden');
     document.getElementById('sessionComplete').classList.remove('hidden');
     emitSessionEvent('session-end', { completed: true });
@@ -1656,6 +1659,8 @@ function endSessionEarly() {
         if (appState.session.timerInterval) { clearInterval(appState.session.timerInterval); appState.session.timerInterval = null; }
         if (done > 0) {
             logSessionToHistory(false);
+            appState.session.finished = true;
+            saveState();
             document.getElementById('drillContent').classList.add('hidden');
             document.getElementById('sessionComplete').classList.remove('hidden');
             emitSessionEvent('session-end', { completed: false, early: true });
@@ -1746,7 +1751,11 @@ function returnToSetup() {
 
 // Save state to localStorage
 function saveState() {
-    localStorage.setItem('cognicoach-state', JSON.stringify(appState));
+    // a finished session stays on screen for the recap, but is never stored as one to resume
+    const snap = appState.session && appState.session.finished
+        ? { ...appState, session: { ...appState.session, drills: [], currentDrillIndex: 0, finished: false } }
+        : appState;
+    localStorage.setItem('cognicoach-state', JSON.stringify(snap));
 }
 
 // Load state from localStorage

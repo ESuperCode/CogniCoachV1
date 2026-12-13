@@ -635,9 +635,10 @@ html.a11y-reduce-motion .dash-btn { transition: none; transform: none; }
 .wk-fields input { min-height: 44px; }
 .wk-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--text-gray); }
 @media (max-width: 480px) {
-    .wk-row { grid-template-columns: 74px minmax(0, 1fr); }
+    /* Start stays on the row's right, so a training day is one line, not three */
+    .wk-row { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 6px; padding-inline: 10px; }
     .wk-day { font-size: 0.72rem; letter-spacing: 0; overflow-wrap: anywhere; }
-    .wk-go { grid-column: 2; justify-self: start; }
+    .wk-go.wk-later { padding: 0 6px; }
 }
 
 /* ---- Your program card (scripts/programs.js) ---- */

@@ -15,7 +15,7 @@ export default [
   {
     id: 'vertical-jump', tests: ['vertical-jump', 'broad-jump'], name: 'Vertical Jump Program', sport: 'any', fits: ['basketball', 'volleyball', 'football', 'rugby', 'soccer', 'lacrosse'], level: 'Intermediate', perWeek: 3,
     headline: 'Jump higher in six weeks',
-    summary: 'Learn to land, build the leg strength to jump on, then turn it into spring. Three sessions a week, about 35 to 40 minutes, no gym needed.',
+    summary: 'Learn to land, build the leg strength to jump on, then turn it into spring. Three sessions a week, about 30 to 40 minutes, no gym needed.',
     who: 'Basketball and volleyball players, high jumpers and anyone who wants more spring. You should be able to do 10 bodyweight squats with good form. Skip jump days when your legs are sore from games.',
     gear: 'Open space and a wall; a sturdy box or step helps',
     phases: [
@@ -192,7 +192,7 @@ export default [
     id: 'basketball-offseason', tests: ['five-spot', 'free-throws', 'lane-agility'], name: 'Basketball Off-Season Program', sport: 'basketball', level: 'Intermediate', perWeek: 4,
     headline: 'Six weeks to a better game',
     summary: 'Shooting, ball handling, athleticism and scoring moves, four sessions a week. Build form first, then game speed, then compete against your own numbers.',
-    who: 'Players with a hoop and a ball who want to come back next season better. About 40 minutes a session.',
+    who: 'Players with a hoop and a ball who want to come back next season better. About 35 to 45 minutes a session.',
     gear: 'Ball, hoop, 5 cones',
     phases: [
       { name: 'Form and base', weeks: 2, about: 'Perfect form close to the basket and tight handles. Count makes, not shots.',
@@ -584,7 +584,7 @@ export default [
   {
     id: 'swim-technique-and-speed', tests: ['plank', 'push-ups'], name: 'Swim Technique and Speed Program', sport: 'swimming', level: 'Intermediate', perWeek: 3,
     headline: 'Six weeks to a smoother freestyle and faster 25s',
-    summary: 'Three pool sessions of 35 to 45 minutes a week: technique drills first, then aerobic sets and short sprints, plus a little dryland core. Built for swimmers who can already swim 200 m of freestyle.',
+    summary: 'Three pool sessions of 35 to 40 minutes a week: technique drills first, then aerobic sets and short sprints, plus a little dryland core. Built for swimmers who can already swim 200 m of freestyle.',
     who: 'Club, school and fitness swimmers who can swim 200 m freestyle without stopping.',
     gear: 'Pool, goggles; a pull buoy and kickboard help',
     phases: [
@@ -827,7 +827,7 @@ export default [
   {
     id: 'soccer-ball-mastery', tests: ['juggling', 'sprint-10m'], name: 'Soccer Ball Mastery Program', sport: 'soccer', level: 'All levels', perWeek: 3,
     headline: 'Four weeks to a better first touch, closer dribbling and cleaner finishing',
-    summary: 'Three sessions of 30 to 40 minutes a week with a ball and a wall: first touch, both-feet dribbling, passing and shooting. Built to do on your own, with numbers to beat every week.',
+    summary: 'Three sessions of 30 to 35 minutes a week with a ball and a wall: first touch, both-feet dribbling, passing and shooting. Built to do on your own, with numbers to beat every week.',
     who: 'Soccer players of any level who want more time on the ball, at home or at the park.',
     gear: 'Ball, a wall, 6 to 10 cones; a goal or targets for shooting days',
     phases: [

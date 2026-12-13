@@ -306,6 +306,15 @@
             if (first) { first.focus(); }
             return;
         }
+        // a program follows you week by week: it needs the free account it is saved to
+        var acct = null;
+        try { acct = JSON.parse(localStorage.getItem('cognicoach-account') || 'null'); } catch (e) {}
+        if (!(acct && acct.token) && window.CogniAccount && window.CogniAccount.open) {
+            window.CogniAccount.open('signup');
+            var sub = document.querySelector('#accountModal .acct-sub');
+            if (sub) { sub.textContent = 'Programs follow you week by week, so they are saved to a free account. Make one, then start this program.'; }
+            return;
+        }
         var def = pageDef();
         var cur2 = load();
         if (!def) { return; }

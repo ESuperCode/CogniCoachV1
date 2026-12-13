@@ -45,7 +45,7 @@
             bar.className = 'guest-bar';
             bar.innerHTML = (trained()
                 ? '<p><b>Your free workout is done.</b> It is saved on this device only. Create your free account to keep it and get your next session.</p>'
-                : '<p><b>Free guest workout.</b> No account needed for this one; it stays on this device. Create a free account to save it and unlock stats, programs and guides.</p>') +
+                : '<p><b>Free guest workout.</b> No account needed. A free account saves it and unlocks stats, programs and guides.</p>') +
                 '<div class="guest-bar-actions">' + btn(trained() ? 'Create free account and save' : 'Create free account', 'save', 'btn-chip guest-bar-go') +
                 '<button type="button" class="guest-bar-in" data-guest-login>Sign in</button></div>';
             qs.insertBefore(bar, qs.firstChild);
@@ -62,7 +62,10 @@
         var done = document.getElementById('sessionComplete');
         if (done && 'MutationObserver' in window) {
             var put = function () {
-                if (done.classList.contains('hidden') || done.querySelector('.guest-save')) { return; }
+                if (done.classList.contains('hidden') || !root.classList.contains('guest-mode')) { return; }
+                // 'See your progress' and 'Start another session' would only open sign-up: the save card is the one honest way on
+                done.querySelectorAll('.recap-actions a[href="dashboard.html"], .recap-actions button[onclick*="returnToSetup"]').forEach(function (b) { if (!b.hidden) { b.hidden = true; } });
+                if (done.querySelector('.guest-save')) { return; }
                 var box = document.createElement('div');
                 box.className = 'guest-save';
                 box.innerHTML = '<h2 class="guest-save-h">Save this workout</h2><p>It is only on this device right now. Create your free account to keep it, see your stats and get your next session planned.</p>' +
@@ -99,6 +102,7 @@
         try { localStorage.removeItem('cognicoach-guest'); } catch (x) {}
         root.classList.remove('guest-mode');
         document.querySelectorAll('.guest-bar, .guest-sess, .guest-save').forEach(function (el) { el.remove(); });
+        document.querySelectorAll('.recap-actions [hidden]').forEach(function (el) { el.hidden = false; });
     });
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }

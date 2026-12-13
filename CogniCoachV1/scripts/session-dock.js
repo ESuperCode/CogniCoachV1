@@ -94,13 +94,13 @@
         var row = ($('startTimerBtn') && $('startTimerBtn').closest('.flex-center')) || timer;
         var nextWrap = $('nextDrillContainer'), clock = $('timerDisplay');
         if (row && 'IntersectionObserver' in window) {
-            var seen = new Map();
+            var seen = new Map(), clockBelow = false;
             var io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); });
+                entries.forEach(function (en) { seen.set(en.target, en.isIntersecting); if (en.target === clock) { clockBelow = !en.isIntersecting && en.boundingClientRect.top > 0; } });
                 var nextOn = nextWrap && nextWrap.style.display !== 'none';
                 // computers: while the big clock is on screen the controls are right under it, so no second bar
                 // (it used to sit over Skip this drill with two clocks and two Start buttons in view)
-                timerVisible = !!seen.get(nextOn ? nextWrap : row) || (matchMedia('(min-width: 901px)').matches && !!seen.get(clock));
+                timerVisible = !!seen.get(nextOn ? nextWrap : row) || (matchMedia('(min-width: 901px)').matches && (!!seen.get(clock) || clockBelow));   // still below the fold: the controls come with it as you scroll
                 dock.classList.toggle('sd-noclock', !!seen.get(clock));
                 sync();
             }, { threshold: 0.6, rootMargin: '0px 0px -96px 0px' });   // the strip under the dock does not count as on screen

@@ -639,7 +639,7 @@ html.a11y-contrast .qs-pv-text { color: inherit; }
 .guest-bar p { flex: 1 1 260px; margin: 0; color: #2b3445; font-size: 0.9rem; line-height: 1.45; }
 .guest-bar-actions { display: flex; align-items: center; gap: 10px; }
 html .guest-bar .btn-chip.guest-bar-go, html .guest-bar .btn-chip.guest-bar-go:hover { background: linear-gradient(120deg, #1559a8, #b34700); color: #fff; border-color: transparent; font-weight: 700; }
-.guest-bar-in { min-height: 40px; padding: 4px 8px; border: 0; background: none; color: #1559a8; font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.guest-bar-in { white-space: nowrap; min-height: 40px; padding: 4px 8px; border: 0; background: none; color: #1559a8; font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .guest-sess { margin: 0 0 10px; text-align: center; color: #5b6575; font-size: 0.84rem; }
 .guest-link { padding: 0; border: 0; background: none; color: #1559a8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 32px; }
 .guest-save { display: grid; justify-items: center; gap: 10px; margin: 0 0 22px; padding: 20px 18px; border-radius: 16px; text-align: center;
