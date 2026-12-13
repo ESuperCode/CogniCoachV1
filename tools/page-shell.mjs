@@ -5,7 +5,7 @@
 // pages) stay open so search engines and visitors from search can read them. If storage is blocked the
 // page is left open (the account could not work there anyway).
 // The same line is in the hand-written app pages: index, dashboard, arena, competition, timer.
-export const GATE = `<script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>`;
+export const GATE = `<script>/* sign-in gate */(function(){try{var s=JSON.parse(localStorage.getItem('cognicoach-account')||'null');document.documentElement.setAttribute('data-gate','');if(!s||!s.token){document.documentElement.style.visibility='hidden';location.replace('welcome.html?'+(localStorage.getItem('cognicoach-guest')?'guest=1&':'')+'next='+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash));}}catch(e){}})();</script>`;
 
 export function pageShell({ ORIGIN, V, esc, mark, file, title, desc, og, ld, main, scripts, ogType = 'website', gate = false }) {
   return `<!DOCTYPE html>

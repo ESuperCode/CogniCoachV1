@@ -28,6 +28,23 @@
         if (!b) { return; }
         var mode = b.getAttribute('data-wl');
         if (mode === 'app') { location.href = nextPage(); return; }
+        // try it: one free workout without an account (scripts/guest.js), with the tapped sport already chosen;
+        // after that one, the same buttons ask for the free account
+        if (mode === 'try') {
+            if (guestUsed()) { openSignup(WHY_DONE); return; }
+            try {
+                localStorage.setItem('cognicoach-guest', String(Date.now()));
+                var tsp = b.getAttribute('data-sport');
+                if (tsp && tsp !== '__other__') {
+                    var pf = JSON.parse(localStorage.getItem('cognicoach-profile') || 'null') || { sportProfiles: {}, totalSessions: 0, createdAt: new Date().toISOString() };
+                    pf.onboarded = true; pf.defaultSport = tsp; pf.sportProfiles = pf.sportProfiles || {};
+                    if (!pf.sportProfiles[tsp]) { pf.sportProfiles[tsp] = { location: {}, focus: {}, muscleGroup: {}, workoutLengths: [], levelOverride: null, sessions: 0 }; }
+                    localStorage.setItem('cognicoach-profile', JSON.stringify(pf));
+                }
+            } catch (x) {}
+            location.href = 'index.html';
+            return;
+        }
         if (window.CogniAccount && window.CogniAccount.open) { window.CogniAccount.open(mode === 'login' ? 'login' : 'signup'); }
         // a sport tile: sign-up opens with that sport already chosen (one less decision)
         var sp = b.getAttribute('data-sport');
@@ -38,12 +55,29 @@
             if (sub && sp !== '__other__') { sub.textContent = 'Free. Your ' + sp.toLowerCase() + ' coach plans your first session as soon as you are in.'; }
         }
     });
+    function guestUsed() {
+        try { return !!localStorage.getItem('cognicoach-guest') && (JSON.parse(localStorage.getItem('cognicoach-history') || '[]') || []).length > 0; } catch (e) { return false; }
+    }
+    var WHY_DONE = 'Your free workout is saved on this device. Create your free account to keep it, see your stats and get your next session.';
+    var WHY_MORE = 'Your first workout is free without an account. Stats, programs and guides need a free account.';
+    function openSignup(why) {
+        if (!(window.CogniAccount && window.CogniAccount.open)) { return false; }
+        window.CogniAccount.open('signup');
+        var sub = document.querySelector('#accountModal .acct-sub');
+        if (sub && why) { sub.textContent = why; }
+        return true;
+    }
+    // a guest sent here by a page that needs the account (the gate adds ?guest=1): open sign-up with the reason
+    if (/[?&]guest=1/.test(location.search) && !signedIn()) {
+        var tries = 0, opener = function () { if (!openSignup(guestUsed() ? WHY_DONE : WHY_MORE) && ++tries < 40) { setTimeout(opener, 150); } };
+        opener();
+    }
     window.addEventListener('cognicoach:account', function (e) {
-        if (e.detail && e.detail.signedIn) { setTimeout(function () { location.replace(nextPage()); }, 900); }
+        if (e.detail && e.detail.signedIn) { try { localStorage.removeItem('cognicoach-guest'); } catch (x) {} setTimeout(function () { location.replace(nextPage()); }, 900); }
     });
     // already signed in (for example came back to this page): the buttons open the app instead
     if (signedIn()) {
-        document.querySelectorAll('[data-wl="signup"]').forEach(function (b) {
+        document.querySelectorAll('[data-wl="signup"], [data-wl="try"]').forEach(function (b) {
             b.setAttribute('data-wl', 'app');
             if (b.classList.contains('wl-sp')) { return; }
             b.innerHTML = 'Open CogniCoach <span aria-hidden="true">&rarr;</span>';

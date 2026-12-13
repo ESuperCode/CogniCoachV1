@@ -632,3 +632,19 @@ html .qs-plan .btn-chip[aria-pressed="true"] { background: var(--primary-blue); 
 html.a11y-contrast .qs-pv-text { color: inherit; }
 /* an empty profile value is plain grey text, not the gradient number style */
 .stat-value.stat-empty { font-size: 1.05rem; font-family: inherit; font-weight: 600; background: none; -webkit-text-fill-color: currentColor; color: var(--text-gray, #5b6575); text-shadow: none; filter: none; }
+
+/* guest trial (scripts/guest.js) */
+.guest-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 18px; padding: 14px 16px; border-radius: 14px;
+    background: linear-gradient(120deg, #eaf4ff, #fff1e6); border: 1px solid #b9d4f2; }
+.guest-bar p { flex: 1 1 260px; margin: 0; color: #2b3445; font-size: 0.9rem; line-height: 1.45; }
+.guest-bar-actions { display: flex; align-items: center; gap: 10px; }
+.guest-bar-go { background: linear-gradient(120deg, #1559a8, #b34700); color: #fff; border-color: transparent; font-weight: 700; }
+.guest-bar-in { min-height: 40px; padding: 4px 8px; border: 0; background: none; color: #1559a8; font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.guest-sess { margin: 0 0 10px; text-align: center; color: #5b6575; font-size: 0.84rem; }
+.guest-link { padding: 0; border: 0; background: none; color: #1559a8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 32px; }
+.guest-save { display: grid; justify-items: center; gap: 10px; margin: 0 0 22px; padding: 20px 18px; border-radius: 16px; text-align: center;
+    background: linear-gradient(160deg, #0d2a4d, #1b1f2e 60%, #3a1d08); color: #eef3fb; box-shadow: 0 18px 40px -20px rgba(21, 89, 168, 0.8); }
+.guest-save .guest-save-h { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: #fff; }
+.guest-save p { margin: 0; max-width: 34em; color: #c7d0de; font-size: 0.92rem; }
+.guest-save .guest-bar-in { color: #8fd0ff; }
+html.a11y-contrast .guest-bar p, html.a11y-contrast .guest-sess { color: inherit; }
