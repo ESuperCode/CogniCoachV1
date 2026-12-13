@@ -296,15 +296,15 @@
     // ------------------------------------------------------------ a real app screen, full length, in a phone you can scroll
     // The hero phones (3D or flat) and the Workout / Drill / Recap buttons open it.
     var SCREENS = {
-        home: { title: 'Workout screen', h: 6009, src: 'assets/welcome/screen-home.webp',
-            note: 'Where every session starts: the coach’s plan for today, how you feel, and changes to today’s workout.',
-            alt: 'The whole workout screen: Start a workout with the coach’s plan for today (shooting, 30 minutes), how you feel today, change today’s workout, training guides by sport, common questions and your week in 3D.' },
-        session: { title: 'A drill in progress', h: 4610, src: 'assets/welcome/screen-session.webp',
-            note: 'Drill 2 of 6, written by the coach for a guard working on shooting.',
-            alt: 'The whole drill screen: drill 2 of 6, Blitz-Release Gate Drill, written for a guard working on shooting, with the steps, coach cues, the timer, an interval timer, the hands-free coach and the session in 3D.' },
-        recap: { title: 'Session recap', h: 3966, src: 'assets/welcome/screen-recap.webp',
+        home: { title: 'Workout screen', h: 1672, src: 'assets/welcome/screen-home.webp',
+            note: 'Where every session starts: the coach’s plan for today, how you feel, and what Start gives you.',
+            alt: 'The whole workout screen: Start a workout with the coach’s plan for today (shooting, 30 minutes), how you feel today, change today’s workout, the session shape (6 drills, about 30 minutes) and the Start workout button.' },
+        session: { title: 'A drill in progress', h: 2220, src: 'assets/welcome/screen-session.webp',
+            note: 'Drill 2 of 6 of a basketball shooting session.',
+            alt: 'The whole drill screen: drill 2 of 6, Five-spot catch-and-shoot, with the steps, coach cues, the timer, an interval timer and the Start and Skip buttons.' },
+        recap: { title: 'Session recap', h: 1823, src: 'assets/welcome/screen-recap.webp',
             note: 'What you see when the last drill ends.',
-            alt: 'The whole recap: session complete, 6 of 6 drills, 30 minutes, XP and Grit earned, a note from the coach, how hard the session was, what the coach learned and your workout in 3D.' }
+            alt: 'The whole recap: session complete, 6 of 6 drills, 30 minutes, a 1-day streak, a note from the coach, how hard the session was, a guide to read next and See your progress.' }
     };
     var dlg = document.getElementById('wlScreen');
     if (dlg && typeof dlg.showModal === 'function') {
