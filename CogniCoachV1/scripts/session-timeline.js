@@ -30,9 +30,12 @@
             drills: s.drills || [],
             index: s.currentDrillIndex || 0,
             sections: (appState.setup && appState.setup.sections) || [],
-            remaining: s.timeRemaining, total: s.totalTime, started: !!s.timerStarted
+            remaining: s.timeRemaining, total: s.totalTime, started: !!s.timerStarted,
+            done: s.done || null   // drills that counted (script.js); a passed drill missing here was skipped
         };
     }
+
+    function skipped(st, i) { return !!st.done && !st.done[i]; }
 
     function drillName(d) {
         var g = d && d.generatedDrill;
@@ -59,10 +62,10 @@
 
         // segments
         var segs = drills.map(function (d, i) {
-            var stt = i < cur ? 'done' : i === cur ? 'current' : 'next';
+            var stt = i < cur ? (skipped(st, i) ? 'done skipped' : 'done') : i === cur ? 'current' : 'next';
             var name = drillName(d);
             var tip = 'Drill ' + (i + 1) + ' · ' + section(d) + ' · ' + niceLen(d.drillTime) + (name ? ' - ' + name : '') +
-                (stt === 'done' ? ' (done)' : stt === 'current' ? ' (now)' : '');
+                (stt === 'done skipped' ? ' (skipped)' : stt === 'done' ? ' (done)' : stt === 'current' ? ' (now)' : '');
             return '<div class="st-seg ' + stt + '" style="flex:' + Math.max(1, d.drillTime || 1) + ' 1 0;--c:' + esc(color(d)) + '" title="' + esc(tip) + '">' +
                 '<span class="st-fill"' + (stt === 'current' ? ' style="width:' + curPct.toFixed(1) + '%"' : '') + '></span>' +
                 (stt === 'done' ? '<span class="st-check" aria-hidden="true"></span>' : '') +
@@ -81,7 +84,7 @@
         }).join('');
 
         var list = drills.map(function (d, i) {
-            var stt = i < cur ? 'done' : i === cur ? 'current' : 'next';
+            var stt = i < cur ? (skipped(st, i) ? 'done skipped' : 'done') : i === cur ? 'current' : 'next';
             var name = drillName(d) ||
                 (i === cur ? 'Loading…' : i === cur + 1 ? 'Getting ready…' : i > cur ? 'Comes up when you get there' : 'Done');
             return '<li class="' + stt + '" style="--c:' + esc(color(d)) + '"><span class="st-num">' + (stt === 'done' ? '' : i + 1) + '</span>' +

@@ -393,3 +393,14 @@ html.signed-in .guest-only { display: none; }
     /* faded edges show the row scrolls sideways */
     .pg-filter { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 28px), transparent); }
 }
+
+/* Guides hub: a search field at the top (opens the site search, which ranks guides first) */
+.gd-find { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 560px; min-height: 52px; margin-top: 18px; padding: 10px 16px; border-radius: 14px; cursor: text; text-align: left;
+    border: 1.5px solid #b9cbe4; background: #fff; color: #5b6575; font: inherit; font-size: 1rem; box-shadow: 0 6px 18px -12px rgba(21, 89, 168, 0.5); transition: border-color 0.2s, box-shadow 0.2s; }
+.gd-find:hover, .gd-find:focus-visible { border-color: #1559a8; box-shadow: 0 10px 24px -12px rgba(21, 89, 168, 0.6); }
+.gd-find:focus-visible { outline: 2px solid #1559a8; outline-offset: 2px; }
+.gd-find > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-find-ic { flex: none; width: 18px; height: 18px; border: 2px solid #1559a8; border-radius: 50%; position: relative; }
+.gd-find-ic::after { content: ''; position: absolute; width: 2px; height: 8px; background: #1559a8; right: -5px; bottom: -7px; transform: rotate(-45deg); border-radius: 1px; }
+.gd-find kbd { flex: none; padding: 2px 8px; border-radius: 6px; border: 1px solid #c9d4e3; font: 600 0.78rem 'Space Mono', monospace; color: #5b6575; }
+@media (hover: none) { .gd-find kbd { display: none; } }

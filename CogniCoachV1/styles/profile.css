@@ -630,3 +630,5 @@ html .qs-plan .btn-chip[aria-pressed="true"] { background: var(--primary-blue); 
 .qs-pv-strip { align-items: center; }
 .qs-pv-text { margin: 0; color: #4a5568; font-size: 0.86rem; font-weight: 600; text-align: center; }
 html.a11y-contrast .qs-pv-text { color: inherit; }
+/* an empty profile value is plain grey text, not the gradient number style */
+.stat-value.stat-empty { font-size: 1.05rem; font-family: inherit; font-weight: 600; background: none; -webkit-text-fill-color: currentColor; color: var(--text-gray, #5b6575); text-shadow: none; filter: none; }

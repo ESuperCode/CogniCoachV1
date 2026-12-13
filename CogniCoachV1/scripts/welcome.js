@@ -62,6 +62,7 @@
             es.forEach(function (e) { seen[watch.indexOf(e.target)] = e.isIntersecting; });
             var any = Object.keys(seen).some(function (k) { return seen[k]; });
             bar.classList.toggle('is-on', !any && scrollY > 200);
+            document.documentElement.classList.toggle('wl-dock-on', bar.classList.contains('is-on'));
         });
         watch.forEach(function (el) { io.observe(el); });
     })();

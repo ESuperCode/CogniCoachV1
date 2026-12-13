@@ -721,7 +721,7 @@ function renderProfileSummaryCard() {
         <h2 class="card-title">Your profile</h2>
         <div class="stat-row prof-row">
             <div class="stat-pill">
-                <div class="stat-value"${profile.age != null ? '' : ' style="font-size:1.1rem;"'}>${profile.age != null ? profile.age : 'Not set'}</div>
+                <div class="stat-value${profile.age != null ? '' : ' stat-empty'}">${profile.age != null ? profile.age : 'Not set'}</div>
                 <div class="stat-label">Age</div>
             </div>
             <div class="stat-pill">

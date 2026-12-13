@@ -135,3 +135,8 @@
     .st-label span { overflow: visible; }
     .st-label span { font-size: 0.75rem; }
 }
+/* skipped drills (never counted): hatched and faint, no tick, so the bar shows what was really trained */
+.st-seg.skipped .st-fill { opacity: 0.3; background: repeating-linear-gradient(135deg, var(--c) 0 4px, transparent 4px 8px); }
+.st-list li.skipped .st-num { background: transparent; color: var(--text-gray); border: 1px dashed var(--text-gray); }
+.st-list li.skipped .st-num::after { content: none; }
+.st-list li.skipped .st-name::after { content: ' (skipped)'; font-size: 0.85em; }

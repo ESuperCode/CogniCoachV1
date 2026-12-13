@@ -774,3 +774,9 @@ html.a11y-reduce-motion .wl-shot-segs circle { animation-duration: 0.01s; animat
 html.a11y-reduce-motion .wl-shot-tag, html.a11y-reduce-motion .wl-shot-phone { animation: none; transition: none; }
 @media (forced-colors: active) { .wl-shot-dial { display: none; } }
 .wl-hero { overflow-x: clip; }
+/* the top bar is solid (headings showed faintly through it) */
+.wl-top { background: #05070d; }
+/* phones: one call to action at a time - the bar's Start free steps aside while the bottom dock shows */
+@media (max-width: 760px) { html.wl-dock-on .wl-top .wl-btn { visibility: hidden; } }
+/* the versus cards face you straight on (the turned cards made the text look skewed) */
+.wl-vs-them, .wl-vs-us, .wl-vs:hover .wl-vs-them, .wl-vs:hover .wl-vs-us { rotate: none; translate: none; }

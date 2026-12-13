@@ -469,7 +469,7 @@
                 (/ease back/i.test(p.tone) ? '<a class="qp-week" href="guide-coming-back-after-a-break.html">Coming back after a break</a>' :
                     /recovery/i.test(p.tone) ? '<a class="qp-week" href="guide-recovery-after-training.html">How to recover</a>' : '') +
                 (p.program ? '' : '<a class="qp-week" href="programs.html' + (sport ? '?sport=' + encodeURIComponent(String(sport).toLowerCase()) : '') + '">Follow a program</a>') + '</span></div>' +
-                (using ? '<span class="qp-using">' + ic('check', 18) + ' Using this plan</span>'
+                (using ? '<span class="qp-using a11y-sr-only">Using this plan</span>'   // said to screen readers (and focused after Use this plan); the card itself is the plan
                     : '<button type="button" class="btn-chip" data-plan-use>Use this plan</button>');
             hostEl._plan = p;
         });

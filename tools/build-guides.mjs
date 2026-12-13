@@ -157,7 +157,8 @@ ${others.map((x) => `                <li><a href="${guideFile(x)}"><b>${esc(x.sh
         <section class="card sport-hero">
             <p class="sport-kicker">Free · ${guides.length} guides</p>
             <h1>Training guides</h1>
-            <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day. Not here? Ask your coach at the bottom.</p>
+            <p class="sport-lead">Short, practical answers to the questions athletes ask most: training, home workouts, sleep, food, game day.</p>
+            <button type="button" class="gd-find" data-open-search><span class="gd-find-ic" aria-hidden="true"></span><span>Find a guide: hamstrings, sleep, shooting…</span><kbd aria-hidden="true">/</kbd></button>
         </section>
 
         <nav class="pg-filter gd-jump" aria-label="Guide topics">

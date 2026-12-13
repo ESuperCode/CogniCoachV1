@@ -35,7 +35,10 @@
         for (var i = 0; i < words.length; i++) {
             var w = words[i], alt = ALT[w];
             // a word people use for the same thing ("vertical" for jumping higher) counts as a match in the title
-            if (alt && t.indexOf(w) < 0 && s.indexOf(w) < 0 && alt.some(function (a) { return t.indexOf(a) >= 0; })) { sc += 3; continue; }
+            if (alt && t.indexOf(w) < 0 && s.indexOf(w) < 0) {
+                if (alt.some(function (a) { return t.indexOf(a) >= 0; })) { sc += 3; continue; }
+                if (alt.some(function (a) { return s.indexOf(a) >= 0; })) { sc += 1; continue; }
+            }
             if (t.indexOf(w) === 0) { sc += 6; } else if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t)) { sc += 4; } else if (t.indexOf(w) >= 0) { sc += 2; }
             else if (s.indexOf(w) >= 0) { sc += 1; }
             // word endings: "dribbling" finds "dribble", "layups" finds "layup", "drills" finds "drill" (only at the start of a word)
@@ -54,7 +57,14 @@
     var ALT = { vertical: ['jump'], vert: ['jump'], hops: ['jump'], dunk: ['jump'], speed: ['faster', 'sprint', 'speed'], quicker: ['faster', 'quick'], quick: ['faster', 'agility'],
         endurance: ['stamina', 'conditioning'], cardio: ['stamina', 'conditioning'], fitness: ['stamina', 'conditioning'], stronger: ['strength'], muscle: ['strength'],
         stretch: ['flexib', 'mobility'], stretching: ['flexib', 'mobility'], flexible: ['flexib'], tired: ['recover', 'rest'], sore: ['recover'], diet: ['eat', 'nutrition'], food: ['eat', 'nutrition'],
-        nerves: ['nervous', 'mental', 'confidence'], nervous: ['nerves', 'mental', 'confidence'], focus: ['mental', 'focus'] };
+        nerves: ['nervous', 'mental', 'confidence'], nervous: ['nerves', 'mental', 'confidence'], focus: ['mental', 'focus'],
+        // body parts people type ('hamstring', 'ankles'): the drills and guides that train them
+        hamstring: ['mobility', 'flexib', 'glute', 'bridge'], hamstrings: ['mobility', 'flexib', 'glute', 'bridge'], hammy: ['mobility', 'flexib', 'glute'],
+        ankle: ['balance', 'single-leg', 'mobility', 'landing'], ankles: ['balance', 'single-leg', 'mobility', 'landing'],
+        knee: ['landing', 'balance', 'split squat'], knees: ['landing', 'balance', 'split squat'],
+        shoulder: ['arm care', 'mobility', 'throwing'], shoulders: ['arm care', 'mobility', 'throwing'], arm: ['arm care', 'throwing'],
+        calf: ['pogo', 'jump', 'calf'], calves: ['pogo', 'jump', 'calf'], hip: ['mobility', 'lateral', 'glute'], hips: ['mobility', 'lateral', 'glute'],
+        core: ['core', 'stability'], abs: ['core', 'stability'] };
     // little words people type in questions ("how do I get faster?") that should not have to match
     var STOP = /^(how|do|does|i|im|i'm|my|me|to|the|a|an|is|are|can|what|which|should|for|of|in|on|at|and|or|with|get|you|your|it|be|best|way|ways|tips|increase|improve|improving|better|build|boost|raise|more|need|want)$/;
     var MY = (function () { try { return String(JSON.parse(localStorage.getItem('cognicoach-profile') || '{}').defaultSport || '').toLowerCase(); } catch (e) { return ''; } })();
