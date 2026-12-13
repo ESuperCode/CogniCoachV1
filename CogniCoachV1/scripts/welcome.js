@@ -67,6 +67,13 @@
         if (sub && why) { sub.textContent = why; }
         return true;
     }
+    // the free workout is used: the buttons say what they now do, and the 'no sign-up' promises go
+    if (!signedIn() && guestUsed()) {
+        document.querySelectorAll('[data-wl="try"]:not(.wl-sp)').forEach(function (b) { b.innerHTML = 'Save my workout <span aria-hidden="true">&rarr;</span>'; });
+        document.querySelectorAll('.wl-trust li').forEach(function (li) { if (/first workout/i.test(li.textContent)) { li.hidden = true; } });
+        var lede = document.querySelector('#sports .wl-section-lede');
+        if (lede) { lede.textContent = 'Your free workout is done. Create your free account to keep it and train any sport.'; }
+    }
     // a guest sent here by a page that needs the account (the gate adds ?guest=1): open sign-up with the reason
     if (/[?&]guest=1/.test(location.search) && !signedIn()) {
         var tries = 0, opener = function () { if (!openSignup(guestUsed() ? WHY_DONE : WHY_MORE) && ++tries < 40) { setTimeout(opener, 150); } };
