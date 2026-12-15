@@ -124,3 +124,16 @@ Fixed:
 ## Check-in: regression sweep after the loop reset (dev build v=20261215r)
 - 33/33 pass with ~8 s of looping per prompt (the 31-prompt sweep plus basketball layup and "soccer penalty
   kick low left"): every contact, release and flight check, no flagged start gaps or contact misses.
+
+## Check-in: wrong/missing drills found and fixed (v=20261215s)
+- "volleyball spike" was playing a two-hand SET (passed the checks because a set also makes contact).
+  Now: approach step + high jump + overhead arm strike; set/dig/serve unchanged. Frame check at contact:
+  airborne, arm fully extended, ball at the hand.
+- "long jump", "triple jump", "high jump" resolved to nothing (athlete would stand still). Added:
+  long/triple jump = sprint run-up + jump clip ("standing broad jump" = no run-up); high jump = jog run-up +
+  high jump. Javelin and cricket bowl now have a jog run-up ("standing javelin" keeps the old version).
+- All six pass contact/release/flight checks with no flagged gaps.
+- Note (not fixed): the long_jump clip itself only carries the body ~0.2 m; a real long jump covers metres.
+  Needs the clip re-authored in Unity; logged for the morning.
+- Lab note: an earlier "0 travel" reading came from a stale page (Unity stuck on an old scene); a fresh load
+  measures correctly. Always reload before measuring.
