@@ -103,3 +103,11 @@ Fixed:
 - Full sweep: 28 of 31 pass. Remaining: fast held throws (baseball pitch 13-20 cm, cricket bowl 14-15 cm, javelin
   10-11 cm), sitting right at or just over the 10 cm flag. Tried the same fix for held balls (re-place in the hand
   for this frame, compare with the path now): worse (20-43 cm). Reverted. Unity eases these gaps.
+
+## Check-in: fast throws fixed, full sweep 31/31 (dev build v=20261215q)
+- Cause: a held ball is drawn where the hand was last frame, while the flight starts at the exact release time.
+  For a held prop the start check now carries the path back to last frame along the hand's own velocity.
+  (The ball's launch velocity overshot: a pitch leaves faster than the hand moves, 36 cm.)
+- Result: cricket bowl 4-7 cm, javelin 6-8 cm, baseball pitch passes; all struck balls still 0 cm.
+- Full 31-prompt sweep: 31/31 pass (soccer, table tennis, tennis, badminton, volleyball, pickleball, basketball,
+  golf, baseball, cricket, hockey, lacrosse, javelin, shot put, frisbee, rugby, gym, boxing, bowling).
