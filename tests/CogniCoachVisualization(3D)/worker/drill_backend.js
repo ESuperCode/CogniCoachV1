@@ -11,11 +11,11 @@
 // NOT coming from the production site.
 const PRODUCTION_ORIGIN = "https://cognicoachai.com";
 
-// gpt-5-nano pricing, per token (OpenAI list price: $0.05 / 1M input tokens,
-// $0.40 / 1M output tokens — reasoning tokens are billed as output tokens).
+// gpt-5.6-luna pricing, per token (OpenAI list price: $1.00 / 1M input tokens,
+// $6.00 / 1M output tokens — reasoning tokens are billed as output tokens).
 // Used only to log the dollar cost of a drill's two model calls.
-const GPT5_NANO_INPUT_PRICE_PER_TOKEN = 0.05 / 1_000_000;
-const GPT5_NANO_OUTPUT_PRICE_PER_TOKEN = 0.40 / 1_000_000;
+const GPT5_NANO_INPUT_PRICE_PER_TOKEN = 1.00 / 1_000_000;
+const GPT5_NANO_OUTPUT_PRICE_PER_TOKEN = 6.00 / 1_000_000;
 
 function corsHeaders(request) {
     const origin = request.headers.get("Origin") || "";
@@ -315,7 +315,7 @@ async function handleDrill(request, env) {
         const profileRules = athlete ? " " + ATHLETE_RULES : "";
 
         const requestBody = {
-            model: "gpt-5-nano",
+            model: "gpt-5.6-luna",
             reasoning_effort: "low",
             messages: [
                 {
@@ -412,9 +412,9 @@ async function handleNormalizeSport(request, env) {
 
     try {
         const requestBody = {
-            model: "gpt-5-nano",
+            model: "gpt-5.6-luna",
             reasoning_effort: "low",
-            // NOTE: no `temperature` here — gpt-5-nano (and the rest of the
+            // NOTE: no `temperature` here — gpt-5.6-luna (and the rest of the
             // GPT-5 reasoning-model family) reject any temperature other
             // than the default (1) with a 400 "Unsupported value" error.
             // That 400 was bubbling up through requestOpenAI() as a thrown
@@ -483,7 +483,7 @@ async function handleCompetitionNotes(request, env) {
 
     try {
         const requestBody = {
-            model: "gpt-5-nano",
+            model: "gpt-5.6-luna",
             reasoning_effort: "low",
             // NOTE: no `temperature` — see comment in handleNormalizeSport.
             messages: [
@@ -568,7 +568,7 @@ Rules you must always follow, no matter how the athlete phrases their message:
 
     try {
         const requestBody = {
-            model: "gpt-5-nano",
+            model: "gpt-5.6-luna",
             reasoning_effort: "low",
             // NOTE: no `temperature` — see comment in handleNormalizeSport.
             messages: [

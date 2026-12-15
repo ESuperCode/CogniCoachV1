@@ -2,7 +2,7 @@
 //
 // The Worker does everything that must stay on a server: access control (site origin or dev code,
 // optional Turnstile), per-IP rate limits, a daily cap on model calls, the plan cache, and the ONE
-// gpt-5-mini call that turns a request into a motion script. The OpenAI key is a Worker secret.
+// gpt-5.6-luna call that turns a request into a motion script. The OpenAI key is a Worker secret.
 //
 // The frames themselves are compiled by the same JS compiler in the browser (dist/motion-compiler.js):
 // on the Workers free plan a request may use only 10 ms of CPU, and compiling a long clip takes more.
@@ -12,8 +12,8 @@
 //   POST /generate   {movement, dominant_side?, extra_instructions?, use_cache?} -> plan (script, title, cues ...)
 //   POST /validate   {script} -> {ok, warnings} or 400 with the compile error (no model call)
 //   GET  /motions    the database catalog
-//   POST /ask {question, sport, athlete, options} -> a short personal answer (src/ask.js, gpt-5-nano, minimal effort)
-//   POST /form-feedback {drill, summary, ...} -> coach feedback for a camera form check (src/form.js, gpt-5-nano;
+//   POST /ask {question, sport, athlete, options} -> a short personal answer (src/ask.js, gpt-5.6-luna, minimal effort)
+//   POST /form-feedback {drill, summary, ...} -> coach feedback for a camera form check (src/form.js, gpt-5.6-luna;
 //                    the browser sends measurements as text, never video)
 import { ENGINE_VERSION, MODEL, VIEWS, localScript, planScript, warmUp } from "./engine.js";
 import { MOTIONS, MOTION_NAMES } from "./db.js";

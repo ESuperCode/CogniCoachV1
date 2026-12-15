@@ -1,5 +1,5 @@
 // Text -> motion script -> frames. A port of the script pipeline in motion_engine.py:
-// instant phrases, request-specific catalog retrieval, ONE gpt-5-mini call, then the compiler.
+// instant phrases, request-specific catalog retrieval, ONE gpt-5.6-luna call, then the compiler.
 import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIASES, RECIPES } from "./db.js";
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
@@ -7,7 +7,7 @@ import { sportFamilies, sportGate } from "./sport_gate.js";
 export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker10`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
-export const MODEL = "gpt-5-mini";
+export const MODEL = "gpt-5.6-luna";
 const SPARSE_EPS_DEG = 0.05;
 
 const obj = (props) => ({ type: "object", properties: props, required: Object.keys(props), additionalProperties: false });
@@ -2583,7 +2583,7 @@ export function recipeFallback(text) {
 const READY = { canonical_name: "ready stance", steps: [], coaching_cues: [], camera_view: "three_quarter",
   script: "stance(width=wide, depth=0.4) + ready_arms(hold=1)" };
 
-const SCRIPT_EFFORT = "minimal";
+const SCRIPT_EFFORT = "none";   // GPT-5.1+ models take "none" (they reject "minimal")
 // Whole request budget (distill + script); the fallback answers after it. Waiting costs nothing on the
 // free plan (only CPU time counts), and a slower right answer beats a fast wrong one.
 const SCRIPT_TIMEOUT_S = 15;

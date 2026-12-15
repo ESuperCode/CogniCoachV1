@@ -3,7 +3,7 @@
 //   Menu  (phones): every part of CogniCoach in one list, each with what it is for and where you
 //                   are with it (last workout, program week, streak, Grit), plus sports and settings.
 //   Coach (all sizes): Ask your coach over any page. A sheet on phones, a side panel on computers.
-//                   Uses scripts/ask-coach.js (gpt-5-nano on the motion Worker) with what the coach
+//                   Uses scripts/ask-coach.js (gpt-5.6-luna on the motion Worker) with what the coach
 //                   knows (scripts/coach-profile.js), loaded the first time it opens.
 // Both are dialogs: focus moves in, Tab stays inside, Escape closes and returns focus.
 // ==========================================================================

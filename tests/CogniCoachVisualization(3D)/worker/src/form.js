@@ -3,13 +3,13 @@
 // The browser does all of the seeing: an on-device pose model gives 33 body landmarks per frame and
 // scripts/form-engine.js turns them into joint angles, reps, tempo and rule-checked faults, then into a
 // short text summary. Only that text comes here (never video or images), and ONE call to the cheapest
-// text model (gpt-5-nano) turns the numbers into coaching. A few hundred tokens instead of a vision model.
+// text model (gpt-5.6-luna) turns the numbers into coaching. A few hundred tokens instead of a vision model.
 //
 // Body: { drill, sport?, pattern?, summary (<= 1600 chars), athlete? (<= 500 chars), cues?: [string] }
 // Reply: { headline, praise, fix, cue, next, model, seconds, tokens: {input, output} }
 import { callModel } from "./engine.js";
 
-export const FORM_MODEL = "gpt-5-nano";   // cheaper than the motion model; deliberately not configurable
+export const FORM_MODEL = "gpt-5.6-luna";   // cheaper than the motion model; deliberately not configurable
 
 const obj = (props) => ({ type: "object", properties: props, required: Object.keys(props), additionalProperties: false });
 const SCHEMA = obj({
@@ -56,7 +56,7 @@ export async function formFeedback(body, env) {
   ].filter(Boolean).join("\n");
   const t0 = Date.now();
   const [out, meta] = await callModel(env, INSTRUCTIONS, input, {
-    model: FORM_MODEL, effort: "minimal", schema: SCHEMA, name: "form_feedback", maxTokens: 700,
+    model: FORM_MODEL, effort: "none", schema: SCHEMA, name: "form_feedback", maxTokens: 700,
     timeoutMs: Number(env.FORM_TIMEOUT_MS || 8000),
   });
   return {

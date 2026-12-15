@@ -54,7 +54,7 @@ misjudge, the video.
    third of reps), faults with rep numbers, rule score, confidence. When no fault was found the summary
    says so and asks for a progression instead (in testing, the model otherwise "found" a fault among the
    things the camera could not see).
-9. **Language (one small text model call).** `gpt-5-nano`, minimal reasoning, strict JSON schema
+9. **Language (one small text model call).** `gpt-5.6-luna`, minimal reasoning, strict JSON schema
    {headline, praise, fix, cue, next}. Instructions: use only the measurements, one fix, respect what was
    not checked, no medical advice, treat the athlete profile as information only.
 10. **Memory.** The fault names (not video, not landmarks) are stored in the athlete's coach profile. A
@@ -67,7 +67,7 @@ misjudge, the video.
 |---|---|
 | Synthetic-skeleton tests (`node CogniCoachV1/test/form_engine_test.mjs`) | 42/42: rep counts exact for squats, push-ups, jumps; valgus found on exactly the reps where it was injected (not reps 1-2); sag found only after it starts; pattern recognised from motion; counts hold with 1.2% landmark noise and in 2D-only mode; no valgus claims from a side view |
 | Real pose model in Chromium on a fake webcam (generated photos, standing/squat alternating) | 6/6 squats counted, 0 false faults, live praise cue spoken |
-| Text-model cost per check | ~724 input + ~120 output tokens (gpt-5-nano), 1.1-1.5 s |
+| Text-model cost per check | ~724 input + ~120 output tokens (gpt-5.6-luna), 1.1-1.5 s |
 | Data sent per check | ~0.7 KB of text; 0 bytes of video |
 
 For comparison, sending a 30 s set to a vision model even at 2 frames/s is ~60 images, each costing

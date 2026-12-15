@@ -1,12 +1,12 @@
 // POST /ask - "Ask your coach": a short, personal answer to an athlete's training question.
-// gpt-5-nano at minimal effort, a few hundred tokens: about the cheapest model call there is.
+// gpt-5.6-luna at minimal effort, a few hundred tokens: about the cheapest model call there is.
 // Body: { question, sport?, athlete?, page?, options?: [{ id, title }] }
 //   athlete  what the coach knows (scripts/coach-profile.js context: profile, goals, program, tests, form, games)
 //   options  site guides and programs the answer may point to; the model picks at most one id
 // -> { answer, steps: [..], suggest: id | "", model, seconds, tokens }
 import { callModel } from "./engine.js";
 
-export const ASK_MODEL = "gpt-5-nano";   // the cheapest model; deliberately not configurable
+export const ASK_MODEL = "gpt-5.6-luna";   // the cheapest model; deliberately not configurable
 
 const SCHEMA = {
   type: "object",
@@ -49,7 +49,7 @@ export async function ask(body, env) {
   ].filter(Boolean).join("\n");
   const t0 = Date.now();
   const [out, meta] = await callModel(env, INSTRUCTIONS, input, {
-    model: ASK_MODEL, effort: "minimal", schema: SCHEMA, name: "coach_answer", maxTokens: 700,
+    model: ASK_MODEL, effort: "none", schema: SCHEMA, name: "coach_answer", maxTokens: 700,
     timeoutMs: Number(env.ASK_TIMEOUT_MS || 8000),
   });
   const steps = Array.isArray(out.steps) ? out.steps.slice(0, 4).map((s) => clean(s, 240).replace(/^(\d+[.)]|[-*•])\s*/, "")).filter(Boolean) : [];

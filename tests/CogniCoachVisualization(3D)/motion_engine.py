@@ -2,7 +2,7 @@
 
 Pipeline
 --------
-1. PLAN    A cheap text model (default gpt-5-mini) writes keyframes in coach terms: where each hand
+1. PLAN    A cheap text model (default gpt-5.6-luna) writes keyframes in coach terms: where each hand
            is relative to the chest, where each foot is, hip height, trunk lean/twist, elbow
            direction, planted feet, two-handed grip. Cheap models are bad at joint angles and raw
            3D coordinates but good at "left fist 0.6 m in front at shoulder height".
@@ -80,7 +80,7 @@ _load_dotenv(Path(__file__).with_name(".env"))
 
 # Bump on every engine change. The viewer page checks this and warns when the running server is stale.
 ENGINE_VERSION = "18-retrieval-catalog"
-MODEL = os.getenv("OPENAI_MODEL", "gpt-5-mini")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-5.6-luna")
 HOST = os.getenv("MOTION_HOST", "127.0.0.1")
 PORT = int(os.getenv("MOTION_PORT", "8000"))
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("MOTION_ALLOWED_ORIGINS", "*").split(",") if o.strip()]

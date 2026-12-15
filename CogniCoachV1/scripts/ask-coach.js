@@ -1,6 +1,6 @@
 // ==========================================================================
 // Ask your coach: a question box ([data-ask-coach], on the guides) answered by the motion Worker's
-// POST /ask (gpt-5-nano at minimal effort: a few hundred tokens per answer).
+// POST /ask (gpt-5.6-luna at minimal effort: a few hundred tokens per answer).
 //   - sends what the coach knows (scripts/coach-profile.js context: profile, goals, program, tests,
 //     form checks, next game, competition notes), so the answer is personal
 //   - the answer can point to one guide or program on this site (#askOptions, written by the builder)
