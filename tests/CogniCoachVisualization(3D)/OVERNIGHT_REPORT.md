@@ -152,3 +152,14 @@ Fixed:
 - Update: built headless (Unity -batchmode, no editor window; new CogniSetup.BuildDevSite entry point).
   Measured in the lab: long jump with run-up 2.74 m, standing broad jump 2.73 m (was 0.2), triple jump 3.2 m.
   High jump stays in place (vertical jump; no Fosbury clip yet). Regression: 8 key drills all pass.
+
+## Check-in: drill library reachable in plain words (site only, v=20261215u)
+- Found ~80 library clips no typed prompt could reach without the AI planner (overhead press, goblet squat,
+  softball windmill pitch, pole vault, rowing, kayak, curling, yoga poses, tackles, throw-in, bicycle kick, ...).
+  Added plain-language intents for all of them, placed before the broad sport rules so e.g. "football tackle"
+  no longer becomes a QB throw, "soccer throw in" no longer a kick, "box jump" no longer boxing.
+- Fixed: "hockey slap shot" played a wrist shot (now a two-hand ground strike); "softball pitch" was overhand
+  (now windmill); "tenpin" was typo-corrected to "tennis" (protected word list extended).
+- Resolver regression: 47 routing checks + 19 misspelled prompts all correct.
+- Dev build: 16 new drills played, 15 pass; dodgeball throw start gap 5-11 cm (borderline, varies by frame
+  timing, same class as the fast throws). No Unity build needed this round.

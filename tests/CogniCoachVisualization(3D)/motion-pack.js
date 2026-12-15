@@ -282,7 +282,7 @@
     "golf putt putting chip drive driver iron wedge swing tee " +
     "hockey slapshot slap wrist stick puck lacrosse cradle field hurling hurley croquet billiards snooker cue " +
     "cricket bowl bowling batsman wicket rugby tackle punt spiral quarterback " +
-    "volleyball spike set bump dig serve " +
+    "volleyball spike set bump dig serve tenpin bocce curling croquet netball handball hurley camogie kayak canoe dodgeball sled keg sandbag skull crusher shrugs pommel handspring arabesque billiard snooker en garde " +
     "tennis serve ground stroke two handed one handed " +
     "swimming swim freestyle backstroke breaststroke butterfly crawl kickboard flutter dive turn " +
     "track sprint sprinting start blocks hurdle hurdles jump long high triple javelin discus shot put hammer relay " +
@@ -362,6 +362,39 @@
   // Local skill resolver: when the AI planner is unavailable (no answer, time-out, a plain stance back) the
   // request's sport and skill words still pick the right motion from the library. First match wins.
   var INTENTS = [
+    // specific drills first, so a broad sport word below cannot take them
+    [/box jump/, [[/./, "box_jump"]]], [/ten ?pin|tenpin/, [[/./, "bowling_stance_approach"]]],
+    [/fenc|en garde/, [[/en garde|guard|stance/, "en_garde"]]],
+    [/hockey/, [[/slap/, "stance(width=wide, depth=0.5) + two_hand_ground_strike"]]],
+    [/softball/, [[/pitch|windmill/, "windmill_throw"]]], [/windmill pitch/, [[/./, "windmill_throw"]]],
+    [/dodge ?ball/, [[/./, "dodge_ball_throw"]]], [/sidearm|side arm/, [[/./, "sidearm_flick_throw"]]],
+    [/underhand toss|underhand throw/, [[/./, "underhand_toss"]]], [/bowling|bocce|roll the ball/, [[/./, "underhand_roll"]]],
+    [/soccer throw ?-?in|throw ?-?in|two hand overhead throw/, [[/./, "two_hand_overhead_throw"]]],
+    [/overhead press|shoulder press|military press/, [[/./, "stand + overhead_press"]]], [/goblet/, [[/./, "goblet_squat"]]],
+    [/front raise/, [[/./, "front_raise"]]], [/shrug/, [[/./, "shrugs"]]], [/face pull/, [[/./, "face_pull"]]],
+    [/skull ?crusher/, [[/./, "skull_crusher"]]], [/band pull/, [[/./, "band_pull_apart"]]], [/ab wheel|rollout/, [[/./, "ab_wheel_rollout"]]],
+    [/battle rope/, [[/./, "battle_ropes"]]], [/sled/, [[/drag|pull/, "sled_drag"], [/./, "sled_push"]]], [/step ?-?up/, [[/./, "step_up"]]],
+    [/\bdips?\b/, [[/./, "dips"]]], [/muscle ?-?up/, [[/./, "muscle_up"]]], [/knee raise|hanging leg/, [[/./, "hanging_knee_raise"]]],
+    [/l ?-?sit/, [[/./, "l_sit"]]], [/skin the cat/, [[/./, "skin_the_cat"]]], [/support hold/, [[/./, "support_hold"]]],
+    [/farmer|overhead carry/, [[/overhead/, "overhead_carry"], [/./, "carry_bar"]]], [/sandbag/, [[/./, "sandbag_over_shoulder"]]],
+    [/atlas stone|stone lift/, [[/./, "stone_lift"]]], [/keg/, [[/./, "keg_toss"]]], [/bear hug/, [[/./, "bear_hug_hold"]]],
+    [/depth jump|drop jump/, [[/./, "depth_jump"]]], [/tuck jump/, [[/./, "tuck_jump"]]], [/straddle jump|star jump/, [[/./, "straddle_jump"]]],
+    [/pole vault/, [[/./, "pole_vault"]]], [/vault over|hurdle a|parkour/, [[/./, "vault_over"]]], [/handspring/, [[/./, "front_handspring"]]],
+    [/pommel/, [[/./, "pommel_circles"]]], [/sprint start|starting block|blocks/, [[/./, "sprint_start"]]], [/relay|baton/, [[/./, "relay_hand_back"]]],
+    [/yoga|\bposes?\b|stretch/, [[/tree/, "tree_pose"], [/warrior/, "warrior_one"], [/dog/, "downward_dog"], [/./, "downward_dog"]]],
+    [/ballet|arabesque/, [[/./, "arabesque"]]], [/foam roll/, [[/./, "foam_roll"]]],
+    [/archery/, [[/draw/, "archery_draw"]]],
+    [/curling/, [[/sweep/, "sweeping"], [/./, "curling_delivery"]]], [/croquet/, [[/./, "croquet_swing"]]], [/billiard|snooker|pool cue|\bcue\b|pool shot/, [[/./, "cue_stroke"]]],
+    [/hurl|hurley|camogie/, [[/./, "hurley_strike"]]], [/netball/, [[/./, "netball_shot"]]], [/handball/, [[/./, "handball_pass"]]],
+    [/water polo/, [[/./, "water_polo_shot"]]], [/bicycle kick|overhead kick/, [[/./, "bicycle_kick"]]], [/volley kick|side volley/, [[/./, "side_volley_kick"]]],
+    [/push pass|field hockey pass/, [[/./, "push_pass"]]], [/tackl/, [[/block/, "block_tackle"], [/./, "form_tackle"]]],
+    [/pass block|pass protection/, [[/./, "pass_block_set"]]], [/run block|push block/, [[/./, "push_block"]]], [/three point stance|lineman/, [[/./, "blocks_set"]]],
+    [/takedown|wrestl/, [[/sprawl/, "sprawl"], [/./, "single_leg_takedown"]]], [/sprawl/, [[/./, "sprawl"]]], [/speed bag/, [[/./, "speed_bag"]]],
+    [/climb|bouldering/, [[/dyno|jump/, "dyno"], [/./, "climbing"]]], [/cycl|bike|bicycle/, [[/./, "cycling"]]],
+    [/rowing|row the boat|\berg\b/, [[/./, "rowing_stroke"]]], [/kayak/, [[/./, "paddling"]]], [/canoe|\bsup\b|paddle ?board/, [[/./, "single_blade_paddle"]]],
+    [/cross ?country ski|nordic/, [[/pole|double/, "double_pole"], [/./, "ski_diagonal_stride"]]], [/double pole/, [[/./, "double_pole"]]],
+    [/high dive|back dive|back arch/, [[/./, "back_arch_flight"]]], [/pole carry/, [[/./, "pole_carry"]]], [/carry the ball|ball carrier/, [[/./, "carry_ball"]]],
+    [/^walk|walking$|^walk(ing)? (forward|slowly)/, [[/./, "walk\nloop"]]], [/touch the (floor|ground)|touch low/, [[/./, "touch_low"]]],
     [/table tennis/, [[/backhand/, "stance(depth=0.3) + backhand_block"], [/serve/, "stance(depth=0.3) + underhand_serve"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],
     [/badminton/, [[/smash|overhead|clear/, "stance(width=wide, depth=0.3) + overhead_arm_strike"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],
     [/pickleball|squash|racquetball/, [[/backhand/, "stance(width=wide, depth=0.4) + one_hand_backhand"], [/volley|dink/, "stance(depth=0.3) + punch_volley"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],

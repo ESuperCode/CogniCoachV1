@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>CogniCoach Motion Lab</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=20261215t">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261215u">
   <style>
     /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
     #motion-controls {
@@ -117,9 +117,9 @@
       <div id="motion-status" role="status" aria-live="polite">Unity is loading. Then type a movement and press Generate AI Motion.</div>
     </div>
 
-    <script src="worker/dist/motion-compiler.js?v=20261215t"></script>
-    <script src="motion-pack.js?v=20261215t"></script>
-    <script src="cogni-engine.js?v=20261215t"></script>
+    <script src="worker/dist/motion-compiler.js?v=20261215u"></script>
+    <script src="motion-pack.js?v=20261215u"></script>
+    <script src="cogni-engine.js?v=20261215u"></script>
     <script>
     (function () {
       "use strict";
@@ -185,7 +185,7 @@
         } else if (type === "error") status(p.message, true);
       };
 
-      var buildUrl = "BuildV2", v = "?v=20261215t";
+      var buildUrl = "BuildV2", v = "?v=20261215u";
       var config = {
         dataUrl: buildUrl + "/Builds.data" + v, frameworkUrl: buildUrl + "/Builds.framework.js" + v, codeUrl: buildUrl + "/Builds.wasm" + v,
         streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
