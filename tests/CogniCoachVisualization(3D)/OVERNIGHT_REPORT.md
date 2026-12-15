@@ -120,3 +120,7 @@ Fixed:
 - Verified over ~20 s of looping each: soccer curve shot ranges 0-0.50 m and returns to 0 every loop (same in
   the first and last 10 s), layup 0-0.67 m, javelin/spike/bowl/long jump do not move; soccer kick contacts 0 cm
   over 15 loops.
+
+## Check-in: regression sweep after the loop reset (dev build v=20261215r)
+- 33/33 pass with ~8 s of looping per prompt (the 31-prompt sweep plus basketball layup and "soccer penalty
+  kick low left"): every contact, release and flight check, no flagged start gaps or contact misses.
