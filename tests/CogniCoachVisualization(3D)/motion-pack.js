@@ -403,6 +403,14 @@
     return names.length === 0;
   }
 
-  root.CogniPack = { pack: pack, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, STRIDE: STRIDE,
+  // Horizontal speed (m/s) a clip keeps while airborne. Jump clips are authored in place: the feet leave the floor
+  // at rest, so foot locking alone would land them where they took off. A horizontal jump carries the body.
+  function airSpeed(script) {
+    var s = String(script || "").toLowerCase();
+    if (/triple_jump/.test(s)) return 4.5;
+    if (/long_jump/.test(s)) return /run\(/.test(s) ? 6.5 : 3.2;
+    return 0;
+  }
+  root.CogniPack = { pack: pack, airSpeed: airSpeed, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);

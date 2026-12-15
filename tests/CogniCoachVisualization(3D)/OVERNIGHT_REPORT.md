@@ -137,3 +137,18 @@ Fixed:
   Needs the clip re-authored in Unity; logged for the morning.
 - Lab note: an earlier "0 travel" reading came from a stale page (Unity stuck on an old scene); a fresh load
   measures correctly. Always reload before measuring.
+
+## Check-in: long-jump distance (done, v=20261215t)
+- Cause found: clip travel comes from foot locking (a planted foot can't slide). Jump clips are authored in place,
+  so the body leaves the floor at rest and lands where it took off (~0.2 m).
+- Change written, NOT yet built or verified:
+  - Unity MotionClip.cs: ClipDto.airSpeed; while airborne the clip moves forward at least at that speed.
+  - motion-pack.js: CogniPack.airSpeed(script): long jump 3.2 m/s standing / 6.5 m/s with run-up, triple 4.5.
+  - motion-lab.html and sandbox.html pass it on the clip (tag v=20261215t).
+- Blocked: the Unity Editor shut down cleanly (return code 0) during the dev build, so nothing could be
+  rebuilt. I did not reopen it in case that was deliberate. These site edits are left uncommitted locally;
+  next step is to open the Editor, run devbuild.sh, measure long-jump travel in the lab, then push.
+
+- Update: built headless (Unity -batchmode, no editor window; new CogniSetup.BuildDevSite entry point).
+  Measured in the lab: long jump with run-up 2.74 m, standing broad jump 2.73 m (was 0.2), triple jump 3.2 m.
+  High jump stays in place (vertical jump; no Fosbury clip yet). Regression: 8 key drills all pass.
