@@ -131,6 +131,7 @@
     [/softball/, [{ prop: "softball", role: "thrown" }]],
     [/baseball|batting|bat speed|swing the bat|tee work/, [{ prop: "baseball_bat", role: "held" }, { prop: "baseball", role: "struck", by: "baseball_bat" }]],
     [/rugby/, [{ prop: "rugby_ball", role: "thrown", hand: "both" }]],
+    [/bowling (ball|lane|alley|strike|spare|approach|release)|ten ?pin|tenpin|\bbowl a strike/, [{ prop: "bowling_ball", role: "thrown" }]],
     [/football|quarterback|spiral|punt|field goal/, [{ prop: "american_football", role: "thrown" }]],
     [/basketball|free throw|jump shot|layup|lay-up|dribbl.*hoop|hoop/, [{ prop: "basketball", role: "thrown", hand: "both" }, { prop: "basketball_hoop", role: "station" }]],
     [/volleyball|spike|bump|set the ball|dig/, [{ prop: "volleyball", role: "struck", by: "right_hand" }, { prop: "volleyball_net", role: "station" }]],
@@ -231,13 +232,23 @@
     });
     // A ball-sport drill does not pick up gym weights from a stray word, only when the weight itself is named.
     var ballSport = matched.some(function (r) { var sp = ruleSport(r); return sp && sp !== "swimming" && sp !== "boxing"; });
+    // Pitching or bowling: the athlete throws the ball; no bat in their hands.
+    var delivering = /\bpitch(ing|er)?\b|\bbowl(ing|er|s)?\b/.test(words) && !/\bbat(ting|ter)?\b|swing|\bhit/.test(words) && !/bowling (ball|pin|lane)/.test(words);
     matched.forEach(function (r) {
       var gym = r[1].some(function (e) { return /^(dumbbell|barbell|kettlebell)$/.test(e.prop); });
       if (gym && ballSport && !/dumbbell|barbell|kettlebell|\bbar\b/.test(words)) return;
       addAll(out, r[1]);
     });
     motionNames(script).forEach(function (n) {
-      MOTION_RULES.forEach(function (r) { if (r[0].test(n)) { addAll(out, r[1]); } });
+      MOTION_RULES.forEach(function (r) {
+        if (!r[0].test(n)) return;
+        // A motion shared by several sports (an overhead strike) brings its default sport's gear only when the
+        // words name no other sport, or the words found no gear at all.
+        var sport = ruleSport(r);
+        if (sport && named.length && named.indexOf(sport) < 0) return;
+        if (sport && out.length && out.some(function (o) { var rs = ruleSport([null, [o]]); return rs && rs !== sport; })) return;
+        addAll(out, r[1]);
+      });
     });
     // A struck ball needs its striker in hand; a held implement without a ball gets one.
     out.forEach(function (e) {
@@ -251,6 +262,9 @@
     if (motionNames(script).some(function (n) { return /kick|punt/.test(n); })) {
       out.forEach(function (e) { if (e.role === "thrown" && /ball/.test(e.prop)) { e.role = "kicked"; e.by = "right_foot"; } });
     }
+    if (delivering) out = out.filter(function (e) { return !/_bat$/.test(e.prop); }).map(function (e) {
+      return /^(baseball|softball|cricket_ball)$/.test(e.prop) ? { prop: e.prop, role: "thrown" } : e;
+    });
     return out;
   }
   var PropStrikers = { tennis_racket: 1, badminton_racket: 1, baseball_bat: 1, cricket_bat: 1, golf_club: 1, hockey_stick: 1, table_tennis_paddle: 1, pickleball_paddle: 1, squash_racket: 1, racquetball_racket: 1, lacrosse_stick: 1, field_hockey_stick: 1, hurley: 1, croquet_mallet: 1, cue_stick: 1, softball_bat: 1, golf_driver: 1, golf_putter: 1 };
@@ -346,17 +360,22 @@
     [/badminton/, [[/smash|overhead|clear/, "stance(width=wide, depth=0.3) + overhead_arm_strike"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],
     [/pickleball|squash|racquetball/, [[/backhand/, "stance(width=wide, depth=0.4) + one_hand_backhand"], [/volley|dink/, "stance(depth=0.3) + punch_volley"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],
     [/tennis/, [[/one ?hand(ed)? backhand/, "stance(width=wide, depth=0.4) + one_hand_backhand"], [/backhand/, "stance(width=wide, depth=0.4) + two_hand_backhand"], [/volley/, "stance(depth=0.3) + punch_volley"], [/serve|overhead|smash/, "stance(width=wide, depth=0.3) + overhead_arm_strike"], [/./, "stance(width=wide, depth=0.4) + forehand_swing"]]],
-    [/basketball|hoop|free throw|jump shot|layup/, [[/chest pass|pass/, "stance(depth=0.3) + chest_pass"], [/./, "stance(depth=0.3) + one_hand_set_shot"]]],
+    [/basketball|hoop|free throw|jump shot|layup/, [[/chest pass|pass/, "stance(depth=0.3) + chest_pass"], [/lay ?-?up/, "running_lay_up"], [/dunk/, "dunk"], [/hook/, "hook_shot"], [/fade/, "fadeaway_jump"], [/./, "stance(depth=0.3) + one_hand_set_shot"]]],
     [/soccer|futbol|football \(soccer\)|penalty|free kick|corner kick|goal/, [[/pass|inside/, "inside_foot_kick"], [/./, "instep_kick"]]],
     [/golf/, [[/\bput/, "stance(width=normal, depth=0.2) + putt"], [/chip/, "chip_swing"], [/./, "stance(width=wide, depth=0.2) + low_two_hand_swing"]]],
     [/baseball|softball/, [[/bunt/, "bunt"], [/pitch|throw/, "stride_step + overhand_throw(delay=0.2)"], [/./, "stance(width=wide, depth=0.3) + level_two_hand_swing"]]],
-    [/cricket/, [[/bowl/, "straight_arm_bowl"], [/defen/, "forward_defense"], [/./, "stance(width=wide, depth=0.3) + level_two_hand_swing"]]],
+    [/bowling (ball|lane|alley|strike|spare|approach|release)|ten ?pin|tenpin/, [[/./, "bowling_stance_approach"]]],
+    [/cricket/, [[/spin/, "spin_bowl"], [/bowl/, "straight_arm_bowl"], [/defen/, "forward_defense"], [/./, "stance(width=wide, depth=0.3) + level_two_hand_swing"]]],
     [/hockey/, [[/./, "stance(width=wide, depth=0.5) + wrist_shot"]]],
     [/lacrosse/, [[/cradle/, "stick_cradle"], [/./, "overhead_two_hand_strike"]]],
-    [/volleyball/, [[/serve/, "stance(depth=0.2) + underhand_serve"], [/./, "stance(depth=0.3) + overhead_two_hand_set"]]],
+    [/volleyball/, [[/dig|bump|pass|forearm/, "forearm_platform"], [/serve/, "stance(depth=0.2) + underhand_serve"], [/./, "stance(depth=0.3) + overhead_two_hand_set"]]],
     [/box|jab|punch|uppercut/, [[/uppercut/, "fighting_stance + guard + uppercut"], [/./, "fighting_stance + guard + jab x2"]]],
-    [/football|quarterback|spiral/, [[/punt/, "punt_kick"], [/./, "stride_step + overhand_throw(delay=0.2)"]]],
-    [/javelin/, [[/./, "long_arm_throw"]]], [/discus/, [[/./, "discus_spin"]]], [/shot put/, [[/./, "stance(depth=0.3) + push_throw"]]],
+    [/football|quarterback|spiral|punt/, [[/punt/, "punt_kick"], [/./, "stride_step + overhand_throw(delay=0.2)"]]],
+    [/javelin/, [[/./, "long_arm_throw"]]], [/discus/, [[/./, "discus_spin"]]], [/hammer throw/, [[/./, "hammer_throw"]]],
+    [/rugby/, [[/./, "stance(depth=0.3) + two_hand_side_pass"]]],
+    [/medicine ball|med ball|slam ball|wall ball/, [[/wall/, "wall_ball"], [/rotat|twist|side/, "medicine_ball_rotational_throw"], [/./, "overhead_slam"]]],
+    [/deadlift/, [[/trap/, "trap_bar_deadlift"], [/./, "deadlift"]]], [/bench press/, [[/./, "bench_press"]]], [/pull ?-?up/, [[/./, "pull_up"]]],
+    [/jump rope|skipping rope/, [[/./, "jump_rope"]]], [/box jump/, [[/./, "box_jump"]]], [/tire flip/, [[/./, "tire_flip"]]], [/fencing|lunge with (a )?foil/, [[/./, "fencing_lunge"]]], [/shot put/, [[/./, "stance(depth=0.3) + push_throw"]]],
     [/frisbee|disc/, [[/./, "backhand_disc_throw"]]], [/archery|bow/, [[/./, "archery_shot"]]], [/dart/, [[/./, "dart_throw"]]],
     [/kickboard|flutter/, [[/./, "flutter_kick(times=2)"]]],
     [/squat/, [[/./, "back_squat"]]], [/curl/, [[/./, "stand + biceps_curl(times=2)"]]], [/kettlebell/, [[/./, "kettlebell_swing(times=2)"]]],

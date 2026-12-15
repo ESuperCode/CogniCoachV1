@@ -208,7 +208,25 @@
       var a2 = Math.max(s0 * 0.7, Math.min(s0 * 2.2, a1 - e1 * (a1 - a0) / (e1 - e0)));
       a0 = a1; e0 = e1; a1 = a2; e1 = err(a1);
     }
-    return Math.abs(e1) < 0.05 ? vel(a1) : null;
+    if (Math.abs(e1) < 0.05) return vel(a1);
+    // Fallback for light, draggy balls (volleyball, shuttlecock) where the secant step overshoots: scan the speed
+    // for a sign change, then bisect.
+    var lo = null, elo = 0, prev = s0 * 0.5, ep = err(prev);
+    for (var sp = s0 * 0.6; sp <= s0 * 6; sp *= 1.12) {
+      var es = err(sp);
+      if (ep < 0 && es >= 0 && ep > -10) { lo = prev; elo = ep; break; }
+      if (ep <= -10 && es >= 0) { lo = prev; elo = ep; break; }
+      prev = sp; ep = es;
+    }
+    if (lo == null) return null;
+    var hi = prev === lo ? lo * 1.12 : prev * 1.12;
+    hi = lo * 1.12;
+    for (var b = 0; b < 30; b++) {
+      var mid = (lo + hi) / 2, em = err(mid);
+      if (Math.abs(em) < 0.01) return vel(mid);
+      if (em < 0) lo = mid; else hi = mid;
+    }
+    return Math.abs(err((lo + hi) / 2)) < 0.05 ? vel((lo + hi) / 2) : null;
   }
 
   // The planned flight as a path Unity follows exactly ("fly" step): samples every 1/60 s from launch until
@@ -696,8 +714,12 @@
   // The return over a net or table: lowest elevation that clears the net and first lands on the far side.
   function courtReturn(from, court, id, w, aimX) {
     var r = (physDefs[id] || { radius: 0.03 }).radius, top = court.surface ? court.surface.y : (court.groundY || 0);
-    var land = [aimX, top + r, court.land], surfaces = court.surface ? [court.surface] : [];
-    for (var a = court.angles[0]; a <= court.angles[1]; a += 1) {
+    // Aimed a little above the landing spot: the solver counts touching the floor before the target as a miss,
+    // which would rule out every arcing return. The flight carries on to the real bounce just beyond it.
+    var land = [aimX, top + r + 0.15, court.land], surfaces = court.surface ? [court.surface] : [];
+    // A contact above the net (serve, smash, spike) can also hit down at the court.
+    var a0 = from[1] > court.net.h + 0.4 ? -25 : court.angles[0];
+    for (var a = a0; a <= court.angles[1]; a += 1) {
       var v = solveAimed(from, land, a, id, w);
       if (!v || len(v) > court.maxSpeed) continue;
       var f = flight(from, v, id, w, never, 3, surfaces);
@@ -800,9 +822,14 @@
             if (target) v = solveForEntry(from, target, e.prop, w, 42);
             if (passTo) { var pa = spec.arc === "lob" || /bounce/.test(String(text)) ? [30, 35, 40] : [4, 7, 10, 13, 16]; for (var pi = 0; pi < pa.length && !v; pi++) v = solveAimed(from, passTo, pa[pi], e.prop, [0, 0, 0]); w = v ? [0, 0, 0] : w; }
             if (!v) {
-              // No target: the hand's own direction at release, at the prop's natural speed.
-              var hv = rel[eff + "V"], d2 = len(hv) > 0.5 ? norm(hv) : launchDir;
-              v = mul(d2, Math.max(h.speed * 0.6, Math.min(h.speed * 1.3, len(hv) * 1.2)));
+              // A pitch or bowl goes to the catcher / stumps; anything else travels forward at the prop's natural
+              // speed and angle (or to the asked distance), never off sideways with the hand's sweep.
+              var lt = String(text).toLowerCase(), catchAt = null;
+              if (/pitch/.test(lt) && /baseball|softball/.test(e.prop)) catchAt = [0, 0.75, e.prop === "softball" ? 13.1 : 18.4];
+              if (e.prop === "cricket_ball") catchAt = [0, 0.45, 20.1];
+              if (catchAt) { for (var ca = -2; ca <= 14 && !v; ca += 2) { var cv = solveAimed(from, catchAt, ca, e.prop, [0, 0, 0]); if (cv && len(cv) < 45) v = cv; } if (v) w = [0, 0, 0]; }
+              if (!v && spec.distance) { var dv = solveAimed(from, add(from, [(spec.side || 0) * spec.distance * 0.15, -from[1] + 0.05, spec.distance]), h.angle, e.prop, [0, 0, 0]); if (dv) v = dv; }
+              if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
             var fs = flyStep(rel.t, tag, from, v, e.prop, w, target ? throughHoop(rim) : null);
             steps.push(fs);
@@ -857,12 +884,29 @@
           var useSweet = !!(implTag && pr.samples[0].Sweet);
           var key = useSweet ? "Sweet" : (left ? "LeftHand" : "RightHand");
           var sh = forwardPeak(pr, key, fwd, 0.2, 0.95);
+          // Overhead strikes (serve, smash, spike) meet the ball high: the fastest forward moment near the top of
+          // the swing, not the low follow-through.
+          if (/overhead|smash|spike/.test(String(script) + " " + clip) && !/underhand/.test(String(script) + " " + clip)) {
+            var topY = -1, smp = pr.samples, i0 = Math.floor(smp.length * 0.2), i1 = Math.ceil(smp.length * 0.95);
+            for (var qi = i0; qi < i1; qi++) topY = Math.max(topY, smp[qi][key][1]);
+            var bestO = null, bestV = -1e9;
+            for (qi = i0; qi < i1; qi++) { var sv = dot(smp[qi][key + "V"], fwd); if (smp[qi][key][1] >= topY - 0.4 && sv > bestV) { bestV = sv; bestO = smp[qi]; } }
+            if (bestO) sh = bestO;
+          }
           var contact = useSweet ? sh.Sweet.slice() : add(sh[key], [0, 0, 0.12]);
           var spd = len(sh[key + "V"]);
           if (hb.ground) {
             contact[1] = (physDefs[e.prop] || { rest: 0.03 }).rest;
             steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: contact });
             steps.push({ t: 0, op: "pin", prop: tag, p: contact });
+          } else if (court && /\bserv(e|es|ing)\b/.test(String(text).toLowerCase())) {
+            // A serve is the athlete's own toss: up from the free hand, meeting the ball on its way down.
+            var free = left ? 1 : -1, sideV = cross([0, 1, 0], fwd), high = contact[1] > 1.5;
+            var tossFrom = add(contact, add(mul(sideV, -free * 0.18), [0, high ? -0.85 : 0.08, 0]));
+            var tossT = Math.min(high ? 0.85 : 0.45, Math.max(0.3, sh.t));
+            var toss = piecewisePath([tossFrom, contact], [tossT]);
+            steps.push({ t: Math.max(0, sh.t - tossT), op: "spawn", id: e.prop, tag: tag, p: tossFrom });
+            steps.push({ t: Math.max(0, sh.t - tossT), op: "fly", prop: tag, path: toss.path, dt: toss.dt, v: toss.v, w: [0, 0, 0], meet: implTag, keep: true });
           } else if (court) {
             // Fed from the far side; bounces on the near side (table, court) where the sport does.
             var rr = (physDefs[e.prop] || { radius: 0.03 }).radius, base = court.surface ? court.surface.y : (court.groundY || 0);
@@ -923,7 +967,7 @@
     attach: attach, on: on, query: query, exec: exec, state: state, probe: probe,
     use: use, grab: grab, shoot: shoot, setup: setup, demo: demo,
     simulate: simulate, solveAtAngle: solveAtAngle, solveForEntry: solveForEntry, entryAngle: entryAngle, solveAimed: solveAimed,
-    shotStyle: shotStyle, validate: validate, COURTS: COURTS, trajectorySpec: trajectorySpec,
+    courtReturn: courtReturn, shotStyle: shotStyle, validate: validate, COURTS: COURTS, trajectorySpec: trajectorySpec,
     HANDLING: HANDLING, STATION_MOVES: STATION_MOVES
   };
 })(typeof self !== "undefined" ? self : this);

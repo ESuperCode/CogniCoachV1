@@ -13,3 +13,21 @@
 - Equipment: a named sport wins over other sports' generic words (soccer chip shot no longer adds a golf club);
   "curl" only means dumbbells for gym curls; tennis and badminton get their net.
 - Basketball passes go to a partner's chest instead of the hoop. Flights never dip under the floor.
+
+## Check-in: broad sport sweep (30 prompts) and fixes
+Failures found and fixed (all re-verified in the dev build, v=20261214r):
+- Serves, smashes, spikes, digs, dinks failed "no return clears the net": the aim solver counted touching the floor at
+  the target as a miss (rules out every arcing shot) and its secant step overshot for light balls. Now aims 15 cm
+  above the landing spot, allows downward hits from above the net, and falls back to scan + bisection. All pass.
+- Overhead strikes took contact in the low follow-through (tennis serve contact at 0.4 m). Now the fastest moment near
+  the top of the swing (2.1 m).
+- Tennis serve / badminton smash used the volleyball court and ball (the overhead clip's default gear). A named sport
+  now overrides motion-default gear. Serves are a self-toss instead of a feed from the far side.
+- Pitch / bowl added the bat and became a batting drill; now the ball is thrown to the catcher (18.4 m) / stumps.
+- Throws without a target flew along the hand's sideways sweep (shot put sideways, javelin 7 m): now forward at the
+  implement's natural speed and angle, or the asked distance.
+- Unity: a planned-vs-actual start gap is blended over a time that grows with the gap (no fast swerve).
+- New local intents: rugby pass, medicine ball slam / wall ball / rotational, layup, dunk, hook, fadeaway, volleyball
+  dig, spin bowl, hammer throw, deadlift, bench press, pull-up, jump rope, box jump, tire flip, fencing, punt, tenpin bowling.
+Remaining notes: pickleball dink start gap ~11 cm (blended, not visible). Table tennis serve does not bounce on the
+server's side first (lands in on the far side).
