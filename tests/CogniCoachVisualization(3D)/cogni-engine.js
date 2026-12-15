@@ -348,7 +348,7 @@
   // sweet spot ("Sweet") in the hand (opts.left: in the left hand).
   function probe(clip, yaw, pos, n, opts) {
     n = n || 48; opts = opts || {};
-    var base = { clip: clip, yaw: yaw, pos: pos ? [pos[0], pos[2]] : null, travel: !!opts.travel, prop: opts.prop || "", left: !!opts.left };
+    var base = { clip: clip, yaw: yaw, pos: pos ? [pos[0], pos[2]] : null, travel: !!opts.travel, prop: opts.prop || "", held: opts.held || "", left: !!opts.left };
     return query("probe", Object.assign({}, base, { times: [] })).then(function (head) {
       if (head.error) throw new Error(head.error + ": " + clip);
       var times = [], end = head.last != null ? head.last : head.duration;
@@ -372,7 +372,10 @@
   function dribbleSteps(pr, tag, id, tEnd) {
     var s = pr.samples, out = [], rest = (physDefs[id] || { rest: 0.12 }).rest || 0.12, pushes = [];
     function vy(i, h) { return s[i][h + "V"] ? s[i][h + "V"][1] : 0; }
-    function ballAt(i, h) { return h === "both" ? mul(add(s[i].RightHand, s[i].LeftHand), 0.5) : add(s[i][h], [0, -0.13, 0]); }
+    function ballAt(i, h) {
+      if (h === "both") return s[i].HeldBoth || mul(add(s[i].RightHand, s[i].LeftHand), 0.5);
+      return s[i][h === "LeftHand" ? "HeldL" : "HeldR"] || add(s[i][h], [0, -0.13, 0]);
+    }
     // Firm pushes down (local minima of a hand's vertical speed), at least 0.3 s apart.
     for (var i = 1; i < s.length - 1; i++) {
       if (s[i].t > tEnd - 0.3) break;
@@ -814,7 +817,10 @@
     var impl = null;
     equip.forEach(function (e) { if (!impl && (e.role === "held" || e.role === "thrown") && handling(e.prop).kind === "Implement") impl = e.prop; });
     var left = side === "left", style = shotStyle(text, side), spec = trajectorySpec(text, aiTrajectory, side);
-    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, left: left }).then(function (pr) {
+    // The thrown ball (not an implement): the probe also reports exactly where it sits in the hand(s).
+    var heldBall = null;
+    equip.forEach(function (e) { if (!heldBall && e.role === "thrown" && handling(e.prop).kind !== "Implement") heldBall = e.prop; });
+    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left }).then(function (pr) {
       var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
       var ctx = { last: last, ids: {}, checks: [], surface: null };
       equip.forEach(function (e) {
@@ -852,7 +858,7 @@
             var launchDir = add(mul(dir, Math.cos(angle * DEG)), [0, Math.sin(angle * DEG), 0]);
             var eff = hand === "left" ? "LeftHand" : "RightHand";
             var rel = releaseSample(pr, eff, launchDir, 0.2);
-            var from = hand === "both" ? mul(add(rel.RightHand, rel.LeftHand), 0.5) : rel[eff];
+            var from = hand === "both" ? (rel.HeldBoth || mul(add(rel.RightHand, rel.LeftHand), 0.5)) : (rel[eff === "LeftHand" ? "HeldL" : "HeldR"] || rel[eff]);
             var w = mul(cross([0, 1, 0], dir), -8), v = null;
             if (target) v = solveForEntry(from, target, e.prop, w, 42);
             if (passTo) { var pa = spec.arc === "lob" || /bounce/.test(String(text)) ? [30, 35, 40] : [4, 7, 10, 13, 16]; for (var pi = 0; pi < pa.length && !v; pi++) v = solveAimed(from, passTo, pa[pi], e.prop, [0, 0, 0]); w = v ? [0, 0, 0] : w; }

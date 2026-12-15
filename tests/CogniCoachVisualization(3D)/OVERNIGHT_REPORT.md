@@ -56,3 +56,11 @@ Fixed:
   cut off at the goal line.
 - Thrown passes with a distance aim at a receiver's hands (1.2 m) so the solver finds arcs (30-yard pass reaches the
   receiver at 27.4 m).
+
+## Check-in: exact held-ball release points (dev build v=20261215a)
+- Unity probe now reports where a held ball actually sits ("HeldR", "HeldL", "HeldBoth", same placement as
+  Prop.Follow). Throws and dribble bounces start from it instead of the raw hand position.
+- Measured start gaps (Unity audits): dribble bounces 1-4 cm (were 16-29), free throw 3-4 cm, frisbee 6-7 cm,
+  javelin 1-2 cm after the first throw, 30-yard pass 9-10 cm.
+- Larger gaps on the first throw / first bounce only (javelin 15 cm, dribble 30 cm), probably while the body blends in
+  from its previous pose (unconfirmed). Unity eases it.
