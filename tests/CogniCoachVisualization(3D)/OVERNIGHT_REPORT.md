@@ -92,3 +92,14 @@ Fixed:
   ball is also positioned a frame behind. Reverted.
 - Still flagged: pickleball dink ~19 cm, volleyball spike ~17 cm, lacrosse 12 cm (they vary between runs). Unity
   eases them; cause not found yet.
+
+## Check-in: struck-ball start gaps solved (dev build v=20261215o)
+- Cause: when a hit fires, the incoming ball is drawn where it was last frame. A fast feed travels 10-20 cm per
+  frame, so the start check measured a gap that is not really there. The hit now starts from the incoming flight's
+  point at this moment. For a racket or stick, the ball is taken to be at the planned contact; how close the racket
+  really was is checked separately by the implement-contact ("meet") audit, which passes (under 6 cm).
+- Result: volleyball spike, pickleball dink, badminton smash, tennis serve, tennis forehand, lacrosse shot and table
+  tennis all 0 cm, all checks pass.
+- Full sweep: 28 of 31 pass. Remaining: fast held throws (baseball pitch 13-20 cm, cricket bowl 14-15 cm, javelin
+  10-11 cm), sitting right at or just over the 10 cm flag. Tried the same fix for held balls (re-place in the hand
+  for this frame, compare with the path now): worse (20-43 cm). Reverted. Unity eases these gaps.
