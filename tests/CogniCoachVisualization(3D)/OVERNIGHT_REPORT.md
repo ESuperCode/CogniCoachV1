@@ -83,3 +83,12 @@ Fixed:
 - Still failing: badminton smash 12-13 cm, pickleball dink 14 cm (it passed in the previous build, so the gap varies
   between runs; cause unknown), lacrosse shot 37 cm (two-hand stick grip; worse than the 22-30 cm before this change).
   Unity eases these gaps, but the lab flags them.
+
+## Check-in: struck-ball gaps (dev build v=20261215j)
+- Lacrosse shot: contact was planned at the top of the wind-up (stick straight up) because the "overhead strikes
+  meet the ball high" rule matched overhead_two_hand_strike. The rule is now limited to one-arm overhead strikes.
+  Gap 37 -> 12 cm; badminton smash 3 cm and tennis serve 5 cm now pass.
+- Tried judging struck flights against the path at the frame they actually start: worse (43-58 cm), because a flying
+  ball is also positioned a frame behind. Reverted.
+- Still flagged: pickleball dink ~19 cm, volleyball spike ~17 cm, lacrosse 12 cm (they vary between runs). Unity
+  eases them; cause not found yet.

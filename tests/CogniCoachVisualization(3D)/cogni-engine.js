@@ -950,7 +950,7 @@
           var sh = forwardPeak(pr, key, fwd, 0.2, 0.95);
           // Overhead strikes (serve, smash, spike) meet the ball high: the fastest forward moment near the top of
           // the swing, not the low follow-through.
-          if (/overhead|smash|spike/.test(String(script) + " " + clip) && !/underhand/.test(String(script) + " " + clip)) {
+          if (/overhead_arm_strike|smash|spike/.test(String(script) + " " + clip) && !/underhand|two_hand/.test(String(script) + " " + clip)) {
             var topY = -1, smp = pr.samples, i0 = Math.floor(smp.length * 0.2), i1 = Math.ceil(smp.length * 0.95);
             for (var qi = i0; qi < i1; qi++) topY = Math.max(topY, smp[qi][key][1]);
             var bestO = null, bestV = -1e9;
