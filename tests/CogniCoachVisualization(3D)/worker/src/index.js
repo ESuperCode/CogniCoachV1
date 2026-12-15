@@ -178,6 +178,7 @@ async function generate(request, env, ctx, who) {
     steps: raw.steps || [],
     coaching_cues: raw.what_happens || raw.coaching_cues || [],
     camera_view: VIEWS.includes(raw.camera_view) ? raw.camera_view : "three_quarter",
+    trajectory: raw.trajectory && raw.trajectory.applies ? raw.trajectory : null,
     dominant_side: side,
     model: MODEL,
     llm_calls: calls,

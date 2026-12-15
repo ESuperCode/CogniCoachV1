@@ -4,7 +4,7 @@ import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIA
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
-export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker10`;
+export const ENGINE_VERSION = `${ENGINE_DATA_VERSION}-worker11`;
 export const VIEWS = ["front", "side", "three_quarter", "back"];
 // Only the cheap text model - deliberately not configurable.
 export const MODEL = "gpt-5.6-luna";
@@ -18,6 +18,17 @@ const SCRIPT_SCHEMA = obj({
   what_happens: { type: "array", items: { type: "string" } },
   camera_view: { type: "string", enum: VIEWS },
   script: { type: "string" },
+  // Where and how the ball / projectile travels (the viewer plans the exact flight from it).
+  trajectory: obj({
+    applies: { type: "boolean" },
+    target_side: { type: "number" },
+    target_height: { type: "number" },
+    distance_m: { type: "number" },
+    speed: { type: "string", enum: ["soft", "medium", "hard", "max"] },
+    arc: { type: "string", enum: ["flat", "normal", "high", "lob"] },
+    curve: { type: "number" },
+    spin: { type: "string", enum: ["none", "topspin", "backspin", "sidespin", "knuckle"] },
+  }),
 });
 
 // ---------------------------------------------------------------------------
@@ -202,6 +213,22 @@ THE MOTION LANGUAGE
   punching the hands into a blocker is push_block; tucking the ball and running is run + ball_carry;
   stride_step is only the stride of a throw, pitch, crow hop or approach (burst steps are run); a
   hurdle rhythm drill shows two hurdles with the run between them.
+
+SETTING IS NOT MOTION: things the ball or athlete goes over, around or past (a wall of defenders, a net,
+cones, a keeper, a bar) are scenery, never motions for the athlete (no defensive_wall in a free kick). Keep the
+athlete's dominant side (right) unless the request names the other foot or hand.
+
+TRAJECTORY (field "trajectory"): when the request has a ball, puck, shuttle or thrown object, describe its flight
+so the viewer can animate it exactly; otherwise applies=false and neutral values.
+- target_side: -1 = the athlete's far left of the target (goal, court, table), 0 = centre, 1 = far right.
+  "top bins"/"top corner"/"upper 90" = target_height 0.95 and side +-0.9; "far post" for a right-footer is -0.85;
+  "near post" 0.85; "down the line" 0.8; "cross-court" -0.8; "middle" 0.
+- target_height: 0 = along the ground, 0.5 = mid height, 1 = just under the bar / top of the target.
+- distance_m: how far it should travel when there is no target (0 = the skill's normal distance).
+- speed: soft | medium | hard | max. arc: flat | normal | high | lob (chips, lobs, floaters are lob).
+- curve: -1..1 sideways bend in the air (negative bends to the athlete's left; a right-footed inside curl is
+  about -0.8, an outside-of-the-foot shot +0.7; 0 = straight).
+- spin: topspin (dips), backspin (floats, holds up), sidespin (with curve), knuckle (no spin, wobbles), none.
 
 Syntax examples:
 stance(width=wide, depth=0.5) + ready_arms
