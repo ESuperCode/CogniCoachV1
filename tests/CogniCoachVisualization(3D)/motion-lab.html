@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>CogniCoach Motion Lab</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261214l">
+  <style>
+    /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
+    #motion-controls {
+      position: fixed; left: 16px; top: 16px; z-index: 20; width: 380px; max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 32px); overflow: auto;
+      box-sizing: border-box; padding: 10px; font-family: Arial, sans-serif; color: #222;
+      background: rgba(255, 255, 255, 0.94); border: 1px solid #c8c8c8; border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    #motion-controls textarea {
+      width: 100%; min-height: 120px; max-height: 220px; box-sizing: border-box;
+      font-family: Consolas, Monaco, monospace; font-size: 13px; line-height: 1.35; padding: 8px; resize: vertical;
+    }
+    .motion-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+    .motion-row:first-child { margin-top: 0; }
+    .motion-row label { display: inline-flex; align-items: center; gap: 6px; }
+    #frame-slider { flex: 1 1 260px; }
+    #motion-status { min-height: 20px; font-size: 13px; color: #444; }
+    #motion-status.error { color: #b00020; }
+    #motion-checks { font-size: 12px; margin: 4px 0; }
+    #motion-checks.ok { color: #1b6e2a; }
+    #motion-checks.bad { color: #9a4b00; }
+    #motion-checks ul { margin: 2px 0 0 16px; padding: 0; }
+    #drag-help { margin: 4px 0 8px; font-size: 12px; color: #555; }
+    #motion-controls .ai-motion-row { align-items: end; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #ddd; }
+    #motion-controls .motion-prompt-label { flex: 1 1 220px; min-width: 180px; align-items: stretch; flex-direction: column; gap: 4px; }
+    #motion-prompt { width: 100%; min-width: 180px; box-sizing: border-box; padding: 7px; }
+    #motion-duration { width: 64px; }
+    #fps-input, #frame-number-input { width: 56px; }
+    #motion-info { font-size: 12px; color: #333; margin: 4px 0; max-height: 120px; overflow: auto; }
+    #motion-info b { display: block; margin-bottom: 2px; }
+    #motion-info ul { margin: 2px 0 0 16px; padding: 0; }
+    #view-row button { padding: 3px 8px; }
+    #generate-motion-button { padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+    #generate-motion-button:disabled { cursor: wait; opacity: 0.65; }
+    #script-box summary { cursor: pointer; font-size: 13px; }
+    #motion-script { min-height: 60px !important; }
+    #motion-controls button:focus-visible, #motion-controls input:focus-visible, #motion-controls select:focus-visible,
+    #motion-controls textarea:focus-visible, #motion-controls summary:focus-visible { outline: 2px solid #0a6fd1; outline-offset: 2px; }
+    #unity-canvas-frame { position: relative; overflow: hidden; background: #05070b; }
+    #unity-canvas-frame canvas { display: block; cursor: grab; }
+    #unity-canvas:focus, #unity-canvas:focus-visible { outline: none; }
+    @media (max-width: 700px) { #motion-controls { left: 8px; right: 8px; top: 8px; width: auto; } }
+  </style>
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <div id="unity-canvas-frame"><canvas id="unity-canvas" width=960 height=600 tabindex="-1" aria-label="3D motion viewer. Drag to orbit the camera, scroll to zoom."></canvas></div>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button" role="button" tabindex="0" aria-label="Full screen"></div>
+        <div id="unity-build-title">CogniCoach Motion Lab</div>
+      </div>
+    </div>
+
+    <div id="motion-controls" role="region" aria-label="Motion testing controls">
+      <div class="motion-row ai-motion-row">
+        <label class="motion-prompt-label">Movement prompt
+          <input id="motion-prompt" type="text" value="Basketball free throw" placeholder="Describe a sports movement" />
+        </label>
+        <label>Duration (s) <input id="motion-duration" type="number" min="0.6" max="8" step="0.1" value="" placeholder="auto" /></label>
+        <label>Hand <select id="motion-side"><option value="right">Right</option><option value="left">Left</option></select></label>
+        <label>Quality <select id="motion-quality"><option value="fast">Fast</option><option value="high">High</option></select></label>
+        <button id="generate-motion-button" type="button">Generate AI Motion</button>
+      </div>
+      <div class="motion-row" id="view-row">
+        <span>View</span>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="three_quarter">3/4</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="back">Back</button>
+        <label><input id="vertical-motion" type="checkbox" checked> Vertical motion</label>
+      </div>
+      <div id="motion-info" aria-live="polite"></div>
+      <div class="motion-row">
+        <button id="load-frames-button" type="button">Load JSON Frames</button>
+        <button id="play-motion-button" type="button">Pause</button>
+        <button id="prev-frame-button" type="button">Previous</button>
+        <button id="next-frame-button" type="button">Next</button>
+      </div>
+      <div class="motion-row">
+        <label>FPS <input id="fps-input" type="number" min="1" max="60" value="24"></label>
+        <label>Frame <input id="frame-number-input" type="number" min="1" value="1"></label>
+      </div>
+      <div class="motion-row">
+        <input id="frame-slider" type="range" min="0" max="0" value="0" aria-label="Frame">
+        <span id="frame-count" aria-live="off">0 / 0</span>
+      </div>
+      <div id="drag-help">Drag the scene to orbit the camera, scroll to zoom. The athlete only moves in the animation.</div>
+      <textarea id="bodycode-frames-input" spellcheck="false" aria-label="Motion frames (JSON)"></textarea>
+      <details id="script-box">
+        <summary>Motion script</summary>
+        <div class="motion-row">
+          <textarea id="motion-script" spellcheck="false" rows="3" aria-label="Motion script" placeholder="stance(depth=0.3) + one_hand_set_shot"></textarea>
+          <button id="run-script-button" type="button">Run Script</button>
+        </div>
+      </details>
+      <div class="motion-row" id="dev-code-row" style="display:none">
+        <label>Dev code <input id="dev-code-input" type="password" autocomplete="off" placeholder="needed off cognicoachai.com" /></label>
+        <button id="dev-code-save" type="button">Save</button>
+      </div>
+      <div id="motion-flight" style="font-size:12px;color:#333"></div>
+      <div id="motion-checks" aria-live="polite"></div>
+      <div id="motion-status" role="status" aria-live="polite">Unity is loading. Then type a movement and press Generate AI Motion.</div>
+    </div>
+
+    <script src="worker/dist/motion-compiler.js?v=20261214l"></script>
+    <script src="motion-pack.js?v=20261214l"></script>
+    <script src="cogni-engine.js?v=20261214l"></script>
+    <script>
+    (function () {
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var MOTION_API_URL = new URLSearchParams(location.search).get("api") || window.COGNICOACH_MOTION_API || "https://cognicoach-motion.bodhishanbhag.workers.dev";
+      var canvas = $("unity-canvas"), unity = null, ready = false;
+      var payload = null, promptText = "", clipSeq = 0, total = 0, position = 0, playing = true, scrubbing = false;
+
+      function status(msg, isError) { var s = $("motion-status"); s.textContent = msg || ""; s.className = isError ? "error" : ""; }
+      function send(method, arg) { if (unity) unity.SendMessage("CogniBridge", method, arg == null ? "" : String(arg)); }
+      function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+      // ---------------------------------------------------------------- dev code (the Worker only answers
+      // cognicoachai.com without it; kept in this browser, sent as X-Dev-Code)
+      var DEV_CODE_KEY = "cognicoach_motion_dev_code";
+      function getDevCode() { try { return localStorage.getItem(DEV_CODE_KEY) || ""; } catch (e) { return ""; } }
+      function setDevCode(c) { try { if (c) localStorage.setItem(DEV_CODE_KEY, c); else localStorage.removeItem(DEV_CODE_KEY); } catch (e) {} }
+      function showDevCodeRow(show) { $("dev-code-row").style.display = show ? "flex" : "none"; }
+      var onSite = /(^|\.)cognicoachai\.com$/.test(location.hostname);
+      showDevCodeRow(!onSite && !getDevCode());
+      $("dev-code-save").onclick = function () {
+        setDevCode(($("dev-code-input").value || "").trim());
+        $("dev-code-input").value = "";
+        status(getDevCode() ? "Dev code saved in this browser. Press Generate AI Motion." : "Dev code cleared.");
+        showDevCodeRow(!getDevCode());
+      };
+
+      // Optional Cloudflare Turnstile check, only when the Worker says it is on (skipped with a dev code).
+      var TURNSTILE_SITE_KEY = "0x4AAAAAAD1cShM7YT2v5dHL", serviceInfo = null, turnstileId = null;
+      function info() {
+        if (serviceInfo) return Promise.resolve(serviceInfo);
+        return fetch(MOTION_API_URL.replace(/\/$/, "") + "/health").then(function (r) { return r.json(); })
+          .catch(function () { return {}; }).then(function (j) { serviceInfo = j || {}; return serviceInfo; });
+      }
+      function turnstileToken() {
+        return info().then(function (inf) {
+          if (!inf.protections || !inf.protections.turnstile || getDevCode()) return "";
+          return new Promise(function (resolve, reject) {
+            function go() {
+              var box = $("turnstile-box");
+              if (!box) { box = document.createElement("div"); box.id = "turnstile-box"; $("motion-controls").appendChild(box); }
+              var opts = { sitekey: TURNSTILE_SITE_KEY, size: "flexible", callback: resolve, "error-callback": function () { reject(new Error("Bot check failed. Refresh and try again.")); } };
+              if (turnstileId === null) turnstileId = window.turnstile.render(box, opts); else window.turnstile.reset(turnstileId);
+              window.turnstile.execute(turnstileId);
+            }
+            if (window.turnstile) { go(); return; }
+            var tag = document.createElement("script");
+            tag.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            tag.onload = go; tag.onerror = function () { reject(new Error("Bot check failed to load.")); };
+            document.head.appendChild(tag);
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------- Unity
+      window.cogniUnityEvent = function (type, p) {
+        if (type === "progress") {
+          total = p.total; playing = p.playing;
+          if (!scrubbing) position = p.position;
+          updateFrameControls();
+        } else if (type === "clip-ready") {
+          total = p.frames; position = 0; updateFrameControls();
+        } else if (type === "error") status(p.message, true);
+      };
+
+      var buildUrl = "BuildV2", v = "?v=20261214l";
+      var config = {
+        dataUrl: buildUrl + "/Builds.data" + v, frameworkUrl: buildUrl + "/Builds.framework.js" + v, codeUrl: buildUrl + "/Builds.wasm" + v,
+        streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: function (msg, type) {
+          var w = $("unity-warning"), d = document.createElement("div");
+          d.textContent = msg; d.style.padding = "10px"; d.style.background = type === "error" ? "#d33" : "#fd3";
+          w.appendChild(d); w.style.display = "block";
+          if (type !== "error") setTimeout(function () { w.removeChild(d); if (!w.children.length) w.style.display = "none"; }, 5000);
+        }
+      };
+      canvas.style.width = "960px"; canvas.style.height = "600px";
+      $("unity-canvas-frame").style.width = "960px"; $("unity-canvas-frame").style.height = "600px";
+      $("unity-loading-bar").style.display = "block";
+      var loader = document.createElement("script");
+      loader.src = buildUrl + "/Builds.loader.js" + v;
+      loader.onload = function () {
+        createUnityInstance(canvas, config, function (p) { $("unity-progress-bar-full").style.width = 100 * p + "%"; })
+          .then(function (instance) {
+            unity = instance;
+            $("unity-loading-bar").style.display = "none";
+            $("unity-fullscreen-button").onclick = function () { instance.SetFullscreen(1); };
+            return CogniEngine.attach(instance);
+          })
+          .then(function () { ready = true; status("Unity loaded. Type a movement and press Generate AI Motion."); })
+          .catch(function (e) { status("Unity failed to load: " + e, true); });
+      };
+      loader.onerror = function () { status("The Unity build could not be downloaded.", true); };
+      document.body.appendChild(loader);
+
+      // ---------------------------------------------------------------- plan checks
+      // The engine checks each plan before it plays; Unity reports the real contact and hand-off errors as it plays.
+      var checkIssues = [], auditIssues = [];
+      function showChecks() {
+        var box = $("motion-checks"), all = checkIssues.concat(auditIssues);
+        if (!all.length) { box.className = "ok"; box.textContent = "Checks passed: contact, release, flight path."; return; }
+        box.className = "bad";
+        box.innerHTML = "<b>Checks</b><ul>" + all.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      }
+      CogniEngine.on("validation", function (r) { checkIssues = r.issues || []; auditIssues = []; showChecks(); });
+      // What flight the engine planned (from the AI's trajectory and the prompt's words).
+      CogniEngine.on("planned", function (r) {
+        var a = r.trajectory && r.trajectory.applied, box = $("motion-flight");
+        if (!a) { box.textContent = ""; return; }
+        var parts = [];
+        if (a.kind === "goal") parts.push("aim " + (a.side < -0.3 ? "left" : a.side > 0.3 ? "right" : "centre") + " " + (a.height > 0.75 ? "top" : a.height < 0.25 ? "low" : "mid"));
+        if (a.kind === "court") parts.push("lands " + a.land.toFixed(1) + " m out, " + (a.side < -0.3 ? "left" : a.side > 0.3 ? "right" : "centre"));
+        if (a.curve) parts.push("curve " + (a.curve < 0 ? "left" : "right"));
+        if (a.spin && a.spin !== "default") parts.push(a.spin);
+        parts.push(a.arc + " arc", a.speed || "", a.ms ? a.ms + " m/s" : "");
+        box.textContent = "Flight: " + parts.filter(Boolean).join(", ") + (r.trajectory.fromAI ? " (from the AI plan)" : " (from the prompt)");
+      });
+      CogniEngine.on("audit", function (a) {
+        var lim = a.kind === "meet" ? 0.06 : 0.1;
+        if (a.error > lim) {
+          var msg = a.kind === "meet" ? a.prop + " met the implement " + Math.round(a.error * 100) + " cm off the planned contact"
+            : a.prop + " jumped " + Math.round(a.error * 100) + " cm when its flight started";
+          if (auditIssues.indexOf(msg) < 0) { auditIssues.push(msg); showChecks(); }
+        }
+      });
+
+      // ---------------------------------------------------------------- playback
+      // Packs the frames into a clip, loads it into Unity and lets the engine stage the equipment it needs.
+      function play(p, text) {
+        if (!ready) { status("Unity is still loading.", true); return Promise.resolve(); }
+        payload = p; promptText = text || p.title || "";
+        var fps = Number($("fps-input").value) || p.playback_fps || 24;
+        var frames = p.frames;
+        if (!$("vertical-motion").checked) frames = frames.map(function (f) { var c = Object.assign({}, f); c.rooty = 0; return c; });
+        var name = "lab_" + (++clipSeq);
+        var clip = CogniPack.pack(Object.assign({}, p, { frames: frames, playback_fps: fps }), name);
+        clip.loop = true;
+        send("SetSide", $("motion-side").value);
+        send("LoadLibrary", JSON.stringify({ clips: [clip] }));
+        return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", $("motion-side").value, p.trajectory || null).then(function () {
+          playing = true; total = clip.count; position = 0; updateFrameControls();
+          if (p.camera_view) send("SetView", p.camera_view);
+        });
+      }
+
+      function showPayload(p) {
+        $("bodycode-frames-input").value = JSON.stringify(p.frames, null, 2);
+        $("fps-input").value = p.playback_fps || 24;
+        if (p.script) $("motion-script").value = p.script;
+        var html = "";
+        if (p.title) html += "<b>" + esc(p.title) + "</b>";
+        if (p.coaching_cues && p.coaching_cues.length) html += "<ul>" + p.coaching_cues.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+        $("motion-info").innerHTML = html;
+      }
+
+      function report(p) {
+        var r = p.report || {}, s = "Generated " + p.frames.length + " frames" + (p.cached ? " (cached)" : "") + ".";
+        if (p.timing && p.timing.total_seconds !== undefined) s += " " + p.timing.total_seconds + " s (" + (p.timing.source || "") + ").";
+        if (p.script) s += " Script: " + p.script.replace(/\n/g, " / ") + ".";
+        var k = r.playback_time_scale || 1;
+        if (Math.abs(k - 1) > 0.05) s += " Auto speed: " + (k > 1 ? "slowed " + k.toFixed(1) + "x" : "sped up " + (1 / k).toFixed(1) + "x") + " (" + (p.playback_fps || 24) + " fps) for natural on-screen pace.";
+        if (r.issues && r.issues.length) s += " Note: " + r.issues[0];
+        return s;
+      }
+
+      function updateFrameControls() {
+        var max = Math.max(0, total - 1), f = Math.max(0, Math.min(max, Math.round(position)));
+        $("frame-slider").max = max;
+        if (!scrubbing) $("frame-slider").value = f;
+        $("frame-number-input").value = f + 1;
+        $("frame-number-input").max = Math.max(1, total);
+        $("frame-count").textContent = (total ? f + 1 : 0) + " / " + total;
+        $("play-motion-button").textContent = playing ? "Pause" : "Play";
+      }
+      function seek(frame) {
+        if (!total) return;
+        position = Math.max(0, Math.min(total - 1, frame));
+        playing = false;
+        send("Seek", position);
+        updateFrameControls();
+      }
+
+      // ---------------------------------------------------------------- controls
+      $("generate-motion-button").onclick = function () {
+        var typed = ($("motion-prompt").value || "").trim();
+        if (typed.length < 3) { status("Enter a sports movement first.", true); return; }
+        // Misspelled sport words are corrected first, so the planner and the equipment see the real words.
+        var norm = CogniPack.normalizeText(typed), movement = norm.text;
+        var fixed = norm.changes.length ? " Read " + norm.changes.map(function (c) { return "\u201c" + c[0] + "\u201d as \u201c" + c[1] + "\u201d"; }).join(", ") + "." : "";
+        var btn = $("generate-motion-button"), side = $("motion-side").value;
+        var dur = Number(($("motion-duration").value || "").trim()) || null;
+        btn.disabled = true; btn.textContent = "Generating...";
+        status("Planning the movement (usually 3-7 s)...");
+        turnstileToken().then(function (token) {
+          var headers = { "Content-Type": "application/json" };
+          if (getDevCode()) headers["X-Dev-Code"] = getDevCode();
+          if (token) headers["X-Turnstile-Token"] = token;
+          return fetch(MOTION_API_URL.replace(/\/$/, "") + "/generate", {
+            method: "POST", headers: headers,
+            body: JSON.stringify({ movement: movement.slice(0, 2000), duration_seconds: dur && dur >= 0.6 ? dur : null, playback_fps: 24,
+              dominant_side: side, quality: $("motion-quality").value })
+          });
+        }).then(function (r) {
+          return r.text().then(function (t) {
+            var p; try { p = t ? JSON.parse(t) : {}; } catch (e) { throw new Error("Motion service returned invalid JSON (HTTP " + r.status + ")."); }
+            if (!r.ok) { if (r.status === 401) showDevCodeRow(true); throw new Error(p.detail || ("Motion service returned HTTP " + r.status)); }
+            var note = "", aiTrajectory = p.trajectory || null;
+            // The planner sometimes cannot plan (time-out, model error) and sends back a plain stance: the
+            // request's own sport and skill words then pick the motion from the library instead.
+            var calls = p.llm_calls || [], fell = calls[0] && /fallback/.test(calls[0].stage || "");
+            var idle = !p.script || CogniPack.isIdleScript(p.script);
+            if (fell || idle) {
+              var local = CogniPack.resolveLocal(movement);
+              if (local) {
+                note = " The AI planner " + (fell ? "did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "") : "returned only a stance") + "; used the library motion for this skill instead.";
+                p = Object.assign({}, p, { script: local, compile: "client", title: p.title || movement });
+              } else if (fell) note = " The AI planner did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "") + ".";
+            }
+            if (p.compile === "client" || !Array.isArray(p.frames)) {
+              try { p = window.CogniCoachMotion.compilePlan(p, side); }
+              catch (err) {
+                var rescue = CogniPack.resolveLocal(movement);
+                if (!rescue) throw err;
+                note += " The planned script did not compile (" + (err.message || err) + "); used the library motion instead.";
+                p = window.CogniCoachMotion.compilePlan(Object.assign({}, p, { script: rescue }), side);
+              }
+            }
+            if (!Array.isArray(p.frames) || p.frames.length < 2) throw new Error("The motion service returned no usable frames.");
+            p.trajectory = aiTrajectory;
+            showPayload(p);
+            return play(p, movement).then(function () { status(report(p) + fixed + note); });
+          });
+        }).catch(function (e) {
+          status("Generation failed: " + (e.message || e) + " (motion service: " + MOTION_API_URL + ")", true);
+        }).then(function () { btn.disabled = false; btn.textContent = "Generate AI Motion"; });
+      };
+      $("motion-prompt").addEventListener("keydown", function (e) { if (e.key === "Enter") $("generate-motion-button").click(); });
+
+      $("run-script-button").onclick = function () {
+        try {
+          var p = window.CogniCoachMotion.compilePlan({ script: $("motion-script").value, title: "Script" }, $("motion-side").value);
+          showPayload(p);
+          play(p, ($("motion-prompt").value || "") + " " + $("motion-script").value).then(function () { status("Script: " + p.frames.length + " frames."); });
+        } catch (e) { status(e.message || String(e), true); }
+      };
+
+      $("load-frames-button").onclick = function () {
+        try {
+          var frames = JSON.parse($("bodycode-frames-input").value);
+          if (!Array.isArray(frames) || frames.length < 2) throw new Error("Paste an array of at least 2 frames.");
+          var p = Object.assign({}, payload || {}, { frames: frames, playback_fps: Number($("fps-input").value) || 24 });
+          play(p, promptText).then(function () { status("Loaded " + frames.length + " frames."); });
+        } catch (e) { status("Could not load frames: " + (e.message || e), true); }
+      };
+
+      $("play-motion-button").onclick = function () {
+        if (playing) { send("Pause"); playing = false; } else { send("Play"); playing = true; }
+        updateFrameControls();
+      };
+      $("prev-frame-button").onclick = function () { seek(Math.round(position) - 1); };
+      $("next-frame-button").onclick = function () { seek(Math.round(position) + 1); };
+      $("frame-number-input").addEventListener("change", function () { seek((Number(this.value) || 1) - 1); });
+      $("frame-slider").addEventListener("input", function () { scrubbing = true; seek(Number(this.value)); });
+      $("frame-slider").addEventListener("change", function () { scrubbing = false; });
+      $("fps-input").addEventListener("change", function () { if (payload) play(payload, promptText); });
+      $("vertical-motion").addEventListener("change", function () { if (payload) play(payload, promptText); });
+      $("motion-side").addEventListener("change", function () {
+        if (payload && payload.plan) {
+          var p = window.CogniCoachMotion.compilePlan(payload.plan, this.value);
+          showPayload(p); play(p, promptText);
+        }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("#view-row button"), function (b) {
+        b.onclick = function () { send("SetView", b.getAttribute("data-view")); };
+      });
+      $("unity-fullscreen-button").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.click(); } });
+    })();
+    </script>
+  </body>
+</html>

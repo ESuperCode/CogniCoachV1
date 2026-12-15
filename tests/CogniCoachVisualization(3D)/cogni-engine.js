@@ -1,0 +1,929 @@
+// CogniCoach motion engine (page side).
+// Unity is only the executor: it renders, runs physics, plays clips and applies timed steps. Every decision lives
+// here: what a key press does, which clip, where to stand, when a ball leaves the hand and with what velocity.
+//   CogniEngine.attach(unityInstance)   wire to the Unity build (chains window.cogniUnityEvent)
+//   CogniEngine.use(alt) / grab()        free-play actions
+//   CogniEngine.shoot(target)            aimed shot at "hoop" | "goal" with whatever is held / at the feet
+//   CogniEngine.on(type, fn)             Unity events: score, exec, holding, input, ...
+(function (root) {
+  "use strict";
+
+  // ---------------------------------------------------------------------------------------------- handling data
+  // How each prop is used. Physical data (mass, drag, area) comes from Unity's "defs" query so flight matches.
+  var HANDLING = {
+    soccer_ball: {kind:"Ball", hold:"Palm", action:"instep_kick", alt:"inside_foot_kick", speed:20, angle:18, gain:1.3},
+    basketball: {kind:"Ball", hold:"TwoHandBall", action:"one_hand_set_shot", alt:"chest_pass", speed:8, angle:52, gain:1.3},
+    volleyball: {kind:"Ball", hold:"TwoHandBall", action:"underhand_serve", alt:"overhead_two_hand_set", speed:12, angle:30, gain:1.3},
+    tennis_ball: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"underhand_toss", speed:18, angle:15, gain:1.3},
+    baseball: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"underhand_toss", speed:30, angle:8, gain:1.3},
+    softball: {kind:"Ball", hold:"Palm", action:"windmill_throw", alt:"overhand_throw", speed:22, angle:8, gain:1.3},
+    cricket_ball: {kind:"Ball", hold:"Palm", action:"straight_arm_bowl", alt:"overhand_throw", speed:28, angle:6, gain:1.3},
+    golf_ball: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"underhand_toss", speed:20, angle:12, gain:1.3},
+    dodgeball: {kind:"Ball", hold:"Palm", action:"dodge_ball_throw", alt:"underhand_toss", speed:18, angle:10, gain:1.3},
+    medicine_ball: {kind:"Ball", hold:"TwoHandBall", action:"medicine_ball_rotational_throw", alt:"wall_ball", speed:7, angle:35, gain:1.3},
+    shot_put: {kind:"Ball", hold:"Palm", action:"push_throw", alt:"push_throw", speed:13, angle:38, gain:1.3},
+    american_football: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"punt_kick", speed:19, angle:22, gain:1.3},
+    rugby_ball: {kind:"Ball", hold:"TwoHandBall", action:"two_hand_side_pass", alt:"punt_kick", speed:16, angle:18, gain:1.3},
+    hockey_puck: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"", speed:25, angle:3, gain:1.3},
+    shuttlecock: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"", speed:14, angle:30, gain:1.3},
+    tennis_racket: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"two_hand_backhand", speed:8, angle:20, gain:1.5, feed:"tennis_ball", ground:false, elev:8, min:14, max:38},
+    badminton_racket: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"overhead_arm_strike", speed:8, angle:20, gain:1.6, feed:"shuttlecock", ground:false, elev:8, min:14, max:38},
+    baseball_bat: {kind:"Implement", hold:"OneHand", action:"level_two_hand_swing", alt:"bunt", speed:8, angle:20, gain:1.55, feed:"baseball", ground:false, elev:18, min:14, max:45},
+    cricket_bat: {kind:"Implement", hold:"OneHand", action:"level_two_hand_swing", alt:"forward_defense", speed:8, angle:20, gain:1.45, feed:"cricket_ball", ground:false, elev:18, min:14, max:45},
+    golf_club: {kind:"Implement", hold:"OneHand", action:"low_two_hand_swing", alt:"putt", speed:8, angle:20, gain:1.75, feed:"golf_ball", ground:true, elev:24, min:14, max:60},
+    hockey_stick: {kind:"Implement", hold:"OneHand", action:"wrist_shot", alt:"two_hand_ground_strike", speed:8, angle:20, gain:1.5, feed:"hockey_puck", ground:true, elev:4, min:14, max:38},
+    javelin: {kind:"Throwable", hold:"Palm", action:"long_arm_throw", alt:"long_arm_throw", speed:26, angle:34, gain:1.3},
+    frisbee: {kind:"Throwable", hold:"Palm", action:"backhand_disc_throw", alt:"sidearm_flick_throw", speed:15, angle:6, gain:1.3},
+    discus: {kind:"Throwable", hold:"Palm", action:"discus_spin", alt:"discus_spin", speed:24, angle:36, gain:1.3},
+    kickboard: {kind:"Held", hold:"TwoHandAxis", action:"flutter_kick", alt:"flutter_kick", speed:8, angle:20, gain:1.3},
+    pull_buoy: {kind:"Throwable", hold:"Palm", action:"underhand_toss", alt:"", speed:8, angle:25, gain:1.3},
+    barbell: {kind:"Weight", hold:"TwoHandAxis", action:"back_squat", alt:"overhead_press", speed:1, angle:0, gain:1.3},
+    dumbbell: {kind:"Weight", hold:"Palm", action:"biceps_curl", alt:"overhead_press", speed:1, angle:20, gain:1.3},
+    kettlebell: {kind:"Weight", hold:"Palm", action:"kettlebell_swing", alt:"goblet_squat", speed:1, angle:20, gain:1.3},
+    handball: {kind:"Ball", hold:"Palm", action:"handball_pass", alt:"overhand_throw", speed:18, angle:12, gain:1.3},
+    water_polo_ball: {kind:"Ball", hold:"Palm", action:"water_polo_shot", alt:"two_hand_overhead_throw", speed:16, angle:14, gain:1.3},
+    netball: {kind:"Ball", hold:"TwoHandBall", action:"netball_shot", alt:"chest_pass", speed:9, angle:55, gain:1.3},
+    futsal_ball: {kind:"Ball", hold:"Palm", action:"instep_kick", alt:"inside_foot_kick", speed:18, angle:12, gain:1.3},
+    kickball: {kind:"Ball", hold:"Palm", action:"instep_kick", alt:"underhand_roll", speed:16, angle:25, gain:1.3},
+    beach_ball: {kind:"Ball", hold:"TwoHandBall", action:"overhead_two_hand_set", alt:"underhand_toss", speed:7, angle:40, gain:1.3},
+    lacrosse_ball: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"underhand_roll", speed:26, angle:10, gain:1.3},
+    field_hockey_ball: {kind:"Ball", hold:"Palm", action:"underhand_roll", alt:"underhand_toss", speed:18, angle:3, gain:1.3},
+    squash_ball: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"underhand_toss", speed:15, angle:15, gain:1.3},
+    racquetball: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"overhand_throw", speed:15, angle:15, gain:1.3},
+    pickleball: {kind:"Ball", hold:"Palm", action:"underhand_serve", alt:"underhand_toss", speed:12, angle:25, gain:1.3},
+    table_tennis_ball: {kind:"Ball", hold:"Palm", action:"underhand_toss", alt:"underhand_toss", speed:8, angle:20, gain:1.3},
+    sepak_takraw_ball: {kind:"Ball", hold:"Palm", action:"side_volley_kick", alt:"bicycle_kick", speed:14, angle:30, gain:1.3},
+    sliotar: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"underhand_toss", speed:22, angle:15, gain:1.3},
+    bocce_ball: {kind:"Ball", hold:"Palm", action:"underhand_roll", alt:"underhand_toss", speed:7, angle:12, gain:1.3},
+    croquet_ball: {kind:"Ball", hold:"Palm", action:"underhand_roll", alt:"underhand_roll", speed:6, angle:5, gain:1.3},
+    billiard_ball: {kind:"Ball", hold:"Palm", action:"underhand_roll", alt:"underhand_roll", speed:5, angle:0, gain:1.3},
+    bowling_ball: {kind:"Ball", hold:"Palm", action:"underhand_roll", alt:"bowling_stance_approach", speed:9, angle:0, gain:1.3},
+    wiffle_ball: {kind:"Ball", hold:"Palm", action:"overhand_throw", alt:"underhand_toss", speed:14, angle:10, gain:1.3},
+    stability_ball: {kind:"Ball", hold:"TwoHandBall", action:"underhand_toss", alt:"underhand_toss", speed:5, angle:30, gain:1.3},
+    slam_ball: {kind:"Ball", hold:"TwoHandBall", action:"overhead_slam", alt:"wall_ball", speed:9, angle:-65, gain:1.3},
+    squash_racket: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"one_hand_backhand", speed:8, angle:20, gain:1.6, feed:"squash_ball", ground:false, elev:6, min:10, max:40},
+    racquetball_racket: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"one_hand_backhand", speed:8, angle:20, gain:1.5, feed:"racquetball", ground:false, elev:6, min:10, max:40},
+    pickleball_paddle: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"punch_volley", speed:8, angle:20, gain:1.2, feed:"pickleball", ground:false, elev:8, min:8, max:22},
+    table_tennis_paddle: {kind:"Implement", hold:"OneHand", action:"forehand_swing", alt:"backhand_block", speed:8, angle:20, gain:1.1, feed:"table_tennis_ball", ground:false, elev:6, min:5, max:18},
+    softball_bat: {kind:"Implement", hold:"OneHand", action:"level_two_hand_swing", alt:"bunt", speed:8, angle:20, gain:1.5, feed:"softball", ground:false, elev:18, min:14, max:42},
+    lacrosse_stick: {kind:"Implement", hold:"OneHand", action:"overhead_two_hand_strike", alt:"stick_cradle", speed:8, angle:20, gain:1.3, feed:"lacrosse_ball", ground:false, elev:10, min:14, max:40},
+    field_hockey_stick: {kind:"Implement", hold:"OneHand", action:"push_pass", alt:"two_hand_ground_strike", speed:8, angle:20, gain:1.4, feed:"field_hockey_ball", ground:true, elev:3, min:12, max:35},
+    hurley: {kind:"Implement", hold:"OneHand", action:"hurley_strike", alt:"level_two_hand_swing", speed:8, angle:20, gain:1.5, feed:"sliotar", ground:false, elev:16, min:14, max:42},
+    croquet_mallet: {kind:"Implement", hold:"OneHand", action:"croquet_swing", alt:"croquet_swing", speed:8, angle:20, gain:1.1, feed:"croquet_ball", ground:true, elev:0, min:3, max:12},
+    cue_stick: {kind:"Implement", hold:"OneHand", action:"cue_stroke", alt:"cue_stroke", speed:8, angle:20, gain:1, feed:"billiard_ball", ground:true, elev:0, min:2, max:9},
+    golf_putter: {kind:"Implement", hold:"OneHand", action:"putt", alt:"putt", speed:8, angle:20, gain:1.1, feed:"golf_ball", ground:true, elev:0, min:1.5, max:6},
+    golf_driver: {kind:"Implement", hold:"OneHand", action:"low_two_hand_swing", alt:"chip_swing", speed:8, angle:20, gain:1.85, feed:"golf_ball", ground:true, elev:13, min:20, max:72},
+    fencing_foil: {kind:"Implement", hold:"OneHand", action:"fencing_lunge", alt:"en_garde", speed:8, angle:20, gain:1},
+    curling_broom: {kind:"Implement", hold:"OneHand", action:"sweeping", alt:"sweeping", speed:8, angle:20, gain:0.8},
+    canoe_paddle: {kind:"Implement", hold:"OneHand", action:"single_blade_paddle", alt:"single_blade_paddle", speed:8, angle:20, gain:0.8},
+    ski_pole: {kind:"Implement", hold:"OneHand", action:"double_pole", alt:"ski_diagonal_stride", speed:8, angle:20, gain:0.8},
+    relay_baton: {kind:"Implement", hold:"OneHand", action:"relay_hand_back", alt:"sprint_start", speed:8, angle:20, gain:0.5},
+    recurve_bow: {kind:"Implement", hold:"OneHand", action:"archery_shot", alt:"archery_draw", speed:8, angle:20, gain:0.5, projectile:"arrow", projectileSpeed:55},
+    kayak_paddle: {kind:"Weight", hold:"TwoHandAxis", action:"paddling", alt:"paddling", speed:3, angle:20, gain:1.3},
+    pole_vault_pole: {kind:"Weight", hold:"TwoHandAxis", action:"pole_vault", alt:"pole_carry", speed:3, angle:20, gain:1.3},
+    jump_rope: {kind:"Weight", hold:"TwoHandAxis", action:"jump_rope", alt:"jump_rope", speed:3, angle:20, gain:1.3},
+    ez_bar: {kind:"Weight", hold:"TwoHandAxis", action:"biceps_curl", alt:"skull_crusher", speed:3, angle:20, gain:1.3},
+    trap_bar: {kind:"Weight", hold:"TwoHandAxis", action:"trap_bar_deadlift", alt:"shrugs", speed:3, angle:20, gain:1.3},
+    ab_wheel: {kind:"Weight", hold:"TwoHandAxis", action:"ab_wheel_rollout", alt:"ab_wheel_rollout", speed:3, angle:20, gain:1.3},
+    resistance_band: {kind:"Weight", hold:"TwoHandAxis", action:"band_pull_apart", alt:"face_pull", speed:3, angle:20, gain:1.3},
+    sandbag: {kind:"Weight", hold:"TwoHandAxis", action:"sandbag_over_shoulder", alt:"bear_hug_hold", speed:3, angle:20, gain:1.3},
+    battle_rope_end: {kind:"Weight", hold:"TwoHandAxis", action:"battle_ropes", alt:"battle_ropes", speed:3, angle:20, gain:1.3},
+    weight_plate: {kind:"Weight", hold:"TwoHandAxis", action:"front_raise", alt:"overhead_carry", speed:1, angle:20, gain:1.3},
+    atlas_stone: {kind:"Weight", hold:"TwoHandBall", action:"stone_lift", alt:"bear_hug_hold", speed:1, angle:20, gain:1.3},
+    foam_roller: {kind:"Weight", hold:"TwoHandAxis", action:"foam_roll", alt:"foam_roll", speed:4, angle:20, gain:1.3},
+    keg: {kind:"Throwable", hold:"TwoHandBall", action:"keg_toss", alt:"keg_toss", speed:8, angle:80, gain:1.3},
+    hammer: {kind:"Throwable", hold:"Palm", action:"hammer_throw", alt:"hammer_throw", speed:25, angle:40, gain:1.3},
+    arrow: {kind:"Throwable", hold:"Palm", action:"dart_throw", alt:"", speed:12, angle:10, gain:1.3},
+    dart: {kind:"Throwable", hold:"Palm", action:"dart_throw", alt:"dart_throw", speed:11, angle:6, gain:1.3},
+    horseshoe: {kind:"Throwable", hold:"Palm", action:"underhand_toss", alt:"underhand_toss", speed:9.5, angle:28, gain:1.3},
+    cornhole_bag: {kind:"Throwable", hold:"Palm", action:"underhand_toss", alt:"underhand_toss", speed:8, angle:32, gain:1.3},
+    boomerang: {kind:"Throwable", hold:"Palm", action:"sidearm_flick_throw", alt:"overhand_throw", speed:20, angle:8, gain:1.3},
+    curling_stone: {kind:"Throwable", hold:"Palm", action:"curling_delivery", alt:"curling_delivery", speed:3.2, angle:0, gain:1.3},
+  };
+
+  // Exercise at each station (primary, alternative).
+  var STATION_MOVES = {
+    pullup_bar: ["pull_up", "hanging_knee_raise"], plyo_box: ["step_up", "depth_jump"], dip_bars: ["dips", "l_sit"],
+    gym_rings: ["muscle_up", "skin_the_cat"], parallel_bars: ["support_hold", "l_sit"], balance_beam: ["arabesque", "tree_pose"],
+    pommel_horse: ["pommel_circles", "support_hold"], vault_table: ["vault_over", "front_handspring"], trampoline: ["tuck_jump", "straddle_jump"],
+    climbing_wall: ["climbing", "dyno"], rowing_machine: ["rowing_stroke", "rowing_stroke"], stationary_bike: ["cycling", "cycling"],
+    treadmill: ["jog", "walk"], speed_bag: ["speed_bag", "jab"], starting_blocks: ["blocks_set", "sprint_start"],
+    long_jump_pit: ["long_jump", "triple_jump"], high_jump: ["back_arch_flight", "straddle_jump"], yoga_mat: ["downward_dog", "warrior_one"],
+    grappling_mat: ["sprawl", "single_leg_takedown"], battle_ropes: ["battle_ropes", "battle_ropes"], tire_station: ["tire_flip", "tire_flip"],
+    sled_track: ["sled_push", "sled_drag"], blocking_sled: ["push_block", "pass_block_set"], tackling_dummy_spot: ["form_tackle", "block_tackle"]
+  };
+
+  // ---------------------------------------------------------------------------------------------- vector helpers
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function mul(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function norm(a) { var l = len(a) || 1; return mul(a, 1 / l); }
+  function flat(a) { return [a[0], 0, a[2]]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function yawOf(d) { return Math.atan2(d[0], d[2]) * 180 / Math.PI; }
+  function dirOfYaw(y) { var r = y * Math.PI / 180; return [Math.sin(r), 0, Math.cos(r)]; }
+  function angleBetween(a, b) { return Math.acos(Math.max(-1, Math.min(1, dot(norm(flat(a)), norm(flat(b)))))) * 180 / Math.PI; }
+  var DEG = Math.PI / 180;
+
+  // ---------------------------------------------------------------------------------------------- transport
+  var unity = null, pending = {}, nextId = 1, listeners = {}, physics = null, physDefs = {};
+  function send(method, arg) { if (unity) unity.SendMessage("CogniBridge", method, arg == null ? "" : String(arg)); }
+  function emit(type, payload) { (listeners[type] || []).forEach(function (fn) { try { fn(payload); } catch (e) { console.error(e); } }); }
+  function on(type, fn) { (listeners[type] = listeners[type] || []).push(fn); }
+
+  function onUnity(type, payload) {
+    if (type === "result" && payload && pending[payload.id]) { var r = pending[payload.id]; delete pending[payload.id]; r(payload); return; }
+    if (type === "input" && payload) {
+      if (payload.key === "use") use(false); else if (payload.key === "alt") use(true); else if (payload.key === "grab") grab();
+    }
+    emit(type, payload);
+  }
+
+  function query(kind, args) {
+    var id = "q" + (nextId++);
+    var q = Object.assign({ id: id, kind: kind }, args || {});
+    return new Promise(function (resolve, reject) {
+      pending[id] = resolve;
+      setTimeout(function () { if (pending[id]) { delete pending[id]; reject(new Error("Unity did not answer " + kind)); } }, 4000);
+      send("Query", JSON.stringify(q));
+    });
+  }
+
+  function exec(plan) { send("Exec", JSON.stringify(plan)); return plan; }
+
+  function attach(instance) {
+    unity = instance;
+    var prev = root.cogniUnityEvent;
+    root.cogniUnityEvent = function (type, payload) { onUnity(type, payload); if (typeof prev === "function") prev(type, payload); };
+    return query("defs").then(function (d) {
+      physics = { g: d.gravity, rho: d.rho, damping: d.damping };
+      d.defs.forEach(function (x) { physDefs[x.id] = x; });
+      return d;
+    });
+  }
+
+  // ---------------------------------------------------------------------------------------------- flight model
+  // Same forces as Unity's Aero (drag, Magnus) and rigidbody damping, stepped at a fine rate.
+  function simulate(from, v, id, w, stopAt) {
+    var d = physDefs[id] || { mass: 0.5, cd: 0.47, area: 0.03, radius: 0.1 };
+    var p = from.slice(), vel = v.slice(), dt = 1 / 240, k = 0.5 * physics.rho * d.cd * d.area / d.mass;
+    var path = [];
+    for (var i = 0; i < 2400; i++) {
+      var s = len(vel);
+      var acc = [0, -physics.g, 0];
+      acc = sub(acc, mul(vel, k * s));
+      if (w && len(w) > 1 && s > 0.1) {
+        var cl = Math.min(0.35, Math.max(0, 0.4 * d.radius * len(w) / s));
+        var lift = cross(w, vel);
+        if (len(lift) > 1e-6) acc = add(acc, mul(norm(lift), 0.5 * physics.rho * cl * d.area * s * s / d.mass));
+      }
+      var next = add(p, mul(vel, dt));
+      vel = add(vel, mul(acc, dt));
+      vel = mul(vel, 1 - dt * physics.damping);
+      if (stopAt && stopAt(p, next, vel)) return { p: next, v: vel, t: i * dt, path: path };
+      p = next;
+      if (i % 12 === 0) path.push(p);
+      if (p[1] < -0.5) break;
+    }
+    return { p: p, v: vel, t: 2400 * dt, path: path, missed: true };
+  }
+
+  // Launch velocity at a fixed elevation that passes through `to` (drag and spin included): secant on speed.
+  function solveAtAngle(from, to, angleDeg, id, w) {
+    var horiz = flat(sub(to, from)), range = len(horiz), dir = norm(horiz), a = angleDeg * DEG;
+    var dy = to[1] - from[1], g = physics.g;
+    var denom = 2 * Math.cos(a) * Math.cos(a) * (range * Math.tan(a) - dy);
+    if (range < 0.1 || denom <= 0) return null;
+    var s0 = Math.sqrt(g * range * range / denom);
+    function vel(s) { return add(mul(dir, s * Math.cos(a)), [0, s * Math.sin(a), 0]); }
+    function err(s) {
+      var r = simulate(from, vel(s), id, w, function (p, n) { return len(flat(sub(n, from))) >= range; });
+      return r.missed ? -10 : r.p[1] - to[1];
+    }
+    var a0 = s0, e0 = err(a0), a1 = s0 * 1.05, e1 = err(a1);
+    for (var i = 0; i < 12 && Math.abs(e1) > 0.005; i++) {
+      if (Math.abs(e1 - e0) < 1e-6) break;
+      var a2 = Math.max(s0 * 0.7, Math.min(s0 * 2.2, a1 - e1 * (a1 - a0) / (e1 - e0)));
+      a0 = a1; e0 = e1; a1 = a2; e1 = err(a1);
+    }
+    return Math.abs(e1) < 0.05 ? vel(a1) : null;
+  }
+
+  // The planned flight as a path Unity follows exactly ("fly" step): samples every 1/60 s from launch until
+  // done(p) says the ball has arrived (through the hoop, over the line), then physics carries on with \`v\`.
+  var FLY_DT = 1 / 60;
+  // surfaces: [{y, x0, x1, z0, z1, e}] horizontal tops the ball bounces on (a table) instead of passing through.
+  function flight(from, v, id, w, done, maxT, surfaces) {
+    var d = physDefs[id] || { mass: 0.5, cd: 0.47, area: 0.03, radius: 0.1 };
+    var p = from.slice(), vel = v.slice(), sub_ = 8, h = FLY_DT / sub_, k = 0.5 * physics.rho * d.cd * d.area / d.mass;
+    var path = [p[0], p[1], p[2]], r = d.radius || 0.03, bounces = [];
+    for (var i = 0; i < (maxT || 4) / FLY_DT; i++) {
+      for (var j = 0; j < sub_; j++) {
+        var s2 = len(vel), acc = sub([0, -physics.g, 0], mul(vel, k * s2));
+        if (w && len(w) > 1 && s2 > 0.1) {
+          var cl = Math.min(0.35, Math.max(0, 0.4 * d.radius * len(w) / s2)), lift = cross(w, vel);
+          if (len(lift) > 1e-6) acc = add(acc, mul(norm(lift), 0.5 * physics.rho * cl * d.area * s2 * s2 / d.mass));
+        }
+        var np = add(p, mul(vel, h));
+        (surfaces || []).forEach(function (sf) {
+          var top = sf.y + r;
+          if (vel[1] < 0 && p[1] >= top && np[1] < top && np[0] > sf.x0 && np[0] < sf.x1 && np[2] > sf.z0 && np[2] < sf.z1) {
+            np[1] = top + (top - np[1]);
+            vel = [vel[0] * 0.92, -vel[1] * (sf.e || 0.85), vel[2] * 0.92];
+            bounces.push(np.slice());
+          }
+        });
+        p = np;
+        vel = mul(add(vel, mul(acc, h)), 1 - h * physics.damping);
+      }
+      var landed = p[1] < (d.rest || 0.05);
+      if (landed) p = [p[0], d.rest || 0.05, p[2]];   // the last sample sits on the floor, never under it
+      path.push(p[0], p[1], p[2]);
+      if (done(p, vel) || landed) break;
+    }
+    return { path: path, v: vel, dt: FLY_DT, bounces: bounces };
+  }
+  // A path through fixed points (a feed that bounces on the near side): ballistic between them, evenly sampled.
+  function piecewisePath(points, times) {
+    var g = physics.g, T = times.reduce(function (a, b) { return a + b; }, 0), segs = [], t0 = 0;
+    for (var i = 0; i < times.length; i++) {
+      var a = points[i], b = points[i + 1], Ti = times[i];
+      segs.push({ t0: t0, T: Ti, a: a, v: add(mul(sub(b, a), 1 / Ti), [0, 0.5 * g * Ti, 0]) });
+      t0 += Ti;
+    }
+    var n = Math.max(2, Math.round(T / FLY_DT)), dt = T / n, path = [];
+    for (var k = 0; k <= n; k++) {
+      var t = Math.min(T, k * dt), sg = segs[segs.length - 1];
+      for (var q = 0; q < segs.length; q++) if (t <= segs[q].t0 + segs[q].T + 1e-9) { sg = segs[q]; break; }
+      var u = t - sg.t0;
+      path.push(sg.a[0] + sg.v[0] * u, sg.a[1] + sg.v[1] * u - 0.5 * g * u * u, sg.a[2] + sg.v[2] * u);
+    }
+    var last = segs[segs.length - 1];
+    return { path: path, dt: dt, v: sub(last.v, [0, g * last.T, 0]) };
+  }
+  function feedPath(from, to, T) {
+    var g = physics.g, v = add(mul(sub(to, from), 1 / T), [0, 0.5 * g * T, 0]), path = [];
+    var n = Math.max(2, Math.round(T / FLY_DT));
+    for (var i = 0; i <= n; i++) { var t = T * i / n; path.push(from[0] + v[0] * t, from[1] + v[1] * t - 0.5 * g * t * t, from[2] + v[2] * t); }
+    return { path: path, dt: T / n, v: sub(v, [0, g * T, 0]) };
+  }
+  // A ball fed to an implement: it is animated onto the sweet spot at the moment of contact, then animated away.
+  function strikeSteps(tag, ballId, implRef, contact, tHit, fwd, hb, handSpeed, ground) {
+    var steps = [];
+    if (ground) {
+      steps.push({ t: 0, op: "spawn", id: ballId, tag: tag, p: contact });
+      steps.push({ t: 0, op: "pin", prop: tag, p: contact });
+    } else {
+      var lead = Math.max(0.35, Math.min(tHit, 0.9)), feedAt = Math.max(0, tHit - lead);
+      var src = add(add(contact, mul(fwd, 7)), [0, 0.4, 0]), f = feedPath(src, contact, lead);
+      steps.push({ t: feedAt, op: "spawn", id: ballId, tag: tag, p: src });
+      steps.push({ t: feedAt, op: "fly", prop: tag, path: f.path, dt: f.dt, v: f.v, w: [0, 0, 0], meet: implRef, keep: true });
+    }
+    var sp = Math.max(hb.min || 14, Math.min(hb.max || 38, handSpeed * (hb.gain || 1.3) * 2)), el = (hb.elev || 8) * DEG;
+    var vOut = add(mul(fwd, sp * Math.cos(el)), [0, sp * Math.sin(el), 0]);
+    steps.push(flyStep(tHit, tag, contact, vOut, ballId, mul(cross([0, 1, 0], fwd), -10), null));
+    return steps;
+  }
+
+  function throughHoop(rim) { return function (p, v) { return v[1] < 0 && p[1] < rim[1] - 0.35; }; }
+  function overLine(goal) { var fn = function (p) { return dot(sub(p, goal.center), goal.forward) < -0.4; }; fn.net = true; return fn; }
+  // The net takes the ball: it slows to a stop about 0.7 m further in, then drops to the floor. Nothing bounces out.
+  function netCatch(f, id) {
+    var n = f.path.length, p = f.path.slice(n - 3), v = f.v.slice(), sp = len(v), dt = f.dt;
+    var k = Math.max(0.5, 1 - sp * dt / 0.7), rest = (physDefs[id] || { rest: 0.11 }).rest || 0.11, vy = 0;
+    for (var i = 0; i < 40 && len(v) > 0.05; i++) { v = mul(v, k); p = add(p, mul(v, dt)); f.path.push(p[0], p[1], p[2]); }
+    for (var j = 0; j < 90 && p[1] > rest; j++) { vy -= physics.g * dt; p = [p[0], Math.max(rest, p[1] + vy * dt), p[2]]; f.path.push(p[0], p[1], p[2]); }
+    f.v = [0, 0, 0];
+  }
+
+  // Angle the flight comes down at when it reaches \`to\` (degrees below horizontal).
+  function entryAngle(from, v, to, id, w) {
+    var range = len(flat(sub(to, from)));
+    var r = simulate(from, v, id, w, function (p, n) { return len(flat(sub(n, from))) >= range; });
+    return Math.atan2(-r.v[1], len(flat(r.v))) * 180 / Math.PI;
+  }
+
+  // A shot that drops in: the lowest launch angle whose entry is at least minEntry degrees.
+  // Every launched prop is animated along its planned flight; physics only takes over once it has landed.
+  function flyStep(t, prop, from, v, id, w, done) {
+    var f = flight(from, v, id, w, done || function () { return false; }, done ? 4 : 3);
+    if (done && done.net) netCatch(f, id);
+    return { t: t, op: "fly", prop: prop, path: f.path, dt: f.dt, v: f.v, w: w };
+  }
+
+  function solveForEntry(from, to, id, w, minEntry) {
+    var fallback = null;
+    for (var a = 45; a <= 78; a += 1.5) {
+      var v = solveAtAngle(from, to, a, id, w);
+      if (!v) continue;
+      fallback = v;
+      if (entryAngle(from, v, to, id, w) >= minEntry) return v;
+    }
+    return fallback;
+  }
+
+  // ---------------------------------------------------------------------------------------------- body timing
+  // Samples the clip on Unity's real body, placed where the athlete will stand, facing where it will face.
+  // opts.travel: include the clip's own travel (demos move along it); opts.prop: also measure that implement's
+  // sweet spot ("Sweet") in the hand (opts.left: in the left hand).
+  function probe(clip, yaw, pos, n, opts) {
+    n = n || 48; opts = opts || {};
+    var base = { clip: clip, yaw: yaw, pos: pos ? [pos[0], pos[2]] : null, travel: !!opts.travel, prop: opts.prop || "", left: !!opts.left };
+    return query("probe", Object.assign({}, base, { times: [] })).then(function (head) {
+      if (head.error) throw new Error(head.error + ": " + clip);
+      var times = [], end = head.last != null ? head.last : head.duration;
+      for (var i = 0; i <= n; i++) times.push(end * i / n);
+      return query("probe", Object.assign({}, base, { times: times })).then(function (r) { r.last = end; return r; });
+    });
+  }
+  // The moment a point moves fastest along dir (a strike or a kick meets the ball moving forward), within the
+  // body of the clip (not the first wind-up frames, not the final settle).
+  function forwardPeak(pr, key, dir, from, to) {
+    var s = pr.samples, best = null, bestScore = -1e9;
+    for (var i = Math.floor(s.length * (from == null ? 0.15 : from)); i < Math.ceil(s.length * (to == null ? 0.97 : to)); i++) {
+      if (!s[i] || !s[i][key + "V"]) continue;
+      var sc = dot(s[i][key + "V"], dir);
+      if (sc > bestScore) { bestScore = sc; best = s[i]; }
+    }
+    return best;
+  }
+  // Two-handed motion: the hands stay within a grip of each other most of the clip.
+  function twoHanded(pr) {
+    var n = 0;
+    pr.samples.forEach(function (s) { if (len(sub(s.RightHand, s.LeftHand)) < 0.28) n++; });
+    return n / pr.samples.length > 0.45;
+  }
+
+  // Release: the moment the hand moves most along the launch direction (after the wind-up).
+  function releaseSample(pr, effector, launchDir, from) {
+    var best = null, bestScore = -1e9, s = pr.samples;
+    for (var i = Math.floor(s.length * (from || 0.2)); i < Math.ceil(s.length * 0.97); i++) {
+      var sc = dot(s[i][effector + "V"], launchDir);
+      if (sc > bestScore) { bestScore = sc; best = s[i]; }
+    }
+    return best;
+  }
+
+  function peakSpeedSample(pr, effector, from) {
+    var best = null, bestSpeed = -1, s = pr.samples;
+    for (var i = Math.floor(s.length * (from || 0.2)); i < Math.ceil(s.length * 0.97); i++) {
+      var sp = len(s[i][effector + "V"]);
+      if (sp > bestSpeed) { bestSpeed = sp; best = s[i]; }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------------------------------------- world helpers
+  function state() { return query("state", { radius: 60 }); }
+  function propById(st, uid) { for (var i = 0; i < st.props.length; i++) if (st.props[i].uid === uid) return st.props[i]; return null; }
+  function heldProp(st) { return st.athlete.held.length ? propById(st, st.athlete.held[0]) : null; }
+  function nearest(st, range, ok) {
+    var a = st.athlete, fwd = dirOfYaw(a.yaw), best = null, bestScore = 1e9;
+    st.props.forEach(function (p) {
+      if (p.held || !ok(p)) return;
+      var d = flat(sub(p.p, a.p)), dist = len(d);
+      if (dist > range || p.p[1] > 2.2) return;
+      var score = dist - 0.4 * dot(norm(d), fwd);
+      if (score < bestScore) { bestScore = score; best = p; }
+    });
+    return best;
+  }
+  function handling(id) { return HANDLING[id] || { kind: "Throwable", hold: "Palm", action: "overhand_throw", alt: "underhand_toss", speed: 10, angle: 35 }; }
+
+  function goalInFront(st, from, yaw, maxAngle, maxDist) {
+    var best = null;
+    st.targets.goals.forEach(function (g) {
+      var d = sub(g.center, from); if (len(flat(d)) > (maxDist || 40)) return;
+      if (dot(sub(from, g.center), g.forward) <= 0) return;               // must be on the field side
+      var ang = angleBetween(d, dirOfYaw(yaw));
+      if (ang < (maxAngle || 45) && (!best || ang < best.ang)) best = { goal: g, ang: ang };
+    });
+    return best && best.goal;
+  }
+  function hoopInFront(st, from, yaw, maxAngle) {
+    var best = null;
+    st.targets.rims.forEach(function (r) {
+      var d = sub(r, from), ang = angleBetween(d, dirOfYaw(yaw));
+      if (len(flat(d)) < 12 && ang < (maxAngle || 70) && (!best || ang < best.ang)) best = { rim: r, ang: ang };
+    });
+    return best && best.rim;
+  }
+
+  // ---------------------------------------------------------------------------------------------- actions
+  var busy = false;
+  function guard(fn) {
+    return function () {
+      if (busy) return Promise.resolve(null);
+      busy = true;
+      var args = arguments;
+      return Promise.resolve().then(function () { return fn.apply(null, args); })
+        .catch(function (e) { console.error("[CogniEngine]", e); emit("error", { message: String(e.message || e) }); })
+        .then(function (r) { busy = false; return r; });
+    };
+  }
+
+  function grabPlan(p) {
+    var h = handling(p.id);
+    var hand = h.hold === "TwoHandAxis" || h.hold === "TwoHandBall" ? "both" : h.projectile ? "left" : "right";
+    var steps = [{ t: 0, op: "grab", prop: "#" + p.uid, hand: hand }];
+    if (hand === "both") steps.push({ t: 0, op: "hold", clip: p.id === "barbell" ? "carry_bar" : "carry_ball" });
+    return { clip: "", steps: steps };
+  }
+
+  var grab = guard(function () {
+    return state().then(function (st) {
+      if (st.athlete.inAction) return null;
+      if (st.athlete.held.length) return exec({ clip: "", steps: [{ t: 0, op: "drop" }] });
+      var p = nearest(st, 1.7, function (q) { return HANDLING[q.id] && HANDLING[q.id].kind !== "Station"; });
+      return p ? exec(grabPlan(p)) : null;
+    });
+  });
+
+  // Aimed throw. target: optional world point; angle: launch elevation for the solve.
+  function throwPlan(st, p, clip, opts) {
+    opts = opts || {};
+    var a = st.athlete, h = handling(p.id);
+    var yaw = opts.yaw != null ? opts.yaw : a.yaw;
+    var target = opts.target || null;
+    if (!target && p.id === "basketball") {
+      var rim = hoopInFront(st, a.p, yaw, 70);
+      if (rim) target = rim.slice();
+    }
+    if (target) yaw = yawOf(flat(sub(target, a.p)));
+    var angle = opts.angle || (p.id === "basketball" ? 58 : h.angle);
+    var launchDir = add(mul(dirOfYaw(yaw), Math.cos(angle * DEG)), [0, Math.sin(angle * DEG), 0]);
+    var w = mul(cross([0, 1, 0], dirOfYaw(yaw)), -8);   // backspin
+    return probe(clip, yaw, a.p).then(function (pr) {
+      var hand = h.hold === "TwoHandBall" || h.hold === "TwoHandAxis" ? null : "RightHand";
+      var rel = releaseSample(pr, hand || "RightHand", launchDir, 0.2);
+      var from = hand ? rel.RightHand : mul(add(rel.RightHand, rel.LeftHand), 0.5);
+      var v = null;
+      if (target && p.id === "basketball") v = solveForEntry(from, target, p.id, w, 42);
+      else if (target) for (var k = 0; k < 6 && !v; k++) v = solveAtAngle(from, target, angle + k * 3, p.id, w);
+      if (!v) v = mul(launchDir, h.speed);
+      return {
+        // The ball leaves the hand on the planned path: Unity follows it exactly until it has arrived.
+        plan: { clip: clip, steps: [{ t: 0, op: "face", yaw: yaw }, flyStep(rel.t, "#" + p.uid, from, v, p.id, w, target ? throughHoop(target) : null)] },
+        release: rel.t, from: from, v: v, target: target, keep: target && p.id === "basketball" ? ["basketball_hoop"] : []
+      };
+    });
+  }
+
+  // Kick a ball on the floor; aimed at a goal in front when there is one.
+  function kickPlan(st, ball, pass, opts) {
+    opts = opts || {};
+    var a = st.athlete, clip = pass ? "inside_foot_kick" : "instep_kick";
+    var toBall = flat(sub(ball.p, a.p));
+    var yaw = len(toBall) > 0.1 ? yawOf(toBall) : a.yaw;
+    var goal = opts.goal || (!pass ? goalInFront(st, ball.p, opts.aimYaw != null ? opts.aimYaw : a.yaw, 50, 40) : null);
+    var target = opts.target || null;
+    if (!target && goal) {
+      var side = cross([0, 1, 0], goal.forward);
+      var corner = (opts.corner != null ? opts.corner : (Math.random() < 0.5 ? -1 : 1)) * (goal.width / 2 - 1.1);
+      target = add(add(goal.center, mul(side, corner)), [0, Math.min(goal.height - 0.5, 0.8), 0]);
+      target = sub(target, mul(goal.forward, 0.3));                       // just behind the line
+    }
+    if (target) yaw = yawOf(flat(sub(target, ball.p)));                     // plant facing the shot
+    return probe(clip, yaw, [0, 0, 0]).then(function (pr) {
+      var hit = peakSpeedSample(pr, "RightFoot", 0.2);
+      // Stand so the kicking foot meets the ball at contact (foot probed with the athlete at the origin).
+      var foot = hit.RightFoot;
+      var stand = [ball.p[0] - foot[0], 0, ball.p[2] - foot[2]];
+      var w = [0, 0, 0];
+      var v = null;
+      // Lowest elevation whose speed is a real shot (<= 28 m/s): flat and hard, but humanly possible.
+      if (target) for (var k = 0; k < 12; k++) { var c = solveAtAngle(ball.p, target, 6 + k * 3, ball.id, w); if (c) { v = c; if (len(c) <= 28) break; } }
+      if (!v) { var h = handling(ball.id); var ang = (pass ? 2 : h.angle) * DEG; v = add(mul(dirOfYaw(yaw), (pass ? 9 : h.speed) * Math.cos(ang)), [0, (pass ? 9 : h.speed) * Math.sin(ang), 0]); }
+      return {
+        plan: { clip: clip, steps: [
+          { t: 0, op: "face", yaw: yaw }, { t: 0, op: "pin", prop: "#" + ball.uid }, { t: 0, op: "move", to: [stand[0], stand[2]], until: Math.max(0.05, hit.t * 0.9) },
+          flyStep(hit.t, "#" + ball.uid, ball.p, v, ball.id, w, goal ? overLine(goal) : null)] },
+        contact: hit.t, target: target, v: v, keep: goal && goal.kind ? [goal.kind] : []
+      };
+    });
+  }
+
+  function swingPlan(st, club, clip) {
+    var a = st.athlete, h = handling(club.id), yaw = a.yaw;
+    return probe(clip, yaw, a.p).then(function (pr) {
+      var hit = peakSpeedSample(pr, "RightHand", 1 / 3);
+      var fwd = dirOfYaw(yaw), steps = [{ t: 0, op: "face", yaw: yaw }];
+      if (h.projectile) {
+        var v = add(mul(fwd, h.projectileSpeed), [0, 1.2, 0]);
+        steps.push({ t: hit.t, op: "spawn", id: h.projectile, tag: "shot", p: add(hit.RightHand, mul(fwd, 0.5)), v: v });
+        return { plan: { clip: clip, steps: steps } };
+      }
+      if (h.feed) {
+        var sweet = physDefs[club.id] ? len(physDefs[club.id].sweet) : 0.6;
+        var contact = add(hit.RightHand, mul(fwd, sweet * 0.75));
+        if (h.ground) contact[1] = (physDefs[h.feed] || { rest: 0.03 }).rest;
+        steps.push({ t: 0, op: "remove", prop: "ball" });
+        steps = steps.concat(strikeSteps("ball", h.feed, "#" + club.uid, contact, hit.t, fwd, h, len(hit.RightHandV), h.ground));
+      }
+      return { plan: { clip: clip, steps: steps } };
+    });
+  }
+
+  function stationPlan(st, spot, alt) {
+    var moves = STATION_MOVES[spot.station] || ["idle", "idle"];
+    var clip = alt ? moves[1] : moves[0];
+    var pin = spot.contact === "hands" ? "hands" : spot.contact === "seat" ? "pelvis" : spot.height > 0.01 ? "feet" : "";
+    var pinY = spot.contact === "seat" ? spot.height + 0.12 : spot.height;
+    return { keep: [spot.station], plan: { clip: clip, pin: pin, pinY: pinY, steps: [{ t: 0, op: "teleport", to: [spot.p[0], spot.p[2]], yaw: spot.yaw }] } };
+  }
+
+  var use = guard(function (alt) {
+    return state().then(function (st) {
+      var a = st.athlete;
+      if (a.inAction) return null;
+      var held = heldProp(st);
+      if (!held) {
+        var spot = null, bestD = 1.3;
+        st.targets.spots.forEach(function (s) { var d = len(flat(sub(s.p, a.p))); if (d < bestD) { bestD = d; spot = s; } });
+        if (spot) return run(stationPlan(st, spot, alt));
+        var ball = nearest(st, 1.6, function (q) { var h = HANDLING[q.id]; return h && h.kind === "Ball" && (physDefs[q.id] || {}).mass < 1.5 && q.p[1] < 0.5; });
+        if (ball) return kickPlan(st, ball, alt).then(run);
+        var bag = nearest(st, 1.6, function (q) { return q.id === "punching_bag"; });
+        if (bag) return run({ plan: { clip: alt ? "uppercut" : "jab", steps: [] } });
+        return grab();
+      }
+      var h = handling(held.id), clip = alt ? h.alt : h.action;
+      if (h.kind === "Implement") return swingPlan(st, held, clip).then(run);
+      if (h.kind === "Held") return run({ plan: { clip: clip, steps: [] } });
+      if (h.kind === "Weight" && held.id !== "medicine_ball" && held.id !== "slam_ball") return run({ plan: { clip: clip, steps: [] } });
+      return throwPlan(st, held, clip).then(run);
+    });
+  });
+
+  function run(r) {
+    r.plan.isolate = true;
+    r.plan.keep = r.keep || [];
+    exec(r.plan); emit("planned", r); return r;
+  }
+
+  // Scripted aimed shots, for prompts and tests. target: "hoop" | "goal".
+  var shoot = guard(function (target, opts) {
+    opts = opts || {};
+    return state().then(function (st) {
+      var a = st.athlete;
+      if (target === "hoop") {
+        var ball = heldProp(st);
+        if (!ball || ball.id !== "basketball") throw new Error("Hold a basketball first");
+        var rim = st.targets.rims[0];
+        var t = rim.slice();
+        return throwPlan(st, ball, opts.clip || "one_hand_set_shot", { target: t }).then(run);
+      }
+      var b = opts.uid ? propById(st, opts.uid) : nearest(st, 3, function (q) { return HANDLING[q.id] && HANDLING[q.id].kind === "Ball" && q.p[1] < 0.5; });
+      if (!b) throw new Error("No ball at your feet");
+      return kickPlan(st, b, false, { goal: opts.goal || st.targets.goals[0], corner: opts.corner }).then(run);
+    });
+  });
+
+  // Puts the athlete and a prop in place (tests and drill set-up).
+  // Resolves with the spawned prop's uid (when one is spawned).
+  function setup(opts) {
+    var tag = opts.tag || "setup";
+    var steps = [{ t: 0, op: "drop" }, { t: 0, op: "remove", prop: tag }, { t: 0, op: "teleport", to: [opts.at[0], opts.at[2]], yaw: opts.yaw || 0 }];
+    if (opts.spawn) steps.push({ t: 0, op: "spawn", id: opts.spawn, tag: tag, p: opts.spawnAt || add(opts.at, [0, 1, 0]) });
+    return new Promise(function (resolve) {
+      if (!opts.spawn) { exec({ clip: "", steps: steps }); resolve(null); return; }
+      var done = false;
+      on("spawned", function (p) { if (!done && p.tag === tag) { done = true; resolve(p.uid); } });
+      exec({ clip: "", steps: steps });
+      setTimeout(function () { if (!done) { done = true; resolve(null); } }, 3000);
+    });
+  }
+
+  // Courts and tables a struck ball plays over: the feed comes from the far side (bouncing on the near side where
+  // the sport does), the return clears the net and lands on the far half. Athlete at the origin facing +Z.
+  var COURTS = {
+    table_tennis_table: { surface: { y: 0.76, x0: -0.7625, x1: 0.7625, z0: 0.73, z1: 3.47, e: 0.88 }, net: { z: 2.1, h: 0.9125 },
+      land: 3.0, src: [0, 1.02, 3.95], bounceZ: 1.3, feedT: [0.46, 0.3], maxSpeed: 13, angles: [0, 35], spin: 35, after: 0.9 },
+    tennis_net: { net: { z: 11.9, h: 0.914 }, land: 18.6, src: [0, 1.15, 23.2], bounceZ: 3.4, groundY: 0, feedT: [1.1, 0.5], maxSpeed: 40, angles: [2, 22], spin: 40, after: 1.6 },
+    pickleball_net: { net: { z: 6.7, h: 0.86 }, land: 10.6, src: [0, 1.0, 12.9], bounceZ: 2.6, groundY: 0, feedT: [1.0, 0.45], maxSpeed: 20, angles: [3, 30], spin: 10, after: 1.4 },
+    badminton_net: { net: { z: 6.7, h: 1.55 }, land: 11.2, src: [0, 2.4, 12.4], feedT: [1.3], maxSpeed: 32, angles: [4, 50], spin: 0, after: 1.6 },
+    volleyball_net: { net: { z: 6, h: 2.43 }, land: 11.5, src: [0, 2.6, 12.5], feedT: [1.4], maxSpeed: 24, angles: [4, 50], spin: 0, after: 1.6 }
+  };
+
+  // How the words describe the shot: spin, height, which way it bends. mirror: -1 for a left-footed / handed athlete.
+  // Implements always played with one hand (the other arm stays free even when it comes close).
+  var ONE_HAND_ONLY = { table_tennis_paddle: 1, badminton_racket: 1, squash_racket: 1, racquetball_racket: 1, pickleball_paddle: 1,
+    fencing_foil: 1, relay_baton: 1, recurve_bow: 1, ski_pole: 1, curling_broom: 0 };
+
+  function shotStyle(text, side) {
+    var t = String(text || "").toLowerCase(), m = side === "left" ? -1 : 1;
+    var outside = /outside (of the )?(foot|boot)|trivela|outswing/.test(t);
+    return {
+      curve: /curl|curv|bend|swerv|finesse|banana|inswing|whip|knuckle ?curve|around the wall/.test(t) || outside ? (outside ? -m : m) : 0,
+      chip: /\bchip|lob|scoop|dink/.test(t), low: /\blow\b|driven|drive shot|power|laces|blast|rocket|smash/.test(t),
+      top: /top ?spin|\bloop|\bdip/.test(t), back: /slice|back ?spin|under ?spin|chop|\bcut\b|push shot/.test(t), mirror: m
+    };
+  }
+
+  // The flight the drill asks for: the AI planner's "trajectory" (when it sent one) with the prompt's own words on top
+  // of it where they are explicit. side -1..1 (athlete's left..right of the target), height 0..1 (ground..top),
+  // curve -1..1 (bend left..right), speed soft|medium|hard|max, arc flat|normal|high|lob, spin, distance (m).
+  function trajectorySpec(text, ai, side) {
+    var t = " " + String(text || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ") + " ", st = shotStyle(text, side);
+    var spec = { side: null, height: null, curve: 0, speed: "medium", arc: "normal", spin: "default", distance: 0, fromAI: !!ai };
+    if (ai) {
+      if (isFinite(ai.target_side)) spec.side = Math.max(-1, Math.min(1, ai.target_side));
+      if (isFinite(ai.target_height)) spec.height = Math.max(0, Math.min(1, ai.target_height));
+      if (isFinite(ai.curve)) spec.curve = Math.max(-1, Math.min(1, ai.curve));
+      if (ai.speed) spec.speed = ai.speed; if (ai.arc) spec.arc = ai.arc;
+      if (ai.spin && ai.spin !== "none") spec.spin = ai.spin; else if (ai.spin === "none") spec.spin = "none";
+      if (ai.distance_m > 0) spec.distance = ai.distance_m;
+    }
+    var has = function (re) { return re.test(t); };
+    // Where it goes.
+    if (has(/ top (bins?|corner|shelf)|upper (90|ninety|corner)| top (left|right)| roof of the net| under the bar /)) spec.height = 0.95;
+    if (has(/ bottom (corner|left|right)| low (corner|left|right)| along the ground| ground shot| grounder| daisy cutter| skip/)) spec.height = 0.05;
+    if (has(/ mid(dle)? height| waist high/)) spec.height = 0.5;
+    var leftW = has(/ (top |bottom |low |far )?left( corner| side| post)?( |$)/), rightW = has(/ (top |bottom |low |far )?right( corner| side| post)?( |$)/);
+    if (has(/ far post| back post/)) spec.side = -0.85 * st.mirror;
+    if (has(/ near post| front post/)) spec.side = 0.85 * st.mirror;
+    if (has(/ down the line/)) spec.side = 0.8 * st.mirror;
+    if (has(/ cross ?court| crosscourt| diagonal/)) spec.side = -0.8 * st.mirror;
+    if (has(/ (straight|down the middle|centre|center|middle of the goal|at the keeper)( |$)/)) spec.side = 0;
+    if (leftW && !rightW && !has(/ left (foot|footed|hand|handed|arm|leg)/)) spec.side = -0.88;
+    if (rightW && !leftW && !has(/ right (foot|footed|hand|handed|arm|leg)/)) spec.side = 0.88;
+    if (has(/ top (bins?|corner)| upper (90|ninety)/) && spec.side == null) spec.side = st.curve ? -0.88 * st.curve : 0.88 * st.mirror;
+    // How it gets there.
+    if (st.curve) spec.curve = st.curve > 0 ? -0.85 : 0.75;
+    if (has(/ knuckle/)) { spec.spin = "knuckle"; spec.curve = 0; }
+    if (st.chip) spec.arc = "lob"; else if (has(/ high (ball|arc|shot)| loft| floated| float /)) spec.arc = "high";
+    if (st.low) { spec.arc = "flat"; if (spec.height == null) spec.height = 0.2; }
+    if (has(/ power| blast| rocket| hard| smash| laser| full power| driven/)) spec.speed = "hard";
+    if (has(/ max(imum)? power| as hard as/)) spec.speed = "max";
+    if (has(/ soft| gentle| touch| placed| finesse| dink| tap /)) spec.speed = "soft";
+    if (st.top) spec.spin = "topspin"; if (st.back) spec.spin = "backspin";
+    var m = t.match(/ (\d+(?:\.\d+)?) ?(m|meters?|metres?|yards?|yds?) /);
+    if (m) spec.distance = Number(m[1]) * (/^y/.test(m[2]) ? 0.9144 : 1);
+    return spec;
+  }
+  var SPEED_CAP = { soft: 0.6, medium: 0.85, hard: 1, max: 1.12 };
+  var ARC_ANGLES = { flat: [2, 4, 6, 8, 10, 12, 14], normal: [6, 9, 12, 15, 18, 21, 24, 28], high: [22, 26, 30, 34, 38], lob: [32, 36, 40, 44, 48, 52] };
+
+  // Launch velocity that reaches `to` at this elevation, corrected sideways and up/down for spin (a curled shot
+  // starts wide and bends in).
+  function solveAimed(from, to, angle, id, w) {
+    var dir = norm(flat(sub(to, from))), side = cross([0, 1, 0], dir), off = [0, 0, 0], v = null, range = dot(sub(to, from), dir);
+    for (var it = 0; it < 10; it++) {
+      v = solveAtAngle(from, add(to, off), angle, id, w);
+      if (!v) return null;
+      var r = simulate(from, v, id, w, function (p, n) { return dot(sub(n, from), dir) >= range; });
+      if (r.missed) return null;
+      var e = sub(r.p, to), lat = dot(e, side), vert = e[1];
+      if (Math.abs(lat) < 0.03 && Math.abs(vert) < 0.04) return v;
+      off = sub(off, add(mul(side, lat), [0, vert, 0]));
+    }
+    return v;
+  }
+
+  function never() { return false; }
+  function pathPoint(path, i) { return [path[i * 3], path[i * 3 + 1], path[i * 3 + 2]]; }
+  // Height where a path crosses z (the net plane), or null.
+  function heightAtZ(path, z) {
+    for (var i = 1; i < path.length / 3; i++) {
+      var a = pathPoint(path, i - 1), b = pathPoint(path, i);
+      if ((a[2] - z) * (b[2] - z) <= 0 && a[2] !== b[2]) return a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2]);
+    }
+    return null;
+  }
+
+  // The return over a net or table: lowest elevation that clears the net and first lands on the far side.
+  function courtReturn(from, court, id, w, aimX) {
+    var r = (physDefs[id] || { radius: 0.03 }).radius, top = court.surface ? court.surface.y : (court.groundY || 0);
+    var land = [aimX, top + r, court.land], surfaces = court.surface ? [court.surface] : [];
+    for (var a = court.angles[0]; a <= court.angles[1]; a += 1) {
+      var v = solveAimed(from, land, a, id, w);
+      if (!v || len(v) > court.maxSpeed) continue;
+      var f = flight(from, v, id, w, never, 3, surfaces);
+      var hNet = heightAtZ(f.path, court.net.z);
+      if (hNet == null || hNet < court.net.h + r + 0.04) continue;
+      if (court.surface && (!f.bounces.length || f.bounces[0][2] < court.net.z)) continue;
+      // Animate past the landing for a moment, then physics carries on.
+      var keep = Math.min(f.path.length / 3, Math.round((r ? 0 : 0) + timeToZ(f, court.land) / FLY_DT + court.after / FLY_DT));
+      f.path = f.path.slice(0, keep * 3);
+      return { v: v, f: f };
+    }
+    return null;
+  }
+  function timeToZ(f, z) {
+    for (var i = 0; i < f.path.length / 3; i++) if (f.path[i * 3 + 2] >= z) return i * FLY_DT;
+    return f.path.length / 3 * FLY_DT;
+  }
+
+  // ---------------------------------------------------------------------------------------------- plan checks
+  // Every plan is checked before it plays: props never go through the floor or a table, returns clear the net and
+  // land in, contacts and releases happen inside the motion, a shot at a hoop or goal arrives. Unity reports back
+  // the real contact error ("audit") while it plays.
+  function validate(plan, ctx) {
+    var issues = [], last = ctx.last || 1e9;
+    plan.steps.forEach(function (s) {
+      if (s.op !== "fly" || !s.path) return;
+      var n = s.path.length / 3, r = (physDefs[ctx.ids[s.prop]] || { radius: 0.03 }).radius;
+      for (var i = 0; i < n; i++) {
+        var p = pathPoint(s.path, i);
+        if (p[1] < -0.06) { issues.push(s.prop + " goes below the floor at " + (s.t + i * s.dt).toFixed(2) + " s"); break; }
+        var sf = ctx.surface;
+        if (sf && p[0] > sf.x0 && p[0] < sf.x1 && p[2] > sf.z0 && p[2] < sf.z1 && p[1] < sf.y + r - 0.012 && p[1] > 0.02) {
+          issues.push(s.prop + " passes through the table at " + (s.t + i * s.dt).toFixed(2) + " s"); break;
+        }
+      }
+      if (s.t > last * 0.985 && !s.meet) issues.push(s.prop + " leaves at the very end of the motion (" + s.t.toFixed(2) + " s of " + last.toFixed(2) + ")");
+    });
+    (ctx.checks || []).forEach(function (c) { if (!c.ok) issues.push(c.what); });
+    return { ok: !issues.length, issues: issues };
+  }
+
+  // ---------------------------------------------------------------------------------------------- drill demos
+  // Stages the equipment for a demo clip (athlete at the origin facing +Z) and times it to the motion:
+  // held props from the first frame, thrown ones released at the right moment (aimed at a hoop or goal that is
+  // part of the drill), kicked and struck balls placed or fed so contact lands, stations set out in front.
+  var STATION_PLACE = {
+    basketball_hoop: { p: [0, 0, 4.85], yaw: 180 }, soccer_goal: { p: [0, 0, 14], yaw: 180 }, hockey_goal: { p: [0, 0, 9], yaw: 180 },
+    lacrosse_goal: { p: [0, 0, 9], yaw: 180 }, tennis_net: { p: [0, 0, 11.9], yaw: 0 }, volleyball_net: { p: [0, 0, 6], yaw: 0 },
+    badminton_net: { p: [0, 0, 6.7], yaw: 0 }, pickleball_net: { p: [0, 0, 6.7], yaw: 0 }, bench: { p: [0, 0, 0], yaw: 0 },
+    pool: { p: [0, 0, 0], yaw: 0 }, golf_mat: { p: [0, 0, 0.3], yaw: 0 }, agility_ladder: { p: [0, 0, 1], yaw: 0 },
+    table_tennis_table: { p: [0, 0, 2.1], yaw: 0 }, billiards_table: { p: [0, 0, 1.2], yaw: 0 }, punching_bag: { p: [0, 0, 0.75], yaw: 180 },
+    target_wall: { p: [0, 0, 18], yaw: 180 }, archery_target: { p: [0, 0, 18], yaw: 180 }, dartboard: { p: [0, 0, 2.4], yaw: 180 }
+  };
+
+  function demo(clip, text, script, side, aiTrajectory) {
+    var equip = root.CogniPack ? root.CogniPack.equipmentFor(text || "", script || "") : [];
+    var impl = null;
+    equip.forEach(function (e) { if (!impl && (e.role === "held" || e.role === "thrown") && handling(e.prop).kind === "Implement") impl = e.prop; });
+    var left = side === "left", style = shotStyle(text, side), spec = trajectorySpec(text, aiTrajectory, side);
+    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, left: left }).then(function (pr) {
+      var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
+      var ctx = { last: last, ids: {}, checks: [], surface: null };
+      equip.forEach(function (e) {
+        if (e.role !== "station") return;
+        var at = STATION_PLACE[e.prop] || { p: [0, 0, 2.5], yaw: 180 };
+        steps.push({ t: 0, op: "station", id: e.prop, tag: e.prop, p: at.p, yaw: at.yaw });
+        var r = at.yaw * DEG;
+        if (e.prop === "basketball_hoop") rim = add(at.p, [Math.sin(r) * 0.25, 3.05, Math.cos(r) * 0.25]);
+        if (/goal$/.test(e.prop)) goal = { center: at.p, forward: [Math.sin(r), 0, Math.cos(r)], width: e.prop === "soccer_goal" ? 5 : 1.83, height: e.prop === "soccer_goal" ? 2 : e.prop === "hockey_goal" ? 1.22 : 1.83 };
+        if (COURTS[e.prop]) { court = COURTS[e.prop]; ctx.surface = court.surface || null; }
+      });
+      var two = twoHanded(pr);
+      equip.forEach(function (e, i) {
+        var h = handling(e.prop), tag = "demo" + i;
+        ctx.ids[tag] = e.prop;
+        if (e.role === "held" || e.role === "thrown") {
+          var twoBall = h.hold === "TwoHandAxis" || h.hold === "TwoHandBall";
+          // A two-handed swing takes both hands on the handle; a pair of dumbbells for a two-arm exercise.
+          var hand = twoBall || (h.kind === "Implement" && two && !ONE_HAND_ONLY[e.prop]) ? "both" : h.projectile ? (left ? "right" : "left") : (left ? "left" : "right");
+          var s0 = pr.samples[0];
+          steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: hand === "left" ? s0.LeftHand : s0.RightHand });
+          steps.push({ t: 0, op: "grab", prop: tag, hand: hand });
+          if (e.hand === "both" && !twoBall && h.kind === "Weight" && !two) {
+            steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag + "b", p: s0.LeftHand });
+            steps.push({ t: 0, op: "grab", prop: tag + "b", hand: "left" });
+            ctx.ids[tag + "b"] = e.prop;
+          }
+          if (e.role === "thrown") {
+            // A pass goes to a partner's chest; a shot goes at the hoop.
+            var isPass = /\bpass|\bfeed|\bto a (partner|teammate)|outlet/.test(String(text).toLowerCase()) && !/\bshot|shoot/.test(String(text).toLowerCase());
+            var target = e.prop === "basketball" && rim && !isPass ? rim.slice() : null;
+            var passTo = isPass ? [(spec.side || 0) * 2, 1.25, spec.distance || 6] : null;
+            var angle = e.prop === "basketball" ? 58 : h.angle;
+            var dir = target ? norm(flat(sub(target, [0, 0, 0]))) : fwd;
+            var launchDir = add(mul(dir, Math.cos(angle * DEG)), [0, Math.sin(angle * DEG), 0]);
+            var eff = hand === "left" ? "LeftHand" : "RightHand";
+            var rel = releaseSample(pr, eff, launchDir, 0.2);
+            var from = hand === "both" ? mul(add(rel.RightHand, rel.LeftHand), 0.5) : rel[eff];
+            var w = mul(cross([0, 1, 0], dir), -8), v = null;
+            if (target) v = solveForEntry(from, target, e.prop, w, 42);
+            if (passTo) { var pa = spec.arc === "lob" || /bounce/.test(String(text)) ? [30, 35, 40] : [4, 7, 10, 13, 16]; for (var pi = 0; pi < pa.length && !v; pi++) v = solveAimed(from, passTo, pa[pi], e.prop, [0, 0, 0]); w = v ? [0, 0, 0] : w; }
+            if (!v) {
+              // No target: the hand's own direction at release, at the prop's natural speed.
+              var hv = rel[eff + "V"], d2 = len(hv) > 0.5 ? norm(hv) : launchDir;
+              v = mul(d2, Math.max(h.speed * 0.6, Math.min(h.speed * 1.3, len(hv) * 1.2)));
+            }
+            var fs = flyStep(rel.t, tag, from, v, e.prop, w, target ? throughHoop(rim) : null);
+            steps.push(fs);
+            if (target) {
+              var dRim = 1e9;
+              for (var q = 0; q < fs.path.length / 3; q++) { var pp = pathPoint(fs.path, q); if (pp[1] <= rim[1] + 0.05 && pp[1] >= rim[1] - 0.2) dRim = Math.min(dRim, len(flat(sub(pp, rim)))); }
+              ctx.checks.push({ ok: dRim < 0.12, what: "basketball misses the rim centre by " + (dRim * 100).toFixed(0) + " cm" });
+            }
+            ctx.checks.push({ ok: rel.t < last * 0.95, what: e.prop + " is released after the throw has finished" });
+          }
+        } else if (e.role === "kicked") {
+          // The kicking foot is whichever foot the motion swings through fastest (scripts can kick with either).
+          var hr = forwardPeak(pr, "RightFoot", fwd, 0.15, 0.95), hl = forwardPeak(pr, "LeftFoot", fwd, 0.15, 0.95);
+          var foot = dot(hl.LeftFootV, fwd) > dot(hr.RightFootV, fwd) ? "LeftFoot" : "RightFoot";
+          var hit = foot === "LeftFoot" ? hl : hr;
+          var rest = (physDefs[e.prop] || { rest: 0.11 }).rest;
+          var footDir = len(flat(hit[foot + "V"])) > 0.3 ? norm(flat(hit[foot + "V"])) : fwd;
+          var at = add([hit[foot][0], rest, hit[foot][2]], mul(footDir, 0.07));
+          steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: at });
+          steps.push({ t: 0, op: "pin", prop: tag, p: at });
+          var vk = null, wk = [0, 0, 0];
+          if (goal) {
+            // Curled: the far corner, starting wide and bending in. Chipped: high under the bar. Driven: low.
+            // The goal mouth in the athlete's frame (it faces the athlete): side -1..1, height 0..1 of the opening.
+            var sideN = spec.side != null ? spec.side : (spec.curve ? (spec.curve < 0 ? -0.85 : 0.85) : 0.75 * style.mirror);
+            var hN = spec.height != null ? spec.height : (spec.arc === "lob" ? 0.85 : 0.4);
+            var r0 = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
+            var x = sideN * (goal.width / 2 - 0.2 - r0), y = r0 + 0.04 + hN * (goal.height - 0.12 - 2 * r0 - 0.04);
+            if (spec.curve) wk = [0, 75 * spec.curve, 0];
+            if (spec.spin === "topspin") wk = add(wk, [-30, 0, 0]); else if (spec.spin === "backspin") wk = add(wk, [25, 0, 0]);
+            var tgt = add(goal.center, [x, y, 0.3]), cap = 30 * SPEED_CAP[spec.speed || "medium"];
+            var angs = ARC_ANGLES[spec.arc] || ARC_ANGLES.normal, cands = [];
+            for (var j = 0; j < angs.length; j++) { var c = solveAimed(at, tgt, angs[j], e.prop, wk); if (c) cands.push(c); }
+            // Hard shots take the flattest solution under the speed cap, soft ones the slowest.
+            cands = cands.filter(function (c) { return len(c) <= Math.max(cap, 12); });
+            if (cands.length) vk = spec.speed === "soft" ? cands.reduce(function (a, b) { return len(a) < len(b) ? a : b; }) : cands[0];
+            spec.applied = { kind: "goal", side: +sideN.toFixed(2), height: +hN.toFixed(2), curve: spec.curve, speed: spec.speed, arc: spec.arc, ms: vk ? +len(vk).toFixed(1) : null };
+            ctx.checks.push({ ok: !!vk, what: "no kick reaches the goal from where the foot meets the ball" });
+          }
+          if (!vk) {
+            // No goal: the kind of kick the words ask for, over the asked distance.
+            var dist = spec.distance || (spec.arc === "lob" ? 25 : 18), ang2 = spec.arc === "lob" ? 38 : spec.arc === "high" ? 28 : spec.arc === "flat" ? 6 : h.angle;
+            if (spec.curve) wk = [0, 75 * spec.curve, 0];
+            vk = solveAimed(at, [at[0] + (spec.side || 0) * dist * 0.15, (physDefs[e.prop] || { rest: 0.11 }).rest, at[2] + dist], ang2, e.prop, wk);
+            if (!vk) { var ka = h.angle * DEG; vk = [0, h.speed * Math.sin(ka), h.speed * Math.cos(ka)]; }
+          }
+          steps.push(flyStep(hit.t, tag, at, vk, e.prop, wk, goal ? overLine(goal) : null));
+          ctx.checks.push({ ok: hit.t > last * 0.08 && hit.t < last * 0.95, what: "the kick's contact is outside the motion" });
+        } else if (e.role === "struck" && e.by) {
+          var hb = handling(e.by), implTag = null;
+          equip.forEach(function (o, k) { if (o.prop === e.by && implTag == null && (o.role === "held" || o.role === "thrown")) implTag = "demo" + k; });
+          var useSweet = !!(implTag && pr.samples[0].Sweet);
+          var key = useSweet ? "Sweet" : (left ? "LeftHand" : "RightHand");
+          var sh = forwardPeak(pr, key, fwd, 0.2, 0.95);
+          var contact = useSweet ? sh.Sweet.slice() : add(sh[key], [0, 0, 0.12]);
+          var spd = len(sh[key + "V"]);
+          if (hb.ground) {
+            contact[1] = (physDefs[e.prop] || { rest: 0.03 }).rest;
+            steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: contact });
+            steps.push({ t: 0, op: "pin", prop: tag, p: contact });
+          } else if (court) {
+            // Fed from the far side; bounces on the near side (table, court) where the sport does.
+            var rr = (physDefs[e.prop] || { radius: 0.03 }).radius, base = court.surface ? court.surface.y : (court.groundY || 0);
+            var pts = [[contact[0] * 0.4, court.src[1], court.src[2]]], times = court.feedT.slice();
+            if (court.bounceZ != null) pts.push([contact[0] * 0.85, base + rr, court.bounceZ]);
+            pts.push(contact);
+            var feed = piecewisePath(pts, times), T = times.reduce(function (a, b) { return a + b; }, 0);
+            var feedAt = Math.max(0, sh.t - T);
+            if (sh.t < T) {   // not enough time before contact: shorten the feed in proportion
+              var k2 = Math.max(0.35, sh.t) / T; times = times.map(function (x) { return x * k2; }); feed = piecewisePath(pts, times); feedAt = Math.max(0, sh.t - times.reduce(function (a, b) { return a + b; }, 0));
+            }
+            steps.push({ t: feedAt, op: "spawn", id: e.prop, tag: tag, p: pts[0] });
+            steps.push({ t: feedAt, op: "fly", prop: tag, path: feed.path, dt: feed.dt, v: feed.v, w: [0, 0, 0], meet: implTag, keep: true });
+          } else {
+            var lead = Math.max(0.35, Math.min(sh.t, 0.9)), fa = Math.max(0, sh.t - lead);
+            var src = add(add(contact, mul(fwd, 7)), [0, 0.4, 0]), fp = feedPath(src, contact, lead);
+            steps.push({ t: fa, op: "spawn", id: e.prop, tag: tag, p: src });
+            steps.push({ t: fa, op: "fly", prop: tag, path: fp.path, dt: fp.dt, v: fp.v, w: [0, 0, 0], meet: implTag, keep: true });
+          }
+          // The return.
+          var topAxis = cross([0, 1, 0], fwd);   // spin about this axis: + is topspin
+          var spinAmt = court ? court.spin : 10;
+          var ws = mul(topAxis, style.back ? -spinAmt : style.top || (court && !style.back) ? spinAmt : -spinAmt * 0.5);
+          var out = null;
+          if (court) {
+            var half = court.surface ? (court.surface.x1 - 0.08) : court === COURTS.tennis_net ? 3.8 : court === COURTS.volleyball_net ? 4 : 2.6;
+            var aimX = spec.side != null ? spec.side * half : -contact[0] * 0.3;
+            if (spec.spin === "backspin") ws = mul(topAxis, -spinAmt); else if (spec.spin === "topspin") ws = mul(topAxis, spinAmt); else if (spec.spin === "knuckle" || spec.spin === "none") ws = [0, 0, 0];
+            var c2 = Object.assign({}, court);
+            if (spec.arc === "lob" || spec.arc === "high") c2 = Object.assign(c2, { angles: [Math.max(court.angles[0], 18), Math.min(70, court.angles[1] + 30)] });
+            if (spec.speed === "soft") c2.maxSpeed = court.maxSpeed * 0.6;
+            if (spec.distance) c2.land = court.net.z + Math.max(0.5, spec.distance);
+            else if (spec.speed === "soft") c2.land = court.net.z + (court.land - court.net.z) * 0.5;
+            out = courtReturn(contact, c2, e.prop, ws, aimX);
+            spec.applied = { kind: "court", side: aimX, land: c2.land, spin: spec.spin, arc: spec.arc, ms: out ? +len(out.v).toFixed(1) : null };
+            ctx.checks.push({ ok: !!out, what: "no return clears the net and lands in from this contact point" });
+          }
+          if (out) steps.push({ t: sh.t, op: "fly", prop: tag, path: out.f.path, dt: out.f.dt, v: out.f.v, w: ws });
+          else {
+            var sp = Math.max(hb.min || 14, Math.min(hb.max || 38, spd * (hb.gain || 1.3) * 1.6)), el = (hb.elev || 8) * DEG;
+            var vOut = add(mul(fwd, sp * Math.cos(el)), [0, sp * Math.sin(el), 0]);
+            var fo = flight(contact, vOut, e.prop, ws, never, 3, ctx.surface ? [ctx.surface] : []);
+            steps.push({ t: sh.t, op: "fly", prop: tag, path: fo.path, dt: fo.dt, v: fo.v, w: ws });
+          }
+          ctx.checks.push({ ok: sh.t > last * 0.1 && sh.t < last * 0.95, what: "the strike's contact is outside the swing" });
+        }
+      });
+      var plan = { clip: clip, demo: true, isolate: true, home: equip.length > 0, steps: steps };
+      var report = validate(plan, ctx);
+      if (!report.ok) console.warn("[CogniEngine] plan check:", report.issues);
+      emit("planned", { plan: plan, validation: report, twoHanded: two, trajectory: spec });
+      emit("validation", report);
+      return exec(plan);
+    });
+  }
+
+  root.CogniEngine = {
+    attach: attach, on: on, query: query, exec: exec, state: state, probe: probe,
+    use: use, grab: grab, shoot: shoot, setup: setup, demo: demo,
+    simulate: simulate, solveAtAngle: solveAtAngle, solveForEntry: solveForEntry, entryAngle: entryAngle, solveAimed: solveAimed,
+    shotStyle: shotStyle, validate: validate, COURTS: COURTS, trajectorySpec: trajectorySpec,
+    HANDLING: HANDLING, STATION_MOVES: STATION_MOVES
+  };
+})(typeof self !== "undefined" ? self : this);
