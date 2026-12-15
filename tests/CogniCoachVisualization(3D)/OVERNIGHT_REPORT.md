@@ -111,3 +111,12 @@ Fixed:
 - Result: cricket bowl 4-7 cm, javelin 6-8 cm, baseball pitch passes; all struck balls still 0 cm.
 - Full 31-prompt sweep: 31/31 pass (soccer, table tennis, tennis, badminton, volleyball, pickleball, basketball,
   golf, baseball, cricket, hockey, lacrosse, javelin, shot put, frisbee, rugby, gym, boxing, bowling).
+
+## User report: athlete drifts forward each loop (fixed, dev build v=20261215r)
+- Cause: Athlete.TickDemo only reset travel per loop when the plan was marked "home"; otherwise the step
+  forward accumulated and was only pulled back after 16 m, so a soccer kick ended up away from the ball.
+- Fix: every looping demo now restarts from its home spot each loop (travel restarts at zero). The camera
+  snaps along only when the jump back is visible (> 0.3 m).
+- Verified over ~20 s of looping each: soccer curve shot ranges 0-0.50 m and returns to 0 every loop (same in
+  the first and last 10 s), layup 0-0.67 m, javelin/spike/bowl/long jump do not move; soccer kick contacts 0 cm
+  over 15 loops.
