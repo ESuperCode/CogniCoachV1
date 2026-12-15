@@ -863,7 +863,8 @@
               if (/pitch/.test(lt) && /baseball|softball/.test(e.prop)) catchAt = [0, 0.75, e.prop === "softball" ? 13.1 : 18.4];
               if (e.prop === "cricket_ball") catchAt = [0, 0.45, 20.1];
               if (catchAt) { for (var ca = -2; ca <= 14 && !v; ca += 2) { var cv = solveAimed(from, catchAt, ca, e.prop, [0, 0, 0]); if (cv && len(cv) < 45) v = cv; } if (v) w = [0, 0, 0]; }
-              if (!v && spec.distance) { var dv = solveAimed(from, add(from, [(spec.side || 0) * spec.distance * 0.15, -from[1] + 0.05, spec.distance]), h.angle, e.prop, [0, 0, 0]); if (dv) v = dv; }
+              if (!v && spec.distance) { var dv = null, dTo = add(from, [(spec.side || 0) * spec.distance * 0.15, 1.2 - from[1], spec.distance]);   // a receiver's hands
+                for (var da = 8; da <= 40 && !dv; da += 4) dv = solveAimed(from, dTo, da, e.prop, [0, 0, 0]); if (dv) v = dv; }
               if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
             if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, target || passTo ? rel.t - 0.12 : last * 0.95).forEach(function (d) { steps.push(d); });
@@ -887,7 +888,24 @@
           steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: at });
           steps.push({ t: 0, op: "pin", prop: tag, p: at });
           var vk = null, wk = [0, 0, 0];
-          if (goal) {
+          var lowerK = String(text).toLowerCase(), passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
+          if (passK) {
+            // A pass goes to a teammate: driven along the ground (or lofted if asked) over the asked distance.
+            var pd = spec.distance || (/\bcross\b|switch/.test(lowerK) ? 25 : 12), rk = (physDefs[e.prop] || { rest: 0.11 }).rest;
+            var lofted = spec.arc === "lob" || spec.arc === "high" || /\bcross\b|switch|lofted|in the air/.test(lowerK);
+            var pT = add(at, [(spec.side || 0) * pd * 0.25, lofted ? 1.4 - rk : 0.05, pd]);
+            var rollK = null;
+            if (lofted) { var pAngs = [20, 25, 30, 35, 40]; for (var pj = 0; pj < pAngs.length && !vk; pj++) vk = solveAimed(at, pT, pAngs[pj], e.prop, [0, 0, 0]); }
+            else {
+              // Rolled on the grass: slows evenly and reaches the teammate at about 3 m/s.
+              var gdec = 1.1, vEnd = spec.speed === "hard" ? 6 : spec.speed === "soft" ? 1.5 : 3, gv0 = Math.sqrt(vEnd * vEnd + 2 * gdec * pd);
+              var gdir = norm(sub([pT[0], 0, pT[2]], [at[0], 0, at[2]])), Tg = (gv0 - vEnd) / gdec; rollK = [];
+              for (var gt = 0; gt <= Tg + 1e-6; gt += FLY_DT) { var gp = add(at, mul(gdir, gv0 * gt - 0.5 * gdec * gt * gt)); rollK.push(gp[0], rk, gp[2]); }
+              vk = mul(gdir, vEnd);
+            }
+            spec.applied = { kind: "pass", side: spec.side || 0, distance: pd, arc: lofted ? "high" : "ground", speed: spec.speed, ms: vk ? +len(vk).toFixed(1) : null };
+          }
+          if (goal && !passK) {
             // Curled: the far corner, starting wide and bending in. Chipped: high under the bar. Driven: low.
             // The goal mouth in the athlete's frame (it faces the athlete): side -1..1, height 0..1 of the opening.
             var sideN = spec.side != null ? spec.side : (spec.curve ? (spec.curve < 0 ? -0.85 : 0.85) : 0.75 * style.mirror);
@@ -912,7 +930,8 @@
             vk = solveAimed(at, [at[0] + (spec.side || 0) * dist * 0.15, (physDefs[e.prop] || { rest: 0.11 }).rest, at[2] + dist], ang2, e.prop, wk);
             if (!vk) { var ka = h.angle * DEG; vk = [0, h.speed * Math.sin(ka), h.speed * Math.cos(ka)]; }
           }
-          steps.push(flyStep(hit.t, tag, at, vk, e.prop, wk, goal ? overLine(goal) : null));
+          if (passK && rollK) steps.push({ t: hit.t, op: "fly", prop: tag, path: rollK, dt: FLY_DT, v: vk, w: [0, 0, 0] });
+          else steps.push(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null));
           ctx.checks.push({ ok: hit.t > last * 0.08 && hit.t < last * 0.95, what: "the kick's contact is outside the motion" });
         } else if (e.role === "struck" && e.by) {
           var hb = handling(e.by), implTag = null;
@@ -987,6 +1006,15 @@
             }
             spec.applied = { kind: "court", side: aimX, land: c2.land, spin: spec.spin, arc: spec.arc, ms: out ? +len(out.v).toFixed(1) : null };
             ctx.checks.push({ ok: !!out, what: "no return clears the net and lands in from this contact point" });
+          }
+          // A putt (or any ground stroke given a distance) rolls and stops where asked: constant rolling
+          // deceleration, so the ball comes to rest exactly at the distance (default 4 m for a putt).
+          if (!out && hb.ground && (spec.distance || /putt/.test(String(script) + " " + clip))) {
+            var dRoll = spec.distance || 4, decel = 0.65, v0 = Math.sqrt(2 * decel * dRoll), Tr = v0 / decel, rollPath = [];
+            var rdir = norm(add(fwd, mul(cross([0, 1, 0], fwd), -(spec.side || 0) * 0.08)));
+            for (var ti = 0; ti <= Tr + 1e-6; ti += FLY_DT) { var dd = v0 * ti - 0.5 * decel * ti * ti; var rp = add(contact, mul(rdir, dd)); rollPath.push(rp[0], contact[1], rp[2]); }
+            out = { v: [0, 0, 0], f: { path: rollPath, dt: FLY_DT, v: [0, 0, 0] } };
+            spec.applied = { kind: "roll", side: spec.side || 0, distance: dRoll, ms: +v0.toFixed(1), arc: "ground", speed: spec.speed };
           }
           if (out) steps.push({ t: sh.t, op: "fly", prop: tag, path: out.f.path, dt: out.f.dt, v: out.f.v, w: ws });
           else {

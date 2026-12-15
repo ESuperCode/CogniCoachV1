@@ -43,3 +43,16 @@ server's side first (lands in on the far side).
 - Dev build script now waits for compilation and retries (one build had failed with "scripts are compiling").
 Remaining: dribble start gaps of 16-29 cm between the planned and held ball position (Unity eases them; the planned
 release point uses hand - 13 cm, not the exact one-hand grip offset).
+
+## Check-in: AI multi-step drills + distances (v=20261214y)
+AI drills generated and checked: soccer dribble-through-cones-then-shoot-far-post, tennis split step / forehand cross
+court / recover, volleyball approach + spike down the line, golf putt 3 m, quarterback 3-step drop + 30-yard pass.
+Fixed:
+- The spelling corrector changed real words ("shoot" -> "shot", "post" -> "pose"). Added ~120 protected sports words.
+- Putts rolled 15 m whatever was asked. Putts (and any ground stroke given a distance) now roll and stop exactly at
+  the distance (default 4 m); the lab shows "rolls 3.0 m".
+- "soccer pass 10 meters to a teammate" was shot at the goal at 24 m/s. Passes now go to a teammate: ground passes
+  roll and arrive at ~3 m/s (10.0 m measured), crosses / switches are lofted (peak 3.3 m, ~25 m). Passes are no longer
+  cut off at the goal line.
+- Thrown passes with a distance aim at a receiver's hands (1.2 m) so the solver finds arcs (30-yard pass reaches the
+  receiver at 27.4 m).

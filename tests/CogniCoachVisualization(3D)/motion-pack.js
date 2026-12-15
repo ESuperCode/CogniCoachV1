@@ -294,6 +294,12 @@
   VOCAB.forEach(function (w) { VOCAB_SET[w] = 1; });
   Object.keys(LIBRARY).forEach(function (n) { n.split("_").forEach(function (w) { if (w.length > 2) VOCAB_SET[w] = 1; }); });
   var COMMON = ("the and with for from into then their your this that a an of to on in at by is are was it its do does how " +
+    // Real sports words the corrector must never "fix" (shoot is not shot, post is not pose).
+    "shoot shoots shooting post posts far near line lines corner corners cone cones recover recovery approach drop drops " +
+    "yard yards meter meters metre metres foot feet inch inches mile miles low high top bottom bins upper lower middle centre center " +
+    "cross court down across inside outside wide narrow deep shallow chip lob drive driven curl curve bend spin top topspin " +
+    "backspin slice knuckle power soft gentle placed finesse target goal net wall keeper defender defenders partner teammate " +
+    "quarterback receiver catcher pitcher batter striker winger guard forward center point " +
     "my me i we you he she they them up down out over under off back side front left right hand hands foot feet leg legs " +
     "arm arms body head ball fast slow quick good great perfect proper basic simple easy hard short long one two three " +
     "first second step steps rep reps set sets time times player athlete coach drill practice training form technique " +
