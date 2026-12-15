@@ -64,3 +64,12 @@ Fixed:
   javelin 1-2 cm after the first throw, 30-yard pass 9-10 cm.
 - Larger gaps on the first throw / first bounce only (javelin 15 cm, dribble 30 cm), probably while the body blends in
   from its previous pose (unconfirmed). Unity eases it.
+
+## Check-in: release gaps, round 2 (dev build v=20261215e)
+- The "first throw only" theory was wrong (tested: javelin was off 9-14 cm every throw). Real cause: thrown
+  implements (javelin) were excluded from the held-position probe. Included now.
+- Tried blending from the path position at the actual start frame: made gaps worse (21-46 cm) because a held prop's
+  position is updated in LateUpdate (one frame behind). Reverted.
+- First dribble push fell inside the 0.25 s blend from the previous pose (46 cm gap). Pushes before 0.3 s are skipped.
+- Measured now: crossover dribble + jump shot all starts 1-3 cm, all checks pass; frisbee 2 cm; 30-yard pass 7-8 cm;
+  javelin 10 cm (still flagged by the lab; eased in Unity, cause not yet found).

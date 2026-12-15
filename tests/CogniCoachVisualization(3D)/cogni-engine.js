@@ -379,6 +379,7 @@
     // Firm pushes down (local minima of a hand's vertical speed), at least 0.3 s apart.
     for (var i = 1; i < s.length - 1; i++) {
       if (s[i].t > tEnd - 0.3) break;
+      if (s[i].t < 0.3) continue;   // the body is still blending in from its previous pose (0.25 s fade)
       var h = vy(i, "RightHand") < vy(i, "LeftHand") ? "RightHand" : "LeftHand", d = vy(i, h);
       if (d > -0.9 || d > vy(i - 1, h) || d > vy(i + 1, h)) continue;
       if (pushes.length && s[i].t - s[pushes[pushes.length - 1].i].t < 0.3) continue;
@@ -819,7 +820,7 @@
     var left = side === "left", style = shotStyle(text, side), spec = trajectorySpec(text, aiTrajectory, side);
     // The thrown ball (not an implement): the probe also reports exactly where it sits in the hand(s).
     var heldBall = null;
-    equip.forEach(function (e) { if (!heldBall && e.role === "thrown" && handling(e.prop).kind !== "Implement") heldBall = e.prop; });
+    equip.forEach(function (e) { if (!heldBall && e.role === "thrown") heldBall = e.prop; });
     return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left }).then(function (pr) {
       var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
       var ctx = { last: last, ids: {}, checks: [], surface: null };
