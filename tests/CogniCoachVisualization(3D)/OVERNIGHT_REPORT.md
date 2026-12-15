@@ -31,3 +31,15 @@ Failures found and fixed (all re-verified in the dev build, v=20261214r):
   dig, spin bowl, hammer throw, deadlift, bench press, pull-up, jump rope, box jump, tire flip, fencing, punt, tenpin bowling.
 Remaining notes: pickleball dink start gap ~11 cm (blended, not visible). Table tennis serve does not bounce on the
 server's side first (lands in on the far side).
+
+## Check-in: dribbling, table tennis serve, multi-step AI drill (dev build v=20261214v)
+- AI drill "basketball drill: two crossover dribbles then a jump shot" -> crossover_dribble(times=2) / jump + set shot.
+  Found: the ball stayed glued at hand height during dribbles. Fixed: every firm push down sends the ball to the floor
+  and back up; the catch goes to the hand that makes the next push (crossover alternates R, L, R), the last bounce is
+  gathered two-handed for the shot. Verified: ball reaches 0.16 m (floor) each bounce, shot drops through the hoop.
+- Unity: a grab cancels any flight still running on that prop (clean catches). Plan steps are now sorted by time.
+- Table tennis serve now bounces once on the server's side (z 1.4) and once on the far side (z 3.0), clears the net
+  by 16 cm. Note: the serve clip's contact is 0.6 m, slightly below table height (clip limitation).
+- Dev build script now waits for compilation and retries (one build had failed with "scripts are compiling").
+Remaining: dribble start gaps of 16-29 cm between the planned and held ball position (Unity eases them; the planned
+release point uses hand - 13 cm, not the exact one-hand grip offset).

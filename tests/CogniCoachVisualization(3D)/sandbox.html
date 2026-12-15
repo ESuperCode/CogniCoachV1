@@ -70,9 +70,9 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261214r"></script>
-  <script src="motion-pack.js?v=20261214r"></script>
-  <script src="cogni-engine.js?v=20261214r"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261214v"></script>
+  <script src="motion-pack.js?v=20261214v"></script>
+  <script src="cogni-engine.js?v=20261214v"></script>
   <script>
   (function () {
     "use strict";
@@ -105,12 +105,12 @@
     // ------------------------------------------------------------------ Unity loader
     var buildUrl = "BuildV2";
     var config = {
-      dataUrl: buildUrl + "/Builds.data?v=20261214r", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261214r", codeUrl: buildUrl + "/Builds.wasm?v=20261214r",
+      dataUrl: buildUrl + "/Builds.data?v=20261214v", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261214v", codeUrl: buildUrl + "/Builds.wasm?v=20261214v",
       streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     };
     var loader = document.createElement("script");
-    loader.src = buildUrl + "/Builds.loader.js?v=20261214r";
+    loader.src = buildUrl + "/Builds.loader.js?v=20261214v";
     loader.onload = function () {
       createUnityInstance(canvas, config, function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; })
         .then(function (instance) {

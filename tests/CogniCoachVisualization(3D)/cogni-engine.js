@@ -367,6 +367,41 @@
     }
     return best;
   }
+  // Dribbling: each firm push down by a hand sends the ball to the floor and back up into a hand (the one that is
+  // highest and rising when it returns). Steps: fly at the push, grab at the catch.
+  function dribbleSteps(pr, tag, id, tEnd) {
+    var s = pr.samples, out = [], rest = (physDefs[id] || { rest: 0.12 }).rest || 0.12, pushes = [];
+    function vy(i, h) { return s[i][h + "V"] ? s[i][h + "V"][1] : 0; }
+    function ballAt(i, h) { return h === "both" ? mul(add(s[i].RightHand, s[i].LeftHand), 0.5) : add(s[i][h], [0, -0.13, 0]); }
+    // Firm pushes down (local minima of a hand's vertical speed), at least 0.3 s apart.
+    for (var i = 1; i < s.length - 1; i++) {
+      if (s[i].t > tEnd - 0.3) break;
+      var h = vy(i, "RightHand") < vy(i, "LeftHand") ? "RightHand" : "LeftHand", d = vy(i, h);
+      if (d > -0.9 || d > vy(i - 1, h) || d > vy(i + 1, h)) continue;
+      if (pushes.length && s[i].t - s[pushes[pushes.length - 1].i].t < 0.3) continue;
+      pushes.push({ i: i, h: h });
+    }
+    var held = "both";
+    pushes.forEach(function (p, k) {
+      // Caught by the hand that makes the next push (the crossover changes hands), at its highest point before
+      // that push; the last bounce is gathered in both hands.
+      var next = pushes[k + 1], ch = next ? next.h : "both", lo = s[p.i].t + 0.28, hi = next ? s[next.i].t - 0.04 : Math.min(tEnd, s[p.i].t + 0.75);
+      var best = null;
+      for (var j = p.i + 1; j < s.length && s[j].t <= hi; j++) {
+        if (s[j].t < lo) continue;
+        var y = ch === "both" ? (s[j].RightHand[1] + s[j].LeftHand[1]) / 2 : s[j][ch][1];
+        if (!best || y > best.y) best = { j: j, y: y };
+      }
+      if (!best) return;
+      var from = ballAt(p.i, held === "both" ? "both" : p.h), to = ballAt(best.j, ch), T = s[best.j].t - s[p.i].t;
+      var floor = [(from[0] + to[0]) / 2, rest, (from[2] + to[2]) / 2];
+      var pp = piecewisePath([from, floor, to], [T * 0.42, T * 0.58]);
+      out.push({ t: s[p.i].t, op: "fly", prop: tag, path: pp.path, dt: pp.dt, v: pp.v, w: [0, 0, 0], keep: true });
+      out.push({ t: s[best.j].t, op: "grab", prop: tag, hand: ch === "both" ? "both" : ch === "RightHand" ? "right" : "left" });
+      held = ch;
+    });
+    return out;
+  }
   // Two-handed motion: the hands stay within a grip of each other most of the clip.
   function twoHanded(pr) {
     var n = 0;
@@ -831,6 +866,7 @@
               if (!v && spec.distance) { var dv = solveAimed(from, add(from, [(spec.side || 0) * spec.distance * 0.15, -from[1] + 0.05, spec.distance]), h.angle, e.prop, [0, 0, 0]); if (dv) v = dv; }
               if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
+            if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, target || passTo ? rel.t - 0.12 : last * 0.95).forEach(function (d) { steps.push(d); });
             var fs = flyStep(rel.t, tag, from, v, e.prop, w, target ? throughHoop(rim) : null);
             steps.push(fs);
             if (target) {
@@ -941,6 +977,14 @@
             if (spec.distance) c2.land = court.net.z + Math.max(0.5, spec.distance);
             else if (spec.speed === "soft") c2.land = court.net.z + (court.land - court.net.z) * 0.5;
             out = courtReturn(contact, c2, e.prop, ws, aimX);
+            // A table tennis serve bounces once on the server's side, then on the far side (the rule).
+            if (court.surface && /\bserv(e|es|ing)\b/.test(String(text).toLowerCase())) {
+              var sy = court.surface.y + ((physDefs[e.prop] || { radius: 0.02 }).radius || 0.02);
+              var own = [aimX * 0.3 + contact[0] * 0.5, sy, (court.surface.z0 + court.net.z) / 2], far = [aimX, sy, (court.net.z + court.surface.z1) / 2 + 0.2];
+              var svc = piecewisePath([contact, own, far], [0.3, 0.5]);
+              var hN2 = heightAtZ(svc.path, court.net.z);
+              if (hN2 != null && hN2 > court.net.h + 0.03) { out = { v: svc.v, f: svc }; ws = [0, 0, 0]; }
+            }
             spec.applied = { kind: "court", side: aimX, land: c2.land, spin: spec.spin, arc: spec.arc, ms: out ? +len(out.v).toFixed(1) : null };
             ctx.checks.push({ ok: !!out, what: "no return clears the net and lands in from this contact point" });
           }
@@ -954,6 +998,8 @@
           ctx.checks.push({ ok: sh.t > last * 0.1 && sh.t < last * 0.95, what: "the strike's contact is outside the swing" });
         }
       });
+      // Steps run in time order (stable: same-time steps keep their written order).
+      steps = steps.map(function (st, i) { return [st, i]; }).sort(function (a, b) { return a[0].t - b[0].t || a[1] - b[1]; }).map(function (x) { return x[0]; });
       var plan = { clip: clip, demo: true, isolate: true, home: equip.length > 0, steps: steps };
       var report = validate(plan, ctx);
       if (!report.ok) console.warn("[CogniEngine] plan check:", report.issues);
