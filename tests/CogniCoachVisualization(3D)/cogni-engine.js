@@ -348,7 +348,7 @@
   // sweet spot ("Sweet") in the hand (opts.left: in the left hand).
   function probe(clip, yaw, pos, n, opts) {
     n = n || 48; opts = opts || {};
-    var base = { clip: clip, yaw: yaw, pos: pos ? [pos[0], pos[2]] : null, travel: !!opts.travel, prop: opts.prop || "", held: opts.held || "", left: !!opts.left };
+    var base = { clip: clip, yaw: yaw, pos: pos ? [pos[0], pos[2]] : null, travel: !!opts.travel, prop: opts.prop || "", held: opts.held || "", twoHand: !!opts.twoHand, left: !!opts.left };
     return query("probe", Object.assign({}, base, { times: [] })).then(function (head) {
       if (head.error) throw new Error(head.error + ": " + clip);
       var times = [], end = head.last != null ? head.last : head.duration;
@@ -821,7 +821,9 @@
     // The thrown ball (not an implement): the probe also reports exactly where it sits in the hand(s).
     var heldBall = null;
     equip.forEach(function (e) { if (!heldBall && e.role === "thrown") heldBall = e.prop; });
-    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left }).then(function (pr) {
+    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left })
+      // Unity grips a two-handed implement with both hands and corrects the arms for it: measure on those arms.
+      .then(function (pr0) { return impl && !ONE_HAND_ONLY[impl] && twoHanded(pr0) ? probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left, twoHand: true }) : pr0; }).then(function (pr) {
       var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
       var ctx = { last: last, ids: {}, checks: [], surface: null };
       equip.forEach(function (e) {

@@ -73,3 +73,13 @@ Fixed:
 - First dribble push fell inside the 0.25 s blend from the previous pose (46 cm gap). Pushes before 0.3 s are skipped.
 - Measured now: crossover dribble + jump shot all starts 1-3 cm, all checks pass; frisbee 2 cm; 30-yard pass 7-8 cm;
   javelin 10 cm (still flagged by the lab; eased in Unity, cause not yet found).
+
+## Check-in: regression sweep + arm-corrected probe (dev build v=20261215g)
+- Full sweep, 31 prompts: 25 passed. Six failed only on start gaps (smash, spike, dink, pitch, lacrosse, javelin).
+- Cause: Unity corrects the arms live (ArmFix) but the planner's probe measured the raw clip. The probe now applies
+  the same correction for a held implement, gripped one- or two-handed exactly as the live athlete decides it
+  (probe once raw; if the clip is two-handed, probe again with the two-hand grip).
+- After: spike 7 cm, pitch 10 cm, javelin 3-5 cm, two-hand backhand 3-4 cm, golf drive 0, dribble + shot 0-3 cm: pass.
+- Still failing: badminton smash 12-13 cm, pickleball dink 14 cm (it passed in the previous build, so the gap varies
+  between runs; cause unknown), lacrosse shot 37 cm (two-hand stick grip; worse than the 22-30 cm before this change).
+  Unity eases these gaps, but the lab flags them.
