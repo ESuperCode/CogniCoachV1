@@ -957,9 +957,9 @@ def _roundhouse():
 def _forehand():
     return [k(0.0, right_arm=READY_R, left_arm=READY_R, spine=S(10, 0), pelvis=P(3, 0), neck=N(5, 0)),
             k(0.45, right_arm=A(70, 140, 30, 70), left_arm=A(85, -10, 0, 15), spine=S(10, 62), pelvis=P(3, 30), neck=N(5, -45)),
-            k(0.72, right_arm=A(38, 125, 20, 30), spine=S(10, 55)),
-            k(0.9, right_arm=A(48, 45, 5, 22), left_arm=A(45, 10, -40, 90), spine=S(8, 5), pelvis=P(3, -10), neck=N(5, -5)),
-            k(1.0, right_arm=arm_at(0.05, -0.05, 0.50, "down", "right"), spine=S(7, -25)),
+            k(0.72, right_arm=A(46, 125, 20, 30), spine=S(10, 55)),
+            k(0.9, right_arm=A(67, 43, 5, 22), left_arm=A(45, 10, -40, 90), spine=S(8, 5), pelvis=P(3, -10), neck=N(5, -5)),
+            k(1.0, right_arm=A(70, -18, -28, 48), spine=S(7, -25)),
             k(1.15, right_arm=arm_at(-0.22, 0.16, 0.28, "out", "right"), left_arm=A(40, -20, -50, 125), spine=S(6, -55),
               pelvis=P(3, -35), neck=N(5, 20)),
             k(1.6, right_arm=READY_R, left_arm=READY_R, spine=S(10, 0), pelvis=P(3, 0), neck=N(5, 0))]

@@ -865,16 +865,43 @@
     return out.length ? out.sort(function (a, b) { return a.t - b.t; }) : [first];
   }
   // A groundstroke meets the ball in front of the body: within the fast part of the swing, the moment the racket is out
-  // ahead (up to half a metre) rather than beside the hip, where it happens to be moving fastest.
+  // ahead (up to 60 cm) rather than beside the hip, where it happens to be moving fastest.
   function inFront(pr, key, dir, at) {
     var top = dot(at[key + "V"], dir), best = at, bs = -1e9;
     pr.samples.forEach(function (q) {
       var v = dot(q[key + "V"], dir);
       if (Math.abs(q.t - at.t) > 0.2 || v < top * 0.5) return;
-      var sc = v / top + 1.2 * Math.max(-0.5, Math.min(0.5, dot(sub(q[key], q.Pelvis), dir)));
+      var sc = v / top + 1.7 * Math.max(-0.5, Math.min(0.6, dot(sub(q[key], q.Pelvis), dir)));
       if (sc > bs) { bs = sc; best = q; }
     });
     return best;
+  }
+  // A drill of several strokes: each one is looked for inside its own part of the script, so a fast follow-through is
+  // never taken for the next ball and a gentle volley is not passed over. Null when there is one stroke, or no timing.
+  function strokesByLine(pr, key, dir, script, times, racket) {
+    var lines = String(script || "").split("\n").filter(function (l) { return /[a-z]/.test(l) && !/^\s*loop\s*$/.test(l); });
+    var all = countMotions(lines.join("\n"), SWINGS);
+    if (!times || all < 2 || all > 6) return null;
+    // One line can play in phases (the step, then the jump and the hit): the stroke is in the phase that moves the arms so.
+    var strokes = times.map(function (x) { return Object.keys(x.parts || {}).map(function (k) { return x.parts[k]; }).filter(function (n, j, l) { return SWINGS.test(n) && l.indexOf(n) === j; }); });
+    var per = times.map(function (x, j) {
+      return strokes[j].reduce(function (sum, n) { return sum + countMotions(lines[x.line - 1] || "", new RegExp("^" + n + "$")); }, 0);
+    });
+    if (per.reduce(function (a, b) { return a + b; }, 0) !== all) return null;
+    var t0 = 0, out = [];
+    for (var i = 0; i < times.length; i++) {
+      var each = times[i].seconds / Math.max(1, per[i]);
+      for (var k = 0; k < per[i]; k++) {
+        var a = t0 + k * each + (t0 + k > 0 ? 0.22 : 0.1), b = t0 + (k + 1) * each - 0.05, high = /overhead_arm_strike|jumping_overhead_serve/.test(strokes[i].join(" "));
+        var win = pr.samples.filter(function (q) { return q.t >= a && q.t <= b; });
+        if (win.length < 3) return null;
+        if (high) { var top = Math.max.apply(null, win.map(function (q) { return q[key][1]; })); win = win.filter(function (q) { return q[key][1] >= top - 0.4; }); }
+        var best = win.reduce(function (x, y) { return dot(y[key + "V"], dir) > dot(x[key + "V"], dir) ? y : x; });
+        out.push(racket && !high ? inFront({ samples: win }, key, dir, best) : best);
+      }
+      t0 += times[i].seconds;
+    }
+    return out;
   }
   // When and where a catch happens: the hands at full stretch towards the ball (up, down to the ground, or out).
   function catchMoment(pr, script, t0, t1) {
@@ -1151,10 +1178,12 @@
           var off = useSweet ? [0, 0, 0] : key === "Head" ? [0, 0.03, 0.1 + rS] : blocking ? [0, 0.02, rS + 0.04]
             : /forearm_platform/.test(sc) ? [0, rS + 0.06, -0.06] : key === "Hands" ? [0, rS * 0.75, rS * 0.75] : [0, 0, rS + 0.02];
           var sdir = /forearm_platform|overhead_two_hand_set/.test(sc) ? norm([0, 1, 0.5]) : blocking ? [0, 1, 0] : fwd;
-          var shots = strikePeaks(pr, key, sdir, Math.min(6, countMotions(script, SWINGS)), 0.2);
+          var perLine = strokesByLine(pr, key, sdir, script, root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip], useSweet);
+          var shots = perLine || strikePeaks(pr, key, sdir, Math.min(6, countMotions(script, SWINGS)), 0.2);
           // Overhead strikes (serve, smash, spike) meet the ball high: the fastest forward moment near the top of
           // the swing, not the low follow-through.
-          if (shots.length === 1 && /overhead_arm_strike|jumping_overhead_serve|smash|spike/.test(sc + " " + clip) && !/underhand|two_hand/.test(sc + " " + clip) || blocking) {
+          if (perLine) { /* each stroke already has its moment */ }
+          else if (shots.length === 1 && /overhead_arm_strike|jumping_overhead_serve|smash|spike/.test(sc + " " + clip) && !/underhand|two_hand/.test(sc + " " + clip) || blocking) {
             var topY = -1, smp = pr.samples, i0 = Math.floor(smp.length * 0.2), i1 = Math.ceil(smp.length * 0.95);
             for (var qi = i0; qi < i1; qi++) topY = Math.max(topY, smp[qi][key][1]);
             var bestO = null, bestV = -1e9;

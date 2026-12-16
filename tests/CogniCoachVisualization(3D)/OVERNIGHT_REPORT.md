@@ -213,10 +213,18 @@ Fixed:
   teammate, the ball is rolled back, trapped and shot.
 
 ## Still open
-- Tennis, squash and table tennis forehands meet the ball low (knee to hip height).
+- The two-handed tennis backhand still meets the ball at 0.81 m, lower than the other strokes.
 - "High jump" is a two-foot jump, not a Fosbury flop. Backpedal and shuffle stay on the spot.
 - Mountain climbers: the hands lift a little during the knee drive (palms vary by up to 15 cm).
 - 408 of 418 database recipes are reached by their own words.
 - The Python copy of the compiler got the same edits but could not be run here (only Python 3.3 on this machine). The
   site does not use it.
 - worker/test/run_tests.mjs was not run here (esbuild is not installed); GitHub Actions runs it on deploy.
+
+## Forehands raised (v=20261216e)
+- Forehands met the ball at 0.80-0.87 m. The swing itself was too steep; its arm angles are re-authored and contact is
+  taken a little further in front. Now 1.00-1.11 m high and 52-64 cm in front (tennis, table tennis, squash, badminton
+  drive, pickleball), measured in both hands and watched from the side and at three quarters.
+- "Table tennis serve" played an overhead tennis serve (contact 2.16 m). It is now a short stroke at 1.06 m.
+- Drills with several strokes: each stroke is looked for in its own part of the script. Before, a forehand's
+  follow-through could take the backhand's ball, and repeated spikes were hit at 0.75 m (now 2.28 m).

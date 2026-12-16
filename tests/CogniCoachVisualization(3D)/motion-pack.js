@@ -10,9 +10,12 @@
   function r3(v) { return Math.round(v * 1000) / 1000; }
 
   // Compiler payload -> ClipDto (see Assets/CogniCoach/Scripts/Core/MotionClip.cs).
+  var lineTimes = {};
   function pack(payload, name, extra) {
     extra = extra || {};
     var frames = payload.frames || [];
+    // How long each line of the script lasts in this clip: the engine looks for every stroke inside its own line.
+    lineTimes[name || payload.title || "clip"] = payload.plan && payload.plan.lines || null;
     var data = new Array(frames.length * STRIDE);
     for (var f = 0; f < frames.length; f++) {
       var fr = frames[f] || {}, o = f * STRIDE;
@@ -485,6 +488,8 @@
   // Skills whose script was tuned with the ball, the run-up or the net: these win over the database's phrases.
   var TUNED = [
     [/long jump|broad jump|triple jump|high jump|javelin|discus|lacrosse (shot|shoot|pass)|box jump/, null],
+    // A table tennis serve is a short stroke behind the table, never an overhead tennis serve.
+    [/table tennis/, [[/forehand serv|serv\w* (with )?(a |the )?forehand/, "stance(width=wide, depth=0.5) + forehand_swing"], [/serv(e|es|ing)\b/, "stance(width=wide, depth=0.5) + backhand_block"]]],
     [/volleyball/, [[/spike|attack|kill/, "stride_step + jump(height=high) + overhead_arm_strike"]]],
     [/basketball|hoop/, [[/dunk/, "dunk"], [/\bcatch(ing)?( the ball| a pass)?$/, "stance(depth=0.3) + catch"]]],
     [/softball|windmill/, [[/pitch|windmill/, "stance(depth=0.3) + windmill_throw"]]],
@@ -638,6 +643,6 @@
     if (held.prop === "cue_stick") return "";
     return /stick$|golf|croquet/.test(held.prop) ? (held.prop === "lacrosse_stick" ? "cradle" : "stick") : "shoulder";
   }
-  root.CogniPack = { pack: pack, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, STRIDE: STRIDE,
+  root.CogniPack = { pack: pack, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);

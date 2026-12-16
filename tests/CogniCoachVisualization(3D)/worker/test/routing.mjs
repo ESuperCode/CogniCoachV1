@@ -26,7 +26,7 @@ const ROUTES = {
   "soccer curve shot top bins": "instep_kick", "soccer penalty kick low left": "instep_kick", "soccer pass to a teammate": "inside_foot_kick", "soccer step over": "step_over",
   "soccer goalkeeper dive": "side_dive", "soccer throw in": "two_hand_overhead_throw", "bicycle kick": "bicycle_kick",
   "table tennis forehand": "forehand_swing", "table tennis backhand": "backhand_block", "tennis forehand": "forehand_swing", "tennis backhand": "two_hand_backhand",
-  "tennis one handed backhand": "one_hand_backhand", "tennis serve": "jumping_overhead_serve", "tennis volley": "punch_volley", "badminton smash": "overhead_arm_strike",
+  "tennis one handed backhand": "one_hand_backhand", "tennis serve": "jumping_overhead_serve", "table tennis serve": "backhand_block", "ping pong forehand serve": "forehand_swing", "tennis volley": "punch_volley", "badminton smash": "overhead_arm_strike",
   "pickleball dink": "punch_volley", "volleyball spike": "jump overhead_arm_strike", "volleyball set": "overhead_two_hand_set", "volleyball dig": "forearm_platform",
   "baseball pitch": "overhand_throw", "baseball swing": "level_two_hand_swing", "baseball bunt": "bunt", "softball pitch": "windmill_throw", "golf swing": "low_two_hand_swing", "golf putt": "putt",
   "golf chip": "chip_swing", "hockey slap shot": "two_hand_ground_strike", "hockey wrist shot": "wrist_shot", "lacrosse shot": "overhead_two_hand_strike",
