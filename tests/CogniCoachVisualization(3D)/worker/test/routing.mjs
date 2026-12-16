@@ -66,6 +66,12 @@ for (const [text, want] of Object.entries(BALLS)) {
   const got = !b ? "none" : b.role === "struck" ? "struck:" + b.by : b.role;
   if (got !== want) { bad++; console.log(`BALL   ${text}: got ${got}, want ${want}  (${JSON.stringify(eq)})`); }
 }
+// The words that shape a ball's flight are real words: the spelling corrector leaves them alone.
+for (const w of "fade draw hook slice curl curve bend bins shelf lob loft dink chip driven knuckle topspin backspin grounder homer far near post corner upper lower left right high low hard soft wedge iron driver crow hop line".split(" ")) {
+  n++;
+  const got = P.normalizeText("golf " + w).text.toLowerCase();
+  if (got !== "golf " + w) { bad++; console.log(`SPELL  ${w} became ${got}`); }
+}
 // Every recipe of the database, said with its sport, reaches a motion of that recipe.
 const recipes = ctx.CogniPhrases.recipes;
 let miss = 0;

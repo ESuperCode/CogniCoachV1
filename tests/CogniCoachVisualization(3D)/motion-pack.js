@@ -341,7 +341,7 @@
     "shoot shoots shooting post posts far near line lines corner corners cone cones recover recovery approach drop drops " +
     "yard yards meter meters metre metres foot feet inch inches mile miles low high top bottom bins upper lower middle centre center " +
     "cross court down across inside outside wide narrow deep shallow chip lob drive driven curl curve bend spin top topspin " +
-    "backspin slice knuckle power soft gentle placed finesse target goal net wall keeper defender defenders partner teammate " +
+    "backspin slice fade fades draw draws hook hooks curl curls curve curves bend bends bins bin shelf snipe dink drop lob loft lofted skip skims grounder grounders liner homer crow hop iron wood wedge driver corner post upper lower inside outside knuckle power soft gentle placed finesse target goal net wall keeper defender defenders partner teammate " +
     "quarterback receiver catcher pitcher batter striker winger guard forward center point " +
     "my me i we you he she they them up down out over under off back side front left right hand hands foot feet leg legs " +
     "arm arms body head ball fast slow quick good great perfect proper basic simple easy hard short long one two three " +

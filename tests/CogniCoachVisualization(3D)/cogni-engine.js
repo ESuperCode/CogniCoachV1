@@ -1048,14 +1048,14 @@
           var top = foot === "LeftFoot" ? hl : hr, hits = [top], tag0 = tag;
           var kicks = root.CogniPack.motionNames(script || "").filter(function (q) { return /_kick$/.test(q); });
           // Several kicks in a row: every one meets a ball of its own (each swing nearly as fast as the fastest).
-          if ((kicks.length > 1 || /_kick\([^)]*times=[2-9]/.test(String(script))) && !/foot_dribble/.test(String(script))) {
+          if ((kicks.length > 1 || /_kick\([^)]*times=[2-9]/.test(String(script)))) {
             var vt = dot(top[foot + "V"], fwd), speedK = function (q) { return dot(q[foot + "V"], fwd); };
             // A gentle pass before a shot swings slower: look lower until every kick of the script has its moment.
             [0.6, 0.4, 0.25, 0.12].forEach(function (share) {
               if (hits.length >= Math.max(2, kicks.length)) return;
-              pr.samples.filter(function (q) { return q[foot + "V"] && q.t > 0.2 && q.t < last * 0.95 && q[foot][1] <= ballTop && speedK(q) > vt * share; })
+              pr.samples.filter(function (q) { return q[foot + "V"] && q.t > 0.2 && q.t < last * 0.95 && q[foot][1] <= ballTop && speedK(q) > vt * share && speedK(q) >= speedK(sampleNear(pr, q.t - 0.04)) * 0.98 && speedK(q) >= speedK(sampleNear(pr, q.t + 0.04)) * 0.98; })
                 .sort(function (x, y) { return speedK(y) - speedK(x); })
-                .forEach(function (q) { if (hits.length < Math.max(kicks.length, share > 0.5 ? 9 : 0) && hits.every(function (x) { return Math.abs(x.t - q.t) > 0.7; })) hits.push(q); });
+                .forEach(function (q) { if (hits.length < Math.max(kicks.length, share > 0.5 && !/foot_dribble/.test(String(script)) ? 9 : 0) && hits.every(function (x) { return Math.abs(x.t - q.t) > 0.7; })) hits.push(q); });
             });
             hits.sort(function (x, y) { return x.t - y.t; });
           }
@@ -1066,16 +1066,25 @@
           var footDir = len(flat(hit[foot + "V"])) > 0.3 ? norm(flat(hit[foot + "V"])) : fwd;
           var at = add([hit[foot][0], rest, hit[foot][2]], mul(footDir, 0.07));
           var rB = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
-          var drib = /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rB, rest, fwd, hit.t - 0.45, { t: hit.t, p: at }) : null;
+          var drib = !kickNo && /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rB, rest, fwd, hit.t - 0.45, { t: hit.t, p: at }) : null;
           var p0 = drib ? drib.start : at;
           steps.push({ t: tBall, op: "spawn", id: e.prop, tag: tag, p: p0 });
+          var tIn = kickNo ? hits[kickNo - 1].t + 0.5 : 0, rollIn = hit.t - 0.3 - tIn;
+          if (kickNo && rollIn > 0.5 && /foot_trap/.test(String(script))) {
+            // Given back by the teammate: the ball rolls in, is stopped, then kicked.
+            var pIn = [], nIn = Math.round(rollIn / FLY_DT);
+            for (var ri = 0; ri <= nIn; ri++) { var ru = ri / nIn, rp = add(at, mul(fwd, 6 * (1 - ru) * (1 - ru))); pIn.push(rp[0], rest, rp[2]); }
+            steps[steps.length - 1].t = tIn; steps[steps.length - 1].p = [pIn[0], pIn[1], pIn[2]];
+            steps.push({ t: tIn, op: "fly", prop: tag, path: pIn, dt: rollIn / nIn, v: [0, 0, 0], w: [-14, 0, 0], keep: true });
+            tBall = tIn + rollIn + 0.02;
+          }
           steps.push({ t: tBall, op: "pin", prop: tag, p: p0 });
           if (drib) drib.steps.forEach(function (d) { steps.push(d); expect(e.prop, d.t, d.by, d.gap); });
           expect(e.prop, hit.t, foot, sub(hit[foot], at));
           var vk = null, wk = [0, 0, 0];
           var lowerK = String(text).toLowerCase(), passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
           // "Pass, then shoot": the inside-foot kick of the two is the pass.
-          if (kicks.length > 1 && /\bpass/.test(lowerK) && kickName) passK = kickName === "inside_foot_kick";
+          if (kicks.length > 1 && /\bpass/.test(lowerK) && kickName) passK = kickName === "inside_foot_kick" && !(kickNo === hits.length - 1 && /\bshot|shoot|goal|score/.test(lowerK));
           if (passK) {
             // A pass goes to a teammate: driven along the ground (or lofted if asked) over the asked distance.
             var pd = spec.distance || (/\bcross\b|switch/.test(lowerK) ? 25 : 12), rk = (physDefs[e.prop] || { rest: 0.11 }).rest;

@@ -177,7 +177,7 @@ Fixed:
 - Dev build: 16 new drills played, 15 pass; dodgeball throw start gap 5-11 cm (borderline, varies by frame
   timing, same class as the fast throws). No Unity build needed this round.
 
-# December 15, daytime session (dev build, v=20261216a)
+# December 15, daytime session (dev build, v=20261216b)
 
 ## Contact measured at the exact moment
 - Unity now checks every hit, release and catch at its exact time, with the body, the implement and the ball all taken
@@ -205,8 +205,14 @@ Fixed:
 - Javelin flies point first. Run-ups travel: long jump 3.8 m in the air, triple jump 3.0 + 2.7 + 3.7 m.
 - Every one of the 680 library motions can be asked for by name (6 of them reach a different, similar motion).
 
+## AI planning, tested on the live site with the Generate button
+- Seven new prompts (curled free kick, soccer drill with pass and return, tennis drill, hockey, golf fade, basketball
+  combination, baseball fielding): all planned in 2.4-5.3 s, contacts and releases within 1.1 cm.
+- Two problems found and fixed (v=20261216b): "fade" was spell-corrected to "face", so the curve was lost (a test now
+  covers 37 flight words); and a dribble followed by two kicks only had a ball for the first. The pass now goes to the
+  teammate, the ball is rolled back, trapped and shot.
+
 ## Still open
-- AI planning (the Generate button) was not tested in this session on this build: it needs the dev code off the website.
 - Tennis, squash and table tennis forehands meet the ball low (knee to hip height).
 - "High jump" is a two-foot jump, not a Fosbury flop. Backpedal and shuffle stay on the spot.
 - Mountain climbers: the hands lift a little during the knee drive (palms vary by up to 15 cm).
