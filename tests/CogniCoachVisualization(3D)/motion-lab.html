@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>CogniCoach Motion Lab</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=20261216n">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261216q">
   <style>
     /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
     #motion-controls {
@@ -127,10 +127,10 @@
       w.onmessage = function () { var now = q; q = []; now.forEach(function (x) { try { x.fn(performance.now()); } catch (e) { console.error(e); } }); };
     })();
     </script>
-    <script src="worker/dist/motion-compiler.js?v=20261216n"></script>
-    <script src="motion-phrases.js?v=20261216n"></script>
-    <script src="motion-pack.js?v=20261216n"></script>
-    <script src="cogni-engine.js?v=20261216n"></script>
+    <script src="worker/dist/motion-compiler.js?v=20261216q"></script>
+    <script src="motion-phrases.js?v=20261216q"></script>
+    <script src="motion-pack.js?v=20261216q"></script>
+    <script src="cogni-engine.js?v=20261216q"></script>
     <script>
     (function () {
       "use strict";
@@ -196,7 +196,7 @@
         } else if (type === "error") status(p.message, true);
       };
 
-      var buildUrl = "BuildV2", v = "?v=20261216n";
+      var buildUrl = "BuildV2", v = "?v=20261216q";
       var config = {
         dataUrl: buildUrl + "/Builds.data" + v, frameworkUrl: buildUrl + "/Builds.framework.js" + v, codeUrl: buildUrl + "/Builds.wasm" + v,
         streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
@@ -263,7 +263,7 @@
 
       // ---------------------------------------------------------------- playback
       // Packs the frames into a clip, loads it into Unity and lets the engine stage the equipment it needs.
-      function play(p, text) {
+      function play(p, text, asked) {
         if (!ready) { status("Unity is still loading.", true); return Promise.resolve(); }
         payload = p; promptText = text || p.title || "";
         var fps = Number($("fps-input").value) || p.playback_fps || 24;
@@ -277,7 +277,7 @@
         clip.mirror = $("motion-side").value === "left";
         send("SetSide", $("motion-side").value);
         send("LoadLibrary", JSON.stringify({ clips: [clip] }));
-        return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", $("motion-side").value, p.trajectory || null).then(function (plan) {
+        return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", $("motion-side").value, p.trajectory || null, asked).then(function (plan) {
           playing = true; total = clip.count; position = 0; updateFrameControls();
           // A drill aimed at something keeps the view that shows the target, unless the words ask for another.
           if (p.camera_view && !(plan && plan.look && !plan.askedView)) send("SetView", p.camera_view);
@@ -346,22 +346,8 @@
             var p; try { p = t ? JSON.parse(t) : {}; } catch (e) { throw new Error("Motion service returned invalid JSON (HTTP " + r.status + ")."); }
             if (!r.ok) { if (r.status === 401) showDevCodeRow(true); throw new Error(p.detail || ("Motion service returned HTTP " + r.status)); }
             var note = "", aiTrajectory = p.trajectory || null;
-            // The planner sometimes cannot plan (time-out, model error) and sends back a plain stance: the
-            // request's own sport and skill words then pick the motion from the library instead.
-            var calls = p.llm_calls || [], fell = calls[0] && /fallback/.test(calls[0].stage || "");
-            var idle = !p.script || CogniPack.isIdleScript(p.script);
-            // The words name a skill and the planned script plays something else: the library's own motion for it, if it has one.
-            var lost = p.script ? CogniEngine.missingSkills(movement, p.script) : [], own = lost.length ? CogniPack.resolveLocal(movement) : "";
-            if (!fell && !idle && own && !CogniEngine.missingSkills(movement, own).length) {
-              note = " The planned motion had no \u201c" + lost[0] + "\u201d; used the library motion.";
-              p = Object.assign({}, p, { script: own, compile: "client", frames: null });
-            } else if (fell || idle) {
-              var local = CogniPack.resolveLocal(movement);
-              if (local) {
-                note = " The AI planner " + (fell ? "did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "") : "returned only a stance") + "; used the library motion for this skill instead.";
-                p = Object.assign({}, p, { script: local, compile: "client", title: p.title || movement });
-              } else if (fell) note = " The AI planner did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "") + ".";
-            }
+            // A plan that cannot be used, or does not do what the words say, is replaced by the library's motion.
+            var chosen = CogniEngine.choosePlan(movement, p); p = chosen.plan; note = chosen.note;
             if (p.compile === "client" || !Array.isArray(p.frames)) {
               try { p = window.CogniCoachMotion.compilePlan(p, side); }
               catch (err) {
@@ -374,7 +360,7 @@
             if (!Array.isArray(p.frames) || p.frames.length < 2) throw new Error("The motion service returned no usable frames.");
             p.trajectory = aiTrajectory;
             showPayload(p);
-            return play(p, movement).then(function () { status(report(p) + fixed + note); });
+            return play(p, movement, movement).then(function () { status(report(p) + fixed + note); });
           });
         }).catch(function (e) {
           status("Generation failed: " + (e.message || e) + " (motion service: " + MOTION_API_URL + ")", true);
@@ -386,7 +372,7 @@
         try {
           var p = window.CogniCoachMotion.compilePlan({ script: $("motion-script").value, title: "Script" }, $("motion-side").value);
           showPayload(p);
-          play(p, ($("motion-prompt").value || "") + " " + $("motion-script").value).then(function () { status("Script: " + p.frames.length + " frames."); });
+          play(p, ($("motion-prompt").value || "") + " " + $("motion-script").value, $("motion-prompt").value).then(function () { status("Script: " + p.frames.length + " frames."); });
         } catch (e) { status(e.message || String(e), true); }
       };
 

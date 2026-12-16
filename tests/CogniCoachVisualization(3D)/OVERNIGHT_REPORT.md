@@ -262,6 +262,15 @@ A start dive left the feet through the end wall (the body now travels out over t
 is a checked fault), and "kickboard flutter kick" played the ab exercise on the back in a pool (swimming words now always
 get a swimming move, and a land exercise never gets a pool).
 
+Then the live site was tested with real AI plans, which showed faults no local test had:
+- "soccer" had no goal: the AI titled its plan "... and pass", and the scene read the title as the request. Now only the
+  words typed decide shot, pass or juggle.
+- A bare sport name plays its signature move. The check that swaps an unusable AI plan for the library's motion is one
+  function (CogniEngine.choosePlan), used by the sandbox as well as the lab.
+- "goalkeeper diving save" had no ball or goal. Every ball move now has default gear, tested move by move.
+- Dribble then dunk: the run-up's arm swing was taken for another dribble, through the body.
+- Juggling kicked at goal, and its ball lay on the ground. It is now keep-ups off the instep and thigh.
+
 Still open:
 - 70 recipes are accepted as exceptions to the name check (recipe_names.json). Most are synonyms; some are stand-ins
   ("high jump flop" is not a real Fosbury flop). The check stops new ones, it does not fix these.

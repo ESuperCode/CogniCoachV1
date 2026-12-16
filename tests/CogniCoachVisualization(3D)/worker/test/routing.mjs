@@ -74,7 +74,7 @@ const GEAR = {
   "racquetball forehand": "racquetball_racket racquetball target_wall !tennis_net", "squash forehand": "squash_racket squash_ball target_wall !tennis_net", "badminton backhand": "badminton_racket shuttlecock badminton_net !tennis_net",
   "tennis forehand": "tennis_racket tennis_ball tennis_net !badminton_racket", "table tennis forehand": "table_tennis_paddle table_tennis_table !tennis_net", "pickleball dink": "pickleball_paddle pickleball_net !tennis_net",
   "cricket bowling": "cricket_ball cricket_stumps !bowling_lane", "bowling": "bowling_ball bowling_lane", "field goal kick": "american_football field_goal_posts", "hockey slap shot": "hockey_stick hockey_puck hockey_goal",
-  "lacrosse shot": "lacrosse_stick lacrosse_goal", "archery": "recurve_bow archery_target", "darts": "dart dartboard", "freestyle swimming": "pool", "start dive": "pool", "flutter kicks": "!pool !kickboard", "kickboard flutter kick": "pool kickboard", "pool shot": "!pool", "tread water": "pool", "sepak takraw kick": "sepak_takraw_ball",
+  "lacrosse shot": "lacrosse_stick lacrosse_goal", "archery": "recurve_bow archery_target", "darts": "dart dartboard", "freestyle swimming": "pool", "start dive": "pool", "juggle a soccer ball": "soccer_ball", "softball": "softball baseball_bat", "goalkeeper diving save": "soccer_ball soccer_goal", "flutter kicks": "!pool !kickboard", "kickboard flutter kick": "pool kickboard", "pool shot": "!pool", "tread water": "pool", "sepak takraw kick": "sepak_takraw_ball",
 };
 for (const [text, want] of Object.entries(GEAR)) {
   n++;
@@ -86,6 +86,12 @@ for (const [text, want] of Object.entries(GEAR)) {
 for (const text of ["kickboard flutter kick", "pool flutter kick", "flutter kick swimming", "swim sprint", "swimming pull drill", "swimming", "swim laps", "swimming start dive then freestyle", "backstroke swimming", "kickboard", "swimming 3 times"]) {
   n++;
   if (!P.swims(P.resolveLocal(text))) { bad++; console.log(`WATER  ${text}: ${P.resolveLocal(text)}`); }
+}
+// Every move that plays a ball has gear even when the words name none (blocks, tackles and solo steps aside).
+for (const m of P.ballMotions()) {
+  if (/^(block_tackle|slide_tackle|solo_toe_tap|overhead_two_hand_strike)$/.test(m)) continue;
+  n++;
+  if (!P.equipmentFor("", m).some((e) => e.role !== "station")) { bad++; console.log("NOBALL " + m); }
 }
 // Every built-in recipe plays the move its own name says. recipe_names.json is the baseline of
 // today's exceptions (another name for the move, or a stand-in such as "high jump flop"): it stops new ones, it does not vet these.

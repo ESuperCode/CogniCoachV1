@@ -70,10 +70,10 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261216n"></script>
-  <script src="motion-phrases.js?v=20261216n"></script>
-  <script src="motion-pack.js?v=20261216n"></script>
-  <script src="cogni-engine.js?v=20261216n"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261216q"></script>
+  <script src="motion-phrases.js?v=20261216q"></script>
+  <script src="motion-pack.js?v=20261216q"></script>
+  <script src="cogni-engine.js?v=20261216q"></script>
   <script>
   (function () {
     "use strict";
@@ -106,12 +106,12 @@
     // ------------------------------------------------------------------ Unity loader
     var buildUrl = "BuildV2";
     var config = {
-      dataUrl: buildUrl + "/Builds.data?v=20261216n", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261216n", codeUrl: buildUrl + "/Builds.wasm?v=20261216n",
+      dataUrl: buildUrl + "/Builds.data?v=20261216q", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261216q", codeUrl: buildUrl + "/Builds.wasm?v=20261216q",
       streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     };
     var loader = document.createElement("script");
-    loader.src = buildUrl + "/Builds.loader.js?v=20261216n";
+    loader.src = buildUrl + "/Builds.loader.js?v=20261216q";
     loader.onload = function () {
       createUnityInstance(canvas, config, function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; })
         .then(function (instance) {
@@ -142,7 +142,7 @@
       clip.mirror = side === "left";
       send("LoadLibrary", JSON.stringify({ clips: [clip] }));
       lastPlan = plan; lastText = text || plan.title || "";
-      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, side, plan.trajectory || null).then(function () {
+      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, side, plan.trajectory || null, text || "").then(function () {
         status(plan.title || "Playing");
         post("ready", { title: payload.title, cues: payload.coaching_cues || [], frames: payload.frames.length, fps: payload.playback_fps,
           duration: payload.duration_seconds, script: payload.script, timing: payload.timing || {}, side: side, loop: payload.loop, plan: plan });
@@ -169,11 +169,7 @@
         return r.text().then(function (t) {
           var plan = {}; try { plan = t ? JSON.parse(t) : {}; } catch (e) { throw new Error("The motion service returned an invalid answer."); }
           if (!r.ok) throw new Error(plan.detail || ("Motion service error (HTTP " + r.status + ")."));
-          var calls = plan.llm_calls || [];
-          if ((calls[0] && /fallback/.test(calls[0].stage || "")) || !plan.script || CogniPack.isIdleScript(plan.script)) {
-            var local = CogniPack.resolveLocal(description);
-            if (local) plan = Object.assign({}, plan, { script: local, compile: "client", frames: null });
-          }
+          plan = CogniEngine.choosePlan(description, plan).plan;
           return playPlan(plan, description);
         });
       }).catch(function (e) { status(e.message || String(e), true); post("error", { message: e.message || String(e) }); });

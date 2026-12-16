@@ -386,6 +386,12 @@
   }
   // Dribbling: each firm push down by a hand sends the ball to the floor and back up into a hand (the one that is
   // highest and rising when it returns). Steps: fly at the push, grab at the catch.
+  // Dribbling stops with the last dribbling line: an arm swinging in the run-up that follows is not a push on the ball.
+  function dribbleEnd(clip, t) {
+    var ls = root.CogniPack && root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || [], t0 = 0, end = 0;
+    ls.forEach(function (l) { t0 += +l.seconds || 0; if (Object.keys(l.parts || {}).some(function (k) { return /dribbl/.test(l.parts[k]); })) end = t0; });
+    return end ? Math.min(t, end + 0.25) : t;
+  }
   function dribbleSteps(pr, tag, id, tEnd, gather) {
     var s = pr.samples, out = [], rest = (physDefs[id] || { rest: 0.12 }).rest || 0.12, pushes = [];
     function vy(i, h) { return s[i][h + "V"] ? s[i][h + "V"][1] : 0; }
@@ -939,10 +945,10 @@
   }
   // Dribbling with the feet: the ball rolls from touch to touch (each forward push of a foot). end: {t, p} where the
   // ball must be when the dribble is over (a shot's contact).
-  function footTouches(pr, tag, r, rest, fwd, tEnd, end) {
+  function footTouches(pr, tag, r, rest, fwd, tEnd, end, tFrom) {
     var sm = pr.samples, t = [], out = [];
     for (var i = 1; i < sm.length - 1; i++) {
-      if (sm[i].t < 0.25 || sm[i].t > tEnd) continue;
+      if (sm[i].t < Math.max(0.25, tFrom || 0) || sm[i].t > tEnd) continue;
       ["RightFoot", "LeftFoot"].forEach(function (k) {
         var v = len(flat(sm[i][k + "V"]));
         if (sm[i][k][1] > 0.25 || v < 0.5 || v < len(flat(sm[i - 1][k + "V"])) || v < len(flat(sm[i + 1][k + "V"]))) return;
@@ -959,6 +965,38 @@
       out.push({ t: t[i].t, op: "fly", prop: tag, path: path, dt: T / n, v: [0, 0, 0], w: [16, 0, 0], keep: true, by: t[i].by, gap: t[i].gap });
     }
     return { start: t[0].p, steps: out };
+  }
+  // Keep-ups: each time the lifted leg reaches its top it meets the ball, low on the instep or high on the thigh, and the
+  // ball rises and falls freely in between. end: { t, p } where the ball must come down afterwards.
+  function juggleSpan(clip, last) {
+    var ls = root.CogniPack && root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || [], t0 = 0, from = -1, to = 0;
+    ls.forEach(function (l) { var d = +l.seconds || 0; if (Object.keys(l.parts || {}).some(function (k) { return l.parts[k] === "juggle_ball"; })) { if (from < 0) from = t0; to = t0 + d; } t0 += d; });
+    return from < 0 ? { from: 0, to: last } : { from: from, to: Math.min(to, last) };
+  }
+  function juggleSteps(pr, tag, r, rest, span, end) {
+    var s = pr.samples, hits = [], steps = [];
+    for (var i = 1; i < s.length - 1; i++) {
+      var q = s[i];
+      if (q.t < span.from + 0.25 || q.t > span.to + 0.02) continue;
+      ["RightFoot", "LeftFoot"].forEach(function (k) {
+        var o = k === "RightFoot" ? "LeftFoot" : "RightFoot", up = q[k][1] - q[o][1];
+        if (up < 0.04 || q[k][1] < s[i - 1][k][1] || q[k][1] <= s[i + 1][k][1] || hits.length && q.t - hits[hits.length - 1].t < 0.25) return;
+        var thigh = up > 0.25, knee = add(q[k], [0, 0.41, 0.11]), hip = add(q.Pelvis, [q[k][0] - q.Pelvis[0], 0, 0]);
+        var p = thigh ? add(add(mul(knee, 0.65), mul(hip, 0.35)), [0, 0.075 + r, 0]) : add(q[k], [0, 0.05 + r, 0.12]);
+        hits.push({ t: q.t, by: k, p: p, gap: sub(q[k], p) });
+      });
+    }
+    if (!hits.length) return null;
+    // Dropped onto the first touch from just above it.
+    var T0 = Math.min(0.3, hits[0].t), start = add(hits[0].p, [0, 0.5 * physics.g * T0 * T0, 0.04]);
+    hits.unshift({ t: hits[0].t - T0, p: start });
+    var lastHit = hits[hits.length - 1];
+    hits.push(end || { t: lastHit.t + 0.45, p: [lastHit.p[0], rest, lastHit.p[2] + 0.25] });
+    for (i = 0; i + 1 < hits.length; i++) {
+      var f = feedPath(hits[i].p, hits[i + 1].p, Math.max(0.1, hits[i + 1].t - hits[i].t));
+      steps.push({ t: hits[i].t, op: "fly", prop: tag, path: f.path, dt: f.dt, v: f.v, w: [4, 0, 0], keep: true, by: hits[i].by, gap: hits[i].gap });
+    }
+    return { start: start, steps: steps };
   }
   // Contact the plan expects, per prop and striker: where the striker should be relative to the ball at contact.
   var expected = {};
@@ -1108,6 +1146,11 @@
   }
   function sceneIssues(plan, ctx, pr, equip, clip) {
     var out = [], steps = plan.steps;
+    // A pass goes to someone, not at the goal or hoop.
+    var went = steps.filter(function (f) { return f.op === "fly" && !f.keep && f.landed; }).map(function (f) { return f.landed; });
+    if (ctx.passing && went.length && went.every(function (w) { return w === "goal" || w === "hoop"; })) out.push("the words say pass but the ball goes at the " + went[0]);
+    // A move that plays a ball has a ball.
+    if (ctx.names.some(function (n) { return ctx.ballMoves.indexOf(n) >= 0; }) && !equip.some(function (e) { return e.role !== "station"; })) out.push("the move plays a ball but there is none");
     if (ctx.water) {
       var off = 0;
       pr.samples.forEach(function (q) { if (!ctx.dive || q.t > ctx.dive.wet) off = Math.max(off, (q.Chest[1] + q.Pelvis[1]) / 2 - WATER); });
@@ -1158,7 +1201,23 @@
     return wet.concat(SKILLS.filter(function (s) { return s[0].test(low) && !names.some(function (n) { return s[1].test(n); }); }).map(function (s) { return s[0].exec(low)[0]; }));
   }
 
-  function demo(clip, text, script, side, aiTrajectory) {
+  // Which script to play for the words typed: the planner's, unless it could not plan, only stands, leaves out the skill
+  // that was named, or had nothing but the name of a sport to go on. Then the library's own motion. -> { plan, note }
+  function choosePlan(words, plan) {
+    var P = root.CogniPack, calls = plan.llm_calls || [], fell = calls[0] && /fallback/.test(calls[0].stage || ""), idle = !plan.script || P.isIdleScript(plan.script);
+    var own = P.resolveLocal(words), lost = plan.script ? missingSkills(words, plan.script) : [], note = "";
+    if (fell) note = " The AI planner did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "");
+    else if (idle) note = " The AI planner returned only a stance";
+    else if (lost.length && own && !missingSkills(words, own).length) note = " The planned motion had no \u201c" + lost[0] + "\u201d";
+    else if (P.bareSport(words) && own && own !== plan.script) return { plan: Object.assign({}, plan, { script: own, title: words, compile: "client", frames: null }), note: " Only a sport was named: played its signature move." };
+    if (!note) return { plan: plan, note: "" };
+    return own ? { plan: Object.assign({}, plan, { script: own, title: plan.title || words, compile: "client", frames: null }), note: note + "; used the library motion." } : { plan: plan, note: note + "." };
+  }
+
+  // text: everything known about the scene (the words, the planner's title). asked: only what the person typed; that
+  // alone decides whether a ball is shot, passed or juggled.
+  function demo(clip, text, script, side, aiTrajectory, asked) {
+    asked = String(asked || "").trim() ? asked : text;
     expected = {};
     var equip = root.CogniPack ? root.CogniPack.equipmentFor(text || "", script || "") : [];
     var impl = null;
@@ -1183,7 +1242,7 @@
       var blocking = /arms_up_block/.test(String(script));
       var ctx = { last: last, ids: {}, checks: [], surface: null, targets: [], water: inPool, dive: start };
       // A kicked soccer ball that is not a pass is a shot: it has a goal, whatever the words matched.
-      var lowT = String(text || "").toLowerCase(), kickPass = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play|\bjuggl|\btrap\b/.test(lowT) && !/\bshot|shoot|goal|score|finish/.test(lowT);
+      var lowT = String(asked || "").toLowerCase(), kickPass = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play|\bjuggl|\btrap\b/.test(lowT) && !/\bshot|shoot|goal|score|finish/.test(lowT);
       equip = equip.slice();
       if (equip.some(function (e) { return e.role === "kicked" && e.prop === "soccer_ball"; })) {
         if (kickPass) equip = equip.filter(function (e) { return e.prop !== "soccer_goal"; });
@@ -1196,6 +1255,10 @@
       // A pass, a throw-in: thrown to someone, not at the goal or hoop.
       var passOnly = /\bpass|\bfeed\b|outlet|throw ?in\b/.test(lowT) && !/\bshot|shoot|score|lay ?-?up|dunk|free throw/.test(lowT);
       if (passOnly && equip.some(function (e) { return e.role === "thrown"; })) equip = equip.filter(function (e) { return !(e.role === "station" && /hoop|_goal|netball_post/.test(e.prop)); });
+      var juggling = names0.indexOf("juggle_ball") >= 0 ? juggleSpan(clip, last) : null;
+      if (juggling && !equip.some(function (e) { return e.role === "kicked" || e.by === "head"; })) equip = equip.filter(function (e) { return e.prop !== "soccer_goal"; });
+      ctx.passing = passOnly || kickPass && /\bpass/.test(lowT);
+      ctx.names = names0; ctx.ballMoves = root.CogniPack.ballMotions();
       var shotZ = 0, shotQ = null;
       if (equip.some(function (e) { return e.role === "kicked" || e.role === "thrown"; })) {
         shotQ = equip.some(function (e) { return e.role === "kicked"; }) ? ["RightFoot", "LeftFoot"].map(function (k) { return { k: k, q: forwardPeak(pr, k, fwd, 0.15, 0.95) }; }).sort(function (a, b) { return dot(b.q[b.k + "V"], fwd) - dot(a.q[a.k + "V"], fwd); })[0].q
@@ -1287,7 +1350,7 @@
             }
             fd.v = vd;
             fd.landed = "hoop"; steps.push(fd);
-            if (/dribbl/.test(String(script))) dribbleSteps(pr, tag, e.prop, dunk.t - 0.5, left ? "LeftHand" : "RightHand").forEach(function (d) { steps.push(d); });
+            if (/dribbl/.test(String(script))) dribbleSteps(pr, tag, e.prop, dribbleEnd(clip, dunk.t - 0.5), left ? "LeftHand" : "RightHand").forEach(function (d) { steps.push(d); });
             var over = 1e9;
             pr.samples.forEach(function (q) { var f = len(flat(sub(q[kD], rim))); if (q.t < dunk.t && q.t > dunk.top - 0.3 && f > 0.11 && f < 0.36) over = Math.min(over, q[kD][1] - RIM); });
             ctx.checks.push({ ok: over > 0.1, what: "the ball meets the side of the rim on the way in (" + (over * 100).toFixed(0) + " cm above it)" });
@@ -1302,7 +1365,7 @@
           } else if (e.role === "thrown") {
             if (dunking) ctx.checks.push({ ok: false, what: "the dunk never gets above the rim" });
             // A pass goes to a partner's chest; a shot goes at the hoop.
-            var isPass = /\bpass|\bfeed|\bto a (partner|teammate)|outlet/.test(String(text).toLowerCase()) && !/\bshot|shoot/.test(String(text).toLowerCase());
+            var isPass = /\bpass|\bfeed|\bto a (partner|teammate)|outlet/.test(lowT) && !/\bshot|shoot/.test(lowT);
             var target = /^(basketball|netball)$/.test(e.prop) && rim && !isPass ? rim.slice() : null, atGoal = goal && !keeping && !isPass && !target;
             var passTo = isPass ? [(spec.side || 0) * 2, 1.25, spec.distance || 6] : null;
             var angle = e.prop === "basketball" ? 58 : h.angle;
@@ -1333,7 +1396,7 @@
                 for (var da = 8; da <= 40 && !dv; da += 4) dv = solveAimed(from, dTo, da, e.prop, [0, 0, 0]); if (dv) v = dv; }
               if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
-            if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, target || passTo ? rel.t - 0.12 : last * 0.95).forEach(function (d) { steps.push(d); });
+            if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, dribbleEnd(clip, target || passTo ? rel.t - 0.12 : last * 0.95)).forEach(function (d) { steps.push(d); });
             var fs = flyStep(rel.t, tag, from, v, e.prop, w, target ? throughHoop(rim) : atGoal && spec.applied && spec.applied.kind === "goal" && spec.applied.ms ? overLine(goal) : null);
             if (target) fs.landed = "hoop"; else if (atGoal) fs.landed = "goal"; else if (e.prop === "cricket_ball" && equip.some(function (q) { return q.prop === "cricket_stumps"; })) fs.landed = "wicket";
             steps.push(fs);
@@ -1379,7 +1442,12 @@
           var footDir = len(flat(hit[foot + "V"])) > 0.3 ? norm(flat(hit[foot + "V"])) : fwd;
           var at = add([hit[foot][0], rest, hit[foot][2]], mul(footDir, 0.07));
           var rB = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
-          var drib = !kickNo && /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rB, rest, fwd, hit.t - 0.45, { t: hit.t, p: at }) : null;
+          var drib = !kickNo && /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rB, rest, fwd, hit.t - 0.45, { t: hit.t, p: at }, juggling ? juggling.to + 0.35 : 0) : null;
+          if (juggling && !kickNo && !airKick && juggling.to < hit.t - 0.2) {
+            // Keep-ups first: the ball comes down where the next touch is.
+            var jg = juggleSteps(pr, tag, rB, rest, juggling, drib ? { t: drib.steps[0].t, p: drib.start } : { t: Math.min(hit.t - 0.05, juggling.to + 0.45), p: at });
+            if (jg) drib = { start: jg.start, steps: jg.steps.concat(drib ? drib.steps : []) };
+          }
           var p0 = drib ? drib.start : at;
           steps.push({ t: tBall, op: "spawn", id: e.prop, tag: tag, p: p0 });
           var tIn = kickNo ? hits[kickNo - 1].t + 0.5 : 0, rollIn = hit.t - 0.3 - tIn;
@@ -1398,10 +1466,10 @@
             steps[steps.length - 1].t = hit.t - Tk; steps[steps.length - 1].p = srcK;
             steps.push({ t: hit.t - Tk, op: "fly", prop: tag, path: fk.path, dt: fk.dt, v: fk.v, w: [0, 0, 0], keep: true });
           } else steps.push({ t: tBall, op: "pin", prop: tag, p: p0 });
-          if (drib) drib.steps.forEach(function (d) { steps.push(d); expect(e.prop, d.t, d.by, d.gap); });
+          if (drib) drib.steps.forEach(function (d) { steps.push(d); if (d.by) expect(e.prop, d.t, d.by, d.gap); });
           expect(e.prop, hit.t, foot, sub(hit[foot], at));
           var vk = null, wk = [0, 0, 0];
-          var lowerK = String(text).toLowerCase(), passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
+          var lowerK = lowT, passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
           // "Pass, then shoot": the inside-foot kick of the two is the pass.
           if (kicks.length > 1 && /\bpass/.test(lowerK) && kickName) passK = kickName === "inside_foot_kick" && !(kickNo === hits.length - 1 && /\bshot|shoot|goal|score/.test(lowerK));
           if (passK) {
@@ -1457,11 +1525,11 @@
           });
         } else if (e.role === "at_feet") {
           var restF = (physDefs[e.prop] || { rest: 0.11 }).rest || 0.11, rF = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
-          var dr = /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rF, restF, fwd, last * 0.95, null) : null, sF = pr.samples[0];
+          var dr = /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rF, restF, fwd, last * 0.95, null) : juggling ? juggleSteps(pr, tag, rF, restF, juggling, null) : null, sF = pr.samples[0];
           var atF = dr ? dr.start : [(sF.LeftFoot[0] + sF.RightFoot[0]) / 2, restF, Math.max(sF.LeftFoot[2], sF.RightFoot[2]) + 0.34];
           steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: atF });
           steps.push({ t: 0, op: "pin", prop: tag, p: atF });
-          if (dr) dr.steps.forEach(function (d) { steps.push(d); expect(e.prop, d.t, d.by, d.gap); });
+          if (dr) dr.steps.forEach(function (d) { steps.push(d); if (d.by) expect(e.prop, d.t, d.by, d.gap); });
         } else if (e.role === "caught") {
           var hC = h.hold === "TwoHandBall" || h.hold === "TwoHandAxis" ? "both" : left ? "left" : "right";
           var cm = catchMoment(pr, script, 0.35, last * 0.9);
@@ -1624,7 +1692,7 @@
           });
         }
       });
-      ctx.self = /\b(juggl|keepie|toss to (your|him|her|them)sel)/.test(lowT) || names0.indexOf("juggle_ball") >= 0;
+      ctx.self = (/\b(juggl|keepie|toss to (your|him|her|them)sel)/.test(lowT) || names0.indexOf("juggle_ball") >= 0) && !names0.some(function (n) { return /_kick$/.test(n); });
       ctx.open = inPool || ctx.self || equip.some(function (e) { return /_bat$|hurley/.test(e.by || ""); });
       if (!inPool) receive(steps, ctx, equip);
       // Steps run in time order (stable: same-time steps keep their written order).
@@ -1633,10 +1701,10 @@
       if (lift) { plan.lift = lift; plan.liftDt = LIFT_DT; if (slide) plan.slide = slide; }
       // The view: the words' own ("side view"), else one that shows the athlete and what the drill is aimed at.
       if (ctx.targets.length) {
-        var tg = ctx.targets[0], bz = shotQ ? (dunk ? sampleNear(pr, dunk.t) : shotQ).Pelvis : [0, 0, 0], asked = /\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT);
+        var tg = ctx.targets[0], bz = shotQ ? (dunk ? sampleNear(pr, dunk.t) : shotQ).Pelvis : [0, 0, 0], viewAsked = /\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT);
         var b0 = pr.samples[0].Pelvis, b1 = pr.samples[pr.samples.length - 1].Pelvis;
         plan.look = [tg.p[0], tg.p[2], tg.half, tg.h, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
-        plan.askedView = asked;
+        plan.askedView = viewAsked;
       }
       var report = validate(plan, ctx);
       report.issues = report.issues.concat(sceneIssues(plan, ctx, pr, equip, clip));
@@ -1653,7 +1721,7 @@
     attach: attach, on: on, query: query, exec: exec, state: state, probe: probe,
     use: use, grab: grab, shoot: shoot, setup: setup, demo: demo,
     simulate: simulate, solveAtAngle: solveAtAngle, solveForEntry: solveForEntry, entryAngle: entryAngle, solveAimed: solveAimed,
-    courtReturn: courtReturn, shotStyle: shotStyle, validate: validate, missingSkills: missingSkills, COURTS: COURTS, trajectorySpec: trajectorySpec,
+    courtReturn: courtReturn, shotStyle: shotStyle, validate: validate, missingSkills: missingSkills, choosePlan: choosePlan, COURTS: COURTS, trajectorySpec: trajectorySpec,
     HANDLING: HANDLING, STATION_MOVES: STATION_MOVES
   };
 })(typeof self !== "undefined" ? self : this);

@@ -145,7 +145,7 @@
     [/football|quarterback|spiral|punt|field goal/, [{ prop: "american_football", role: "thrown" }]],
     [/basketball|free throw|jump shot|layup|lay-up|dribbl.*hoop|hoop/, [{ prop: "basketball", role: "thrown", hand: "both" }, { prop: "basketball_hoop", role: "station" }]],
     [/volleyball|spike|bump|set the ball|dig/, [{ prop: "volleyball", role: "struck", by: "right_hand" }, { prop: "volleyball_net", role: "station" }]],
-    [/soccer|football \(soccer\)|futbol|futsal|shooting drill|penalty|free kick|corner kick|crossing/, [{ prop: "soccer_ball", role: "kicked", by: "right_foot" }, { prop: "soccer_goal", role: "station" }]],
+    [/soccer|football \(soccer\)|futbol|futsal|goal ?keep|goalie|shooting drill|penalty|free kick|corner kick|crossing/, [{ prop: "soccer_ball", role: "kicked", by: "right_foot" }, { prop: "soccer_goal", role: "station" }]],
     [/dodgeball/, [{ prop: "dodgeball", role: "thrown" }]],
     [/boxing|shadowbox|\bjab\b|uppercut|cross punch|hook punch/, [{ prop: "punching_bag", role: "station" }]]
   ];
@@ -189,6 +189,22 @@
     [/^(jab|cross|hook|uppercut|body_hook|overhand_punch|two_fist_punch|elbow_strike|knee_strike)$/, [{ prop: "punching_bag", role: "station" }]]
   ];
 
+  // A move that plays a ball always has one: what it uses when neither the words nor another move brought any gear.
+  var DEFAULT_GEAR = [
+    [/^(goalkeeper_throw|goalkeeper_set)$/, [{ prop: "soccer_ball", role: "thrown" }, { prop: "soccer_goal", role: "station" }]],
+    [/^(over_shoulder_catch|high_mark|handoff|center_snap|stiff_arm|carry_ball)$/, [{ prop: "american_football", role: "thrown" }]],
+    [/^(scoop_ground_ball|low_scoop|two_hand_catch_high)$/, [{ prop: "baseball", role: "thrown" }]],
+    [/^catch$/, [{ prop: "basketball", role: "thrown", hand: "both" }]],
+    [/^side_dive$/, [{ prop: "soccer_ball", role: "thrown" }]],
+    [/^underhand_toss$/, [{ prop: "softball", role: "thrown" }]], [/^underhand_roll$/, [{ prop: "bocce_ball", role: "thrown" }]],
+    [/^water_polo_shot$/, [{ prop: "water_polo_ball", role: "thrown" }, { prop: "water_polo_goal", role: "station" }]],
+    [/^handball_pass$/, [{ prop: "handball", role: "thrown" }]], [/^netball_shot$/, [{ prop: "netball", role: "thrown", hand: "both" }, { prop: "netball_post", role: "station" }]],
+    [/^roof_kick$/, [{ prop: "sepak_takraw_ball", role: "kicked", by: "right_foot" }]],
+    [/^hurley_strike$/, [{ prop: "hurley", role: "held" }, { prop: "sliotar", role: "struck", by: "hurley" }]],
+    [/^croquet_swing$/, [{ prop: "croquet_mallet", role: "held" }, { prop: "croquet_ball", role: "struck", by: "croquet_mallet" }]],
+    [/^cue_stroke$/, [{ prop: "cue_stick", role: "held" }, { prop: "billiard_ball", role: "struck", by: "cue_stick" }]],
+    [/^stick_cradle$/, [{ prop: "lacrosse_stick", role: "held" }, { prop: "lacrosse_ball", role: "struck", by: "lacrosse_stick" }]]
+  ];
   // Motions done in the water, and the words that put someone there ("pool" alone may be billiards).
   var SWIMS = /^(front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive|flutter_kick|dolphin_kick|back_dolphin_kick|start_dive|on_the_blocks|backstroke_start|deep_water_start|push_off)$/;
   var IN_WATER = /\bswim(?!\w* move)\w*\b|\bkick ?board|\bin (the|a) pool\b|\bpool (flutter|kick|laps?|workout|sprint)/, ON_LAND = /stretch|warm|dry ?land|\b(run|runs|running|jog\w*|bike|biking|cycl\w*|squats?|push ?-?ups?|sit ?-?ups?|walk\w*)\b/;
@@ -271,6 +287,9 @@
         addAll(out, r[1]);
       });
     });
+    // Batting in softball, whatever the words: the bat hits the ball.
+    if (motionNames(script).some(function (n) { return /^(level_two_hand_swing|bunt)$/.test(n); })) out.forEach(function (e) { if (/^(softball|baseball)$/.test(e.prop) && e.role === "thrown") { e.role = "struck"; e.by = "baseball_bat"; } });
+    if (!out.some(function (e) { return e.role !== "station"; })) motionNames(script).forEach(function (n) { DEFAULT_GEAR.forEach(function (r) { if (r[0].test(n)) addAll(out, r[1]); }); });
     // A struck ball needs its striker in hand; a held implement without a ball gets one.
     out.forEach(function (e) {
       if (e.role === "struck" && PropStrikers[e.by] && !out.some(function (o) { return o.prop === e.by; })) {
@@ -512,6 +531,7 @@
     [/badminton/, [[/backhand/, "stance(width=wide, depth=0.4) + one_hand_backhand"]]],
     [/rugby|gaelic|aussie/, [[/kick|punt|conversion/, "run(times=1)\npunt_kick"]]],
     [/soccer|futsal|goal(keeper|ie)/, [[/goal(keeper|ie)?.*\b(save|dive|stop)|\b(save|dive).*goal(keeper|ie)/, "goalkeeper_set(hold=0.4)\nside_dive"]]],
+    [/juggl|keep(y|ie|ing)?[ -]?(it )?up/, [[/./, "juggle_ball(times=4)"]]],
     [/kickball/, [[/./, "run(times=1)\ninstep_kick"]]],
     [/^(swimming|swim|swimmer|swim laps)$/, [[/./, "front_crawl(times=2)\nloop"]]],
     [/finish/, [[/striker|forward|soccer|football/, "run(times=1)\ninstep_kick"]]],
@@ -621,6 +641,11 @@
     if (TUNED[0][0].test(t)) { var first = fromIntents(t, INTENTS); if (first) return first; }
     return fromIntents(t, TUNED.slice(1)) || fromPhrases(t, true) || fromIntents(t, INTENTS) || fromPhrases(t, false);
   }
+  // Only a sport was typed ("soccer", "basketball player"): its signature move says more than a guess would.
+  function bareSport(text) {
+    var t = normalizeText(text).text.toLowerCase().replace(/\b(an?|the|player|athlete|animation|motion|move|movement|playing|play|someone|show|me|drill|please)\b|[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+    return SPORT_NAMES.some(function (s) { return t === s[0].replace("_", " "); }) || /^(softball|field hockey|ping pong|archery|bowling|water polo|american football|futsal)$/.test(t);
+  }
   // A drill said in steps ("dribble, then shoot"): each step resolves with the request's sport, played in order.
   function resolveLocal(text) {
     var t = normalizeText(text).text.toLowerCase().trim();
@@ -670,6 +695,7 @@
     if (held.prop === "cue_stick") return "";
     return /stick$|golf|croquet/.test(held.prop) ? (held.prop === "lacrosse_stick" ? "cradle" : "stick") : "shoulder";
   }
-  root.CogniPack = { pack: pack, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, swims: swims, inWater: inWater, STRIDE: STRIDE,
+  root.CogniPack = { pack: pack, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
+    bareSport: bareSport, swims: swims, inWater: inWater, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);
