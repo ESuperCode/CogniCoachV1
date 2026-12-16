@@ -228,3 +228,42 @@ Fixed:
 - "Table tennis serve" played an overhead tennis serve (contact 2.16 m). It is now a short stroke at 1.06 m.
 - Drills with several strokes: each stroke is looked for in its own part of the script. Before, a forehand's
   follow-through could take the backhand's ball, and repeated spikes were hit at 0.75 m (now 2.28 m).
+
+## Water, rackets, targets, dunks, and the rules behind them
+Reported: swimmers floated above the pool, the tennis racket looked like a badminton one, soccer kicks went nowhere, and a
+slam dunk was not a slam dunk.
+
+What was wrong:
+- Swimming: the pool was 45 cm deep and the swimmer lay at standing height. There is now a real lane pool (1.4 m, glass
+  sides) and the body is carried at the waterline: level strokes just under the surface, upright ones with the chin out.
+- Rackets: 23 cm head on one thin shaft. Rebuilt to each sport's rules (tennis 68.5 cm, 33 x 26 cm head, open throat,
+  strings). The lacrosse stick was also 22 cm too long.
+- Goals: usually there, but behind the camera; some wordings really had none.
+- Dunk: the wind-up swung the ball behind the hips through the body, and the hoop stood metres away, so the ball was shot.
+  New motion; the hoop stands where the hand comes down; the jump is as high as a 3.05 m rim needs. One recipe
+  ("basketball dunk") played an arm strike instead.
+
+Rules every scene now keeps (cogni-engine.js, "scene rules"), put right while planning and then checked:
+- Water: swimmers are in the water. Target: every ball has a goal, hoop, net, wall, wicket, pins or a receiver.
+- Camera: athlete and target are both in the picture, from the first frame.
+- Body: a ball is never carried or flown through the athlete (the arms move it clear).
+- Outcome: a dunk goes down through the rim from above. Words: "dunk" must play a dunk, or the library's move is used.
+
+Checks that keep it so:
+- worker/test/routing.mjs (runs in npm test): over 25 prompts must have their own sport's gear and no other's, and all 2,596
+  built-in recipes must play the move their name says.
+- LabSweep.gear() measures every implement against its rules; LabSweep.bad() lists every broken rule in a sweep.
+
+Also found by these checks and fixed: netball, handball and water polo had no ball or goal of their own; squash had no
+wall, cricket bowling no stumps, bowling no ball or pins, field goals no posts; frisbee and racquetball got a tennis net;
+a goalkeeper's goal stood in front of them; soccer volleys kicked a ball lying on the ground; "badminton backhand" played
+a forehand; "rugby kick" threw a pass; layups were shot from 4.85 m.
+A start dive left the feet through the end wall (the body now travels out over the water, and passing through a pool wall
+is a checked fault), and "kickboard flutter kick" played the ab exercise on the back in a pool (swimming words now always
+get a swimming move, and a land exercise never gets a pool).
+
+Still open:
+- 70 recipes are accepted as exceptions to the name check (recipe_names.json). Most are synonyms; some are stand-ins
+  ("high jump flop" is not a real Fosbury flop). The check stops new ones, it does not fix these.
+- The two-handed backhand still meets the ball low (0.81 m).
+- The Python copy of the new dunk motion has not been run (no Python 3.6+ here).

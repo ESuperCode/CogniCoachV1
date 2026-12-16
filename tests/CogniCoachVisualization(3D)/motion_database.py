@@ -4989,21 +4989,25 @@ def _knee_slide():
             k(1.2, hold=True)]
 
 
-@motion("dunk", "Dunk: run in, jump off both feet, carry the ball up in one or two hands and slam it down through a "
-        "rim above the head, hanging briefly, land.", "action", LEGS + ARMS + ["body", "spine"], ["pelvis"])
+@motion("dunk", "Dunk: gather the ball at the chest, spring up off the left foot with the right knee driving, raise the ball "
+        "overhead in the right hand in front of the face (never behind the hips), slam it down through the rim from above, land "
+        "on both feet.", "action", LEGS + ARMS + ["body", "spine", "neck"], ["pelvis"])
 def _dunk():
-    pts, T = _flight(0.45, 0.5)
-    keys = [k(0.0, **stance_legs("normal", 0.3), body=B(), **grip2(0.05, -0.20, 0.30, "down"), spine=S(10)),
-            k(0.35, **stance_legs("normal", 0.9), spine=S(30), right_arm=A(40, 175, 0, 10), left_arm=A(40, 175, 0, 10)),
-            k(0.45, body=B(air=1.0), right_leg=Lg(3, 0, 8, 5), left_leg=Lg(3, 0, 8, 5), right_arm=A(170, 10, 0, 30), left_arm=A(165, 15, 0, 30), spine=S(-5))]
+    pts, T = _flight(0.5, 0.78)
+    keys = [k(0.0, right_leg=Lg(37, 16, 10, 67), left_leg=Lg(25, 180, 8, 60), body=B(), right_arm=A(42, 12, -40, 98), left_arm=A(48, 6, -45, 92), spine=S(14), neck=N(-8)),
+            k(0.28, right_leg=Lg(25, 180, 8, 70), left_leg=Lg(50, 12, 10, 82), right_arm=A(52, 12, -40, 112), left_arm=A(56, 6, -45, 106), spine=S(20), neck=N(-18)),
+            k(0.5, left_leg=Lg(6, 180, 8, 6), right_leg=Lg(80, 0, 8, 95), body=B(air=1.0), right_arm=A(112, 12, -20, 78), left_arm=A(100, 14, -25, 70), spine=S(2), neck=N(-26))]
     for t, r in pts[1:-1]:
         keys.append(k(t, body=B(air=1.0, root=r)))
-    apex = pts[len(pts) // 2][0]
-    keys.append(k(apex + 0.05, right_arm=A(120, 10, 0, 50), left_arm=A(110, 15, 0, 50), right_leg=Lg(30, 0, 8, 60), left_leg=Lg(20, 0, 8, 40)))
     tl = pts[-1][0]
-    keys += [k(tl, body=B(air=1.0, root=0.0), **stance_legs("normal", 0.1)), k(tl + 0.04, body=B(air=0.0)),
-             k(tl + 0.4, **stance_legs("normal", 0.6), spine=S(15), right_arm=A(40, 20, 0, 30), left_arm=A(40, 20, 0, 30)), k(tl + 0.8, hold=True)]
-    return keys
+    keys += [k(0.5 + T * 0.30, right_arm=A(160, 10, 0, 42), left_arm=A(105, 35, -20, 55), right_leg=Lg(70, 0, 8, 100), left_leg=Lg(12, 180, 8, 40), spine=S(-6)),
+             k(0.5 + T * 0.48, right_arm=A(168, 6, 0, 10), left_arm=A(85, 50, -20, 60), neck=N(-20)),
+             k(0.5 + T * 0.66, right_arm=A(118, 6, 0, 12), left_arm=A(70, 60, 0, 50), right_leg=Lg(35, 0, 8, 60), left_leg=Lg(15, 0, 8, 35), spine=S(12), neck=N(-5)),
+             k(tl, body=B(air=1.0, root=0.0), right_leg=Lg(18, 14, 10, 34), left_leg=Lg(18, 14, 10, 34), right_arm=A(70, 20, 0, 30), left_arm=A(60, 40, 0, 35)),
+             k(tl + 0.04, body=B(air=0.0)),
+             k(tl + 0.35, right_leg=Lg(45, 15, 10, 80), left_leg=Lg(45, 15, 10, 80), spine=S(20), right_arm=A(40, 20, -10, 40), left_arm=A(40, 20, -10, 40), neck=N()),
+             k(tl + 0.8, right_leg=Lg(12, 14, 10, 22), left_leg=Lg(12, 14, 10, 22), spine=S(5), right_arm=A(15, 20, 0, 20), left_arm=A(15, 20, 0, 20))]
+    return sorted(keys, key=lambda q: q[0])
 
 
 @motion("lob_shot", "Lob / high defensive stroke: low open stance, swing the racket upward from low to very high, "

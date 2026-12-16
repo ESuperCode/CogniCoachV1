@@ -37,7 +37,7 @@ COVERAGE = {
         "free throw": "stance(depth=0.3) + one_hand_set_shot",
         "layup": "running_lay_up",
         "hook shot": "stance(depth=0.3) + hook_shot",
-        "dunk": "run(times=2)\njump(height=high) + overhead_arm_strike(delay=0.2)",
+        "dunk": "run(times=1)\ndunk",
         "chest pass": "stance(depth=0.3) + chest_pass",
         "bounce pass": "stance(depth=0.3) + bounce_pass",
         "overhead pass": "stance(depth=0.3) + two_hand_overhead_throw",

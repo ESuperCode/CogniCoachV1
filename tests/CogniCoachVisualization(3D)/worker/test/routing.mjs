@@ -66,6 +66,40 @@ for (const [text, want] of Object.entries(BALLS)) {
   const got = !b ? "none" : b.role === "struck" ? "struck:" + b.by : b.role;
   if (got !== want) { bad++; console.log(`BALL   ${text}: got ${got}, want ${want}  (${JSON.stringify(eq)})`); }
 }
+// prompt -> gear the scene must have, and gear of another sport it must not have.
+const GEAR = {
+  "soccer": "soccer_ball soccer_goal", "soccer shot": "soccer_ball soccer_goal", "futsal shot": "soccer_goal", "soccer penalty kick": "soccer_ball soccer_goal", "free kick": "soccer_ball soccer_goal",
+  "basketball dunk": "basketball basketball_hoop", "slam dunk": "basketball basketball_hoop", "shoot a basketball": "basketball basketball_hoop", "netball shot": "netball netball_post !basketball_hoop",
+  "handball shot": "handball handball_goal !baseball", "water polo shot": "water_polo_ball pool water_polo_goal", "frisbee throw": "frisbee !tennis_net !tennis_racket",
+  "racquetball forehand": "racquetball_racket racquetball target_wall !tennis_net", "squash forehand": "squash_racket squash_ball target_wall !tennis_net", "badminton backhand": "badminton_racket shuttlecock badminton_net !tennis_net",
+  "tennis forehand": "tennis_racket tennis_ball tennis_net !badminton_racket", "table tennis forehand": "table_tennis_paddle table_tennis_table !tennis_net", "pickleball dink": "pickleball_paddle pickleball_net !tennis_net",
+  "cricket bowling": "cricket_ball cricket_stumps !bowling_lane", "bowling": "bowling_ball bowling_lane", "field goal kick": "american_football field_goal_posts", "hockey slap shot": "hockey_stick hockey_puck hockey_goal",
+  "lacrosse shot": "lacrosse_stick lacrosse_goal", "archery": "recurve_bow archery_target", "darts": "dart dartboard", "freestyle swimming": "pool", "start dive": "pool", "flutter kicks": "!pool !kickboard", "kickboard flutter kick": "pool kickboard", "pool shot": "!pool", "tread water": "pool", "sepak takraw kick": "sepak_takraw_ball",
+};
+for (const [text, want] of Object.entries(GEAR)) {
+  n++;
+  const s = P.resolveLocal(text), got = s ? P.equipmentFor(text + " " + s, s).map((e) => e.prop) : [];
+  const wrong = want.split(" ").filter((g) => g[0] === "!" ? got.includes(g.slice(1)) : !got.includes(g));
+  if (wrong.length) { bad++; console.log(`GEAR   ${text}: has ${got.join(" ") || "nothing"}; wrong about ${wrong.join(" ")}`); }
+}
+// Words that put the athlete in the water play a swimming move, never a land exercise in a pool.
+for (const text of ["kickboard flutter kick", "pool flutter kick", "flutter kick swimming", "swim sprint", "swimming pull drill", "swimming", "swim laps", "swimming start dive then freestyle", "backstroke swimming", "kickboard", "swimming 3 times"]) {
+  n++;
+  if (!P.swims(P.resolveLocal(text))) { bad++; console.log(`WATER  ${text}: ${P.resolveLocal(text)}`); }
+}
+// Every built-in recipe plays the move its own name says. recipe_names.json is the baseline of
+// today's exceptions (another name for the move, or a stand-in such as "high jump flop"): it stops new ones, it does not vet these.
+const SAME = JSON.parse(readFileSync(join(root, "worker", "test", "recipe_names.json"), "utf8"));
+const motions = Object.keys(JSON.parse(readFileSync(join(root, "worker", "src", "data", "motion_data.json"), "utf8")).motions).filter((m) => m.length > 3);
+const odd = [];
+for (const [phrase, script] of [...ctx.CogniPhrases.recipes.map((r) => [r[0] + " " + r[1], r[2]]), ...ctx.CogniPhrases.aliases]) {
+  const key = "_" + phrase.toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).join("_") + "_", plays = P.motionNames(script);
+  const own = motions.filter((m) => key.includes("_" + m + "_")).sort((a, b) => b.length - a.length)[0];
+  if (own && !plays.some((m) => m.includes(own) || own.includes(m))) odd.push(phrase);
+}
+n++;
+if (process.argv.includes("--accept-names")) { const { writeFileSync } = await import("node:fs"); writeFileSync(join(root, "worker", "test", "recipe_names.json"), JSON.stringify(odd, null, 1) + "\n"); }
+else { const fresh = odd.filter((p) => !SAME.includes(p)); if (fresh.length) { bad++; console.log("NAMES  recipes that play another move: " + fresh.join(", ")); } }
 // The words that shape a ball's flight are real words: the spelling corrector leaves them alone.
 for (const w of "fade draw hook slice curl curve bend bins shelf lob loft dink chip driven knuckle topspin backspin grounder homer far near post corner upper lower left right high low hard soft wedge iron driver crow hop line".split(" ")) {
   n++;
