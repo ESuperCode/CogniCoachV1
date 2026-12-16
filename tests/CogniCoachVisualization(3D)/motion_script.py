@@ -93,6 +93,20 @@ class ScriptError(Exception):
 # -----------------------------------------------------------------------------
 # Part parameters -> joint rotations
 # -----------------------------------------------------------------------------
+def _ease_seconds(a_pose, b_pose, before) -> float:
+    """Extra time for a line to take up its first pose when the hands have far to go and the feet stay put (a
+    finished swing back to the ready position): the usual short blend would whip the arms there."""
+    a, b, c = (me.forward_kinematics(me.world_rotations(part_rotations(p))) for p in (a_pose, b_pose, before))
+
+    def far(k, p=a, q=b):
+        return float(np.linalg.norm(np.asarray(p[k]) - np.asarray(q[k])))
+    if max(far("right_foot", a, c), far("left_foot", a, c)) > 1.5:      # still running or stepping: carry on
+        return 0.0
+    if a_pose["body"]["air"] > 0 or b_pose["body"]["air"] > 0 or max(far("right_foot"), far("left_foot")) > 12:
+        return 0.0
+    return max(0.0, min(0.45, 0.0128 * max(far("right_hand"), far("left_hand")) - 0.35))
+
+
 def part_rotations(pose: Dict[str, Dict[str, float]]) -> Dict[str, np.ndarray]:
     """Local joint rotation matrices (engine convention) for a full pose of part parameters."""
     b, pv, sp, nk = pose["body"], pose["pelvis"], pose["spine"], pose["neck"]
@@ -608,6 +622,7 @@ def compile_script(script: str, db: Dict[str, Dict[str, Any]], dominant_side: st
         # a line on its feet (both legs owned, the body not) is upright: a tilt, height or air left from a lying,
         # bent-over or airborne line before it goes (warrior three, then eagle pose; a crab walk, then stand)
         upright = "body" not in owners and "right_leg" in owners and "left_leg" in owners
+        eased = 0.0
         for _ in range(repeat):
             start_pose = {p: dict(v) for p, v in pose.items()}
             if upright:
@@ -616,21 +631,27 @@ def compile_script(script: str, db: Dict[str, Dict[str, Any]], dominant_side: st
                 blend_from = {p: dict(v) for p, v in pose.items()}
             else:
                 blend_from = start_pose
-            n = max(1, int(round(L * fps)))
+            opening = {p: dict(v) for p, v in start_pose.items()}
+            for part, (tr, _) in owners.items():
+                opening[part] = tr.sample(0.0, L)[part]
+            ease = 0.0 if first else _ease_seconds(blend_from, opening, samples[max(0, len(samples) - 4)][0])
+            wait = int(round(ease * fps))
+            eased += wait / fps
+            n = max(1, int(round(L * fps))) + wait
             for i in range(n):
-                t = i / fps
+                t = max(0, i - wait) / fps
                 cur = {p: dict(v) for p, v in start_pose.items()}
                 sampled = {id(tr): tr.sample(t, L) for tr in tracks}
                 for part, (tr, _) in owners.items():
                     cur[part] = sampled[id(tr)][part]
-                w = 1.0 if first else _smooth(min(1.0, t / BLEND_SECONDS))
+                w = 1.0 if first else _smooth(min(1.0, i / fps / (BLEND_SECONDS + ease)))
                 samples.append((cur, {"w": w, "start": blend_from}))
             last = {p: dict(v) for p, v in start_pose.items()}
             for part, (tr, _) in owners.items():
                 last[part] = tr.sample(L - 1e-6, L)[part]
             pose = last
             first = False
-        line_info.append({"line": no, "seconds": round(L * repeat, 2),
+        line_info.append({"line": no, "seconds": round(L * repeat + eased, 2),
                           "parts": {p: tr.name for p, (tr, _) in owners.items()}})
     if not loop:
         for _ in range(int(END_HOLD_SECONDS * fps)):

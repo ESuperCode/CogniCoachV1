@@ -4689,7 +4689,7 @@ def _dart():
         "action", FULL, ["neck"])
 def _cue():
     base = dict(**stance_legs("normal", 0.15, "left", 20), spine=S(75, 20), pelvis=P(15, 20), left_arm=A(80, 0, 0, 10), neck=N(-30))
-    return [k(0.0, **base, right_arm=A(40, 170, 0, 80)), k(0.5, right_arm=A(45, 170, 0, 115)), k(0.75, right_arm=A(35, 170, 0, 40)),
+    return [k(0.0, **base, right_arm=A(40, 170, 0, 80)), k(0.5, right_arm=A(35, 170, 0, 40)), k(0.75, right_arm=A(45, 170, 0, 115)),
             k(1.2, hold=True)]
 
 

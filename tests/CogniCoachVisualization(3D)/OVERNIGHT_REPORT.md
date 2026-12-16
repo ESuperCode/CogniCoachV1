@@ -1,3 +1,16 @@
+# Read this first: corrections (December 15, daytime session)
+
+Several claims in the log below were wrong or not really tested. The log is left as it was written; this list wins.
+
+- "Implement contact passes (under 6 cm)" (v15o and later): not verified. That check compared the racket with a point
+  taken from a different frame, and on many drills it never ran. Measured properly, bats, clubs, sticks and rackets
+  were missing the ball by tens of centimetres. Fixed in the section "Contact measured at the exact moment".
+- "Struck-ball gaps solved, 0 cm": the start check had been changed so that it always read 0. It said nothing about
+  whether the racket was there.
+- "31/31" and "33/33" sweeps: a pass only meant that those two weak checks raised no flag.
+- "Soccer contacts 0 cm over 15 loops" and "drift 0.00": the numbers came from the same weak check, and some drift
+  readings came from a stale page. Re-measured below.
+- Drills listed as added or passing were mostly not watched. Watching them showed wrong swings (golf, hockey, bat).
 
 ## Trajectory control (worker11 + engine)
 - The AI plan now carries a `trajectory` (target side/height, distance, speed, arc, curve, spin); prompt words
@@ -163,3 +176,41 @@ Fixed:
 - Resolver regression: 47 routing checks + 19 misspelled prompts all correct.
 - Dev build: 16 new drills played, 15 pass; dodgeball throw start gap 5-11 cm (borderline, varies by frame
   timing, same class as the fast throws). No Unity build needed this round.
+
+# December 15, daytime session (dev build, v=20261216a)
+
+## Contact measured at the exact moment
+- Unity now checks every hit, release and catch at its exact time, with the body, the implement and the ball all taken
+  at that one moment (contact is usually between two drawn frames). The planner uses the same solver, so what it plans
+  is what Unity shows.
+- Two-handed swings (golf, putt, chip, bat, bunt, hockey, hurling, croquet, cricket, lacrosse, cue, two-hand backhand)
+  now have a planned path for the shaft that goes through the ball. Left-handers get the true mirror image.
+- Sweep of 54 drills, right-handed and left-handed: every contact, release and catch within 1.1 cm, most at 0.
+  The right-handed sweep was repeated after the last Unity build. The left-handed one was run before the final
+  changes to repeats, kicks and easing. These are the engine's own measurements, not a judgement of how a swing looks.
+
+## Multi-step drills and repeats
+- "x3", "twice", "5 times" now repeat the move, each with its own ball. "Then recover" returns to the ready position
+  (it used to play the shot again). "Approach, then spike" runs up (it used to play a set). "Pass, then shoot" hits both.
+- Arms no longer whip back to the start between two swings: the compiler gives a long way back more time.
+- Looping "soccer dribble then shoot top left corner": 62 s with 112 contacts, worst 0 cm. Over 40 s the distance from
+  the start spot ranged 0.01-0.52 m in the first 10 s and the same in the last 10 s, so nothing builds up.
+
+## Trajectories
+- Goal shots, hockey, lacrosse, golf distance and shape, baseball home run / line drive / grounder, billiards and passes
+  follow the words for side, height, distance, speed and curve.
+
+## Body
+- Push-up, plank, burpee, bear crawl, mountain climbers: the hands reach the floor (they hung about 15 cm above it).
+- Javelin flies point first. Run-ups travel: long jump 3.8 m in the air, triple jump 3.0 + 2.7 + 3.7 m.
+- Every one of the 680 library motions can be asked for by name (6 of them reach a different, similar motion).
+
+## Still open
+- AI planning (the Generate button) was not tested in this session on this build: it needs the dev code off the website.
+- Tennis, squash and table tennis forehands meet the ball low (knee to hip height).
+- "High jump" is a two-foot jump, not a Fosbury flop. Backpedal and shuffle stay on the spot.
+- Mountain climbers: the hands lift a little during the knee drive (palms vary by up to 15 cm).
+- 408 of 418 database recipes are reached by their own words.
+- The Python copy of the compiler got the same edits but could not be run here (only Python 3.3 on this machine). The
+  site does not use it.
+- worker/test/run_tests.mjs was not run here (esbuild is not installed); GitHub Actions runs it on deploy.

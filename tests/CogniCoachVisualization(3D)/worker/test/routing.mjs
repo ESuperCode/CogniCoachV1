@@ -1,0 +1,78 @@
+// Routing test: typed prompts -> the motion the page's own resolver plays (no AI), and the ball each drill gets.
+//   node test/routing.mjs
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ctx = { console }; ctx.self = ctx; vm.createContext(ctx);
+for (const f of ["motion-phrases.js", "motion-pack.js"]) vm.runInContext(readFileSync(join(root, f), "utf8"), ctx);
+const P = ctx.CogniPack;
+
+// prompt -> motions that must be in the script (in this order)
+const ROUTES = {
+  // reported wrong or missing
+  "baseball swing x2": "level_two_hand_swing level_two_hand_swing", "soccer penalty kick 3 times": "instep_kick instep_kick instep_kick",
+  "tennis forehand cross court then recover": "forehand_swing ready_arms", "volleyball approach then spike down the line": "run overhead_arm_strike",
+  "bowling ball strike": "bowling_stance_approach", "tenpin bowling": "bowling_stance_approach", "bowling": "bowling_stance_approach", "bocce ball": "underhand_roll",
+  "cricket bowling": "run straight_arm_bowl", "cricket spin bowl": "spin_bowl", "volleyball block": "jump arms_up_block", "soccer header": "head_strike",
+  "soccer jumping header": "jump head_strike", "table tennis block": "backhand_block", "table tennis backhand block": "backhand_block", "pistol squat": "pistol_squat",
+  "run a hurdle": "run hurdle_step", "hurdles": "run hurdle_step", "push up": "push_up", "pushups": "push_up", "burpee": "burpee", "burpees": "burpee", "plank": "plank",
+  "donkey kicks": "donkey_kicks", "triangle pose": "triangle_pose", "mountain climbers": "mountain_climbers",
+  // ball sports
+  "basketball free throw": "one_hand_set_shot", "basketball chest pass": "chest_pass", "basketball bounce pass": "bounce_pass", "basketball layup": "running_lay_up",
+  "basketball dunk": "dunk", "basketball rebound": "jump two_hand_catch_high", "basketball crossover dribble": "crossover_dribble", "basketball defensive slide": "shuffle",
+  "soccer curve shot top bins": "instep_kick", "soccer penalty kick low left": "instep_kick", "soccer pass to a teammate": "inside_foot_kick", "soccer step over": "step_over",
+  "soccer goalkeeper dive": "side_dive", "soccer throw in": "two_hand_overhead_throw", "bicycle kick": "bicycle_kick",
+  "table tennis forehand": "forehand_swing", "table tennis backhand": "backhand_block", "tennis forehand": "forehand_swing", "tennis backhand": "two_hand_backhand",
+  "tennis one handed backhand": "one_hand_backhand", "tennis serve": "jumping_overhead_serve", "tennis volley": "punch_volley", "badminton smash": "overhead_arm_strike",
+  "pickleball dink": "punch_volley", "volleyball spike": "jump overhead_arm_strike", "volleyball set": "overhead_two_hand_set", "volleyball dig": "forearm_platform",
+  "baseball pitch": "overhand_throw", "baseball swing": "level_two_hand_swing", "baseball bunt": "bunt", "softball pitch": "windmill_throw", "golf swing": "low_two_hand_swing", "golf putt": "putt",
+  "golf chip": "chip_swing", "hockey slap shot": "two_hand_ground_strike", "hockey wrist shot": "wrist_shot", "lacrosse shot": "overhead_two_hand_strike",
+  "football throw": "overhand_throw", "football punt": "punt_kick", "football tackle": "form_tackle", "rugby pass": "two_hand_side_pass",
+  // track, gym, others
+  "long jump": "run long_jump", "standing broad jump": "broad_jump", "baseball ground ball to the left": "low_scoop", "field a ground ball and throw to first": "low_scoop overhand_throw",
+  "hit a ground ball baseball": "level_two_hand_swing", "soccer chest trap": "chest_trap", "basketball catch and shoot": "catch one_hand_set_shot", "billiards shot": "cue_stroke", "clean and jerk": "power_clean split_jerk", "triple jump": "run triple_jump", "high jump": "run jump", "javelin throw": "run long_arm_throw",
+  "standing javelin throw": "long_arm_throw", "shot put": "push_throw", "discus throw": "discus_spin", "box jump": "box_jump", "back squat": "back_squat", "front squat": "front_rack squat",
+  "bench press": "bench_press", "deadlift": "deadlift", "dumbbell curl": "biceps_curl", "overhead press": "overhead_press", "kettlebell swing": "kettlebell_swing", "pull up": "pull_up",
+  "boxing jab": "jab", "uppercut": "uppercut", "rowing": "rowing_stroke", "kayak": "paddling", "archery": "archery_shot", "pole vault": "pole_vault", "freestyle swimming": "front_crawl",
+  // steps
+  "basketball crossover dribble then layup": "crossover_dribble running_lay_up", "soccer dribble then shoot": "foot_dribble instep_kick",
+  "split step then forehand tennis": "split_step forehand_swing",
+  // typed badly
+  "tabel tenis backhnd": "backhand_block", "basketbal free thorw": "one_hand_set_shot", "socer penlty kick": "instep_kick", "vollyball spkie": "overhead_arm_strike",
+  "badmiton smash": "overhead_arm_strike", "tenis forhand": "forehand_swing", "bnech press": "bench_press", "gofl puttt": "putt", "jvelin throw": "long_arm_throw", "kettelbell swing": "kettlebell_swing",
+};
+// prompt -> role of the ball: kicked struck:head struck:hands caught thrown held none
+const BALLS = {
+  "basketball free throw": "thrown", "basketball rebound": "caught", "basketball defensive slide": "none", "soccer header": "struck:head", "soccer curve shot top bins": "kicked",
+  "soccer step over": "at_feet", "soccer goalkeeper dive": "caught", "volleyball block": "struck:hands", "volleyball set": "struck:hands", "volleyball spike": "struck:right_hand", "tennis split step": "none",
+  "tennis forehand": "struck:tennis_racket", "football stiff arm": "held", "football catch": "caught", "baseball slide into base": "none", "baseball pitch": "thrown",
+  "football punt": "kicked", "baseball swing": "struck:baseball_bat", "lacrosse shot": "struck:lacrosse_stick", "basketball chest pass": "thrown",
+};
+
+let bad = 0, n = 0;
+for (const [text, want] of Object.entries(ROUTES)) {
+  n++;
+  const script = P.resolveLocal(text), names = P.motionNames(script || "");
+  let at = -1;
+  const ok = script && want.split(" ").every((w) => { const i = names.indexOf(w, at + 1); if (i < 0) return false; at = i; return true; });
+  if (!ok) { bad++; console.log(`WRONG  ${text}\n   got  ${String(script).replace(/\n/g, " / ")}\n   want ${want}`); }
+}
+for (const [text, want] of Object.entries(BALLS)) {
+  n++;
+  const eq = P.equipmentFor(text, P.resolveLocal(text)), b = eq.filter((e) => /ball|puck|shuttle/.test(e.prop) && !/racket|paddle|bat|stick|_net|hoop|goal|table$/.test(e.prop))[0];
+  const got = !b ? "none" : b.role === "struck" ? "struck:" + b.by : b.role;
+  if (got !== want) { bad++; console.log(`BALL   ${text}: got ${got}, want ${want}  (${JSON.stringify(eq)})`); }
+}
+// Every recipe of the database, said with its sport, reaches a motion of that recipe.
+const recipes = ctx.CogniPhrases.recipes;
+let miss = 0;
+for (const [sport, phrase, script] of recipes) {
+  const r = P.resolveLocal(sport.replace(/ positions.*/i, "") + " " + phrase), want = P.motionNames(script), got = P.motionNames(r || "");
+  if (!got.some((g) => want.includes(g))) { miss++; if (process.argv.includes("-v")) console.log("recipe", sport, "|", phrase, "->", r); }
+}
+if (miss > 20) bad++;
+console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
+process.exit(bad ? 1 : 0);

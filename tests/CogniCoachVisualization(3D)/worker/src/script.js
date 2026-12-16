@@ -72,6 +72,16 @@ function partRotations(pose) {
   return rot;
 }
 
+// Extra time for a line to take up its first pose when the hands have far to go and the feet stay put (a finished
+// swing back to the ready position): the usual short blend would whip the arms there.
+function easeSeconds(from, to, before) {
+  const at = (p) => me.forwardKinematics(me.worldRotations(partRotations(p)));
+  const a = at(from), b = at(to), c = at(before), gap = (p, q, k) => Math.hypot(p[k][0] - q[k][0], p[k][1] - q[k][1], p[k][2] - q[k][2]), far = (k) => gap(a, b, k);
+  if (Math.max(gap(a, c, "right_foot"), gap(a, c, "left_foot")) > 1.5) return 0;      // still running or stepping: carry on
+  if (from.body.air > 0 || to.body.air > 0 || Math.max(far("right_foot"), far("left_foot")) > 12) return 0;
+  return Math.max(0, Math.min(0.45, 0.0128 * Math.max(far("right_hand"), far("left_hand")) - 0.35));
+}
+
 function supportLow(center, rot, half) {
   return center[1] - Math.sqrt((rot[3] * half[0]) ** 2 + (rot[4] * half[1]) ** 2 + (rot[5] * half[2]) ** 2);
 }
@@ -572,6 +582,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
     // a line on its feet (both legs owned, the body not) is upright: a tilt, height or air left from a lying,
     // bent-over or airborne line before it goes (warrior three, then eagle pose; a crab walk, then stand)
     const upright = !owners.has("body") && owners.has("right_leg") && owners.has("left_leg");
+    let eased = 0;
     for (let r = 0; r < repeat; r++) {
       let startPose = copyPose(pose);
       let blendFrom = startPose;
@@ -579,13 +590,17 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         blendFrom = copyPose(pose);
         startPose.body = { ...startPose.body, pitch: NEUTRAL.body.pitch, roll: NEUTRAL.body.roll, root: NEUTRAL.body.root, air: NEUTRAL.body.air };
       }
-      const n = Math.max(1, me.pyRound(L * fps));
+      const opening = copyPose(startPose);
+      for (const [part, [tr]] of owners) opening[part] = tr.sample(0)[part];
+      const ease = first ? 0 : easeSeconds(blendFrom, opening, samples[Math.max(0, samples.length - 4)][0]), wait = me.pyRound(ease * fps);
+      eased += wait / fps;
+      const n = Math.max(1, me.pyRound(L * fps)) + wait;
       for (let i = 0; i < n; i++) {
-        const t = i / fps;
+        const t = Math.max(0, i - wait) / fps;
         const cur = copyPose(startPose);
         const sampled = new Map(tracks.map((tr) => [tr, tr.sample(t)]));
         for (const [part, [tr]] of owners) cur[part] = sampled.get(tr)[part];
-        const w = first ? 1 : smooth(Math.min(1, t / BLEND_SECONDS));
+        const w = first ? 1 : smooth(Math.min(1, i / fps / (BLEND_SECONDS + ease)));
         samples.push([cur, { w, start: blendFrom }]);
       }
       const last = copyPose(startPose);
@@ -599,7 +614,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
     }
     const parts = {};
     for (const [p, [tr]] of owners) parts[p] = tr.name;
-    lineInfo.push({ line: no, seconds: me.pyRound(L * repeat, 2), parts });
+    lineInfo.push({ line: no, seconds: me.pyRound(L * repeat + eased, 2), parts });
   }
   if (!loop) {
     for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose }]);

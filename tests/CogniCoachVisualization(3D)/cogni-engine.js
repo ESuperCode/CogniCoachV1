@@ -352,20 +352,37 @@
     return query("probe", Object.assign({}, base, { times: [] })).then(function (head) {
       if (head.error) throw new Error(head.error + ": " + clip);
       var times = [], end = head.last != null ? head.last : head.duration;
+      // A long drill needs as fine a look as a short one: a foot covers half a metre in a twentieth of a second.
+      n = Math.max(n, Math.min(420, Math.round(end * 60)));
       for (var i = 0; i <= n; i++) times.push(end * i / n);
+      // The exact moments a planned swing meets the ball are sampled too.
+      if (head.contacts) { times = times.concat(head.contacts); times.sort(function (a, b) { return a - b; }); }
       return query("probe", Object.assign({}, base, { times: times })).then(function (r) { r.last = end; return r; });
     });
   }
   // The moment a point moves fastest along dir (a strike or a kick meets the ball moving forward), within the
   // body of the clip (not the first wind-up frames, not the final settle).
-  function forwardPeak(pr, key, dir, from, to) {
+  function forwardPeak(pr, key, dir, from, to, when) {
     var s = pr.samples, best = null, bestScore = -1e9;
     for (var i = Math.floor(s.length * (from == null ? 0.15 : from)); i < Math.ceil(s.length * (to == null ? 0.97 : to)); i++) {
-      if (!s[i] || !s[i][key + "V"]) continue;
+      if (!s[i] || !s[i][key + "V"] || when && !when(s[i])) continue;
       var sc = dot(s[i][key + "V"], dir);
       if (sc > bestScore) { bestScore = sc; best = s[i]; }
     }
     return best;
+  }
+  function sampleNear(pr, t) { return pr.samples.reduce(function (a, b) { return Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a; }); }
+  // Rolling on a billiards cloth: slows evenly and comes off the cushions.
+  function clothRoll(from, dir, v0, r, cloth, T) {
+    var p = from.slice(), v = mul(norm(flat(dir)), v0), path = [], h = FLY_DT;
+    for (var t = 0; t <= T; t += h) {
+      path.push(p[0], p[1], p[2]);
+      var s = len(v); if (s > 0) v = mul(v, Math.max(0, s - 0.35 * h) / s);
+      p = add(p, mul(v, h));
+      if (p[0] < cloth.x0 + r && v[0] < 0 || p[0] > cloth.x1 - r && v[0] > 0) v = [-v[0] * 0.75, 0, v[2] * 0.95];
+      if (p[2] < cloth.z0 + r && v[2] < 0 || p[2] > cloth.z1 - r && v[2] > 0) v = [v[0] * 0.95, 0, -v[2] * 0.75];
+    }
+    return { path: path, dt: h, v: v };
   }
   // Dribbling: each firm push down by a hand sends the ball to the floor and back up into a hand (the one that is
   // highest and rising when it returns). Steps: fly at the push, grab at the catch.
@@ -695,8 +712,8 @@
     }
     var has = function (re) { return re.test(t); };
     // Where it goes.
-    if (has(/ top (bins?|corner|shelf)|upper (90|ninety|corner)| top (left|right)| roof of the net| under the bar /)) spec.height = 0.95;
-    if (has(/ bottom (corner|left|right)| low (corner|left|right)| along the ground| ground shot| grounder| daisy cutter| skip/)) spec.height = 0.05;
+    if (has(/ top (bins?|corner|shelf)|upper (90|ninety|corner)| top (left|right)| (top )?(glove|blocker|stick) side high| roof (of the net|it)| under the bar /)) spec.height = 0.95;
+    if (has(/ bottom (corner|left|right)| low (corner|left|right)| along the (ground|ice|turf)| ground (shot|ball)| grounder| five hole| daisy cutter| skip/)) spec.height = 0.05;
     if (has(/ mid(dle)? height| waist high/)) spec.height = 0.5;
     var leftW = has(/ (top |bottom |low |far )?left( corner| side| post)?( |$)/), rightW = has(/ (top |bottom |low |far )?right( corner| side| post)?( |$)/);
     if (has(/ far post| back post/)) spec.side = -0.85 * st.mirror;
@@ -711,8 +728,9 @@
     if (st.curve) spec.curve = st.curve > 0 ? -0.85 : 0.75;
     if (has(/ knuckle/)) { spec.spin = "knuckle"; spec.curve = 0; }
     if (st.chip) spec.arc = "lob"; else if (has(/ high (ball|arc|shot)| loft| floated| float /)) spec.arc = "high";
+    if (has(/ line ?drive| liner /)) spec.arc = "flat";
     if (st.low) { spec.arc = "flat"; if (spec.height == null) spec.height = 0.2; }
-    if (has(/ power| blast| rocket| hard| smash| laser| full power| driven/)) spec.speed = "hard";
+    if (has(/ power| blast| rocket| hard| smash| laser| full power| driven| home ?run/)) spec.speed = "hard";
     if (has(/ max(imum)? power| as hard as/)) spec.speed = "max";
     if (has(/ soft| gentle| touch| placed| finesse| dink| tap /)) spec.speed = "soft";
     if (st.top) spec.spin = "topspin"; if (st.back) spec.spin = "backspin";
@@ -757,13 +775,13 @@
     // which would rule out every arcing return. The flight carries on to the real bounce just beyond it.
     var land = [aimX, top + r + 0.15, court.land], surfaces = court.surface ? [court.surface] : [];
     // A contact above the net (serve, smash, spike) can also hit down at the court.
-    var a0 = from[1] > court.net.h + 0.4 ? -25 : court.angles[0];
+    var a0 = court.block ? court.angles[0] : from[1] > court.net.h + 0.4 ? -25 : court.angles[0];
     for (var a = a0; a <= court.angles[1]; a += 1) {
       var v = solveAimed(from, land, a, id, w);
       if (!v || len(v) > court.maxSpeed) continue;
       var f = flight(from, v, id, w, never, 3, surfaces);
       var hNet = heightAtZ(f.path, court.net.z);
-      if (hNet == null || hNet < court.net.h + r + 0.04) continue;
+      if (hNet == null || hNet < court.net.h + (court.block ? -0.1 : r + 0.04)) continue;
       if (court.surface && (!f.bounces.length || f.bounces[0][2] < court.net.z)) continue;
       // Animate past the landing for a moment, then physics carries on.
       var keep = Math.min(f.path.length / 3, Math.round((r ? 0 : 0) + timeToZ(f, court.land) / FLY_DT + court.after / FLY_DT));
@@ -813,29 +831,157 @@
     target_wall: { p: [0, 0, 18], yaw: 180 }, archery_target: { p: [0, 0, 18], yaw: 180 }, dartboard: { p: [0, 0, 2.4], yaw: 180 }
   };
 
+  // Which motions of a script touch the ball, and how often ("forehand_swing x2", "jab(times=3)").
+  var SWINGS = /^(forehand_swing|two_hand_backhand|one_hand_backhand|slice_backhand|punch_volley|backhand_block|drop_shot|lob_shot|level_two_hand_swing|bunt|forward_defense|sweep_shot|vertical_two_hand_swing|low_two_hand_swing|chip_swing|putt|wrist_shot|two_hand_ground_strike|backhand_stick_pass|saucer_pass|push_pass|overhead_two_hand_strike|hurley_strike|croquet_swing|cue_stroke|overhead_arm_strike|jumping_overhead_serve|underhand_serve|forearm_platform|overhead_two_hand_set|arms_up_block|head_strike)$/;
+  var CATCHES = /^(catch|scoop_ground_ball|two_hand_catch_high|over_shoulder_catch|low_scoop|side_dive|alley_oop_catch|high_mark)$/;
+  function countMotions(script, re) {
+    var n = 0;
+    String(script || "").split("\n").forEach(function (line) {
+      var rep = /\sx(\d)\s*$/.exec(line), k = 0;
+      line.replace(/([a-z_][a-z0-9_]*)\s*(\([^)]*\))?/gi, function (m, name, args) {
+        if (re.test(name.toLowerCase())) { var t = /times\s*=\s*(\d+)/.exec(args || ""); k += t ? +t[1] : 1; }
+        return m;
+      });
+      n += k * (rep ? +rep[1] : 1);
+    });
+    return n;
+  }
+  // Both hands as one point (sets, digs, blocks).
+  function addHands(pr) {
+    pr.samples.forEach(function (q) { q.Hands = mul(add(q.RightHand, q.LeftHand), 0.5); q.HandsV = mul(add(q.RightHandV, q.LeftHandV), 0.5); });
+  }
+  // The \`count\` fastest separate moments of a point along dir, in time order.
+  function strikePeaks(pr, key, dir, count, from) {
+    var first = forwardPeak(pr, key, dir, from == null ? 0.2 : from, 0.95);
+    if (count < 2) return [first];
+    var sm = pr.samples, c = [];
+    for (var i = 1; i < sm.length - 1; i++) {
+      var v = dot(sm[i][key + "V"], dir);
+      if (sm[i].t > 0.3 && v > 0.8 && v >= dot(sm[i - 1][key + "V"], dir) && v >= dot(sm[i + 1][key + "V"], dir)) c.push({ q: sm[i], v: v });
+    }
+    c.sort(function (a, b) { return b.v - a.v; });
+    var out = [];
+    c.forEach(function (x) { if (out.length < count && x.v > c[0].v * 0.35 && out.every(function (o) { return Math.abs(o.t - x.q.t) > 0.6; })) out.push(x.q); });
+    return out.length ? out.sort(function (a, b) { return a.t - b.t; }) : [first];
+  }
+  // A groundstroke meets the ball in front of the body: within the fast part of the swing, the moment the racket is out
+  // ahead (up to half a metre) rather than beside the hip, where it happens to be moving fastest.
+  function inFront(pr, key, dir, at) {
+    var top = dot(at[key + "V"], dir), best = at, bs = -1e9;
+    pr.samples.forEach(function (q) {
+      var v = dot(q[key + "V"], dir);
+      if (Math.abs(q.t - at.t) > 0.2 || v < top * 0.5) return;
+      var sc = v / top + 1.2 * Math.max(-0.5, Math.min(0.5, dot(sub(q[key], q.Pelvis), dir)));
+      if (sc > bs) { bs = sc; best = q; }
+    });
+    return best;
+  }
+  // When and where a catch happens: the hands at full stretch towards the ball (up, down to the ground, or out).
+  function catchMoment(pr, script, t0, t1) {
+    var names = root.CogniPack.motionNames(script), low = /low_scoop|scoop_ground_ball/.test(names.join(" ")), dive = names.indexOf("side_dive") >= 0, high = /catch_high|over_shoulder|alley|high_mark/.test(names.join(" "));
+    var best = null, bs = -1e9;
+    pr.samples.forEach(function (q) {
+      if (q.t < t0 || q.t > t1) return;
+      var sc = low ? -q.Hands[1] : dive ? Math.abs(q.Hands[0] - pr.samples[0].Hands[0]) : high ? q.Hands[1] : dot(sub(q.Hands, q.Pelvis), [0, 0.3, 1]);
+      if (sc > bs + 0.01) { bs = sc; best = q; }
+    });
+    // A diver takes the ball as the arms get there, not after lying stretched out for a while.
+    if (best && dive) best = pr.samples.filter(function (q) { return q.t >= t0 && q.t <= best.t && Math.abs(q.Hands[0] - pr.samples[0].Hands[0]) >= bs * 0.85; })[0] || best;
+    return best ? { q: best, low: low, dive: dive, high: high } : null;
+  }
+  function heldAt(q, hand) { return (hand === "both" ? q.HeldBoth || q.Hands : hand === "left" ? q.HeldL || q.LeftHand : q.HeldR || q.RightHand).slice(); }
+  // A ball comes to the hands and stays in them: rolled along the ground to a scoop, through the air otherwise.
+  function catchSteps(cm, tag, id, hand) {
+    var to = heldAt(cm.q, hand), T = Math.max(0.35, Math.min(cm.q.t, 0.9)), rest = (physDefs[id] || { rest: 0.11 }).rest || 0.11, out = [], f;
+    var src = cm.low ? [to[0], rest, to[2] + 7] : cm.dive ? [to[0] * 0.2, 0.6, 9] : add(to, [0, cm.high ? 1.2 : 0.1, 8]);
+    if (cm.low) {
+      f = { path: [], dt: FLY_DT, v: [0, 0, 0] };
+      var n = Math.max(2, Math.round(T / FLY_DT)); f.dt = T / n;
+      for (var i = 0; i <= n; i++) { var u = i / n, p = add(src, mul(sub(to, src), u)); f.path.push(p[0], rest + (to[1] - rest) * u * u * u, p[2]); }
+    } else f = feedPath(src, to, T);
+    out.push({ t: cm.q.t - T, op: "spawn", id: id, tag: tag, p: src });
+    out.push({ t: cm.q.t - T, op: "fly", prop: tag, path: f.path, dt: f.dt, v: f.v, w: [-12, 0, 0], keep: true });
+    out.push({ t: cm.q.t, op: "grab", prop: tag, hand: hand });
+    return out;
+  }
+  // Dribbling with the feet: the ball rolls from touch to touch (each forward push of a foot). end: {t, p} where the
+  // ball must be when the dribble is over (a shot's contact).
+  function footTouches(pr, tag, r, rest, fwd, tEnd, end) {
+    var sm = pr.samples, t = [], out = [];
+    for (var i = 1; i < sm.length - 1; i++) {
+      if (sm[i].t < 0.25 || sm[i].t > tEnd) continue;
+      ["RightFoot", "LeftFoot"].forEach(function (k) {
+        var v = len(flat(sm[i][k + "V"]));
+        if (sm[i][k][1] > 0.25 || v < 0.5 || v < len(flat(sm[i - 1][k + "V"])) || v < len(flat(sm[i + 1][k + "V"]))) return;
+        if (dot(sm[i][k + "V"], fwd) < 0.2 || (t.length && sm[i].t - t[t.length - 1].t < 0.28)) return;
+        var ball = add([sm[i][k][0], rest, sm[i][k][2]], mul(norm(flat(sm[i][k + "V"])), r * 0.7));
+        t.push({ t: sm[i].t, p: ball, by: k, gap: sub(sm[i][k], ball) });
+      });
+    }
+    if (end) t.push(end);
+    if (!t.length) return null;
+    for (i = 0; i + 1 < t.length; i++) {
+      var T = t[i + 1].t - t[i].t, n = Math.max(2, Math.round(T / FLY_DT)), path = [], run_ = sub(t[i + 1].p, t[i].p), over = Math.max(0, 0.22 - len(run_));
+      for (var j = 0; j <= n; j++) { var u = j / n, e = 1 - (1 - u) * (1 - u), q = add(t[i].p, mul(run_, e)); path.push(q[0], rest, q[2] + over * 4 * u * (1 - u)); }
+      out.push({ t: t[i].t, op: "fly", prop: tag, path: path, dt: T / n, v: [0, 0, 0], w: [16, 0, 0], keep: true, by: t[i].by, gap: t[i].gap });
+    }
+    return { start: t[0].p, steps: out };
+  }
+  // Contact the plan expects, per prop and striker: where the striker should be relative to the ball at contact.
+  var expected = {};
+  function expect(prop, t, by, d, ground) { (expected[prop] = expected[prop] || []).push({ t: t, by: by, d: d, ground: !!ground }); }
+  on("audit", function (a) {
+    var e = a.error, off = null;
+    if (a.kind === "meet") (expected[a.prop] || []).forEach(function (x) { if (x.by === a.by && (!off || Math.abs(x.t - a.t) < Math.abs(off.t - a.t))) off = x; });
+    if (a.kind === "meet" && off && a.d) {
+      var dx = sub(a.d, off.d);
+      // A ball on the ground or a tee: how high the club head passes is its own number.
+      a.height = dx[1];
+      e = off.ground ? len(flat(dx)) : len(dx);
+    }
+    a.miss = e;
+    emit("contact", a);
+  });
+
   function demo(clip, text, script, side, aiTrajectory) {
+    expected = {};
     var equip = root.CogniPack ? root.CogniPack.equipmentFor(text || "", script || "") : [];
     var impl = null;
     equip.forEach(function (e) { if (!impl && (e.role === "held" || e.role === "thrown") && handling(e.prop).kind === "Implement") impl = e.prop; });
     var left = side === "left", style = shotStyle(text, side), spec = trajectorySpec(text, aiTrajectory, side);
     // The thrown ball (not an implement): the probe also reports exactly where it sits in the hand(s).
     var heldBall = null;
-    equip.forEach(function (e) { if (!heldBall && e.role === "thrown") heldBall = e.prop; });
-    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left })
+    equip.forEach(function (e) { if (!heldBall && (e.role === "thrown" || e.role === "caught")) heldBall = e.prop; });
+    var swing = root.CogniPack && root.CogniPack.swingOf ? root.CogniPack.swingOf(script, equip) : "";
+    return probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left, twoHand: !!swing })
       // Unity grips a two-handed implement with both hands and corrects the arms for it: measure on those arms.
-      .then(function (pr0) { return impl && !ONE_HAND_ONLY[impl] && twoHanded(pr0) ? probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left, twoHand: true }) : pr0; }).then(function (pr) {
+      .then(function (pr0) { return impl && !swing && !ONE_HAND_ONLY[impl] && twoHanded(pr0) ? probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left, twoHand: true }) : pr0; }).then(function (pr) {
       var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
+      addHands(pr);
+      var blocking = /arms_up_block/.test(String(script));
       var ctx = { last: last, ids: {}, checks: [], surface: null };
+      // Side-on sports (hockey, golf) play the ball to the athlete's side: their goal stands where the stick sends it.
+      var strikeDir = swing && pr.strike && pr.contacts && pr.contacts.length && len(flat(pr.strike)) > 0.1 ? norm(flat(pr.strike)) : fwd;
       equip.forEach(function (e) {
         if (e.role !== "station") return;
         var at = STATION_PLACE[e.prop] || { p: [0, 0, 2.5], yaw: 180 };
+        if (/^(hockey|lacrosse)_goal$/.test(e.prop) && strikeDir !== fwd) at = { p: mul(strikeDir, 9), yaw: Math.atan2(-strikeDir[0], -strikeDir[2]) / DEG };
+        // A blocker stands at the net; the attack comes over from close behind it and goes straight back down.
+        if (e.prop === "volleyball_net" && blocking) at = { p: [0, 0, 0.75], yaw: 0 };
+        if (e.prop === "billiards_table" && pr.contacts && pr.contacts.length) {
+          // The table's near edge just past the bridge hand, the cue ball on the cloth where the tip meets it.
+          var cueAt = sampleNear(pr, pr.contacts[0]).Sweet;
+          at = { p: [cueAt[0], 0, cueAt[2] + 0.75], yaw: 0 };
+          ctx.cloth = { y: 0.79, x0: at.p[0] - 0.635, x1: at.p[0] + 0.635, z0: at.p[2] - 1.265, z1: at.p[2] + 1.265 };
+        }
         steps.push({ t: 0, op: "station", id: e.prop, tag: e.prop, p: at.p, yaw: at.yaw });
         var r = at.yaw * DEG;
         if (e.prop === "basketball_hoop") rim = add(at.p, [Math.sin(r) * 0.25, 3.05, Math.cos(r) * 0.25]);
         if (/goal$/.test(e.prop)) goal = { center: at.p, forward: [Math.sin(r), 0, Math.cos(r)], width: e.prop === "soccer_goal" ? 5 : 1.83, height: e.prop === "soccer_goal" ? 2 : e.prop === "hockey_goal" ? 1.22 : 1.83 };
         if (COURTS[e.prop]) { court = COURTS[e.prop]; ctx.surface = court.surface || null; }
+        if (e.prop === "volleyball_net" && blocking) court = { net: { z: 0.75, h: 2.43 }, land: 4.5, src: [0.3, 3.0, 5], groundY: 0, feedT: [0.4], maxSpeed: 14, angles: [-50, 25], block: true, spin: 0, after: 1 };
       });
-      var two = twoHanded(pr);
+      var two = !!swing || twoHanded(pr);
       equip.forEach(function (e, i) {
         var h = handling(e.prop), tag = "demo" + i;
         ctx.ids[tag] = e.prop;
@@ -843,9 +989,15 @@
           var twoBall = h.hold === "TwoHandAxis" || h.hold === "TwoHandBall";
           // A two-handed swing takes both hands on the handle; a pair of dumbbells for a two-arm exercise.
           var hand = twoBall || (h.kind === "Implement" && two && !ONE_HAND_ONLY[e.prop]) ? "both" : h.projectile ? (left ? "right" : "left") : (left ? "left" : "right");
-          var s0 = pr.samples[0];
-          steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: hand === "left" ? s0.LeftHand : s0.RightHand });
-          steps.push({ t: 0, op: "grab", prop: tag, hand: hand });
+          var s0 = pr.samples[0], names_ = root.CogniPack.motionNames(script || ""), got = null;
+          // Fielded, then thrown: the ball comes to the hands first.
+          var iC = names_.findIndex(function (q) { return CATCHES.test(q); }), iT = names_.findIndex(function (q) { return /throw|pass|shot|toss|lay_up|dunk|handoff/.test(q) && !CATCHES.test(q); });
+          if (e.role === "thrown" && iC >= 0 && iT > iC) got = catchMoment(pr, script, 0.35, last * 0.55);
+          if (got) catchSteps(got, tag, e.prop, hand).forEach(function (d) { steps.push(d); });
+          else {
+            steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: hand === "left" ? s0.LeftHand : s0.RightHand });
+            steps.push({ t: 0, op: "grab", prop: tag, hand: hand === "both" && left && !twoBall ? "both_left" : hand });
+          }
           if (e.hand === "both" && !twoBall && h.kind === "Weight" && !two) {
             steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag + "b", p: s0.LeftHand });
             steps.push({ t: 0, op: "grab", prop: tag + "b", hand: "left" });
@@ -860,7 +1012,7 @@
             var dir = target ? norm(flat(sub(target, [0, 0, 0]))) : fwd;
             var launchDir = add(mul(dir, Math.cos(angle * DEG)), [0, Math.sin(angle * DEG), 0]);
             var eff = hand === "left" ? "LeftHand" : "RightHand";
-            var rel = releaseSample(pr, eff, launchDir, 0.2);
+            var rel = releaseSample(pr, eff, launchDir, got ? (got.q.t + 0.25) / last : 0.2);
             var from = hand === "both" ? (rel.HeldBoth || mul(add(rel.RightHand, rel.LeftHand), 0.5)) : (rel[eff === "LeftHand" ? "HeldL" : "HeldR"] || rel[eff]);
             var w = mul(cross([0, 1, 0], dir), -8), v = null;
             if (target) v = solveForEntry(from, target, e.prop, w, 42);
@@ -888,16 +1040,42 @@
           }
         } else if (e.role === "kicked") {
           // The kicking foot is whichever foot the motion swings through fastest (scripts can kick with either).
-          var hr = forwardPeak(pr, "RightFoot", fwd, 0.15, 0.95), hl = forwardPeak(pr, "LeftFoot", fwd, 0.15, 0.95);
+          // The foot meets the ball while it is down at the ball, not higher up in the follow-through.
+          var ballTop = (physDefs[e.prop] || { rest: 0.11 }).rest * 1.1;
+          var kickAt = function (k) { return forwardPeak(pr, k, fwd, 0.15, 0.95, function (q) { return q[k][1] <= ballTop; }) || forwardPeak(pr, k, fwd, 0.15, 0.95); };
+          var hr = kickAt("RightFoot"), hl = kickAt("LeftFoot");
           var foot = dot(hl.LeftFootV, fwd) > dot(hr.RightFootV, fwd) ? "LeftFoot" : "RightFoot";
-          var hit = foot === "LeftFoot" ? hl : hr;
+          var top = foot === "LeftFoot" ? hl : hr, hits = [top], tag0 = tag;
+          var kicks = root.CogniPack.motionNames(script || "").filter(function (q) { return /_kick$/.test(q); });
+          // Several kicks in a row: every one meets a ball of its own (each swing nearly as fast as the fastest).
+          if ((kicks.length > 1 || /_kick\([^)]*times=[2-9]/.test(String(script))) && !/foot_dribble/.test(String(script))) {
+            var vt = dot(top[foot + "V"], fwd), speedK = function (q) { return dot(q[foot + "V"], fwd); };
+            // A gentle pass before a shot swings slower: look lower until every kick of the script has its moment.
+            [0.6, 0.4, 0.25, 0.12].forEach(function (share) {
+              if (hits.length >= Math.max(2, kicks.length)) return;
+              pr.samples.filter(function (q) { return q[foot + "V"] && q.t > 0.2 && q.t < last * 0.95 && q[foot][1] <= ballTop && speedK(q) > vt * share; })
+                .sort(function (x, y) { return speedK(y) - speedK(x); })
+                .forEach(function (q) { if (hits.length < Math.max(kicks.length, share > 0.5 ? 9 : 0) && hits.every(function (x) { return Math.abs(x.t - q.t) > 0.7; })) hits.push(q); });
+            });
+            hits.sort(function (x, y) { return x.t - y.t; });
+          }
+          hits.forEach(function (hit, kickNo) {
+          var tag = tag0 + (kickNo ? "_" + kickNo : ""), tBall = kickNo ? Math.max(hits[kickNo - 1].t + 0.35, hit.t - 0.65) : 0, kickName = kicks.length === hits.length ? kicks[kickNo] : "";
+          ctx.ids[tag] = e.prop;
           var rest = (physDefs[e.prop] || { rest: 0.11 }).rest;
           var footDir = len(flat(hit[foot + "V"])) > 0.3 ? norm(flat(hit[foot + "V"])) : fwd;
           var at = add([hit[foot][0], rest, hit[foot][2]], mul(footDir, 0.07));
-          steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: at });
-          steps.push({ t: 0, op: "pin", prop: tag, p: at });
+          var rB = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
+          var drib = /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rB, rest, fwd, hit.t - 0.45, { t: hit.t, p: at }) : null;
+          var p0 = drib ? drib.start : at;
+          steps.push({ t: tBall, op: "spawn", id: e.prop, tag: tag, p: p0 });
+          steps.push({ t: tBall, op: "pin", prop: tag, p: p0 });
+          if (drib) drib.steps.forEach(function (d) { steps.push(d); expect(e.prop, d.t, d.by, d.gap); });
+          expect(e.prop, hit.t, foot, sub(hit[foot], at));
           var vk = null, wk = [0, 0, 0];
           var lowerK = String(text).toLowerCase(), passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
+          // "Pass, then shoot": the inside-foot kick of the two is the pass.
+          if (kicks.length > 1 && /\bpass/.test(lowerK) && kickName) passK = kickName === "inside_foot_kick";
           if (passK) {
             // A pass goes to a teammate: driven along the ground (or lofted if asked) over the asked distance.
             var pd = spec.distance || (/\bcross\b|switch/.test(lowerK) ? 25 : 12), rk = (physDefs[e.prop] || { rest: 0.11 }).rest;
@@ -939,31 +1117,60 @@
             vk = solveAimed(at, [at[0] + (spec.side || 0) * dist * 0.15, (physDefs[e.prop] || { rest: 0.11 }).rest, at[2] + dist], ang2, e.prop, wk);
             if (!vk) { var ka = h.angle * DEG; vk = [0, h.speed * Math.sin(ka), h.speed * Math.cos(ka)]; }
           }
-          if (passK && rollK) steps.push({ t: hit.t, op: "fly", prop: tag, path: rollK, dt: FLY_DT, v: vk, w: [0, 0, 0] });
-          else steps.push(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null));
+          if (passK && rollK) steps.push({ t: hit.t, op: "fly", prop: tag, path: rollK, dt: FLY_DT, v: vk, w: [0, 0, 0], by: foot });
+          else steps.push(Object.assign(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null), { by: foot }));
           ctx.checks.push({ ok: hit.t > last * 0.08 && hit.t < last * 0.95, what: "the kick's contact is outside the motion" });
+          });
+        } else if (e.role === "at_feet") {
+          var restF = (physDefs[e.prop] || { rest: 0.11 }).rest || 0.11, rF = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
+          var dr = /foot_dribble/.test(String(script)) ? footTouches(pr, tag, rF, restF, fwd, last * 0.95, null) : null, sF = pr.samples[0];
+          var atF = dr ? dr.start : [(sF.LeftFoot[0] + sF.RightFoot[0]) / 2, restF, Math.max(sF.LeftFoot[2], sF.RightFoot[2]) + 0.34];
+          steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: atF });
+          steps.push({ t: 0, op: "pin", prop: tag, p: atF });
+          if (dr) dr.steps.forEach(function (d) { steps.push(d); expect(e.prop, d.t, d.by, d.gap); });
+        } else if (e.role === "caught") {
+          var hC = h.hold === "TwoHandBall" || h.hold === "TwoHandAxis" ? "both" : left ? "left" : "right";
+          var cm = catchMoment(pr, script, 0.35, last * 0.9);
+          if (cm) catchSteps(cm, tag, e.prop, hC).forEach(function (d) { steps.push(d); });
+          ctx.checks.push({ ok: !!cm, what: "the catch has no moment inside the motion" });
         } else if (e.role === "struck" && e.by) {
           var hb = handling(e.by), implTag = null;
           equip.forEach(function (o, k) { if (o.prop === e.by && implTag == null && (o.role === "held" || o.role === "thrown")) implTag = "demo" + k; });
-          var useSweet = !!(implTag && pr.samples[0].Sweet);
-          var key = useSweet ? "Sweet" : (left ? "LeftHand" : "RightHand");
-          var sh = forwardPeak(pr, key, fwd, 0.2, 0.95);
+          var useSweet = !!(implTag && pr.samples[0].Sweet), rS = (physDefs[e.prop] || { radius: 0.1 }).radius || 0.1, sc = String(script);
+          var key = useSweet ? "Sweet" : e.by === "head" ? "Head" : e.by === "hands" ? "Hands" : (left ? "LeftHand" : "RightHand");
+          // Where the ball's centre is relative to the striker at contact, and which way the striker is moving then.
+          var off = useSweet ? [0, 0, 0] : key === "Head" ? [0, 0.03, 0.1 + rS] : blocking ? [0, 0.02, rS + 0.04]
+            : /forearm_platform/.test(sc) ? [0, rS + 0.06, -0.06] : key === "Hands" ? [0, rS * 0.75, rS * 0.75] : [0, 0, rS + 0.02];
+          var sdir = /forearm_platform|overhead_two_hand_set/.test(sc) ? norm([0, 1, 0.5]) : blocking ? [0, 1, 0] : fwd;
+          var shots = strikePeaks(pr, key, sdir, Math.min(6, countMotions(script, SWINGS)), 0.2);
           // Overhead strikes (serve, smash, spike) meet the ball high: the fastest forward moment near the top of
           // the swing, not the low follow-through.
-          if (/overhead_arm_strike|smash|spike/.test(String(script) + " " + clip) && !/underhand|two_hand/.test(String(script) + " " + clip)) {
+          if (shots.length === 1 && /overhead_arm_strike|jumping_overhead_serve|smash|spike/.test(sc + " " + clip) && !/underhand|two_hand/.test(sc + " " + clip) || blocking) {
             var topY = -1, smp = pr.samples, i0 = Math.floor(smp.length * 0.2), i1 = Math.ceil(smp.length * 0.95);
             for (var qi = i0; qi < i1; qi++) topY = Math.max(topY, smp[qi][key][1]);
             var bestO = null, bestV = -1e9;
-            for (qi = i0; qi < i1; qi++) { var sv = dot(smp[qi][key + "V"], fwd); if (smp[qi][key][1] >= topY - 0.4 && sv > bestV) { bestV = sv; bestO = smp[qi]; } }
-            if (bestO) sh = bestO;
+            for (qi = i0; qi < i1; qi++) { var sv = blocking ? smp[qi][key][1] : dot(smp[qi][key + "V"], fwd); if (smp[qi][key][1] >= topY - 0.4 && sv > bestV) { bestV = sv; bestO = smp[qi]; } }
+            if (bestO) shots = [bestO];
+          } else if (useSweet) shots = shots.map(function (q) { return inFront(pr, key, sdir, q); });
+          // A planned two-handed swing knows its own contacts, and which way the ball leaves (side-on sports: to the side).
+          var hitDir = fwd;
+          if (useSweet && pr.contacts && pr.contacts.length) {
+            shots = pr.contacts.map(function (tc) { return sampleNear(pr, tc); });
+            if (!court) hitDir = norm(pr.strike);
           }
-          var contact = useSweet ? sh.Sweet.slice() : add(sh[key], [0, 0, 0.12]);
+          var tag0 = tag;
+          shots.forEach(function (sh, shotNo) {
+          var tag = tag0 + (shotNo ? "_" + shotNo : ""), tFree = shotNo ? shots[shotNo - 1].t + 0.15 : 0, fwd = hitDir;
+          ctx.ids[tag] = e.prop;
+          var contact = add(sh[key], off);
+          expect(e.prop, sh.t, useSweet ? implTag : key, mul(off, -1), hb.ground);
+          var striker = useSweet ? implTag : key;
           var spd = len(sh[key + "V"]);
           if (hb.ground) {
-            contact[1] = (physDefs[e.prop] || { rest: 0.03 }).rest;
-            steps.push({ t: 0, op: "spawn", id: e.prop, tag: tag, p: contact });
-            steps.push({ t: 0, op: "pin", prop: tag, p: contact });
-          } else if (court && /\bserv(e|es|ing)\b/.test(String(text).toLowerCase())) {
+            contact[1] = (physDefs[e.prop] || { rest: 0.03 }).rest + (ctx.cloth ? ctx.cloth.y : 0);
+            steps.push({ t: tFree, op: "spawn", id: e.prop, tag: tag, p: contact });
+            steps.push({ t: tFree, op: "pin", prop: tag, p: contact });
+          } else if (court && shotNo === 0 && /\bserv(e|es|ing)\b/.test(String(text).toLowerCase())) {
             // A serve is the athlete's own toss: up from the free hand, meeting the ball on its way down.
             var free = left ? 1 : -1, sideV = cross([0, 1, 0], fwd), high = contact[1] > 1.5;
             var tossFrom = add(contact, add(mul(sideV, -free * 0.18), [0, high ? -0.85 : 0.08, 0]));
@@ -979,14 +1186,14 @@
             pts.push(contact);
             var feed = piecewisePath(pts, times), T = times.reduce(function (a, b) { return a + b; }, 0);
             var feedAt = Math.max(0, sh.t - T);
-            if (sh.t < T) {   // not enough time before contact: shorten the feed in proportion
-              var k2 = Math.max(0.35, sh.t) / T; times = times.map(function (x) { return x * k2; }); feed = piecewisePath(pts, times); feedAt = Math.max(0, sh.t - times.reduce(function (a, b) { return a + b; }, 0));
+            if (sh.t - tFree < T) {   // not enough time before contact: shorten the feed in proportion
+              var k2 = Math.max(0.35, sh.t - tFree) / T; times = times.map(function (x) { return x * k2; }); feed = piecewisePath(pts, times); feedAt = Math.max(0, sh.t - times.reduce(function (a, b) { return a + b; }, 0));
             }
             steps.push({ t: feedAt, op: "spawn", id: e.prop, tag: tag, p: pts[0] });
             steps.push({ t: feedAt, op: "fly", prop: tag, path: feed.path, dt: feed.dt, v: feed.v, w: [0, 0, 0], meet: implTag, keep: true });
           } else {
-            var lead = Math.max(0.35, Math.min(sh.t, 0.9)), fa = Math.max(0, sh.t - lead);
-            var src = add(add(contact, mul(fwd, 7)), [0, 0.4, 0]), fp = feedPath(src, contact, lead);
+            var lead = Math.max(0.35, Math.min(sh.t - tFree, 0.9)), fa = Math.max(0, sh.t - lead);
+            var src = add(add(contact, mul(fwd, 7)), key === "Head" ? [4, 0.4, -2] : [0, 0.4, 0]), fp = feedPath(src, contact, lead);
             steps.push({ t: fa, op: "spawn", id: e.prop, tag: tag, p: src });
             steps.push({ t: fa, op: "fly", prop: tag, path: fp.path, dt: fp.dt, v: fp.v, w: [0, 0, 0], meet: implTag, keep: true });
           }
@@ -1018,21 +1225,66 @@
           }
           // A putt (or any ground stroke given a distance) rolls and stops where asked: constant rolling
           // deceleration, so the ball comes to rest exactly at the distance (default 4 m for a putt).
-          if (!out && hb.ground && (spec.distance || /putt/.test(String(script) + " " + clip))) {
+          if (ctx.cloth) {
+            var cv = { soft: 1.2, medium: 2.6, hard: 4.5, max: 6 }[spec.speed || "medium"], cd = add(fwd, mul(cross([0, 1, 0], fwd), (spec.side || 0) * 0.45));
+            out = { f: clothRoll(contact, cd, cv, 0.0286, ctx.cloth, 3) }; ws = [0, 0, 0];
+            spec.applied = { kind: "roll", side: spec.side || 0, ms: cv, arc: "ground", speed: spec.speed };
+          }
+          // Along the ground to a place: a putt, a pass, a croquet stroke. A full golf shot or a shot at goal flies.
+          var passG = /\bpass/.test(String(text).toLowerCase()) && !/saucer|lift/.test(String(text).toLowerCase());
+          if (!out && hb.ground && (/putt/.test(String(script) + " " + clip) || spec.distance && (passG || /croquet/.test(e.by)))) {
             var dRoll = spec.distance || 4, decel = 0.65, v0 = Math.sqrt(2 * decel * dRoll), Tr = v0 / decel, rollPath = [];
             var rdir = norm(add(fwd, mul(cross([0, 1, 0], fwd), -(spec.side || 0) * 0.08)));
             for (var ti = 0; ti <= Tr + 1e-6; ti += FLY_DT) { var dd = v0 * ti - 0.5 * decel * ti * ti; var rp = add(contact, mul(rdir, dd)); rollPath.push(rp[0], contact[1], rp[2]); }
             out = { v: [0, 0, 0], f: { path: rollPath, dt: FLY_DT, v: [0, 0, 0] } };
             spec.applied = { kind: "roll", side: spec.side || 0, distance: dRoll, ms: +v0.toFixed(1), arc: "ground", speed: spec.speed };
           }
-          if (out) steps.push({ t: sh.t, op: "fly", prop: tag, path: out.f.path, dt: out.f.dt, v: out.f.v, w: ws });
-          else {
-            var sp = Math.max(hb.min || 14, Math.min(hb.max || 38, spd * (hb.gain || 1.3) * 1.6)), el = (hb.elev || 8) * DEG;
-            var vOut = add(mul(fwd, sp * Math.cos(el)), [0, sp * Math.sin(el), 0]);
-            var fo = flight(contact, vOut, e.prop, ws, never, 3, ctx.surface ? [ctx.surface] : []);
-            steps.push({ t: sh.t, op: "fly", prop: tag, path: fo.path, dt: fo.dt, v: fo.v, w: ws });
+          // A header at goal: nodded down into a corner.
+          if (!out && goal && key === "Head") {
+            var hx = (spec.side != null ? spec.side : -0.6) * (goal.width / 2 - 0.4), hy = 0.25 + (spec.height != null ? spec.height : 0.3) * (goal.height - 0.6), hv = null;
+            for (var ha = -4; ha <= 30 && !hv; ha += 2) { var hc = solveAimed(contact, add(goal.center, [hx, hy, 0.3]), ha, e.prop, [0, 0, 0]); if (hc && len(hc) < 20) hv = hc; }
+            ctx.checks.push({ ok: !!hv, what: "no header reaches the goal from this contact" });
+            if (hv) { var hf = flyStep(sh.t, tag, contact, hv, e.prop, [0, 0, 0], overLine(goal)); out = { f: hf }; ws = [0, 0, 0]; }
+            spec.applied = { kind: "goal", side: +(hx / (goal.width / 2)).toFixed(2), height: +(hy / goal.height).toFixed(2), curve: 0, speed: spec.speed, arc: "header", ms: hv ? +len(hv).toFixed(1) : null };
           }
-          ctx.checks.push({ ok: sh.t > last * 0.1 && sh.t < last * 0.95, what: "the strike's contact is outside the swing" });
+          if (!out) {
+            // A stick, club or bat: the words (or the planner) place the shot the way they place a kick.
+            var right = cross([0, 1, 0], fwd), ground = hb.ground, curl = spec.curve, low = String(text).toLowerCase();
+            // Golf's own words for a bending shot: draw and hook turn over toward the golfer's side, fade and slice away.
+            if (/^golf/.test(e.by)) { if (/\b(draw|hook)/.test(low)) curl = left ? 0.8 : -0.8; else if (/\b(fade|slice)/.test(low)) curl = left ? -0.8 : 0.8; }
+            var maxV = (hb.max || 38) * SPEED_CAP[spec.speed || "medium"] / 0.85, aimed = null, spinS = curl ? add(ws, [0, 75 * curl, 0]) : ws;
+            if (goal && useSweet) {
+              var gs = spec.side != null ? spec.side : 0.7 * style.mirror, gh = spec.height != null ? spec.height : spec.arc === "flat" ? 0.1 : 0.55, rg = (physDefs[e.prop] || { radius: 0.04 }).radius || 0.04;
+              var gx = gs * (goal.width / 2 - 0.12 - rg), gy = rg + 0.03 + gh * (goal.height - 0.16 - 2 * rg), gT = add(goal.center, add(mul(right, gx), add([0, gy, 0], mul(fwd, 0.3))));
+              for (var ga = contact[1] > 1 ? -14 : 0.5; ga <= 40 && !aimed; ga += 0.5) { var gv = solveAimed(contact, gT, ga, e.prop, [0, 0, 0]); if (gv && len(gv) <= maxV * (spec.speed === "soft" ? 0.8 : 1)) aimed = gv; }
+              ctx.checks.push({ ok: !!aimed, what: "no shot reaches the goal from where the stick meets the ball" });
+              if (aimed) { out = { f: flyStep(sh.t, tag, contact, aimed, e.prop, [0, 0, 0], overLine(goal)) }; ws = [0, 0, 0]; spec.applied = { kind: "goal", side: +gs.toFixed(2), height: +gh.toFixed(2), curve: 0, speed: spec.speed, arc: spec.arc, ms: +len(aimed).toFixed(1) }; }
+            } else if (spec.distance) {
+              var dT = add(add([contact[0], (physDefs[e.prop] || { rest: 0.04 }).rest || 0.04, contact[2]], mul(fwd, spec.distance)), mul(right, (spec.side || 0) * spec.distance * 0.15));
+              var dA = spec.arc === "flat" ? [6, 9, 12, 15, 18] : spec.arc === "high" ? [30, 35, 40] : spec.arc === "lob" ? [42, 47, 52] : [hb.elev || 12, 15, 20, 25, 30, 35, 40];
+              for (var di = 0; di < dA.length && !aimed; di++) { var dV = solveAimed(contact, dT, dA[di], e.prop, spinS); if (dV && len(dV) <= Math.max(maxV, 20) * 1.35) aimed = dV; }
+              ctx.checks.push({ ok: !!aimed, what: "no shot carries " + spec.distance.toFixed(0) + " m from this contact" });
+              if (aimed) { out = { f: flight(contact, aimed, e.prop, spinS, never, 7, []) }; ws = spinS; spec.applied = { kind: "carry", side: spec.side || 0, distance: spec.distance, curve: curl, speed: spec.speed, arc: spec.arc, ms: +len(aimed).toFixed(1) }; }
+            }
+          }
+          if (out) steps.push({ t: sh.t, op: "fly", prop: tag, path: out.f.path, dt: out.f.dt, v: out.f.v, w: ws, by: striker });
+          else {
+            var sp = Math.max(hb.min || 14, Math.min(hb.max || 38, spd * (hb.gain || 1.3) * 1.6)), elD = hb.elev || 8;
+            sp *= SPEED_CAP[spec.speed || "medium"] / 0.85;
+            if (/home ?run/.test(low)) { elD = 30; sp = maxV; }
+            else if (ground && passG) { elD = 0; sp *= 0.6; }
+            else if (spec.height != null && spec.height <= 0.1) elD = ground ? 0 : -6;
+            else if (spec.arc === "flat") elD = Math.min(elD, 6); else if (spec.arc === "high" || /fly ball|pop ?up|\bsix\b/.test(low)) elD += 14; else if (spec.arc === "lob") elD += 26;
+            // Pulled or pushed to a side; a bending ball starts on the other side of its line and comes back.
+            var yawA = ((spec.side || 0) * 16 - (curl || 0) * 7) * DEG, el = elD * DEG, dirS = norm(add(mul(fwd, Math.cos(yawA)), mul(right, Math.sin(yawA))));
+            if (curl) ws = spinS;
+            spec.applied = { kind: "free", side: spec.side || 0, curve: curl, speed: spec.speed, arc: spec.arc, ms: +sp.toFixed(1), angle: elD };
+            var vOut = add(mul(dirS, sp * Math.cos(el)), [0, sp * Math.sin(el), 0]);
+            var fo = flight(contact, vOut, e.prop, ws, never, 3, ctx.surface ? [ctx.surface] : []);
+            steps.push({ t: sh.t, op: "fly", prop: tag, path: fo.path, dt: fo.dt, v: fo.v, w: ws, by: striker });
+          }
+          ctx.checks.push({ ok: sh.t > last * 0.04 && sh.t < last * 0.95, what: "the strike's contact is outside the swing" });
+          });
         }
       });
       // Steps run in time order (stable: same-time steps keep their written order).

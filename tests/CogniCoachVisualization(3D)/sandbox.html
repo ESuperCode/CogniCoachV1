@@ -70,9 +70,10 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261215u"></script>
-  <script src="motion-pack.js?v=20261215u"></script>
-  <script src="cogni-engine.js?v=20261215u"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261216a"></script>
+  <script src="motion-phrases.js?v=20261216a"></script>
+  <script src="motion-pack.js?v=20261216a"></script>
+  <script src="cogni-engine.js?v=20261216a"></script>
   <script>
   (function () {
     "use strict";
@@ -105,12 +106,12 @@
     // ------------------------------------------------------------------ Unity loader
     var buildUrl = "BuildV2";
     var config = {
-      dataUrl: buildUrl + "/Builds.data?v=20261215u", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261215u", codeUrl: buildUrl + "/Builds.wasm?v=20261215u",
+      dataUrl: buildUrl + "/Builds.data?v=20261216a", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261216a", codeUrl: buildUrl + "/Builds.wasm?v=20261216a",
       streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     };
     var loader = document.createElement("script");
-    loader.src = buildUrl + "/Builds.loader.js?v=20261215u";
+    loader.src = buildUrl + "/Builds.loader.js?v=20261216a";
     loader.onload = function () {
       createUnityInstance(canvas, config, function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; })
         .then(function (instance) {
@@ -137,6 +138,8 @@
       var clip = CogniPack.pack(payload, name);
       clip.loop = true;
       clip.airSpeed = CogniPack.airSpeed(plan.script);
+      clip.swing = CogniPack.swingOf(plan.script, CogniPack.equipmentFor((text || "") + " " + (plan.title || ""), plan.script || ""));
+      clip.mirror = side === "left";
       send("LoadLibrary", JSON.stringify({ clips: [clip] }));
       lastPlan = plan; lastText = text || plan.title || "";
       return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, side, plan.trajectory || null).then(function () {
