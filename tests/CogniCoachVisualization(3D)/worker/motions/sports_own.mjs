@@ -354,3 +354,76 @@ act("kite_fly_reel_in", "Reeling in the kite: holding the spool in one hand, win
   ...[1, 2, 3, 4, 5, 6].map((i) => [i * 0.4, { rh: [0.1 + 0.06 * Math.cos(i * Math.PI / 2), 0.22 + 0.06 * Math.sin(i * Math.PI / 2), 0.34, "in"] }]),
   [2.8, { rh: [0.1, 0.22, 0.34, "in"] }]);
 more("kite_flying", `launch: kite_fly_launch; figure eight: kite_fly_figure_eight(times=2); dive and pull up: kite_fly_dive_pull; reel it in: kite_fly_reel_in; launch and climb: kite_fly_launch | kite_fly(times=2); loops: kite_fly_figure_eight(times=3); dive twice: kite_fly_dive_pull | kite_fly_dive_pull; bring it down: kite_fly(times=1) | kite_fly_reel_in; full flight: kite_fly_launch | kite_fly | kite_fly_dive_pull | kite_fly_reel_in; steer and dive: kite_fly_figure_eight | kite_fly_dive_pull; walk back and fly: walk(times=2) | kite_fly_launch`);
+
+// ---- unicycling: on the saddle (as unicycle_ride in extra.mjs: the pedals go round a crank under the hips)
+const crank2 = (a) => { const f = (p) => [0.1, 0.18 + 0.14 * Math.cos(p), 0.06 + 0.14 * Math.sin(p), 2], r = f(a), l = f(a + Math.PI); return { rf: r, lf: [-l[0], l[1], l[2], 2], drop: 0 }; };
+const uniArms = (s = 0) => ({ right_arm: A(74 + 10 * s, 86, 0, 24), left_arm: A(74 - 10 * s, 86, 0, 24) });
+cyc("unicycle_idle", "Unicycle idling: staying in one place by rocking the wheel half a turn forward and back under the body, one foot pushing down each way, arms out for balance.", 1.4,
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const ph = Math.sin(i * Math.PI / 4), a = Math.PI / 2 + 0.9 * ph; return [i * 0.175, { body: B(2 * ph, 0, 0, 0.1, 1) }, crank2(a), T(4 + 2 * ph, 0, 0), uniArms(ph)]; }));
+cyc("unicycle_backward", "Unicycle riding backwards: sitting tall, pedalling the wheel round the other way, the body leaning very slightly back, arms out to balance.", 1.2,
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = -i * Math.PI / 4, s = Math.sin(a); return [i * 0.15, { body: B(-3, 0, 2 * s, 0.1, 1) }, crank2(a), T(0, 0, -3 * s), uniArms(s)]; }));
+act("unicycle_hop", "Unicycle hop: pedals level, one hand holding the front of the saddle, crouch and spring so the wheel jumps off the ground with the rider, and land with bent knees.",
+  [0, { body: B(0, 0, 0, 0.1, 1) }, crank2(0), T(6), { rh: [0.0, -0.04, 0.16, "down"], left_arm: A(74, 86, 0, 24) }],
+  [0.4, { body: B(6, 0, 0, 0.04, 1) }, T(16), { rh: [0.0, -0.02, 0.14, "down"] }],
+  [0.65, { body: B(0, 0, 0, 0.34, 1) }, T(4)],
+  [0.9, { body: B(4, 0, 0, 0.04, 1) }, T(12)],
+  [1.3, { body: B(0, 0, 0, 0.1, 1) }, T(6)]);
+act("unicycle_turn", "Unicycle turn: riding, lean into the turn and twist the shoulders and hips round the way to go, arms sweeping to swing the wheel, then ride on.",
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = i * Math.PI / 4, s = Math.sin(a), k = Math.sin(i * Math.PI / 8); return [i * 0.15, { body: B(0, 70 * (1 - Math.cos(i * Math.PI / 8)) / 2, 2 * s + 8 * k, 0.1, 1) }, crank2(a), T(4, -16 * k, -3 * s), { right_arm: A(74 - 20 * k, 86 - 30 * k, 0, 24), left_arm: A(74 + 10 * k, 86, 0, 24) }]; }));
+more("unicycling", `idle in place: unicycle_idle(times=3); ride backwards: unicycle_backward(times=4); hop: unicycle_hop; turn: unicycle_turn; ride and turn: unicycle_ride(times=2) | unicycle_turn; idle and hop: unicycle_idle(times=2) | unicycle_hop; forward and back: unicycle_ride(times=3) | unicycle_idle | unicycle_backward(times=3); hop twice: unicycle_hop | unicycle_hop; slalom: unicycle_turn | unicycle_turn(side=left) | unicycle_turn`);
+
+// ---- pogo
+const pogoFeet = (d) => ({ rf: [0.11, 0, 0.16, 2], lf: [-0.11, 0, 0.16, 2], drop: d });
+act("pogo_high_bounce", "Pogo high bounce: a few small bounces to build up, then a deep knee drive into the spring for one big jump, legs tucked up under the handle, and land with bent knees.",
+  [0, GND(), pogoFeet(0.22), T(8), H2(0.15, 0.16, 0.24, "out")],
+  [0.2, AIR(0.2), pogoFeet(0.08), T(4), H2(0.15, 0.04, 0.24, "out")], [0.4, AIR(0.32)], [0.6, AIR(0.2)],
+  [0.8, GND(), pogoFeet(0.3), T(12)],
+  [1.1, AIR(0.3), pogoFeet(0.06), T(2)], [1.45, AIR(0.7), pogoFeet(0.16), T(8)], [1.8, AIR(0.3), pogoFeet(0.06), T(4)],
+  [2.1, GND(), pogoFeet(0.28), T(12)],
+  [2.4, pogoFeet(0.22), T(8)]);
+act("pogo_turn", "Pogo turning bounce: keep bouncing while twisting the stick and hips a quarter turn each bounce, coming round to face the other way.",
+  ...[0, 1, 2, 3].flatMap((i) => [[i * 0.8, GND(), { body: B(0, i * 45, 0) }, pogoFeet(0.22), T(8), H2(0.15, 0.16, 0.24, "out")], [i * 0.8 + 0.4, AIR(0.3), { body: B(0, i * 45 + 22, 0) }, pogoFeet(0.08), T(4)]]),
+  [3.2, GND(), { body: B(0, 180, 0) }, pogoFeet(0.22), T(8)]);
+cyc("pogo_one_foot", "Pogo one foot: bouncing with only the right foot on its step, the left leg swung out to the side and back for show and balance.", 0.8,
+  [0, GND(), { rf: [0.11, 0, 0.16, 2], drop: 0.22 }, { left_leg: L(36, 90, 0, 20) }, T(8, 0, -4), H2(0.15, 0.16, 0.24, "out")],
+  [0.2, AIR(0.2), { rf: [0.11, 0, 0.16, 2], drop: 0.08 }, { left_leg: L(42, 90, 0, 14) }, T(4, 0, -4), H2(0.15, 0.04, 0.24, "out")], [0.4, AIR(0.3)], [0.6, AIR(0.2)]);
+more("pogo", `high bounce: pogo_high_bounce; turn around: pogo_turn; one foot: pogo_one_foot(times=4); bounce and turn: pogo_bounce(times=3) | pogo_turn; build up and jump: pogo_bounce(times=3) | pogo_high_bounce; one foot then two: pogo_one_foot(times=3) | pogo_bounce(times=3); trick set: pogo_turn | pogo_one_foot(times=2) | pogo_high_bounce`);
+
+// ---- yo-yo (gear.js runs the string down and up from the throwing hand)
+const yyFeet = () => [GND(), F(0.14, 0, 0.14, 0.06, 0.02)];
+act("yo_yo_sleeper", "Yo-yo sleeper: throw hard down from the shoulder and hold the hand still, palm down, while the yo-yo spins at the bottom of the string, then a sharp tug brings it back up.",
+  [0, ...yyFeet(), T(3, 0, 0, 10), { rh: [0.26, 0.46, 0.24, "down"], left_arm: A(12, 60, 0, 20) }],
+  [0.3, { rh: [0.26, 0.12, 0.42, "back"] }],
+  [0.5, { rh: [0.26, 0.18, 0.4, "down"] }],
+  [2.0, { rh: [0.26, 0.18, 0.4, "down"] }, T(6, 0, 0, 24)],
+  [2.2, { rh: [0.26, 0.26, 0.38, "down"] }],
+  [2.5, { rh: [0.26, 0.4, 0.3, "back"] }, T(3, 0, 0, 10)]);
+act("yo_yo_walk_the_dog", "Yo-yo walk the dog: throw a sleeper, lower the hand so the spinning yo-yo touches the floor and rolls forward, follow it a few steps bent over, then tug it home.",
+  [0, ...yyFeet(), T(3, 0, 0, 10), { rh: [0.26, 0.46, 0.24, "down"], left_arm: A(12, 60, 0, 20) }],
+  [0.3, { rh: [0.26, 0.12, 0.42, "back"] }],
+  [0.8, F(0.14, -0.1, 0.14, 0.2, 0.08), T(28, 0, 0, 20), { rh: [0.24, -0.1, 0.5, "down"] }],
+  [1.6, T(30, 0, 0, 24), { rh: [0.24, -0.14, 0.6, "down"] }],
+  [2.2, F(0.14, 0, 0.14, 0.06, 0.02), T(6, 0, 0, 14), { rh: [0.26, 0.2, 0.4, "down"] }],
+  [2.6, { rh: [0.26, 0.4, 0.3, "back"] }, T(3, 0, 0, 10)]);
+act("yo_yo_around_the_world", "Yo-yo around the world: throw forward instead of down, then swing the arm in a big circle up over the shoulder and round, the yo-yo flying round at the end of the string, and catch it.",
+  [0, ...yyFeet(), T(3, 0, 0, 10), { rh: [0.26, 0.46, 0.24, "down"], left_arm: A(12, 60, 0, 20) }],
+  [0.35, { right_arm: A(90, 4, 0, 10) }],
+  [0.75, { right_arm: A(160, 20, 0, 10) }, T(0, 0, 0, -10)],
+  [1.15, { right_arm: A(120, 170, 0, 10) }],
+  [1.55, { right_arm: A(40, 120, 0, 10) }, T(3, 0, 0, 6)],
+  [1.9, { right_arm: A(70, 10, 0, 20) }],
+  [2.3, { rh: [0.26, 0.4, 0.3, "back"] }, T(3, 0, 0, 10)]);
+act("yo_yo_rock_the_baby", "Yo-yo rock the baby: throw a sleeper, the left hand reaches over and pinches the string high to make a triangle cradle, the yo-yo swings back and forth inside it, then let go and tug it back.",
+  [0, ...yyFeet(), T(3, 0, 0, 10), { rh: [0.26, 0.46, 0.24, "down"], left_arm: A(12, 60, 0, 20) }],
+  [0.3, { rh: [0.26, 0.12, 0.42, "back"] }],
+  [0.9, { rh: [0.2, 0.62, 0.34, "down"], lh: [-0.02, 0.36, 0.38, "in"] }, T(3, 0, 0, 14)],
+  [1.3, { rh: [0.24, 0.62, 0.34, "down"], lh: [0.02, 0.36, 0.38, "in"] }],
+  [1.7, { rh: [0.16, 0.62, 0.34, "down"], lh: [-0.06, 0.36, 0.38, "in"] }],
+  [2.1, { rh: [0.24, 0.62, 0.34, "down"], lh: [0.02, 0.36, 0.38, "in"] }],
+  [2.6, { rh: [0.26, 0.2, 0.4, "down"], left_arm: A(12, 60, 0, 20) }],
+  [3.0, { rh: [0.26, 0.4, 0.3, "back"] }, T(3, 0, 0, 10)]);
+cyc("yo_yo_loop", "Yo-yo loop the loop: throw the yo-yo out forward and, as it comes back, flick the wrist so it loops over the hand and out again, over and over without catching.", 0.8,
+  [0, ...yyFeet(), T(3, 0, 0, 6), { rh: [0.24, 0.24, 0.36, "in"], left_arm: A(12, 60, 0, 20) }],
+  [0.25, { rh: [0.24, 0.22, 0.48, "in"] }],
+  [0.5, { rh: [0.24, 0.3, 0.38, "in"] }]);
+more("yo_yo", `sleeper: yo_yo_sleeper; walk the dog: yo_yo_walk_the_dog; around the world: yo_yo_around_the_world; rock the baby: yo_yo_rock_the_baby; loop the loop: yo_yo_loop(times=5); sleeper then walk the dog: yo_yo_sleeper | yo_yo_walk_the_dog; trick run: yo_yo_throw | yo_yo_around_the_world | yo_yo_loop(times=3); cradle and around: yo_yo_rock_the_baby | yo_yo_around_the_world`);

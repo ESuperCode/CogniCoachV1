@@ -68,7 +68,10 @@ for (const [id, s] of SPORTS) {
 // move without the still end hold, so a move keeps one width alone and in a drill (vertical_two_hand_swing then
 // catcher_crouch had pushed an arm 5 cm into the body with the width the end hold gave); measured alone, these two
 // now hold the move's width into an end pose where the hands sit a little further apart.
-const GRIP_KNOWN = { wrist_shot: 0.066, push_pass: 0.104, hammer_throw: 0.088, two_hand_backhand: 0.115 };
+//   low_two_hand_swing (added 17 Dec): the grip pass now stops short of pushing an arm into the body (it had held the
+//     hands together through the hips, 4.8 cm into the body); its authored arms cross the hips too close and it needs
+//     re-authoring, until then the hands drift 5.8 cm at the bottom of the swing instead.
+const GRIP_KNOWN = { wrist_shot: 0.066, push_pass: 0.104, hammer_throw: 0.088, two_hand_backhand: 0.115, low_two_hand_swing: 0.058 };
 {
   const bad = measure("golf_bunker_shot", { grip: "held", raw: true }).grip;
   if (!(bad > LIMITS.grip)) fail(`the grip check did not catch hands wandering on the club without the grip pass (${bad})`);

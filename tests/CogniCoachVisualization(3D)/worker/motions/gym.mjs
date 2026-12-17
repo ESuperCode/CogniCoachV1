@@ -26,3 +26,10 @@ cyc("incline_push_up", "Incline push-up: hands on a bench, feet on the floor, lo
 act("one_arm_row", "One-arm dumbbell row: one hand and one knee on a bench, back flat, pull the weight from a long arm up to the hip.", [0, GND(), { rf: [0.2, 0, -0.06, 10], drop: 0.04, left_leg: L(18, 0, 0, 108) }, T(76, 0, 0, -20), { rh: [0.22, -0.36, 0.42, "down"], lh: [-0.18, -0.26, 0.5, "down"] }], [0.6, T(74, 8, 0, -20), { rh: [0.24, 0.02, 0.14, "back"] }], [0.8, {}], [1.5, T(76, 0, 0, -20), { rh: [0.22, -0.36, 0.42, "down"] }]);
 const pair = (y, z, hint, x = 0.24) => ({ rh: [x, y, z, hint, "w"], lh: [-x, y, z, hint, "w"] });
 act("tire_flip", "Tire flip: deep squat with the chest against the tire and the hands under its edge, drive up with the legs, turn the hands over, then walk it up with long pushing steps until it falls.", [0, GND(), F(0.26, 0, 0.26, 0, 0.42, 20), T(46, 0, 0, -24), pair(-0.34, 0.5, "back")], [0.7, F(0.26, 0, 0.26, 0, 0.1, 20), T(34, 0, 0, -18), pair(-0.02, 0.5, "back")], [0.95, { rf: [0.2, 0.2, 0.3, 10], lf: [-0.2, 0, -0.16, 10], drop: 0.06 }, T(24, 0, 0, -10), pair(0.22, 0.5, "down")], [1.2, { rf: [0.2, 0, 0.34, 10], lf: [-0.2, 0.02, -0.3, 10], drop: 0.12 }, T(34, 0, 0, -20), pair(0.16, 0.6, "down")], [1.5, { lf: [-0.2, 0.14, 0.16, 10], rf: [0.2, 0, 0.02, 10], drop: 0.06 }, pair(0.2, 0.6, "down")], [1.7, { lf: [-0.2, 0, 0.36, 10], rf: [0.2, 0.03, -0.3, 10], drop: 0.12 }, T(34, 0, 0, -20), pair(0.24, 0.62, "down")], [2.0, T(36, 0, 0, -20), pair(0.3, 0.66, "down")], [2.7, F(0.18, 0, 0.18, 0, 0.02, 10), T(6), pair(0.04, 0.2, "back")]);
+// Re-authored over the captured base motion, whose hands sat inside the thighs at the bottom (6 cm, more once the grip
+// pass held them to the bar) and drifted apart on the way up.
+cyc("upright_row", "Upright row: hands close together on a bar hanging in front of the thighs, pull it straight up the body to the chest with the elbows leading high and out, then lower it slowly.", 2.2,
+  [0, GND(), F(0.14, 0, 0.14, 0, 0.02), T(2), H2(0.1, -0.1, 0.26, "back")],
+  [0.8, T(0, 0, 0, -4), H2(0.08, 0.44, 0.12, "out")],
+  [1.1, H2(0.08, 0.46, 0.12, "out")],
+  [2.0, T(2), H2(0.1, -0.08, 0.26, "back")]);

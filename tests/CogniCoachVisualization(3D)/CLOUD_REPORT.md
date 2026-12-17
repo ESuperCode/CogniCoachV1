@@ -158,7 +158,8 @@ two chess drills). Skydiving: exit, backloop, wave off, altimeter check, sit fly
 the head through the floor; the body now rises through the loop as a flipping body does round its middle).
 Footgolf: reading the green, and footgolf drills built from the real kicks. Paragliding: big ears, speed bar, wing
 check, weight shift, spiral dive, ground handling (kiting the wing). Kite flying: launch, sport-kite figure eight,
-dive and pull-up, reeling in. A `speargun` is drawn in `gear.js` for the spearfishing moves.
+dive and pull-up, reeling in. Unicycling: idling, riding backwards, hop, turn. Pogo: high bounce, turning bounce, one
+foot. Yo-yo: sleeper, walk the dog, around the world, rock the baby, loop the loop. A `speargun` is drawn in `gear.js` for the spearfishing moves.
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
 
@@ -168,6 +169,13 @@ into the body. Cause: the grip pass took the hands' width from the whole held sp
 only when the move is last) changed it. The width now comes from the move without its end hold, so every two-handed
 move holds one width wherever it plays. Side effect, written in `faults_test.mjs`: push_pass and two_hand_backhand,
 measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already listed for letting go at the finish).
+A later pair (`backward_skating` then `upright_row`) showed the deeper cause: holding the hands together can pull an
+arm into the body. A survey of the captured (base) motions found 7, all two-handed, 3 to 5 cm in. Now the grip pass
+takes, frame by frame, only as much of its correction as keeps the arms within the 3 cm the compile report allows (or
+no deeper than the authored pose), and that share changes smoothly over time. All 7 are now at or under about 3 cm.
+`upright_row` itself was re-authored (`gym.mjs`): the captured one hung the hands inside the thighs and its elbows
+never led; now the bar hangs in front of the thighs and the elbows rise high and out. `low_two_hand_swing` now drifts
+5.8 cm apart at the bottom instead of going through the hips; written down in `faults_test.mjs`, needs re-authoring.
 
 ## Needs to be watched in the real 3D player
 | Prompt to type | What to look for |
@@ -189,6 +197,7 @@ measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already
 | `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
+| `unicycle idle`, `unicycle backwards`, `pogo high bounce`, `yo-yo walk the dog`, `yo-yo around the world`, `upright row` | wheel and pogo stick under the feet; yo-yo string from the right hand; the bar rises with elbows high |
 | `paragliding big ears`, `paraglider spiral dive`, `kite flying figure eight`, `fly a kite and reel it in` | wing drawn over the flying moves; kite line still in the hands |
 | `skydiving backloop`, `skydiving exit`, `skydiving head down`, `footgolf read the green` | the loop turns over backwards once; head-down stays upside down |
 | `chess castling`, `chess resign`, `esports flick shot`, `esports controller play` | sitting on the chair, feet on the floor; table and desk still at the hands |
@@ -208,9 +217,9 @@ measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
 - **363 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
-- **61 sports still fill up with general training moves** (245 of 306 have 20 of their own). Paintball, scuba diving,
-  snorkeling, spearfishing, juggling, hula hoop, chess, esports, skydiving, footgolf, paragliding and kite flying done this round; next by how often they are
-  played: tag games, four square, hopscotch, unicycling, pogo, yo-yo.
+- **58 sports still fill up with general training moves** (248 of 306 have 20 of their own). Paintball, scuba diving,
+  snorkeling, spearfishing, juggling, hula hoop, chess, esports, skydiving, footgolf, paragliding, kite flying, unicycling, pogo and yo-yo done this round; next by how
+  often they are played: tag games, four square, hopscotch, pole dancing, aerial silks.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
   on tag games and capture the flag. The kickboard: the Unity side already has a `kickboard` prop held in both hands
   for flutter and dolphin kicks, so `swim_float` is not added on top (it would draw a second board); instead a new

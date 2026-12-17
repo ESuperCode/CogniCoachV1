@@ -801,6 +801,11 @@ function steady(rec, rot, side, moved) {
   const a = pose(rec.rot)[side + "_elbow"], b = pose(rot)[side + "_elbow"];
   return me.norm3(me.sub(a, b)) > moved + 1.5 ? rec.rot : rot;
 }
+const GRIP_PEN = 0.03; // m: as deep as the compile report lets an arm into the body before it calls it an issue
+function armPen(rot) {
+  const w = me.worldRotations({ ...rot, body: me.I3() }), p = me.forwardKinematics(w);
+  return Math.max(bodyPenetration(w, p, "right"), bodyPenetration(w, p, "left"));
+}
 function handsOf(rec) {
   const world = me.worldRotations({ ...rec.rot, body: me.eulerToMatrix(rec.scal.pitch, rec.scal.turn, -rec.scal.roll) }), pos = me.forwardKinematics(world);
   return { right: pos.right_hand, left: pos.left_hand };
@@ -829,15 +834,26 @@ export function keepGrip(recs) {
       let wt = ds.map((d, k) => !on[k] || !dirs[k] ? 0 : d >= GRIP_NEAR ? 1 : Math.min(1, (GRIP_NEAR - d) / (0.4 * (GRIP_NEAR - D) || 1)));
       for (let pass = 0; pass < 2; pass++) { const w0 = wt; wt = w0.map((x, k) => { let t = 0, ws = 0; for (let q = -2; q <= 2; q++) { if (w0[k + q] === undefined) continue; t += w0[k + q] * (3 - Math.abs(q)); ws += 3 - Math.abs(q); } return Math.min(x, t / ws) || t / ws; }); }
       const cs = hs.map((h, k) => !dirs[k] ? [0, 0, 0] : me.scale(me.sub(me.add(h[lead], me.scale(dirs[k], D)), h[trail]), wt[k]));
-      for (let j = i; j <= e; j++) {
-        const c = cs[j - i]; if (me.norm3(c) < 0.2) continue;
-        const ease = Math.min(1, i === 0 ? 1 : (j - i + 1) / GRIP_EASE, e === n - 1 ? 1 : (e - j + 1) / GRIP_EASE), h = hs[j - i];
-        const to = me.add(h[trail], me.scale(c, ease));
-        recs[j].rot = steady(recs[j], reachArm(recs[j].rot, recs[j].scal, trail, to), trail, me.norm3(c) * ease);
+      const reach = (j, f) => {
+        const c = cs[j - i]; if (me.norm3(c) < 0.2 || f <= 0) return recs[j].rot;
+        const ease = f * Math.min(1, i === 0 ? 1 : (j - i + 1) / GRIP_EASE, e === n - 1 ? 1 : (e - j + 1) / GRIP_EASE), h = hs[j - i];
+        const to = me.add(h[trail], me.scale(c, ease)), r = { ...recs[j] };
+        r.rot = steady(r, reachArm(r.rot, r.scal, trail, to), trail, me.norm3(c) * ease);
         // an arm already straight cannot reach further: the lead hand comes the rest of the way along the same line
-        const h2 = handsOf(recs[j]), miss = me.sub(to, h2[trail]);
-        if (me.norm3(miss) > 0.3) recs[j].rot = steady(recs[j], reachArm(recs[j].rot, recs[j].scal, lead, me.sub(h2[lead], miss)), lead, me.norm3(miss));
-      }
+        const h2 = handsOf(r), miss = me.sub(to, h2[trail]);
+        if (me.norm3(miss) > 0.3) r.rot = steady(r, reachArm(r.rot, r.scal, lead, me.sub(h2[lead], miss)), lead, me.norm3(miss));
+        return r.rot;
+      };
+      // the hands never close up through the body (a stick swung across the hips, a handle pulled to the belly): each
+      // frame takes as much of the correction as keeps the arms out of the body, and that share changes smoothly
+      const okPen = (j) => Math.max(GRIP_PEN, armPen(recs[j].rot) + 0.005);
+      const share = [];
+      for (let j = i; j <= e; j++) { const ok = okPen(j); let f = 1; while (f > 0 && armPen(reach(j, f)) > ok) f -= 0.25; share.push(Math.max(0, f)); }
+      let sm = share.map((_, k) => Math.min(...share.slice(Math.max(0, k - 3), k + 4)));
+      for (let pass = 0; pass < 2; pass++) { const s0 = sm; sm = s0.map((_, k) => { let t = 0, ws = 0; for (let q = -2; q <= 2; q++) { if (s0[k + q] === undefined) continue; t += s0[k + q] * (3 - Math.abs(q)); ws += 3 - Math.abs(q); } return t / ws; }); }
+      const out = [];
+      for (let j = i; j <= e; j++) { const ok = okPen(j); let f = sm[j - i], r = reach(j, f); while (f > 0 && armPen(r) > ok) { f = Math.max(0, f - 0.1); r = reach(j, f); } out.push(r); }
+      for (let j = i; j <= e; j++) recs[j].rot = out[j - i];
     }
     i = e;
   }
