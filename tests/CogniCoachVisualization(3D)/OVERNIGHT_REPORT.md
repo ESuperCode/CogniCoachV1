@@ -276,3 +276,31 @@ Still open:
   ("high jump flop" is not a real Fosbury flop). The check stops new ones, it does not fix these.
 - The two-handed backhand still meets the ball low (0.81 m).
 - The Python copy of the new dunk motion has not been run (no Python 3.6+ here).
+
+## 306 sports, and filming them (v=20261217e)
+Asked for: swim strokes that look right, gear for every Olympic or widely played sport, at least 20 motions per sport.
+
+- 306 sports with their own gear, ground and words, each with at least 20 moves. SPORT_COVERAGE.md lists them all, and says
+  how many moves are the sport's own: 232 sports reach 20 alone, 74 are filled up with training moves. The library has
+  1,126 motions; many sports share some.
+- Freestyle and butterfly were re-authored: the arms recover over the water and enter in front of the head.
+- Throws and takedowns (judo, wrestling) have a partner who is thrown, every time the drill throws again.
+
+About 230 prompts were filmed in the dev build and looked at, three or more frames each. Found there and fixed, with the
+rule that now prevents it:
+- Flares and six-step: hands off the floor, a leg under it. Now measured (motions/check.mjs).
+- An arm through the body between two moves: the route is planned for the path really taken. 1,100 random pairs of moves had
+  none; 400 pairs run in npm test (motions/pairs.mjs).
+- Cricket bowling ran off the pitch; cricket batting swung like baseball; the bocce throw had no ball and the wrong throw.
+- "Horse show jumping" patted the horse, "mogul skiing" did snowplough turns, "uneven bars" did a back tuck with no bars:
+  a word that only names the sport no longer picks the move.
+- "Powerslide" brought a grind rail. The curling broom left the ice. The foil and pistol could not be seen.
+- A dive blended through the air back to the board at the end of each loop. It now cuts.
+- The first deploy of this work failed: the routing test had been failing without saying why. It names the fault now.
+
+Live site, real AI: 8 multi-step prompts in new sports, 8 sensible plans, about 4 to 6 s each.
+
+Still open:
+- Not filmed: most single moves of most sports. They are only checked by the tests (gear fitted to 11,900 moves, both hands).
+- On the slackline, kneeling puts a foot beside the line. The dry-land partner is a plain figure, not a second athlete.
+- The tug-of-war rope is high; sidestroke legs are weak; some gear is only a placeholder.

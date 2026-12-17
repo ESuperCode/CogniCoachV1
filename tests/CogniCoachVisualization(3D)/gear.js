@@ -743,10 +743,26 @@
         judo_tomoe_nage: [[0, 0, 0.9, 0.66, 0, 0], [0.5, 0, 0.92, 0.6, 12, 0], [0.9, 0, 1.02, 0.1, 70, 0], [1.15, 0, 1.05, -0.6, 150, 0], [1.4, 0, 0.3, -1.4, 245, 0], [1.5, 0, 0.14, -1.5, 270, 0]], wrestling_suplex: [[0, 0, 0.9, 0.4, 0, 0], [0.45, 0, 0.9, 0.22, 0, 0], [0.8, 0, 1.2, -0.28, 42, 0], [1.1, 0, 1.2, -1.0, 112, 0], [1.35, 0, 0.5, -1.7, 205, 0], [1.5, 0, 0.14, -1.85, 262, 0]],
         wrestling_snap_down: [[0, 0, 0.9, 0.72, 10, 0], [0.3, 0, 0.88, 0.74, 14, 0], [0.6, 0, 0.62, 0.95, 78, 0]], wrestling_arm_drag: [[0, 0, 0.9, 0.74, 8, 0], [0.5, 0.12, 0.88, 0.7, 14, 0]], clinch_hold: [[0, 0, 0.92, 0.42, 4, 0]]
       };
-      var part = (c.script.match(new RegExp("\\b(" + Object.keys(P).join("|") + ")\\b(\\([^)]*\\))?")) || []), name = part[1], arg = function (k) { var m = new RegExp(k + "=([\\d.]+)").exec(part[2] || ""); return m ? +m[1] : 1; }; if (!name) return;
-      var w = c.windows(new RegExp("^" + name + "$"))[0] || [0, c.last], n = Math.max(1, arg("times")), T = (w[1] - w[0]) / n, sp = arg("speed"), K = P[name], s = c.opts.left ? -1 : 1, o = c.pt(c.at(w[0]), "Pelvis");
-      var at = function (t) { var u = t < w[0] ? 0 : t >= w[1] ? T * sp : ((t - w[0]) % T) * sp; for (var i = 1; i < K.length; i++) if (u < K[i][0]) { var v = (u - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return K[i].map(function (x, j) { return lerp(K[i - 1][j], x, v); }); } return K[K.length - 1]; };
-      c.add([node("gp", "world", [0, 0, 0], { track: c.track(function (q, t) { var k = at(t), h = name === "judo_uchi_mata" ? c.pt(c.at(Math.min(t, w[0] + 0.9 / sp)), "Pelvis") : o; return [h[0] + s * k[1], k[2], h[2] + k[3], k[4], 180, s * k[5]]; }) })]);
+      // Every throw of the drill, every repetition: the partner is up and in the grips again when the next one starts.
+      var ls = c.opts.lines && c.opts.lines.length ? c.opts.lines : [{ seconds: c.last, parts: {} }], rows = String(c.opts.script || c.script).split(/\n/), re = new RegExp("\\b(" + Object.keys(P).join("|") + ")\\b(?:\\(([^)]*)\\))?"), segs = [], t0 = 0;
+      ls.forEach(function (l, i) {
+        var t1 = i === ls.length - 1 ? c.last : t0 + (+l.seconds || 0), m = re.exec(Object.keys(l.parts || {}).map(function (k) { return l.parts[k]; }).join(" ")) || (ls.length === 1 && re.exec(c.script)), row = m && re.exec(rows[(l.line || i + 1) - 1] || "") || [];
+        var arg = function (k) { var a = new RegExp(k + "=([\\d.]+)").exec(row[2] || ""); return a ? +a[1] : 1; };
+        if (m) for (var n = Math.max(1, arg("times")), T = (t1 - t0) / n, k = 0; k < n; k++) segs.push({ name: m[1], a: t0 + k * T, b: t0 + (k + 1) * T, sp: arg("speed"), o: c.pt(c.at(t0 + k * T), "Pelvis") });
+        t0 = t1;
+      });
+      if (!segs.length) return;
+      var s = c.opts.left ? -1 : 1, pose = function (g, t, q) {
+        var K = P[g.name], u = clamp(t - g.a, 0, g.b - g.a) * g.sp, k = K[K.length - 1], h = g.name === "judo_uchi_mata" ? c.pt(c.at(clamp(t, g.a, g.a + 0.9 / g.sp)), "Pelvis") : g.o;
+        for (var i = 1; i < K.length; i++) if (u < K[i][0]) { var v = (u - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); k = K[i].map(function (x, j) { return lerp(K[i - 1][j], x, v); }); break; }
+        return [h[0] + s * k[1], k[2], h[2] + k[3], k[4], 180, s * k[5]];
+      };
+      c.add([node("gp", "world", [0, 0, 0], { track: c.track(function (q, t) {
+        var i = 0; while (i < segs.length - 1 && t >= segs[i + 1].a - 0.25) i++;
+        var now = pose(segs[i], t); if (!i || t > segs[i].a + 0.3) return now;
+        var was = pose(segs[i - 1], segs[i - 1].b), v = (t - segs[i].a + 0.25) / 0.55; v = v * v * (3 - 2 * v); if (was[3] > 180) was[3] -= 360;
+        return now.map(function (x, j) { return lerp(was[j], x, v); });
+      }) })]);
       var G = "#DDE1E6", SK = "#9097A0"; c.add(par([loft("", [0, -0.1, 0], [[0, 0.15, 0.1, 0], [0.12, 0.155, 0.11, 0], [0.3, 0.14, 0.1, 0], [0.5, 0.19, 0.115, 0], [0.6, 0.13, 0.08, 0], [0.66, 0.055, 0.055, 0]], G, { sm: 0.1 }), torus("", [0, 0.04, 0], 0.145, 0.018, RED), ball("", [0, 0.7, 0.02], [0.082, 0.115, 0.1], SK), cone("", [0, 0.54, 0], 0.05, 0.045, 0.1, SK),
         rod("", [[0.19, 0.42, 0], [0.24, 0.17, 0.1], [0.14, 0.12, 0.34]], 0.042, G, { sm: 0.1 }), rod("", [[-0.19, 0.42, 0], [-0.24, 0.17, 0.1], [-0.14, 0.12, 0.34]], 0.042, G, { sm: 0.1 }), ball("", [0.135, 0.12, 0.38], [0.04, 0.035, 0.055], SK), ball("", [-0.135, 0.12, 0.38], [0.04, 0.035, 0.055], SK),
         rod("", [[0.09, -0.06, 0], [0.13, -0.46, 0.06], [0.14, -0.82, -0.02]], 0.062, G, { sm: 0.1 }), rod("", [[-0.09, -0.06, 0], [-0.13, -0.46, 0.06], [-0.14, -0.82, -0.02]], 0.062, G, { sm: 0.1 }), box("", [0.14, -0.865, 0.04], [0.09, 0.07, 0.24, 0.03], SK), box("", [-0.14, -0.865, 0.04], [0.09, 0.07, 0.24, 0.03], SK)], "gp"));

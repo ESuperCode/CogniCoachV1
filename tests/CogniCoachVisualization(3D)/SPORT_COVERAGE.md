@@ -1,618 +1,316 @@
 # Sport coverage
 
-Every movement below is produced from the general motions in `motion_database.py`.
-Each phrase is also an instant request (no model call). Regenerate: `python sport_coverage.py`.
-
-
-## Basketball
-
-| Movement | Script | Seconds |
-|---|---|---|
-| triple threat | `stance(depth=0.5) + ball_hold_hip(hold=1)` | 1.4 |
-| dribble | `stance(depth=0.4) + hand_dribble(times=4)` | 2.4 |
-| crossover dribble | `stance(depth=0.5) + crossover_dribble(times=2)` | 2.4 |
-| dribble while running | `run(pace=jog, times=3) + hand_dribble` | 2.73 |
-| jump shot | `jump + one_hand_set_shot(delay=0.35)` | 2.13 |
-| free throw | `stance(depth=0.3) + one_hand_set_shot` | 1.8 |
-| layup | `running_lay_up` | 2.53 |
-| hook shot | `stance(depth=0.3) + hook_shot` | 1.7 |
-| dunk | `run(times=2) / jump(height=high) + overhead_arm_strike(delay=0.2)` | 3.47 |
-| chest pass | `stance(depth=0.3) + chest_pass` | 1.6 |
-| bounce pass | `stance(depth=0.3) + bounce_pass` | 1.67 |
-| overhead pass | `stance(depth=0.3) + two_hand_overhead_throw` | 1.6 |
-| rebound | `jump(height=high) + two_hand_catch_high(delay=0.3)` | 2.13 |
-| box out | `box_out(hold=1.5)` | 1.9 |
-| defensive stance | `wide_defensive_stance(bounce=on, hold=1.5)` | 1.9 |
-| defensive slide | `wide_defensive_stance / shuffle(times=2) / shuffle(side=left, times=2)` | 2.87 |
-| closeout | `run(times=2) / stop_and_stick + arms_up_block` | 2.93 |
-| block a shot | `jump(height=high) + arms_up_block(delay=0.2)` | 2.13 |
-| pivot | `pivot_turn` | 1.2 |
-| jab step | `stance(depth=0.5) + ball_hold_hip / jab_step + ball_hold_hip` | 1.67 |
-| catch a pass | `stance(depth=0.3) + catch` | 1.6 |
-| sprint back on defense | `run(pace=sprint, times=3)` | 2.07 |
-| jump stop | `run(times=2) / stop_and_stick` | 2.73 |
-
-## Soccer
-
-| Movement | Script | Seconds |
-|---|---|---|
-| shot | `instep_kick` | 1.87 |
-| pass | `inside_foot_kick` | 1.73 |
-| outside foot pass | `outside_foot_flick` | 1.47 |
-| chip | `chip_kick` | 1.53 |
-| volley | `side_volley_kick` | 1.5 |
-| long ball | `instep_kick` | 1.87 |
-| dribble | `foot_dribble(times=3)` | 2.5 |
-| step over | `step_over` | 1.4 |
-| receive with the foot | `foot_trap` | 1.3 |
-| chest control | `chest_trap` | 1.5 |
-| header | `head_strike` | 1.4 |
-| jumping header | `jump + head_strike(delay=0.3)` | 2.0 |
-| throw-in | `two_hand_overhead_throw` | 1.6 |
-| block tackle | `block_tackle` | 1.4 |
-| shielding the ball | `box_out(hold=1)` | 1.4 |
-| goalkeeper ready stance | `stance(width=wide, depth=0.6, bounce=on) + ready_arms(hold=1)` | 1.4 |
-| goalkeeper dive | `side_dive` | 2.03 |
-| goalkeeper high catch | `jump + two_hand_catch_high(delay=0.25)` | 2.0 |
-| goalkeeper scoop | `low_scoop` | 1.6 |
-| goal kick | `instep_kick` | 1.87 |
-| goalkeeper punt | `punt_kick` | 1.9 |
-| sprint | `run(pace=sprint, times=3)` | 2.07 |
-| cut | `cutting_step` | 1.3 |
-| jockeying | `wide_defensive_stance / backpedal(times=3)` | 2.5 |
-
-## Tennis
-
-| Movement | Script | Seconds |
-|---|---|---|
-| forehand | `stance(width=wide, depth=0.4) + forehand_swing` | 2.0 |
-| two-handed backhand | `stance(width=wide, depth=0.4) + two_hand_backhand` | 2.0 |
-| one-handed backhand | `stance(width=wide, depth=0.4) + one_hand_backhand` | 2.0 |
-| serve | `jumping_overhead_serve` | 2.93 |
-| forehand volley | `stance(width=wide, depth=0.4) + punch_volley` | 1.6 |
-| backhand volley | `stance(width=wide, depth=0.4) + backhand_block` | 1.6 |
-| overhead smash | `stance(width=wide, depth=0.3) + overhead_arm_strike` | 1.9 |
-| split step | `split_step` | 1.2 |
-| ready position | `stance(width=wide, depth=0.5, bounce=on) + ready_arms(hold=1)` | 1.4 |
-| side shuffle recovery | `shuffle(times=3) + ready_arms` | 1.77 |
-| lunge to reach | `lateral_lunge + ready_arms` | 2.6 |
-
-## Football
-
-| Movement | Script | Seconds |
-|---|---|---|
-| three-point stance | `three_point_stance(hold=1.5)` | 1.9 |
-| snap | `center_snap` | 1.2 |
-| quarterback drop back | `backpedal(times=3) + ball_carry` | 1.9 |
-| throw a pass | `stride_step + overhand_throw(delay=0.2)` | 2.2 |
-| handoff | `stance(depth=0.3) + handoff` | 1.5 |
-| catch | `stance(depth=0.3) + catch` | 1.6 |
-| over the shoulder catch | `run(times=2) + over_shoulder_catch` | 1.4 |
-| carry the ball | `run(times=3) + ball_carry` | 2.37 |
-| stiff arm | `run(times=2) + ball_carry + stiff_arm` | 1.27 |
-| juke / cut | `cutting_step + ball_carry` | 1.3 |
-| spin move | `pivot_turn(deg=270) + ball_carry` | 1.2 |
-| tackle | `form_tackle` | 1.6 |
-| block | `push_block` | 1.4 |
-| kickoff | `run(times=2) / instep_kick` | 3.2 |
-| punt | `punt_kick` | 1.9 |
-| field goal | `instep_kick` | 1.87 |
-| backpedal coverage | `backpedal(times=4)` | 2.4 |
-| linebacker stance | `wide_defensive_stance(hold=1)` | 1.4 |
-
-## Baseball
-
-| Movement | Script | Seconds |
-|---|---|---|
-| batting stance and swing | `stance(width=wide, depth=0.3) + level_two_hand_swing` | 2.0 |
-| bunt | `stance(width=wide, depth=0.4) + bunt` | 1.6 |
-| pitch | `stride_step + overhand_throw(delay=0.25)` | 2.27 |
-| throw | `stride_step + overhand_throw(delay=0.2)` | 2.2 |
-| field a ground ball | `low_scoop` | 1.6 |
-| catch a fly ball | `stance(depth=0.2) + two_hand_catch_high` | 1.6 |
-| catcher stance | `catcher_crouch(hold=1.5)` | 1.9 |
-| slide into base | `run(times=2) / feet_first_slide` | 2.93 |
-| base running | `run(pace=sprint, times=3)` | 2.07 |
-| leading off | `wide_defensive_stance / shuffle(times=2)` | 1.93 |
-| softball windmill pitch | `stance(depth=0.3) + windmill_throw` | 1.6 |
-
-## Volleyball
-
-| Movement | Script | Seconds |
-|---|---|---|
-| ready position | `stance(width=wide, depth=0.6) + ready_arms(hold=1)` | 1.4 |
-| forearm pass | `stance(width=wide, depth=0.6) + forearm_platform` | 1.33 |
-| set | `stance(depth=0.3) + overhead_two_hand_set` | 1.9 |
-| spike | `run(times=1) / jump(height=high) + overhead_arm_strike(delay=0.1)` | 2.8 |
-| block | `jump + arms_up_block` | 2.0 |
-| underhand serve | `stance(depth=0.2) + underhand_serve` | 1.8 |
-| overhand serve | `stance(depth=0.2) + overhead_arm_strike` | 1.9 |
-| jump serve | `jumping_overhead_serve` | 2.93 |
-| dig | `lateral_lunge + forearm_platform` | 2.6 |
-| dive for the ball | `side_dive` | 2.03 |
-| approach steps | `stride_step / jump(height=high)` | 3.73 |
-
-## Swimming
-
-| Movement | Script | Seconds |
-|---|---|---|
-| freestyle | `front_crawl(times=2) / loop` | 2.8 |
-| backstroke | `back_crawl(times=2) / loop` | 3.0 |
-| breaststroke | `breaststroke(times=2) / loop` | 3.2 |
-| butterfly | `butterfly_stroke(times=2) / loop` | 2.6 |
-| streamline | `streamline(hold=2)` | 2.4 |
-| flutter kick | `flutter_kick(times=4)` | 2.4 |
-| dolphin kick | `dolphin_kick(times=4)` | 2.8 |
-| flip turn | `front_crawl / flip_turn` | 3.0 |
-| start dive | `start_dive` | 2.47 |
-| treading water | `tread_water(times=3)` | 3.4 |
-| streamline stretch | `stand + arms_overhead(hold=2)` | 2.4 |
-
-## Cricket
-
-| Movement | Script | Seconds |
-|---|---|---|
-| bowling | `run(times=2) / straight_arm_bowl` | 3.03 |
-| forward defense | `forward_defense` | 1.4 |
-| drive | `vertical_two_hand_swing` | 2.0 |
-| pull shot | `stance(width=wide, depth=0.3) + level_two_hand_swing` | 2.0 |
-| wicket keeping | `catcher_crouch(hold=1.5)` | 1.9 |
-| field and throw | `low_scoop / stride_step + overhand_throw(delay=0.2)` | 3.4 |
-| catch high | `stance(depth=0.2) + two_hand_catch_high` | 1.6 |
-| diving catch | `side_dive` | 2.03 |
-| run between wickets | `run(pace=sprint, times=3)` | 2.07 |
-
-## Rugby
-
-| Movement | Script | Seconds |
-|---|---|---|
-| pass | `run(times=2) + ball_carry / stance(depth=0.3) + two_hand_side_pass` | 2.93 |
-| catch | `stance(depth=0.3) + catch` | 1.6 |
-| carry | `run(times=3) + ball_carry` | 2.37 |
-| fend | `run(times=2) + ball_carry + stiff_arm` | 1.27 |
-| side step | `cutting_step + ball_carry` | 1.3 |
-| tackle | `form_tackle` | 1.6 |
-| ruck / maul / scrum drive | `bent_over_drive(times=3)` | 2.8 |
-| lineout throw | `stance(depth=0.2) + two_hand_overhead_throw` | 1.6 |
-| lineout jump | `jump(height=high) + arms_up_block(delay=0.2)` | 2.13 |
-| place kick | `instep_kick` | 1.87 |
-| drop kick | `punt_kick` | 1.9 |
-| box kick | `punt_kick` | 1.9 |
-
-## Golf
-
-| Movement | Script | Seconds |
-|---|---|---|
-| full swing | `stance(width=wide, depth=0.2) + low_two_hand_swing` | 3.2 |
-| chip | `stance(width=normal, depth=0.2) + chip_swing` | 1.9 |
-| putt | `stance(width=normal, depth=0.2) + putt` | 1.7 |
-| address | `stance(width=wide, depth=0.2) + low_two_hand_swing(end=0.01, hold=1)` | 1.53 |
-| tee up the ball | `touch_low` | 1.6 |
-| practice swing | `stance(width=wide, depth=0.2) + low_two_hand_swing` | 3.2 |
-| golf warm-up rotation | `stance(depth=0.1) + torso_twist(times=2)` | 3.6 |
-
-## Badminton
-
-| Movement | Script | Seconds |
-|---|---|---|
-| ready position | `stance(width=wide, depth=0.5, bounce=on) + ready_arms(hold=1)` | 1.4 |
-| split step | `split_step` | 1.2 |
-| overhead clear | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
-| smash | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
-| jump smash | `overhead_ready(hold=0.2) / jump + overhead_arm_strike(delay=0.2)` | 2.7 |
-| overhead drop shot | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + drop_shot` | 2.1 |
-| net shot | `lunge + drop_shot(delay=0.3)` | 2.9 |
-| net lift | `lunge + lob_shot(delay=0.3)` | 2.9 |
-| forehand drive | `stance(width=wide, depth=0.4) + punch_volley` | 1.6 |
-| backhand drive | `stance(width=wide, depth=0.4) + backhand_block` | 1.6 |
-| high serve | `stance(width=normal, depth=0.2) + underhand_serve` | 1.8 |
-| low serve | `stance(width=normal, depth=0.3) + backhand_block(speed=0.7)` | 2.1 |
-| defensive block | `stance(width=wide, depth=0.6) + backhand_block` | 1.6 |
-| lunge to the net | `split_step / lunge + ready_arms` | 3.7 |
-
-## Pickleball
-
-| Movement | Script | Seconds |
-|---|---|---|
-| ready position | `stance(width=wide, depth=0.5, bounce=on) + ready_arms(hold=1)` | 1.4 |
-| split step | `split_step` | 1.2 |
-| dink | `stance(width=wide, depth=0.6) + drop_shot` | 1.5 |
-| third shot drop | `stance(width=wide, depth=0.4) + drop_shot` | 1.5 |
-| reset | `stance(width=wide, depth=0.6) + drop_shot` | 1.5 |
-| serve | `stance(width=normal, depth=0.2) + underhand_serve` | 1.8 |
-| return of serve | `stance(width=wide, depth=0.4) + forehand_swing` | 2.0 |
-| drive | `stance(width=wide, depth=0.4) + forehand_swing` | 2.0 |
-| backhand drive | `stance(width=wide, depth=0.4) + two_hand_backhand` | 2.0 |
-| forehand volley | `stance(width=wide, depth=0.4) + punch_volley` | 1.6 |
-| backhand volley | `stance(width=wide, depth=0.4) + backhand_block` | 1.6 |
-| lob | `stance(width=wide, depth=0.4) + lob_shot` | 1.8 |
-| overhead smash | `overhead_ready(hold=0.3) / stance(width=wide, depth=0.3) + overhead_arm_strike` | 2.5 |
-| kitchen line shuffle | `shuffle(times=2) + ready_arms` | 1.33 |
-
-## Warm-ups (all sports)
-
-| Movement | Script | Seconds |
-|---|---|---|
-| jog | `run(pace=jog, times=3)` | 2.73 |
-| high knees | `high_knees(times=4)` | 2.4 |
-| butt kicks | `butt_kicks(times=4)` | 2.23 |
-| a skips | `a_skip(times=3)` | 3.1 |
-| b skips | `b_skip(times=3)` | 3.4 |
-| carioca | `carioca(times=2)` | 2.4 |
-| lateral shuffle | `shuffle(times=3)` | 1.77 |
-| backpedal | `backpedal(times=4)` | 2.4 |
-| strides | `run(times=3)` | 2.37 |
-| leg swings | `leg_swing(times=3)` | 4.0 |
-| lateral leg swings | `lateral_leg_swing(times=3)` | 4.0 |
-| walking lunges | `lunge / lunge(side=left)` | 5.4 |
-| side lunges | `lateral_lunge / lateral_lunge(side=left)` | 4.8 |
-| knee hugs | `knee_hug / knee_hug(side=left)` | 3.2 |
-| straight leg kicks | `straight_leg_kick(times=2)` | 3.2 |
-| inchworms | `inchworm` | 4.8 |
-| hip circles | `hip_circles(times=2)` | 4.4 |
-| arm circles | `stance(depth=0.1) + arm_circles(times=3)` | 2.8 |
-| arm swings | `stance(depth=0.1) + arm_swings(times=3)` | 3.4 |
-| torso twists | `stance(depth=0.1) + torso_twist(times=2)` | 3.6 |
-| neck rolls | `stand + neck_rolls` | 3.4 |
-| jumping jacks | `jumping_jack(times=3)` | 3.1 |
-| pogo hops | `pogo_hops(times=6)` | 2.8 |
-| jump rope | `jump_rope(times=6)` | 3.4 |
-| squats | `squat / squat` | 4.6 |
-| push ups | `push_up(times=2)` | 3.6 |
-| plank | `plank(hold=2)` | 2.4 |
-| hamstring stretch | `hamstring_stretch(hold=2)` | 2.4 |
-| quad stretch | `quad_stretch(hold=2)` | 2.4 |
-| shoulder stretch | `stand + arm_cross_stretch(hold=2)` | 2.4 |
-| calf raises | `calf_raise(times=3)` | 5.2 |
-| child's pose | `childs_pose(hold=2)` | 2.4 |
-| cat cow | `cat_cow(times=2)` | 6.4 |
-| bird dog | `bird_dog(times=2)` | 6.8 |
-| downward dog | `downward_dog(hold=2)` | 2.4 |
-| cobra stretch | `cobra(hold=2)` | 2.4 |
-| forearm plank | `forearm_plank(hold=2)` | 2.4 |
-| side plank | `side_plank(hold=2)` | 2.4 |
-| dead bug | `dead_bug(times=2)` | 6.4 |
-| glute bridge | `glute_bridge(times=2)` | 4.4 |
-| sit and reach | `seated_forward_fold(hold=2)` | 2.4 |
-| butterfly stretch | `butterfly_stretch(hold=2)` | 2.4 |
-| kneeling hip flexor stretch | `hip_flexor_stretch(hold=2)` | 2.4 |
-| half kneeling | `half_kneel(hold=1)` | 1.4 |
-| tall kneeling | `kneel(hold=1)` | 1.4 |
-| hands and knees | `table_top(hold=1)` | 1.4 |
-| lying down rest | `lie_on_back(hold=2)` | 2.4 |
-| get up off the floor | `get_up_from_floor` | 2.5 |
-| inchworm walkout | `inchworm` | 4.8 |
-| superman hold | `superman(hold=2)` | 2.4 |
-
-## Football positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| receiver two point stance | `two_point_stance(hold=1)` | 1.4 |
-| lineman four point stance | `four_point_stance(hold=1)` | 1.4 |
-| quarterback under center | `crouch_hands_low(hold=1)` | 1.4 |
-| field goal holder | `one_knee_hands_ready(hold=1)` | 1.4 |
-| fair catch | `stand + one_arm_up(hold=1)` | 1.4 |
-| pass protection set | `pass_block_set(hold=1)` | 1.4 |
-| huddle | `hands_on_knees(hold=1)` | 1.4 |
-| touchdown signal | `stand + arms_overhead(hold=1)` | 1.4 |
-
-## Basketball positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| post up | `post_up(hold=1)` | 1.4 |
-| denial | `denial_stance(hold=1)` | 1.4 |
-| help side | `help_side_stance(hold=1)` | 1.4 |
-| jump ball | `tip_off_ready(hold=1)` | 1.4 |
-| call for the ball | `stance(depth=0.3) + hands_target(hold=1)` | 1.4 |
-
-## Soccer positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| goalkeeper set position | `goalkeeper_set(hold=1)` | 1.4 |
-| jockey | `jockey_stance(hold=1)` | 1.4 |
-| free kick wall | `defensive_wall(hold=1)` | 1.4 |
-| goal celebration | `jump + arms_overhead / stand + fist_pump` | 3.3 |
-
-## Tennis positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| trophy position | `trophy_position(hold=1)` | 1.4 |
-| forehand unit turn | `unit_turn_right(hold=1)` | 1.4 |
-| backhand unit turn | `unit_turn_left(hold=1)` | 1.4 |
-| overhead ready | `overhead_ready(hold=1)` | 1.4 |
-
-## Baseball positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| batting stance | `hitting_stance(hold=1)` | 1.4 |
-| pitcher set position | `set_position(hold=1)` | 1.4 |
-| pitcher leg lift | `balance_point(hold=1)` | 1.4 |
-| infielder ready | `fielder_ready(hold=1)` | 1.4 |
-| first base stretch | `long_stretch_reach(hold=1)` | 1.4 |
-| headfirst slide | `run(times=2) / prone_reach(hold=1)` | 2.73 |
-
-## Volleyball positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| blocker ready | `stance(depth=0.4) + hands_up_ready(hold=1)` | 1.4 |
-| dig ready | `platform_ready(hold=1)` | 1.4 |
-| approach load | `jump_load(hold=1)` | 1.4 |
-| pancake save | `side_dive / prone_reach(hold=1)` | 3.03 |
-
-## Cricket positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| batting stance | `side_on_batting_stance(hold=1)` | 1.4 |
-| backlift | `backlift(hold=1)` | 1.4 |
-| slip catching stance | `slip_catch_stance(hold=1)` | 1.4 |
-| bowling delivery stride | `delivery_stride(hold=1)` | 1.4 |
-| umpire out signal | `stand + one_arm_up(hold=1)` | 1.4 |
-| umpire wide signal | `stand + arms_out(hold=1)` | 1.4 |
-| umpire six signal | `stand + arms_overhead(hold=1)` | 1.4 |
-
-## Rugby positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| lineout lifter | `overhead_lift_hold(hold=1)` | 1.4 |
-| jackal over the ball | `jackal_position(hold=1)` | 1.4 |
-| hands target for a pass | `stance(depth=0.3) + hands_target(hold=1)` | 1.4 |
-
-## Golf positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| top of backswing | `swing_top(hold=1)` | 1.4 |
-| finish position | `swing_finish(hold=1)` | 1.4 |
-| read the green | `low_crouch(hold=1)` | 1.4 |
-
-## Swimming positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| on the blocks | `on_the_blocks(hold=1)` | 1.4 |
-| sculling | `sculling(times=3)` | 3.4 |
-| open turn | `front_crawl / open_turn` | 3.0 |
-
-## Hockey positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| ready stance | `stick_ready(hold=1)` | 1.4 |
-| stickhandling | `stance(width=wide, depth=0.6) + stickhandling(times=3)` | 2.5 |
-| wrist shot | `stance(width=wide, depth=0.5) + wrist_shot` | 1.7 |
-| goalie butterfly save | `goalie_stance / butterfly_block(hold=1)` | 2.0 |
-| skating | `skating_stride(times=3)` | 4.0 |
-| slapshot | `stance(width=wide, depth=0.3) + two_hand_ground_strike` | 1.9 |
-| backhand shot | `stance(width=wide, depth=0.5) + backhand_stick_pass` | 1.5 |
-| saucer pass | `stance(width=wide, depth=0.5) + saucer_pass` | 1.5 |
-| crossovers | `crossover_skating(times=2)` | 2.4 |
-| backward skating | `backward_skating(times=2)` | 2.4 |
-| hockey stop | `skating_stride / hockey_stop` | 2.4 |
-| toe drag | `stance(width=wide, depth=0.6) + stickhandling(times=2)` | 1.8 |
-
-## Lacrosse positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| cradling | `run(pace=jog) + stick_cradle` | 1.17 |
-| shot | `stride_step + overhand_throw(delay=0.2)` | 2.2 |
-| pass | `stance(depth=0.3) + overhand_throw` | 2.0 |
-| catch | `stance(depth=0.3) + catch` | 1.6 |
-| wall ball | `stance(depth=0.3) + overhand_throw / stance(depth=0.3) + catch` | 3.2 |
-| ground ball | `run / scoop_ground_ball` | 2.07 |
-| face off | `faceoff(hold=1)` | 1.4 |
-| split dodge | `run + stick_cradle / cutting_step + stick_cradle / run + stick_cradle` | 2.63 |
-
-## Track and field positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| on your marks | `blocks_on_your_marks(hold=1)` | 1.4 |
-| sprint start from blocks | `blocks_on_your_marks(hold=1) / blocks_set(hold=0.8) / sprint_start` | 3.7 |
-| long jump | `long_jump` | 2.7 |
-| high jump flop | `back_arch_flight(hold=1)` | 1.4 |
-| relay exchange | `run + relay_hand_back` | 1.07 |
-| hurdles | `run(times=2) / hurdle_step` | 2.77 |
-| shot put | `stance(depth=0.3) + push_throw` | 1.8 |
-| javelin | `run(times=2) / long_arm_throw` | 2.93 |
-
-## Gymnastics positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| handstand | `handstand(hold=1)` | 1.4 |
-| cartwheel | `cartwheel` | 2.1 |
-| bridge | `back_bridge(hold=1)` | 1.4 |
-| splits | `front_split(hold=1)` | 1.4 |
-| l-sit | `l_sit(hold=1)` | 1.4 |
-| hollow hold | `hollow_hold(hold=1)` | 1.4 |
-| arabesque | `arabesque(hold=1)` | 1.4 |
-| forward roll | `forward_roll` | 2.6 |
-
-## Martial arts positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| horse stance | `horse_stance(hold=1)` | 1.4 |
-| front stance punch | `front_stance(hold=1)` | 1.4 |
-| high block | `stance(width=wide, depth=0.5, stagger=left) + high_block(hold=1)` | 1.4 |
-| front kick | `front_kick` | 1.33 |
-| roundhouse kick | `roundhouse_kick` | 1.6 |
-| side kick | `side_kick` | 1.53 |
-
-## Wrestling positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| stance | `grappling_stance(hold=1)` | 1.4 |
-| sprawl | `sprawl` | 1.6 |
-| double leg shot | `level_change_shot` | 1.5 |
-
-## Winter sports positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| ski tuck | `downhill_tuck(hold=1)` | 1.4 |
-| carving turns | `carving_turns(times=3)` | 5.2 |
-| snowboard stance | `board_stance(hold=1)` | 1.4 |
-
-## Water and board positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| surf pop-up | `pop_up / board_stance(hold=1)` | 2.33 |
-| rowing | `rowing_stroke(times=3)` | 6.4 |
-| kayaking | `paddling(times=3)` | 4.6 |
-
-## Cycling positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| riding | `cycling(times=4)` | 3.6 |
-| descending tuck | `downhill_tuck(hold=1)` | 1.4 |
-
-## Weightlifting positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| back squat | `back_squat` | 2.5 |
-| front rack | `stand + front_rack(hold=1)` | 1.4 |
-| power clean | `power_clean` | 2.0 |
-| overhead squat | `overhead_squat_hold(hold=1)` | 1.4 |
-| bench press | `bench_press(times=2)` | 4.4 |
-| deadlift | `deadlift` | 2.7 |
-| biceps curl | `stand + biceps_curl(times=3)` | 5.8 |
-| bent-over row | `bent_over_row(times=3)` | 5.8 |
-| kettlebell swing | `kettlebell_swing(times=3)` | 4.6 |
-
-## Climbing positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| climbing | `climbing(times=3)` | 4.6 |
-
-## Archery and fencing positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| archery draw | `archery_draw(hold=1)` | 1.4 |
-| en garde | `en_garde(hold=1)` | 1.4 |
-| fencing lunge | `en_garde / fencing_lunge` | 2.3 |
-
-## Fitness positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| burpee | `burpee` | 3.73 |
-| burpee with push up | `burpee / push_up` | 5.33 |
-| squat | `squat` | 2.5 |
-| goblet squat | `goblet_squat` | 2.5 |
-| sumo squat | `sumo_squat` | 2.5 |
-| jump squat | `squat(end=0.5) / jump(height=high)` | 3.2 |
-| thruster | `thruster` | 2.6 |
-| reverse lunge | `reverse_lunge` | 2.7 |
-| curtsy lunge | `curtsy_lunge` | 2.5 |
-| lateral lunge | `lateral_lunge` | 2.6 |
-| good morning | `good_morning` | 2.5 |
-| wall sit | `wall_sit(hold=2)` | 2.4 |
-| lateral raise | `stand + lateral_raise(times=3)` | 5.8 |
-| front raise | `stand + front_raise(times=3)` | 5.8 |
-| triceps extension | `stand + overhead_triceps_extension(times=3)` | 5.8 |
-| pull up | `pull_up(times=2)` | 4.4 |
-| dead hang | `dead_hang(hold=2)` | 2.4 |
-| plank jacks | `plank_jacks(times=4)` | 3.6 |
-| shoulder taps | `shoulder_taps(times=3)` | 4.0 |
-| bicycle crunches | `bicycle_crunch(times=4)` | 5.2 |
-| leg raises | `leg_raises(times=3)` | 7.6 |
-| flutter kicks | `flutter_kicks_back(times=6)` | 3.4 |
-| v-up | `v_up` | 1.9 |
-| sit-up | `sit_up(times=2)` | 4.4 |
-| russian twist | `russian_twist(times=3)` | 4.6 |
-| mountain climbers | `mountain_climbers(times=4)` | 2.8 |
-| donkey kicks | `donkey_kicks(times=3)` | 4.6 |
-| fire hydrants | `fire_hydrants(times=3)` | 4.6 |
-| side leg raise | `side_lying_leg_raise(times=3)` | 5.2 |
-| crab walk | `crab_walk(times=3)` | 3.4 |
-| bear crawl | `bear_crawl(times=3)` | 3.4 |
-| glute bridge | `glute_bridge(times=2)` | 4.4 |
-| low plank | `low_plank(hold=2)` | 2.4 |
-| dumbbell upper body circuit | `stand + lateral_raise(times=2) / stand + biceps_curl(times=2) / stand + overhead_triceps_extension(times=2)` | 11.2 |
-
-## Yoga and stretching positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| mountain pose | `mountain_pose(hold=2)` | 2.4 |
-| chair pose | `chair_pose(hold=2)` | 2.4 |
-| warrior one | `warrior_one(hold=2)` | 2.4 |
-| warrior two | `warrior_pose(hold=2)` | 2.4 |
-| reverse warrior | `reverse_warrior(hold=2)` | 2.4 |
-| triangle | `triangle_pose(hold=2)` | 2.4 |
-| tree pose | `tree_pose(hold=2)` | 2.4 |
-| garland squat | `garland_squat(hold=2)` | 2.4 |
-| boat pose | `boat_pose(hold=2)` | 2.4 |
-| pigeon | `pigeon_pose(hold=2)` | 2.4 |
-| happy baby | `happy_baby(hold=2)` | 2.4 |
-| camel | `camel_pose(hold=2)` | 2.4 |
-| seated twist | `seated_twist(hold=2)` | 2.4 |
-| lying twist | `supine_twist(hold=2)` | 2.4 |
-| knee to chest | `knee_to_chest(hold=2)` | 2.4 |
-| figure four | `figure_four_stretch(hold=2)` | 2.4 |
-| side stretch | `stand + standing_side_stretch(hold=2)` | 2.4 |
-| triceps stretch | `stand + triceps_stretch(hold=2)` | 2.4 |
-| chest opener | `stand + chest_opener(hold=2)` | 2.4 |
-| neck stretch | `stand + neck_stretch(hold=2)` | 2.4 |
-| calf stretch | `calf_stretch(hold=2)` | 2.4 |
-| sun salutation | `mountain_pose(hold=0.5) / stand + arms_overhead(hold=0.5) / hamstring_stretch(hold=0.6) / plank(hold=0.4) / low_plank(hold=0.4) / cobra(hold=0.6) / downward_dog(hold=1) / mountain_pose` | 5.6 |
-| savasana | `lie_on_back(hold=3)` | 3.4 |
-
-## Gym positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| leg press | `leg_press(times=2)` | 4.4 |
-| hack squat | `hack_squat` | 2.6 |
-| leg extension | `leg_extension(times=3)` | 5.8 |
-| leg curl | `lying_leg_curl(times=3)` | 5.8 |
-| hip abduction | `hip_abduction(times=3)` | 5.8 |
-| lat pulldown | `lat_pulldown(times=3)` | 5.8 |
-| seated cable row | `seated_cable_row(times=3)` | 5.8 |
-| one arm dumbbell row | `one_arm_row(times=3)` | 5.8 |
-| face pull | `stand + face_pull(times=3)` | 5.8 |
-| cable crossover | `stance(stagger=left, depth=0.2) + cable_crossover(times=3)` | 6.4 |
-| incline bench press | `incline_press(times=2)` | 4.4 |
-| overhead press | `stand + overhead_press(times=2)` | 4.4 |
-| arnold press | `stand + arnold_press(times=2)` | 4.8 |
-| triceps pushdown | `stand + triceps_pushdown(times=3)` | 5.2 |
-| preacher curl | `sit_on_bench + preacher_curl(times=3)` | 5.8 |
-| front squat | `front_rack + squat` | 2.5 |
-| sumo deadlift | `sumo_deadlift` | 2.7 |
-| romanian deadlift | `hinge` | 2.8 |
-| back extension | `back_extension(times=3)` | 6.4 |
-| ab wheel rollout | `ab_wheel_rollout(times=2)` | 5.2 |
-| pallof press | `stance(depth=0.3) + pallof_press(times=3)` | 6.4 |
-| farmer carry | `walk(times=3) + arms_hang` | 3.7 |
-| rowing machine | `rowing_stroke(times=3)` | 6.4 |
-| stair climber | `stair_climber(times=4)` | 4.4 |
-| push day | `bench_press(times=2) / stand + overhead_press(times=2) / dips(times=2) / stand + triceps_pushdown(times=2)` | 11.2 |
-| pull day | `lat_pulldown(times=2) / seated_cable_row(times=2) / stand + face_pull(times=2) / stand + biceps_curl(times=2)` | 11.2 |
-| leg day | `back_squat / leg_press(times=2) / lying_leg_curl(times=2) / calf_raise(times=2)` | 11.3 |
-
-## Rest / sideline positions
-
-| Movement | Script | Seconds |
-|---|---|---|
-| hands on hips | `stand + hands_on_hips(hold=1)` | 1.4 |
-| arms crossed | `stand + arms_crossed(hold=1)` | 1.4 |
-| hands on head | `stand + hands_on_head(hold=1)` | 1.4 |
-| time out | `stand + t_signal(hold=1)` | 1.4 |
-| high five | `stand + high_five` | 1.2 |
-| fist pump | `stand + fist_pump` | 1.7 |
+Generated from the site's own sport list by `node motions/coverage.mjs` (in `worker`). Do not edit by hand.
+
+306 sports, 6959 moves and drills. Every sport has at least 20.
+232 sports reach 20 with their own moves; the other 74 are filled up with general training moves for that kind of sport.
+Many sports share motions (a run is a run), so the number of different motions is smaller: 1,126 in the library.
+
+| Sport | Wears and stands on | Holds or plays with | Own moves | Training | The moves |
+|---|---|---|---|---|---|
+| 3x3 basketball | street | basketball, basketball hoop | 25 | 0 | jump shot, layup, slam dunk, hook shot, fadeaway, chest pass, bounce pass, dribble, crossover, between the legs, behind the back, pump fake, euro step, spin move, drop step, jab step, box out, rebound, alley oop, defensive slide, set a screen, block, pivot, take a charge, crossover and shoot |
+| acrobatic gymnastics | floor mat |  | 21 | 0 | back tuck, layout full twist, base lift, stunt base, handstand, round off flip, back handspring series, tumbling pass, front handspring, front flip, handspring front flip, cartwheel, back walkover, split leap, liberty, pike jump, straddle jump, headstand, forward roll, planche, l sit |
+| aerial silks | aerial silks, stage |  | 14 | 9 | invert, climb, slow invert, fast climb, two inverts, one climb, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| aerobics | stage |  | 21 | 0 | step touch, basic step, v step, knee up, repeater, grapevine, jumping jacks, cross jacks, seal jacks, high knees, squat pulse, lunge pulse, burpee, mountain climbers, plank jacks, high kicks, push up, tuck jump, straddle jump, side hops, l sit |
+| alpine skiing | race skis, ski helmet, snow |  | 24 | 0 | snowplough, parallel turns, short turns, tuck, hockey stop, side step, pole plant turns, get up after a fall, carving, skating on skis, slalom race, start gate, start and tuck, downhill jump, super g, moguls, finish stop, gate to gate, turn and stop, herringbone climb, telemark turns, giant slalom, pole plant, spread eagle |
+| american football | football helmet | american football, field goal posts | 23 | 0 | quarterback throw, drop back pass, catch, over the shoulder catch, handoff, snap, tackle, stiff arm, juke, spin move, swim move, three point stance, lineman start, pass block, block, punt, field goal, ball carry, backpedal, rip off the line, hurdle, celebration spike, juke and carry |
+| american handball |  | tennis ball, target wall | 21 | 1 | overhand, palm shot, underhand serve, sidearm serve, fist shot, ready, split step, lunge, overhand and serve, diving save, volley, shuffle and shoot, serve and shoot, lunge and palm, split step and overhand, overhead kill, backpedal and overhand, jump shot, low shot, run up and shoot, two palm shots |
+| archery | quiver, lawn | recurve bow, archery target | 23 | 0 | shot, draw, load the arrow, load and shoot, full end, two arrows, retrieve arrows, scope check, stance, rotate and draw, shoot and walk, draw hold and let down, load and draw, three arrows, long aim, load twice, walk up and shoot, breathe and shoot, shoulder warm up, push up for archers, band pulls, celebrate, kneeling retrieve |
+| arm wrestling | arm table |  | 23 | 0 | pin, hold the grip, hold and pin, defend and pin, wrist curl, reverse curl, hammer curl, biceps curl, preacher curl, concentration curl, pull up, rope climb, one arm row, face pull, dead hang, cable row, triceps press, push up, side pressure twist, wrist stretch, shrugs, inverted row, farmers walk |
+| artistic swimming | swim cap, water |  | 20 | 2 | ballet leg, vertical spin, boost, knight position, double boost, ballet leg to vertical, boost to ballet leg, fast spin, knight to vertical, eggbeater, sculling, back float, routine, split, arm routine, treading, sidestroke travel, backstroke travel, breaststroke travel, dolphin |
+| australian football |  | australian football, afl posts | 20 | 0 | drop punt, torpedo punt, snap goal, handball, high mark, tackle, bounce run, chest mark, pick up, run and kick, ruck jump, side step, mark and kick, scoop and handball, shepherd, ground kick, spin out, diving mark, kick for goal, smother |
+| auto racing | race car, full helmet, race track |  | 20 | 4 | steer, gear shift, steer and shift, driving position, two shifts, chicane, long stint, start launch, hairpin, wave to the crowd, neck training, reaction drill, grip strength, core plank, podium, pit crew lift, pit stop kneel, run to the car, track walk, fist pump |
+| axe throwing |  | axe hatchet, axe target | 20 | 4 | throw, step and throw, overhand throw, two throws, retrieve, two hand throw, stance, bullseye, slow throw, throw and watch, throw and retrieve, walk and throw, five axes, throw and celebrate, throw and hold, overhead and axe, wood chop warm up, shoulder mobility, wrist warm up, trunk rotation |
+| badminton |  | badminton racket, shuttlecock, badminton net | 21 | 0 | jump smash, net shot, backhand clear, forehand clear, underhand serve, drop shot, lift, drive, backhand drive, net kill, block, split step, clear and net shot, smash and net, lunge, backhand and net, split step smash, ready position, footwork, crossover step, net and lift |
+| ballet | stage |  | 21 | 0 | plie, releve, tendu, grand jete, pirouette, arabesque, attitude, passe, grand battement, rond de jambe, fondu, port de bras, first position, chasse, split leap, barre leg lift, plie and pirouette, chasse and jete, arabesque to attitude, tendu and battement, adagio |
+| bandy | hockey skates, hockey helmet, rink | bandy stick, bandy ball, wide goal | 20 | 0 | wrist shot, slap shot, one timer, stickhandling, pass, saucer pass, backhand pass, faceoff, stickhandle and shoot, butterfly save, goalie stance, kick save, skating stride, crossovers, backward skating, hockey stop, body check, skate and shoot, breakaway, corner stroke |
+| baseball | batting helmet | baseball bat, baseball | 21 | 0 | slider, pitch, swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running |
+| basketball |  | basketball, basketball hoop | 25 | 0 | jump shot, layup, slam dunk, hook shot, fadeaway, chest pass, bounce pass, dribble, crossover, between the legs, behind the back, pump fake, euro step, spin move, drop step, jab step, box out, rebound, alley oop, defensive slide, set a screen, block, pivot, take a charge, crossover and shoot |
+| baton twirling | baton, stage |  | 21 | 2 | twirl, toss and catch, twirl and pirouette, march, twirl and leap, twirl and lunge, arabesque twirl, toss and spin, split leap, penche, arabesque, pirouette, attitude turn, grand jete, chasse, body wave, split, passe, long twirl, twirl and chasse, toss and pirouette |
+| beach handball | sand | handball, handball goal | 21 | 0 | jump shot, diving shot, pass, chest pass, bounce pass, overhand throw, dribble, block, goalkeeper save, run and jump shot, pass and cut, catch, spin and shoot, penalty throw, defensive stance, pump fake, dribble and shoot, pass and dive shot, stop the attacker, shuffle defence, spin shot |
+| beach soccer | sand | beach soccer ball, soccer goal | 27 | 0 | instep shot, inside foot pass, outside foot pass, chip, volley, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, slide tackle, block tackle, rabona, diving header, throw in, goalkeeper dive, goalkeeper set, goal kick, dribble and shoot, trap and pass, chest and volley, knee slide, goalkeeper throw |
+| beach tennis | sand | beach tennis paddle, beach tennis ball, beach tennis net | 20 | 0 | forehand, one handed backhand, serve, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, serve and volley, approach and volley, lob and smash, drop shot and lob, trophy position, ready position, forehand volley to smash, diving save |
+| beach volleyball | sand | beach volleyball, beach volleyball net | 21 | 0 | spike, jump serve, float serve, underhand serve, set, bump, block, pancake dig, dive, platform ready, pass and spike, set and cover, bump set spike, jump set, block and dig, approach, tip, split step, shuffle and pass, serve and defend, roll |
+| biathlon | skate skis, snow |  | 21 | 6 | classic stride, double pole, skate ski, herringbone, tuck descent, snowplough, kick double pole, stride to skate, sprint finish, long stride, prone shooting, standing shooting, standing aim, prone aim, kneeling aim, penalty loop, ski into range, double prone, standing hold, relay tag, final climb |
+| billiards |  | cue stick, billiard ball, billiards table | 20 | 5 | shot, break, practice strokes, line up, walk round the table, shot and walk, chalk the cue, low bridge, stance, celebrate, two shots, slow stroke, hard shot, shot and watch, crouch and read, shot and celebrate, run of three, shoulder mobility, wrist warm up, trunk rotation |
+| bjj | martial belt, tatami |  | 21 | 0 | shrimp, armbar, triangle, technical stand up, rear naked choke, closed guard, mount, side control, guard pass, double leg, single leg, sprawl, bridge, snap down, arm drag, tomoe nage, pull guard, pass to side control, shrimp and stand, armbar to triangle, granby roll |
+| blind football | blindfold | soccer ball, soccer goal | 27 | 0 | instep shot, inside foot pass, outside foot pass, chip, volley, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, slide tackle, block tackle, rabona, diving header, throw in, goalkeeper dive, goalkeeper set, goal kick, dribble and shoot, trap and pass, chest and volley, knee slide, goalkeeper throw |
+| blowgun | blow pipe | axe target | 10 | 12 | shot, three shots, aim, hold the aim, kneeling shot, step up and shoot, shoot and celebrate, collect the darts, two shots, stance |
+| bmx freestyle | bmx bike, skate helmet, street |  | 21 | 0 | attack position, pump track, bunny hop, manual, tabletop, backflip, drop, corner, sprint, track stand, hop and manual, pump and jump, double hop, descend, climb, gate start, victory, mount, whip, pump, sprint and hop |
+| bmx racing | bmx bike, full helmet, dirt |  | 21 | 0 | attack position, pump track, bunny hop, manual, tabletop, backflip, drop, corner, sprint, track stand, hop and manual, pump and jump, double hop, descend, climb, gate start, victory, mount, whip, pump, sprint and hop |
+| bo staff | bo staff, martial belt, dojo |  | 23 | 0 | staff spin, spin and stance, front stance, horse stance, spin and crane, form, drop stance, fast spin, slow spin, spin and horse stance, spin and step, spin and bow stance, spin and cat stance, overhead strike, downward strike, side strike, low strike, thrust, spin and thrust, spin and strike, strike combination, guard, diagonal strike |
+| bobsleigh | bobsled, full helmet, ice |  | 20 | 5 | start, ride, long ride, start and ride, double start, curves, push and load, sprint on ice, push drill, squat, power clean, core hold, bounding, broad jump, acceleration, visualise the track, hip hinge, finish celebration, brake and rise, tuck drill |
+| bocce | piste gravel | bocce ball, boules jack | 20 | 1 | roll, volo shot, toss, point, delivery, crouch, pick up, measure, walk, two rolls, four rolls, step and roll, walk and roll, roll and watch, toss and roll, crouch and read, celebrate, shoulder mobility, wrist warm up, trunk rotation |
+| boccia | sports wheelchair, wheel court | bocce ball, boules jack | 20 | 3 | throw, high throw, approach, turn, line up, roll to the line and throw, turn and throw, overhand throw, aim, two throws, overhand twice, push back, push throw push, slow underhand, full end, celebrate, point at the jack, seated arm circles, seated twist, seated wrist stretch |
+| body surfing | fins, water, wave |  | 7 | 13 | ride, kick, swim into the wave, swim, glide, catch a wave, duck dive |
+| bodyboarding | bodyboard, water, wave |  | 20 | 2 | prone paddle, drop knee ride, pop up, bottom turn, cutback, air roll, tube, duck dive, wipeout, floater, kick out, paddle and go, tube and cutback, snap combo, double duck dive, spin air, long paddle, ride out, floater combo, full ride |
+| bodybuilding | stage |  | 23 | 0 | front double biceps, lat spread, most muscular, side chest, quarter turn, posing routine, biceps curl, bench press, lateral raise, chest fly, leg press, leg extension, leg curl, lat pulldown, cable row, triceps pushdown, skull crusher, calf raise, preacher curl, hack squat, shrugs, cable crossover, arnold press |
+| boomerang | lawn | boomerang | 8 | 14 | throw, side throw, catch, run and throw, two throws, step and throw, slow throw, fast throw |
+| bossaball | trampoline | volleyball | 8 | 12 | spike, set, bounce, bump, volley kick, header, serve, bounce and spike |
+| bouldering | climbing wall, floor mat |  | 21 | 0 | climb, heel hook, drop knee, dyno, speed climb, dead hang, climb and dyno, drop knee and reach, rest and shake out, pull up, campus, toes to bar, front lever, finger warm up, hip opener, heel hook to dyno, sprint route, plank, antagonist push up, climb and heel hook, hang and climb |
+| bowling |  | bowling ball, bowling lane | 22 | 1 | approach and release, hook release, roll, approach and hook, stance, strike celebration, spare shot, lunge finish, walk to the line, full frame, approach and strike, hook and celebrate, hook twice, slow approach, one step drill, kneeling release drill, swing drill, walk and release, roll and watch, shoulder mobility, wrist warm up, trunk rotation |
+| boxing | boxing gloves, boxing ring |  | 22 | 0 | jab, cross, hook, uppercut, body hook, overhand, slip, roll under, bob and weave, parry, guard, footwork, slip and counter, one two, jab cross hook, body head combination, slip cross, speed bag, jump rope, one two uppercut, jab roll hook, shadowbox |
+| breaking | stage |  | 27 | 0 | six step, flares, headstand freeze, baby freeze, handstand freeze, six step into flares, top rock, top rock to six step, back spin, kick up, negativa, handstand hops, back tuck, coffee grinder, power set, bridge, crab walk, shoulder stand freeze, running man, moonwalk, set, windmill, windmills, head spin, headspin, backspin, windmill into back spin |
+| broomball | hockey helmet, rink | hockey stick, roller hockey ball, hockey goal | 12 | 8 | wrist shot, slap shot, pass, run, stickhandle, ready, one timer, run and shoot, face off, saucer pass, backhand pass, block |
+| calisthenics |  | pullup bar | 22 | 0 | muscle up, pull up, front lever, back lever, toes to bar, skin the cat, dead hang, hanging knee raise, kipping pull up, planche, human flag, handstand push up, l sit, dips, push up, pistol squat, dragon flag, archer push up, clap push up, handstand, inverted row, wall walk |
+| canoe polo | kayak, life jacket, kayak helmet, water |  | 12 | 8 | sprint, paddle, sweep turn, brace, high brace block, roll, back paddle, draw, bow rudder, sprint and turn, sprint and brace, turn and sprint |
+| canoe slalom | slalom kayak, life jacket, kayak helmet, water, slalom poles |  | 24 | 0 | forward stroke, sprint stroke, sweep turn, low brace, roll, draw stroke, stroke and sweep, brace and paddle, roll and paddle, side move, upstream gate, downstream gate, gate sprint, eddy turn, offset gates, brace and sweep, roll and sprint, double brace, full run, wave stroke, back paddle, high brace, bow rudder, back paddle and sweep |
+| canoe sprint | kayak, life jacket, water, lane buoys |  | 24 | 4 | forward stroke, sprint stroke, sweep turn, low brace, roll, draw stroke, stroke and sweep, brace and paddle, roll and paddle, side move, start, race finish, long paddle, sprint and glide, easy paddle, double sweep, turn and sprint, double roll, interval, steady pace, back paddle, high brace, bow rudder, back paddle and sweep |
+| canoeing | canoe, life jacket, water |  | 24 | 7 | sprint canoe stroke, j stroke, fast stroke, long paddle, one stroke, steer, sprint finish, sprint to cruise, cruise to sprint, sit and paddle, brace, warm up, start, sit switch, power strokes, recover, steady pace, seated sprint, portage walk, interval, draw, cross bow draw, hold water, draw and stroke |
+| canyoning | climbing harness, kayak helmet, climb rope line, climbing wall |  | 9 | 12 | climb, heel hook, clip, drop knee, side step, climb and clip, fast climb, jump, slow climb |
+| capoeira | dojo |  | 21 | 0 | ginga, au, meia lua, negativa, martelo, ginga and meia lua, ginga and au, ginga and martelo, negativa to au, handstand, cartwheel, front push kick, bridge, six step, headstand, crescent kick, spinning hook kick, butterfly kick, handstand walk, roda sequence, flares |
+| cheerleading | pompoms, floor mat |  | 21 | 0 | motions, herkie, basket toss, high v, toe touch, liberty, stunt base, motions and herkie, toe touch back tuck, round off back handspring, clap, high kicks, cartwheel, jumps, dance, scale, split, cheer and clap, pirouette, tumbling pass, tuck jump |
+| chess | chess table |  | 6 | 17 | move, blitz, think, two moves, three moves, fast move |
+| clay shooting | ear defenders, lawn, clays | shotgun | 20 | 7 | swing, mount, mount and swing, double, ready, call pull, walk to the station, right and left pair, three clays, mount drill, mount and hold, slow swing, fast swing, walk and mount, mount hold swing, swing and lower, step and swing, celebrate, trunk rotation, pair and walk |
+| climbing | climbing harness, climb rope line, climbing wall |  | 22 | 0 | climb, heel hook, drop knee, clip the rope, dyno, speed climb, dead hang, climb and clip, climb and dyno, heel hook and clip, drop knee and reach, rest and shake out, pull up, campus, toes to bar, front lever, finger warm up, hip opener, heel hook to dyno, sprint route, plank, antagonist push up |
+| club swinging | rhythmic clubs, floor mat |  | 14 | 9 | mills, halo, arm circles, swings, fast mills, slow mills, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| compound archery | quiver, lawn | compound bow, archery target | 21 | 1 | shot, draw, load the arrow, load and shoot, two arrows, retrieve arrows, scope check, stance, shoot and walk, draw hold and let down, load and draw, three arrows, long aim, load twice, walk up and shoot, breathe and shoot, shoulder warm up, push up for archers, band pulls, celebrate, kneeling retrieve |
+| cornhole | lawn | cornhole bag, cornhole board | 20 | 6 | toss, step and toss, flat spin toss, airmail, pick up, four bags, celebrate, walk to the board, stance, two bags, slow toss, toss and watch, toss and celebrate, toss and walk, walk and toss, toss and hold, high arc toss, shoulder mobility, wrist warm up, trunk rotation |
+| cricket | cricket helmet, batting pads | cricket bat, cricket ball, cricket stumps | 22 | 0 | cover drive, pull shot, sweep, square cut, scoop, straight drive, forward defence, batting stance, fast bowling, spin bowling, seam bowling, run up and bowl, stumping, slip catch, diving catch, high catch, throw from the deep, pick up and throw, wicket keeper crouch, drive and run, slide, underarm throw |
+| croquet | lawn | croquet mallet, croquet ball, croquet hoop | 21 | 5 | swing, line up, double tap, walk to the ball, hoop shot, roquet, swing and walk, read the line, stance, celebrate, two hoops, three swings, slow swing, hard drive, crouch and read, swing and watch, swing and celebrate, step and swing, shoulder mobility, wrist warm up, trunk rotation |
+| cross country skiing | cross country skis, snow |  | 23 | 2 | classic stride, double pole, skate ski, herringbone, tuck descent, snowplough, kick double pole, stride to skate, sprint finish, long stride, mass start, climb, finish lunge, side step, parallel turn, get up, one skate, climb and tuck, hockey stop, interval, telemark landing, pole plant, kick double pole stride |
+| crossbow | range | crossbow | 6 | 15 | standing shot, kneeling shot, prone shot, long aim, raise and aim, two positions |
+| crossfit |  |  | 25 | 0 | thruster, wall ball, kipping pull up, muscle up, toes to bar, burpee, lateral burpee, box jump, kettlebell swing, snatch, clean and jerk, handstand push up, handstand walk, rope climb, double under, sled push, rowing machine, farmers walk, sandbag over shoulder, devil press, man maker, ghd sit up, pistol squat, turkish get up, battle ropes |
+| crossminton |  | squash racket, shuttlecock | 11 | 9 | forehand, backhand, serve, volley, smash, slice, lob, drop shot, split step and forehand, ready, two shots |
+| curling | curling sheet |  | 20 | 5 | delivery, sweeping, hard sweep, slide delivery, sweep and walk, call the line, hold the broom, hack position, delivery and sweep, draw shot, skip signal, takeout, light sweep, walk the sheet, lunge stretch, hip stretch, celebrate, measure, shuffle, double delivery |
+| cyclo cross | road bike, bike helmet, dirt |  | 21 | 0 | ride, sprint, climb standing, descend, corner, drink, hand signal, in the drops, time trial position, victory salute, getting on, easy spin, track stand, attack, sprint finish, climb and descend, breakaway, ride and drink, ride and corner, long ride, shoulder run |
+| dance | stage |  | 22 | 0 | hip hop bounce, running man, moonwalk, floss, dab, salsa, waltz box step, dance hold, grapevine, chasse, pirouette, grand jete, body wave, step touch, kick ball change, clap, hip circles, split, salsa and spin, waltz and hold, jump, routine |
+| darts |  | dart, dartboard | 20 | 7 | throw, three darts, stance, aim, collect the darts, step up and throw, celebrate, practice aim, two darts, slow throw, fast throw, throw and follow through, walk up and throw, nine darts, throw and celebrate, leg set, throw and collect, shoulder mobility, wrist warm up, trunk rotation |
+| decathlon | track lanes |  | 21 | 2 | sprint start, long jump, shot put, high jump, hurdles, discus, pole vault, javelin, 1500 metres, bounding, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, strides, straight leg run, discus and recover, shot spin |
+| disc golf | lawn | golf disc, disc golf basket | 21 | 0 | drive, putt, forehand drive, hammer throw, run up drive, straddle putt, kneeling putt, jump putt, turbo putt, walk to the disc, pick up, roller, line up, drive and walk, two putts, practice swing drive, walk and putt, pick up and throw, celebrate, hip warm up, step and flick |
+| discus | throw circle | discus | 21 | 0 | spin, standing throw, spin and recover, wind up, side arm release, power position, south african, medicine ball twist, overhead slam, back squat, power clean, snatch, bench press, push press, pirouette drill, celebrate, russian twist, two spins, spin and celebrate, trunk twist, side lunge |
+| distance running | road |  | 21 | 2 | race pace, sprint, easy run, a skip, b skip, high knees, butt kicks, bounding, strides, straight leg run, hill run, finish kick, finish celebration, wave to the crowd, walk break, map check, fartlek, run walk run, start of the race, side shuffle warm up, calf stretch |
+| diving |  | pool | 24 | 0 | forward tuck dive, front tuck, inward pike, reverse twist, armstand, inward pike dive, reverse twist dive, armstand dive, pike dive, back dive, racing dive, hurdle approach, jump entry, tuck jump, straddle jump, pike jump, handstand hold, dry land tuck, dry land twist, front somersault, hollow hold, pike stretch, v up, trampoline bounce |
+| dodgeball |  | dodgeball | 21 | 0 | throw, dodge, overhand throw, catch, jump dodge, duck, dive, rush, pick up and throw, dodge and throw, pump fake, block, sidearm throw, jump throw, spin dodge, catch and throw, duck and throw, rush and throw, three throws, backpedal and catch, shuffle dodge |
+| dog sledding | dog sled, snow |  | 14 | 10 | ride, push, ride fast, long ride, slow push, long push, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| dragon boat | dragon boat, life jacket, water |  | 25 | 7 | stroke, start, race pace, finish, one stroke, technique, brace, stroke and brace, lean out, kneeling stroke, timing drill, steer, steady pace, interval, long reach, sprint canoe switch, kneeling sprint, turn the boat, rotation warm up, long piece, paddles up, hold the water, back paddle, paddles up and go, stop the boat |
+| dressage | horse, riding helmet, arena |  | 24 | 3 | collected trot, halt and salute, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, extended trot, passage, piaffe, canter to halt, flying changes, walk on a long rein, trot and salute, medium canter, test ride, dismount, pat the horse, turn, turn and canter |
+| drone racing | drone set |  | 8 | 16 | fly, race, slow lap, fly and celebrate, step up and fly, crash, one lap, long race |
+| epee | fencing mask, piste | epee | 23 | 0 | wrist hit, advance to the wrist, en garde, advance, retreat, lunge, fleche, balestra, parry four, parry six, parry seven, parry eight, disengage, beat attack, counter attack, duck, salute, advance lunge, parry riposte, parry six riposte, retreat parry, advance and retreat, balestra lunge |
+| escrima | escrima sticks, dojo |  | 21 | 1 | sinawali, fast sinawali, overhand strike, backhand strike, low strike, slip, footwork, sinawali and kick, block, knee, elbow, guard, front kick, disarm grip, sinawali and elbow, sinawali and knee, block and strike, strike and slip, step and sinawali, long sinawali flow, low kick |
+| esports | gaming desk |  | 13 | 11 | play, fast play, calm play, long game, short game, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| eventing | horse, riding helmet, life jacket, arena |  | 23 | 2 | cross country jump, jump, double jump, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, halt and salute, gallop and slow, course, jump and gallop, dressage phase, finish gallop, warm up, long trot, dismount, pat the horse, turn |
+| fencing | fencing mask, piste | fencing foil | 21 | 0 | en garde, advance, retreat, lunge, fleche, balestra, parry four, parry six, parry seven, parry eight, disengage, beat attack, counter attack, duck, salute, advance lunge, parry riposte, parry six riposte, retreat parry, advance and retreat, balestra lunge |
+| field hockey | shin guards | field hockey stick, field hockey ball, wide goal | 21 | 0 | drag flick, reverse stick, reverse and pass, penalty corner, wrist shot, push pass, stickhandling, backhand pass, ready, hit, run and shoot, dribble and shoot, dribble and pass, pass and run, lifted pass, block, two push passes, reverse and drag flick, run and drag flick, block and pass, jab tackle |
+| figure skating | figure skates, ice |  | 22 | 0 | stroking, spiral, spread eagle, ina bauer, shoot the duck, scratch spin, layback spin, camel spin, sit spin, t stop, crossovers, backward skating, axel, double jump, biellmann spin, stroking into axel, jump and spin, program, plow stop, arabesque, combination jump, final pose |
+| finswimming | swim cap, fins | pool | 20 | 1 | surface kick, dolphin kick, fast dolphin, back dolphin kick, streamline, freestyle with fins, fin sprint, butterfly with fins, backstroke with fins, start, flip turn, push off, sculling, duck dive, treading with fins, medley, side kick, float, kick and glide, open turn |
+| firefighter | skate helmet, street |  | 9 | 11 | drag the dummy, hose pull, sledgehammer, carry, run, stair climb, crawl, chop and run, high steps |
+| fishing | fishing rod, lake |  | 20 | 5 | cast, reel in, fight a fish, cast and reel, hook set, double cast, fast reel, long fight, full catch, slow retrieve, pump and wind, cast again, surf cast, wait for a bite, net the fish, wade, fly cast, false cast, fly cast and retrieve, kneel cast |
+| fistball | lawn | fistball, fistball line | 21 | 0 | smash, serve, underhand serve, arm pass, set, diving dig, pass and smash, fist punch, block, ready, split step, approach, arm pass and set, approach and smash, split step and dig, serve and ready, run and dig, backpedal and pass, two arm passes, high block, shuffle and pass |
+| flag football | flag belt | american football | 21 | 0 | flag pull, run and flag pull, dodge the flag, quarterback throw, drop back pass, catch, over the shoulder catch, handoff, snap, juke, spin move, ball carry, backpedal, hurdle, celebration spike, juke and carry, catch and run, handoff and run, spin and run, cut and catch, shuffle and pull |
+| floorball |  | floorball stick, floorball, low goal | 21 | 0 | drag shot, goalkeeper, wrist shot, slap shot, one timer, push pass, stickhandling, backhand pass, ready, hit, face off, run and shoot, dribble and shoot, dribble and pass, pass and run, lifted pass, block, pass and shoot, dribble and slap, face off and pass, block and run |
+| flyboarding | flyboard, bike helmet, life jacket, water |  | 8 | 15 | hover, spin, two spins, hover and spin, slow hover, fast spin, long hover, spin and hover |
+| folk wrestling | martial belt, wrestling mat |  | 15 | 5 | double leg, single leg, hip throw, suplex, foot sweep, snap down, sprawl, stance, clinch, arm drag, stand up, shoulder throw, leg trip, snap down and sweep, clinch and throw |
+| foosball | foosball table |  | 6 | 17 | play, fast play, slow play, goal, long rally, goal celebration |
+| footgolf | lawn | soccer ball | 8 | 13 | tee shot, putt, chip, run up and kick, curl, soft putt, celebrate, walk to the ball |
+| footvolley | sand | beach volleyball, beach volleyball net | 23 | 0 | volley, instep shot, inside foot pass, outside foot pass, chip, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, rabona, diving header, dribble and shoot, trap and pass, chest and volley, shark attack, shoulder set, thigh set, split step |
+| four square | street | volleyball | 8 | 12 | serve, smash, toss, two hand hit, ready, shuffle and hit, jump, dodge |
+| freediving | swim cap, fins | pool | 20 | 1 | duck dive, dolphin descent, flutter descent, dynamic apnea, static apnea, surface breathing, streamline glide, no fins stroke, pull out stroke, turn, relaxed float, surface swim, back kick, side kick, recovery breaths, sculling down, push off, kick cycle, fin warm up, rescue tow |
+| freestyle skiing | park skis, ski helmet, snow |  | 28 | 0 | moguls, 360 spin, backflip, grab, rail slide, daffy, halfpipe grab, halfpipe skiing, slopestyle skiing, ski slopestyle, aerial skiing, ski aerials, ski cross, tuck jump, spread eagle, aerials, start gate, ski cross start, parallel turns, tuck, short turns, stop, 360 and stop, rail to grab, moguls and jump, get up, daffy to 360, mute grab |
+| futsal | shin guards | futsal ball, soccer goal | 27 | 0 | instep shot, inside foot pass, outside foot pass, chip, volley, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, slide tackle, block tackle, rabona, diving header, throw in, goalkeeper dive, goalkeeper set, toe poke run up, dribble and shoot, trap and pass, chest and volley, knee slide, goalkeeper throw |
+| gaelic football |  | gaelic football, gaelic goal | 21 | 0 | point kick, fist pass, solo run, high catch, hand pass, solo and kick, goal kick, pick up, tackle, block, bounce, side step, run and point, catch and kick, shoulder charge, goalkeeper dive, pass and go, fist pass and run, pick up and point, high catch and fist pass, side step and point |
+| gateball | piste gravel | gateball mallet, croquet ball, gate hoops | 21 | 5 | swing, line up, double tap, walk to the ball, hoop shot, roquet, swing and walk, read the line, stance, celebrate, two hoops, three swings, slow swing, hard drive, crouch and read, swing and watch, swing and celebrate, step and swing, shoulder mobility, wrist warm up, trunk rotation |
+| goalball | blindfold, knee pads, goalball court | goalball | 21 | 0 | throw, block, spin throw, between the legs throw, block and stand, ready, block and throw, side dive, roll, pass, ready to block, throw and ready, two blocks, two throws, approach and throw, block and roll, kneeling ready, block stand throw, shuffle along the line, shuffle and block, celebrate |
+| golf |  | golf club, golf ball, golf mat | 21 | 2 | full swing, putt, chip, bunker shot, top of swing, finish, chip and putt, read the green, practice swings, bunker and putt, walk to the ball, drive and walk, drive, long putt, fist pump, pitch, warm up twist, two putts, bunker and celebrate, crouch and read, waggle and swing |
+| gymnastics | floor mat |  | 40 | 0 | back tuck, splits, the splits, uneven bars, high bar, parallel bars, still rings, balance beam, floor routine, floor exercise, gymnastics vault, layout full twist, giant swing, high bar release, parallel bars swing, yurchenko vault, flares, beam split leap, beam arabesque, beam routine, pommel circles, iron cross, rings support hold, rings iron cross, front handspring, back handspring, round off, round off back tuck, cartwheel, handstand, split leap, front walkover, back walkover, planche, front lever, front split, straddle jump, floor pass, pirouette, l sit |
+| hammer throw | throw circle | hammer | 21 | 0 | throw, wind, spin and recover, heavy turns, kettlebell swing, side throw, low crouch, overhead slam, back squat, power clean, snatch, bench press, push press, celebrate, russian twist, two throws, throw and celebrate, trunk twist, halo winds, walk into the circle, deadlift |
+| hand cycling | hand cycle, bike helmet, road |  | 21 | 7 | crank, sprint, easy crank, interval, transfer stretch, finish, grip stretch, chest opener, shoulder circles, long steady ride, climb, sprint finish, ride and wave, pyramid, cool down, start, seated twist, seated band pulls, seated curls, celebrate, two sprints |
+| handball |  | handball, handball goal | 20 | 0 | jump shot, diving shot, pass, chest pass, bounce pass, overhand throw, dribble, block, goalkeeper save, run and jump shot, pass and cut, catch, spin and shoot, penalty throw, defensive stance, pump fake, dribble and shoot, pass and dive shot, stop the attacker, shuffle defence |
+| hang gliding | hang glider, bike helmet, sky |  | 7 | 16 | fly, dive, long glide, dive and level out, slow glide, fast turns, two dives |
+| hema | longsword, fencing mask, dojo |  | 21 | 0 | diagonal cut, overhead cut, waist cut, wrist cut, thrust, guard, cutting drill, two cuts, cut and thrust, guard and cut, three cuts, overhead power cut, thrust and cut, overhead and waist, waist and wrist, step and cut, guard and thrust, cut guard cut, four thrusts, advance and thrust, retreat and cut |
+| high jump | high jump, track lanes |  | 21 | 1 | run up and flop, fosbury flop, scissors jump, run up and scissors, back arch, knee drive, bridge, approach run, box jump, single leg hops, bounding, a skip, three step flop, two flops, back arch hold, tuck jumps, curve run, single leg takeoff drill, flop and celebrate, lateral bounds, calf raises |
+| highland games | lawn |  | 21 | 0 | caber toss, weight over bar, stone put, braemar stone, hammer, weight for distance, sheaf toss, tug of war, caber and celebrate, farmers walk, stone lift, highland fling, two stones, weight over bar twice, caber and stone, hammer and celebrate, sheaf twice, stone carry, deadlift, kettlebell swing, tug of war long pull |
+| hopscotch | hopscotch grid, street |  | 9 | 13 | hop, fast, slow, hop and turn, single leg hops, throw the stone, throw and hop, pick up the stone, there and back |
+| horse games | horse, riding helmet, arena |  | 17 | 5 | gallop, canter, walk, trot, sitting trot, turn, halt, pat the horse, mount up, dismount, two point, gallop and turn, pick up, race, canter and halt, fast gallop, walk and trot |
+| horse racing | horse, riding helmet, arena |  | 23 | 0 | gallop, drive to the finish, jockey crouch, start from the gate, final furlong, walk, rising trot, sitting trot, canter, two point seat, mounting, walk to trot, trot to canter, fence jump, gallop and jump, photo finish, parade ring, breeze, pull up, dismount, pat the horse, turn, turn into the straight |
+| horse riding | horse, riding helmet, arena |  | 23 | 0 | walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, halt and salute, canter to walk, light seat canter, jump, canter and jump, long walk, long trot, steady canter, trot to halt, walk trot canter, dismount, pat the horse, turn, turn and canter |
+| horse vaulting | horse, arena |  | 22 | 1 | flag, stand, mount, flag and hold, long stand, arabesque on the ground, handstand practice, cartwheel, split, scale, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, balance, bridge, dismount |
+| horseback archery | horse, arena | recurve bow | 21 | 1 | mounted shot, canter, canter and shoot, gallop, trot, sitting trot, walk, gallop and shoot, mount, halt, two point, trot and shoot, two mounted shots, canter and halt, gallop and halt, three mounted shots, mount and walk, walk and shoot, shoot and gallop, dismount, pat the horse |
+| horseshoes | lawn | horseshoe, stake | 20 | 4 | pitch, step and pitch, flip pitch, pick up, pitch twice, ringer celebration, walk to the stake, stance, four shoes, slow pitch, pitch and watch, pitch and walk, walk and pitch, pitch and hold, measure, step twice and pitch, pitch and point, shoulder mobility, wrist warm up, trunk rotation |
+| hula hoop | hula hoop ring, stage |  | 13 | 11 | spin, slow, fast, long, short, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| hurdles | track lanes | hurdle | 21 | 1 | hurdle step, trail leg drill, run and hurdle, three hurdles, block start to hurdle, hurdle and sprint, lead leg swings, lateral leg swings, hip circles, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, bounding, strides, straight leg run, lead leg drill, hurdle walk over |
+| hurling | hockey helmet, lawn | hurley, sliotar, gaelic goal | 21 | 0 | strike, solo run, solo and strike, ground strike, high catch, jab lift, run and strike, hand pass, block, shoulder charge, lift and strike, sideline cut, ready, pass and run, catch and strike, solo run and ground strike, two strikes, side step and strike, block and strike, pick up and strike, pick up and hand pass |
+| ice climbing | ice axes, crampons, climbing harness, ski helmet, climbing wall |  | 20 | 4 | axe swing and kick, climb, long climb, rest hang, speed climb, clip the rope, swing and clip, high step, drop knee, climb steadily, two swings, clip and swing, pull up, dynamic move, fast climb, climb and rest, hook and pull, figure four, toe points, top out |
+| ice dance | figure skates, ice |  | 20 | 1 | stroking, spiral, spread eagle, ina bauer, shoot the duck, scratch spin, layback spin, camel spin, sit spin, t stop, crossovers, backward skating, waltz steps, twizzle, long stroke, hold, lift, spiral to spin, lunge, program |
+| ice hockey | hockey skates, hockey helmet, rink | hockey stick, hockey puck, hockey goal | 20 | 0 | wrist shot, slap shot, one timer, stickhandling, pass, saucer pass, backhand pass, faceoff, stickhandle and shoot, butterfly save, goalie stance, kick save, skating stride, crossovers, backward skating, hockey stop, body check, skate and shoot, breakaway, two wrist shots |
+| ice stock | ice | curling stone | 5 | 16 | delivery, two deliveries, slow delivery, roll, celebrate |
+| inline skating | inline skates, skate helmet, knee pads, street |  | 21 | 1 | stride, corner crossovers, start, start and stride, finish lunge, stride and corner, sprint, lap, sprint finish, t stop, plow stop, crossovers, grind, spiral, jump, backward skating, shoot the duck, hockey stop, spin, stride and stop, crossovers and sprint |
+| javelin | track lanes | javelin | 21 | 0 | throw, step and throw, standing throw, crossovers, carry, pull overs, overhead throw, medicine ball twist, overhead slam, back squat, power clean, snatch, bench press, push press, pirouette drill, celebrate, russian twist, carry and throw, two throws, throw and stop, throw and celebrate |
+| jet ski | jet ski, life jacket, kayak helmet, water |  | 20 | 5 | ride, long ride, wave jump, stand, attack position, hop, ride and hop, turn, backflip, absorb waves, start, slalom, tabletop, drop, balance, ride and turn, double hop, pump, cruise, jump and ride |
+| jousting | horse, jousting armour, lance, arena |  | 16 | 7 | charge, tent pegging, long charge, fast charge, peg, gallop, canter, walk, trot, sitting trot, turn, halt, pat the horse, mount up, dismount, two point |
+| judo | martial belt, tatami |  | 22 | 0 | osoto gari, uchi mata, tomoe nage, foot sweep, hip throw, shoulder throw, side breakfall, rolling breakfall, back breakfall, grip fighting, pin, armlock, triangle choke, closed guard, turnover, choke from behind, throw and pin, foot sweep into uchi mata, foot sweep into osoto, hip throw practice, fall and stand, mount |
+| juggling | juggling balls, stage |  | 13 | 11 | cascade, slow cascade, fast cascade, long cascade, short cascade, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| jujitsu | martial belt, tatami |  | 22 | 0 | osoto gari, uchi mata, tomoe nage, foot sweep, hip throw, shoulder throw, side breakfall, rolling breakfall, back breakfall, grip fighting, pin, armlock, triangle choke, closed guard, turnover, choke from behind, throw and pin, foot sweep into uchi mata, front kick, knife hand, reverse punch, elbow |
+| jump rope |  | jump rope | 21 | 2 | basic jump, fast jumps, high knees, side to side, single leg hops, jacks, butt kicks, double under, pogo hops, criss cross feet, straddle jump, squat jumps, skier hops, run in place, rope and tuck, push up release, handstand snap, calf raise, long set, jump and rest, skip and sprint |
+| kabaddi | sand |  | 21 | 0 | raid touch, toe touch, ankle hold, raid and retreat, chain tackle, thigh hold, dubki, frog jump, side kick, scorpion kick, block, waist hold, dash, footwork, turn and reach, dive to the line, raid stance, toe touch and retreat, raid and ankle hold, two raids, shuffle and toe touch |
+| karate | martial belt, tatami |  | 22 | 0 | lunge punch, reverse punch, low block, rising block, outside block, knife hand, front kick, side kick, roundhouse kick, back kick, hook kick, crescent kick, horse stance, front stance, cat stance, kata punch, block and punch, low block and lunge punch, kata, elbow, axe kick, kumite footwork |
+| karting | go kart, full helmet, race track |  | 20 | 4 | steer, gear shift, steer and shift, driving position, two shifts, chicane, long stint, start launch, hairpin, wave to the crowd, neck training, reaction drill, grip strength, core plank, podium, pit crew lift, pit stop kneel, run to the car, track walk, fist pump |
+| kendo | shinai, kendo gear, dojo |  | 21 | 0 | kamae, men strike, kote strike, do strike, tsuki, suburi, kote men, men do, diagonal cut, kirikaeshi, overhead strike, tsuki men, kamae and kote, three cuts, kote do, men kote, step and men, three suburi, kamae and men, do men, shuffle and kote |
+| kettlebell |  | kettlebell | 21 | 0 | swing, clean, snatch, halo, goblet squat, turkish get up, windmill, clean and press, around the world, deadlift, jerk, row, suitcase carry, overhead carry, thruster, lunge, swing and snatch, renegade row, single leg deadlift, farmers walk, sumo squat |
+| kho kho | sand |  | 21 | 1 | chase sprint, sitting block, rise and chase, pole dive, tap, dodge, turn, zig zag, side run, diving tag, duck, quick feet, skater run, jump stop, chase and dive, sit and rise, dodge and sprint, carioca chase, turn and sprint, tap and go, ladder feet |
+| kickball |  | kickball | 21 | 0 | kick, bunt, run up kick, kick and run, pitch, catch, throw, field, slide, base running, peg throw, scoop and throw, volley kick, chip, dodge, kick and slide, field and peg, bunt and run, catch and throw, dive and tag, shuffle and scoop |
+| kickboxing | boxing gloves, boxing ring |  | 21 | 0 | jab, cross, hook, uppercut, low kick, teep, high kick, roundhouse, front kick, side kick, spinning back kick, jab cross low kick, hook low kick, cross high kick, knee, axe kick, slip and counter, footwork, teep cross, hook kick, flying kick |
+| kite flying | flown kite, lawn |  | 9 | 15 | fly, pull it in, run to launch, walk and fly, fast pulls, slow pulls, launch and fly, hold the line, long flight |
+| kitesurfing | kite board, life jacket, water |  | 20 | 3 | ride, jump, water start, carve, ride and jump, double jump, backside 180, powerslide, spin, grab, start and ride, long ride, jump and carve, nollie, upwind, melon grab, method, big spin, pop, combo |
+| kneeboarding | kneeboard, life jacket, water |  | 13 | 11 | ride, cut across, slow ride, long ride, one edge change, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| knife throwing |  | throwing knife, axe target | 13 | 12 | throw, step and throw, two knives, five knives, slow throw, fast throw, half spin throw, retrieve, stance, bullseye, walk and throw, throw and hold, throw and retrieve |
+| korfball |  | korfball, korfball post | 21 | 0 | penalty, shot, running shot, chest pass, one hand pass, overhead pass, rebound, catch, defend, pivot, run in, catch and shoot, pass and cut, intercept, long shot, assist, penalty twice, shot after a pivot, rebound and pass, penalty after a pass, cut and penalty |
+| kung fu | martial belt, dojo |  | 22 | 0 | bow stance, cat stance, drop stance, crane stance, palm combination, butterfly kick, staff spin, sword cut, crescent kick, tornado kick, horse stance, front kick, side kick, crane to palm, drop to bow stance, form, sweep, flying kick, cartwheel, punch, knife hand, kip stance |
+| lacrosse | hockey helmet, lawn | lacrosse stick, lacrosse ball, lacrosse goal | 21 | 0 | overhand shot, cradle, cradle and shoot, ground ball, scoop and shoot, pass, catch, body check, face off, split dodge, roll dodge, run and cradle, goalie stance, catch and shoot, cradle and pass, poke check, sidearm shot, defensive slide, spin and shoot, dodge and shoot, ground ball and cradle |
+| lapta | lawn | lapta bat, stool ball | 20 | 0 | swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running, swing and celebrate |
+| lawn bowls | lawn | lawn bowl, bowls jack | 20 | 7 | delivery, drive, walk and deliver, roll, crouch, follow the bowl, read the head, lunge, two bowls, four bowls, slow delivery, deliver and walk, deliver and point, roll the jack, measure, celebrate, swing drill, shoulder mobility, wrist warm up, trunk rotation |
+| long jump | track lanes | long jump pit | 20 | 3 | jump, take off, standing jump, approach, bounding, knee drive, hops, penultimate step, landing drill, tuck jump, pike jump, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, strides, straight leg run |
+| longboarding | longboard, full helmet, road |  | 20 | 1 | carve, push, pump, slide nollie, backside 180, powerslide, cruise, kickturn, manual, cross step, push and carve, push and tuck, speed run, ollie, shove it, 180 spin, long push, nose press, fall, spin |
+| luge | luge sled, full helmet, ice |  | 21 | 3 | start, ride, start and ride, long ride, double start, paddle start, ride position, sprint on ice, push drill, squat, power clean, core hold, bounding, broad jump, acceleration, visualise the track, hip hinge, pull drill, neck hold, grip pull, finish |
+| lumberjack | axe, lawn | chop block | 21 | 3 | chop, underhand chop, overhead chop, side chop, cross cut saw, hot saw, log roll, speed climb, axe throw, carry the log, chop and celebrate, woodchopper twist, chop three times, chop and side chop, climb and chop, two axe throws, chop and walk, fast chop, log roll fast feet, lift the log, carry and drop |
+| mma | mma gloves, octagon |  | 23 | 0 | jab, cross, overhand, low kick, head kick, teep, double leg takedown, single leg takedown, sprawl, ground and pound, guard pass, armbar, triangle, rear naked choke, elbow, knee, fighting stance, jab into takedown, sprawl and cross, stand up, suplex, mount, spinning back kick |
+| modern pentathlon |  |  | 20 | 1 | fencing lunge, fencing advance, swim, laser pistol, rapid fire, run, run and shoot, horse jump, canter, obstacle wall, rope climb, parry riposte, vault, monkey bars, sprint finish, fleche, flip turn, racing start, precision jump, salute |
+| molkky | lawn | molkky pin, skittles | 20 | 4 | toss, crouch throw, roll, set the pins, step and toss, pick up, walk, celebrate, two tosses, toss and watch, toss and walk, slow toss, walk and toss, toss and celebrate, crouch and read, toss and hold, squat and set up, shoulder mobility, wrist warm up, trunk rotation |
+| mono skiing | mono ski, ski helmet, snow |  | 10 | 15 | carve, fast carve, slow turns, slalom, long run, one turn, warm up, trunk twists, arm swings, finish |
+| motocross | motocross bike, full helmet, dirt |  | 20 | 3 | stand, whip, jump, whoops, backflip, drop, corner, start, wheelie, hop, whip and ride, rhythm section, double jump, attack position, balance, victory, get on, ride and corner, jump and whoops, two whips |
+| motorcycle racing | motorbike, full helmet, race track |  | 20 | 3 | cornering, tuck, long corners, lean, stand on the pegs, wheelie, start, chicane, victory, single turn, ride position, burn out pose, hand signal, tuck and corner, wheelie and tuck, get on, track walk, core plank, grip strength, podium |
+| mountain biking | mountain bike, bike helmet, trail |  | 22 | 0 | attack position, pump track, bunny hop, manual, tabletop, backflip, drop, corner, sprint, track stand, hop and manual, pump and jump, double hop, descend, climb, gate start, victory, mount, whip, pump, sprint and hop, seated climb |
+| mountainboarding | mountainboard, full helmet, dirt |  | 15 | 5 | ride, carve, ollie, grab, spin, backflip, powerslide, pump, drop in, stance, method, half spin, carve and jump, tail grab, melon |
+| mountaineering | crampons, climbing harness, ski helmet, snow |  | 21 | 2 | hike, steep step up, ice axe swing, self arrest, rope team walk, rest step, front point, step kick, descend, summit pose, crevasse jump, belay, crouch from wind, traverse, heavy carry, scramble, glissade, climb the ice, step up and rest, hike and look, lunge up the slope |
+| muay thai | boxing gloves, boxing ring |  | 21 | 0 | teep, clinch knee, elbow, knee, low kick, roundhouse, high kick, clinch, jab, cross, hook, uppercut, flying kick, teep into roundhouse, jab cross elbow, clinch and knee, low kick and cross, guard, footwork, elbow knee combination, hook low kick |
+| naginata | bo staff, martial belt, dojo |  | 10 | 10 | head cut, side cut, spin, stance, thrust, men strike, wrist cut, practice cuts, cut and spin, two cuts |
+| netball |  | netball, netball post | 20 | 0 | shot, lean pass, chest pass, bounce pass, shoulder pass, overhead pass, pivot, high catch, catch, intercept, dodge, defend the shot, catch and pivot, pivot and pass, hold space, pass and drive, sprint cut, pass and shoot, side pass, catch and shoot |
+| nordic combined | cross country skis, snow |  | 20 | 5 | classic stride, double pole, skate ski, herringbone, tuck descent, snowplough, kick double pole, stride to skate, sprint finish, long stride, inrun, take off, flight, telemark landing, full jump, imitation jump, pursuit start, mass sprint, stop, climb |
+| nordic walking | walking poles, trail |  | 8 | 15 | walk, fast walk, slow walk, uphill, long walk, step over a log, rest, walk and rest |
+| obstacle racing |  |  | 21 | 0 | wall climb, rope climb, cargo crawl, monkey bars, vault, precision jump, cat leap, sandbag carry, tyre flip, javelin, burpees, run, balance, under the wire, kong vault, bucket carry, box jump, muscle up, farmers carry, lache swing, wall run and jump |
+| open water swimming | swim cap | pool | 21 | 1 | sighting, steady stroke, surge, deep water start, drafting pace, roll to backstroke, feed stop, breaststroke look, turn buoy, finish sprint, warm up kick, sculling, survival float, sidestroke rest, beach start, wading run, dry land pull, shoulder warm up, arm swings, butterfly burst, dog paddle |
+| outrigger canoe | outrigger, life jacket, water |  | 25 | 7 | stroke, race pace, brace, one stroke, steer, kneeling stroke, long reach, start, surf the swell, changeover, finish, technique, balance, steady pace, sprint canoe, steering stroke, interval, warm up, kneel and steer, cruise, paddles up, hold the water, back paddle, paddles up and go, stop the boat |
+| padbol |  | soccer ball, tennis net | 12 | 8 | volley, inside kick, header, juggle, chest, overhead kick, thigh, instep, chest and volley, high kick, outside kick, header and volley |
+| paddleball |  | paddleball paddle, beach tennis ball, target wall | 20 | 1 | boast, forehand drive, backhand drive, volley, backhand volley, drop shot, lob, serve, lob serve, slice, lunge to the front, ghosting, split step, drive and boast, boast and drop, volley drop, drive and volley, ready position, court sprint, forehand and backhand |
+| paddleboarding | sup board, life jacket, water |  | 20 | 2 | paddle, kneel paddle, prone paddle, get up, paddle sprint, balance stance, surf turn, warrior pose, tree pose, get up and paddle, squat on the board, wave ride, down dog, plank, prone to knees, chair pose, nose walk, fall, long paddle, chest opener |
+| padel |  | padel racket, padel ball, padel court | 22 | 0 | bandeja, vibora, off the back wall, serve, wall and bandeja, volley and vibora, forehand, one handed backhand, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, approach and volley, lob and smash, drop shot and lob, ready position, forehand volley to smash |
+| paintball | full helmet, lawn | shotgun | 10 | 10 | standing shot, kneeling shot, prone shot, run and shoot, kneel then stand, snap shot, sweep, run to cover, crawl, run and dive prone |
+| para ice hockey | hockey sledge, hockey helmet, rink | hockey puck, hockey goal | 20 | 3 | double pole push, shot, pass, ready, reach, glide, push and shoot, celebrate, sprint, push and pass, two shots, pass and push, long glide, stickhandle, stickhandle and shoot, seated arm circles, seated twist, slow push, quick pass and shoot, breakaway |
+| paragliding | paraglider, bike helmet, sky |  | 12 | 10 | fly, launch, turn, landing, flare, take off and turn, two turns, spiral, slow flight, full flight, turn and land, long glide |
+| parkour | vault box |  | 22 | 0 | kong vault, lazy vault, dash vault, speed vault, cat leap, wall flip, wall run, precision jump, roll, safety roll, run and kong, vault and roll, backflip, front flip, cartwheel, climb up, tic tac, stride, vault over, balance, handstand, wall flip and land |
+| pelota | bike helmet | xistera, pelota, fronton | 21 | 1 | basket throw, two throws, run and throw, catch high, side step and throw, serve, forehand, backhand, overhead, ready position, split step, jump catch, throw and recover, split step and throw, run and catch, catch and throw, backpedal and throw, shuffle and throw, three throws, lunge and throw, overhead and recover |
+| petanque | piste gravel | boule, boules jack | 20 | 4 | throw, point, roll, shoot, squat point, throw the jack, pick up, measure, walk to the jack, circle stance, two throws, three boules, point and shoot, walk and throw, crouch and read, celebrate, slow point, shoulder mobility, wrist warm up, trunk rotation |
+| pickleball |  | pickleball paddle, pickleball, pickleball net | 22 | 0 | dink, third shot drop, speed up, erne, serve, drop and dink, dink rally, dink to speed up, drive, backhand, volley, backhand volley, overhead smash, lob, split step, ready position, drop then volley, slice, reset, split step volley, dink and lob, two handed backhand |
+| pilates |  | yoga mat | 21 | 0 | hundred, roll up, teaser, single leg stretch, saw, swan, side leg lift, bridge, plank, scissors, clamshell, shoulder bridge, swimming, bird dog, cat stretch, side plank, leg circles, spine twist, roll over, mermaid, hollow |
+| pistol shooting | ear defenders, range | target pistol | 20 | 4 | aim, rapid fire, raise and aim, rapid fire series, run and shoot, lower and breathe, stance, long aim, two aims, three aims, walk to the line, slow rapid fire, double rapid fire, wrist raise, biathle run and aim, celebrate, breathing, wrist curl, grip stretch, turn and aim |
+| platform tennis |  | platform paddle, tennis ball, tennis net | 22 | 0 | off the screen, overhead, forehand, two handed backhand, one handed backhand, serve, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, serve and volley, approach and volley, lob and smash, drop shot and lob, trophy position, ready position, forehand volley to smash |
+| pogo | pogo stick, bike helmet, street |  | 13 | 11 | bounce, fast bounces, slow bounces, long set, two bounces, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| pole dancing | dance pole, stage |  | 16 | 7 | spin, sit, invert, climb, two spins, slow spin, slow sit, slow invert, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| pole vault | vault pole, vault pit, track lanes |  | 21 | 0 | vault, pole carry run, run and vault, handstand push up, pull up, toes to bar, rope climb, swing up, bounding, sprint, knee drive, back extension roll, shoulder stand, run and plant, two vaults, vault and celebrate, hanging knee raise, handstand hold, bar swing, sprint and vault, back tuck |
+| polo | horse, riding helmet, lawn | polo mallet, polo ball | 24 | 0 | forehand, backhand, nearside shot, two forehands, forehand and backhand, nearside and forehand, penalty shot, gallop and hit, clear, tail shot, neck shot, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, dismount, pat the horse, turn, turn and hit |
+| powerboat racing | powerboat, full helmet, life jacket, water |  | 7 | 16 | race, steer, throttle, hold the wheel, long race, slow lap, steer and throttle |
+| powerlifting |  | barbell | 26 | 0 | bench press, incline press, decline press, floor press, trap bar deadlift, hack squat, power clean, overhead squat, front rack, back squat, push press, deadlift, sumo deadlift, good morning, zercher squat, overhead press, thruster, bent over row, romanian deadlift, box squat, shrugs, upright row, hip thrust, clean and press, barbell row, back extension |
+| pro wrestling | knee pads, boxing ring |  | 22 | 0 | suplex, body slam, clothesline, elbow drop, drop kick, lock up, hip toss, arm drag, leg drop, pin, run the ropes, victory pose, flip, moonsault, breakfall, superkick, spear, chokehold, taunt, overhead press slam, get up, armbar |
+| quad racing | quad bike, full helmet, dirt |  | 15 | 9 | race, jump, ride, lean, fast ride, slow ride, long race, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| quadball | lawn | volleyball, quidditch hoops | 21 | 0 | throw, jump shot, tackle, pass, beater throw, catch, dodge, dunk, block, run and throw, spin, seeker grab, diving catch, pick up and throw, juke, tackle and up, spin and throw, catch and dunk, run and dodge, two beater throws, jump catch |
+| race walking | road |  | 20 | 4 | race walk, fast race walk, start, easy walk, walk to race walk, hip circles, finish, drink station, long race walk, race walk and easy walk, surge, slow technique walk, crossover walk, arm drive drill, ankle mobility, calf stretch, leg swings, lateral leg swings, walk and drink, start and surge |
+| racquetball |  | racquetball racket, racquetball, target wall | 20 | 1 | boast, forehand drive, backhand drive, volley, backhand volley, drop shot, lob, serve, lob serve, slice, lunge to the front, ghosting, split step, drive and boast, boast and drop, volley drop, drive and volley, ready position, court sprint, forehand and backhand |
+| rafting | raft, life jacket, kayak helmet, water |  | 23 | 3 | forward paddle, high side, hard forward, back paddle, paddle and high side, one stroke, brace, steer, long paddle, double high side, draw, sweep, rapids, kneel paddle, get down, two strokes, brace and paddle, turn and go, power paddle, ride the wave, back paddle together, stop, draw stroke |
+| relay | track lanes | relay baton | 24 | 3 | sprint and pass, handoff, baton handoff, relay handoff, hand back, receive and sprint, first leg start, outgoing run, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, bounding, strides, straight leg run, anchor leg, standing exchange, wait and go, exchange and celebrate, arm drive drill, start and exchange |
+| rhythmic gymnastics | stage |  | 20 | 0 | ribbon twirl, hoop roll, throw and catch, club mills, ball roll, ribbon and leap, hoop and pirouette, ball and penche, rope skip, clubs and leap, split leap, penche, arabesque, pirouette, attitude turn, grand jete, chasse, body wave, split, passe |
+| rifle shooting | ear defenders, range | target rifle | 23 | 3 | standing shot, prone shot, kneeling shot, standing aim, kneeling aim, prone aim, lower and breathe, raise and aim, kneel down, three positions, prone load, long standing hold, long kneeling hold, long prone hold, kneeling to standing, prone to kneeling, standing to kneeling, get into prone, two standing aims, walk to the line, hip and back stretch, wall sit for legs, balance drill |
+| ring tennis |  | quoit, volleyball net | 9 | 11 | throw, underhand throw, catch, forehand throw, step and throw, catch and throw, high throw, two throws, ready |
+| ringette | hockey skates, hockey helmet, rink | ringette stick, ringette ring, hockey goal | 20 | 0 | wrist shot, slap shot, one timer, stickhandling, pass, saucer pass, backhand pass, faceoff, stickhandle and shoot, butterfly save, goalie stance, kick save, skating stride, crossovers, backward skating, hockey stop, body check, skate and shoot, breakaway, ring stab |
+| road cycling | road bike, bike helmet, road |  | 20 | 1 | ride, sprint, climb standing, descend, corner, drink, hand signal, in the drops, time trial position, victory salute, getting on, easy spin, track stand, attack, sprint finish, climb and descend, breakaway, ride and drink, ride and corner, long ride |
+| rodeo | horse, cowboy hat, arena |  | 23 | 2 | bull ride, eight seconds, bronc ride, bareback ride, lasso, rope swing, barrel racing, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, celebrate, steer wrestling, run from the bull, short ride, dismount, pat the horse, turn |
+| roller derby | roller skates, skate helmet, knee pads, wheel court |  | 20 | 1 | hip check, derby stance, crossovers, plow stop, t stop, whip, jam start, block, knee fall, jump the apex, sprint, backward blocking, juke, hit and go, body check, hockey stop, call off the jam, duck under, double check, lap |
+| roller hockey | inline skates, hockey helmet, wheel court | roller hockey stick, roller hockey ball, hockey goal | 21 | 0 | wrist shot, slap shot, one timer, stickhandling, pass, saucer pass, backhand pass, faceoff, stickhandle and shoot, butterfly save, goalie stance, kick save, skating stride, crossovers, backward skating, hockey stop, body check, skate and shoot, breakaway, skate and pass, face off and shoot |
+| roller skating | roller skates, knee pads, wheel court |  | 20 | 1 | stroking, spiral, spread eagle, ina bauer, shoot the duck, scratch spin, layback spin, camel spin, sit spin, t stop, crossovers, backward skating, stride, speed stride, corner, plow stop, jump, axel, dance, toe stop |
+| rope climbing | climb rope, floor mat |  | 21 | 4 | climb, fast climb, hang, climb and hold, pull up, l sit, knee raise, towel row, toes to bar, slow climb, long climb, climb and hang, hang and climb, kipping pull up, muscle up, inverted row, hollow hold, lat pulldown, dips, farmers hold, skin the cat |
+| rounders | lawn | rounders bat, stool ball | 21 | 0 | swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running, swing and celebrate, bowl |
+| roundnet | lawn | roundnet ball, roundnet net | 21 | 0 | spike, serve, set, bump, diving save, set and spike, overhead set, backhand touch, ready, kick save, shuffle, two spikes, bump and spike, shuffle and spike, bump set spike, dive and spike, serve and ready, run and set, lunge and bump, spin and spike, two serves |
+| rowing | scull, water |  | 23 | 5 | stroke, race pace, racing start, start into race pace, easy oars, backing down, stroke and glide, sprint finish, steady state, spin the boat, power ten, half slide, pause drill, build, single stroke, finish and rest, stop the boat, warm up, long row, short burst, arms only, arms and back, arms only into full stroke |
+| rugby |  | rugby ball, rugby posts | 22 | 0 | spin pass, tackle, grubber, dive try, scrum, lineout jump, lineout throw, place kick, punt, stiff arm, side step, ball carry, jackal, high catch, pick up, step and pass, carry and try, dummy pass, spin out, run and tackle, chip ahead, drop goal |
+| rugby league |  | rugby ball, rugby posts | 21 | 0 | play the ball, spin pass, tackle, grubber, dive try, place kick, punt, stiff arm, side step, ball carry, high catch, pick up, step and pass, carry and try, dummy pass, spin out, run and tackle, chip ahead, drop goal, tackle and up, two passes |
+| rugby sevens |  | rugby ball, rugby posts | 22 | 0 | spin pass, tackle, grubber, dive try, scrum, lineout jump, lineout throw, place kick, punt, stiff arm, side step, ball carry, jackal, high catch, pick up, step and pass, carry and try, dummy pass, spin out, run and tackle, chip ahead, drop goal |
+| sabre | fencing mask, piste | sabre | 26 | 0 | head cut, flank cut, parry five, parry five riposte, advance and cut, en garde, advance, retreat, lunge, fleche, balestra, parry four, parry six, parry seven, parry eight, disengage, beat attack, counter attack, duck, salute, advance lunge, parry riposte, parry six riposte, retreat parry, advance and retreat, balestra lunge |
+| sailing | dinghy, life jacket, water |  | 23 | 6 | hike out, trim the mainsheet, tack, gybe, trapeze, hike and trim, tack and hike, upwind leg, downwind leg, race start, double tack, gybe and trim, long hike, ease the sheet, trim and tack, hike and gybe, trapeze in waves, double gybe, flat boat, full lap, rock the boat, bail out water, rock and tack |
+| sambo | martial belt, wrestling mat |  | 22 | 0 | osoto gari, uchi mata, tomoe nage, foot sweep, hip throw, shoulder throw, side breakfall, rolling breakfall, back breakfall, grip fighting, pin, armlock, triangle choke, closed guard, turnover, choke from behind, throw and pin, foot sweep into uchi mata, double leg, suplex, snap down, single leg |
+| sandboarding | sandboard, sand |  | 22 | 0 | trim, edge to edge, powerslide, pump, ollie, spin, tail grab, grab, nollie, stalefish, method, melon grab, tail press, nose press, 180 spin, 720 spin, backflip, linked turns, get up, walk up, jump and stop, tuck race |
+| savate | boxing gloves, boxing ring |  | 14 | 6 | fouette, chasse, high fouette, low kick, jab, cross, hook, uppercut, kick combination, revers, jab cross kick, spinning kick, slip and kick, stance |
+| scootering | kick scooter, skate helmet, street |  | 9 | 15 | push, ride, hop, fast push, two hops, ride and hop, slow ride, long ride, long push |
+| scuba diving | scuba tank, dive mask, fins | pool | 10 | 12 | swim, kick, hover, slow kick, swim and hover, float at the surface, tread water, streamline, scull, long swim |
+| self defence | martial belt, dojo |  | 20 | 0 | front kick, side kick, round kick, low kick, jab, cross, elbow, knee, block, spinning back kick, palm strike, hip throw, foot sweep, jab cross knee, block and counter, low stance, crane stance, flying kick, breakfall, stance |
+| sepak takraw |  | sepak takraw ball, sepak net | 21 | 0 | inside kick, roll spike, roof kick, header, thigh, inside kick and spike, serve, juggle, block, two inside kicks, instep, chest, header and spike, thigh and inside, side flick, thigh and spike, header and block, juggle and spike, split step and kick, three inside kicks, chest and inside kick |
+| shinty | shin guards | shinty caman, shinty ball, wide goal | 21 | 0 | overhead swing, hail shot, wrist shot, push pass, stickhandling, backhand pass, ready, hit, face off, run and shoot, dribble and shoot, dribble and pass, pass and run, lifted pass, block, run and swing, dribble and swing, two swings, block and clear, face off and shoot, high catch |
+| short track | speed skates, bike helmet, oval |  | 20 | 4 | stride, corner crossovers, start, start and stride, finish lunge, stride and corner, sprint, lap, sprint finish, t stop, plow stop, crossovers, relay push, relay exchange, pass on the inside, lateral bounds, low squat hold, balance, corner sprint, hand on the ice |
+| shot put | throw circle | shot put | 21 | 0 | glide, standing throw, spin, glide and recover, spin and recover, power position, seated put, kneeling put, medicine ball twist, overhead slam, back squat, power clean, snatch, bench press, push press, pirouette drill, celebrate, russian twist, two glides, spin and celebrate, incline press |
+| show jumping | horse, riding helmet, arena, horse fence |  | 24 | 0 | jump, canter and jump, double jump, jump off gallop, jump and canter, course, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, halt and salute, canter to walk, light seat canter, approach, victory lap, collected canter, dismount, pat the horse, turn |
+| shuffleboard | shuffle set |  | 20 | 7 | push, step and push, two pushes, line up, walk, hard push, stance, lunge, three pushes, slow push, push and watch, push and walk, push and celebrate, walk and push, four discs, read the court, push and hold, shoulder mobility, wrist warm up, trunk rotation |
+| sit skiing | sit ski, ski helmet, snow |  | 10 | 15 | double pole, sprint, easy ski, long ski, short push, warm up, trunk twists, arm swings, finish, race |
+| sitting volleyball |  | volleyball, sitting net | 21 | 0 | spike, ready, set, bump, block, serve, tip, reach, bump and set, set and spike, serve and ready, bump twice, set twice, bump set spike, block and bump, two spikes, block and set, overhand serve, seated warm up, serve and block, trunk warm up |
+| skateboarding | skateboard, skate helmet, street |  | 22 | 0 | kickflip, ollie, push, heelflip, pop shove it, 50-50 grind, boardslide, manual, kickturn, drop in, handplant, push and ollie, push and kickflip, indy grab, 360 spin, tail press, method air, pump, carve, bail, line, powerslide |
+| skeleton | skeleton sled, full helmet, ice |  | 21 | 3 | start, ride, start and ride, long ride, double start, ride position, run and load, sprint on ice, push drill, squat, power clean, core hold, bounding, broad jump, acceleration, visualise the track, hip hinge, superman hold, plank, neck bridge, finish |
+| ski jumping | jumping skis, ski helmet, ski jump |  | 20 | 2 | inrun, flight, take off, telemark landing, full jump, take off and flight, flight and landing, imitation jump, inrun and take off, outrun stop, squat jump, balance hold, box jump, landing drill, inrun squat, snowplough stop, core hold, calf raise, tuck, land and stop |
+| ski mountaineering | cross country skis, ski helmet, snow |  | 20 | 3 | skin up, boot pack, descent, kick turn, short turns, tuck, transition, stop, herringbone, sprint, snowplough, skate, double pole, side step, get up, climb and descend, moguls, carving, start, finish |
+| skimboarding | skim board, sand |  | 20 | 0 | run and ride, ride, pop shove it, ollie, turn, cutback, snap, spin, grab, slide nollie, wipeout, air, run up, kickflip, stalefish, long slide, edge change, half turn, run and spin, tail press |
+| skydiving | parachute pack, bike helmet, sky |  | 13 | 8 | freefall, track, turn, pull, open the parachute, canopy flight, landing, steer the canopy, arch and turn, two turns, track and pull, arch track and pull, slow arch |
+| slacklining | slack line, lawn |  | 16 | 8 | walk, balance, walk and balance, long walk, slow walk, fast walk, balance and walk, long balance, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| slamball |  | basketball, basketball hoop | 10 | 10 | dunk, jump shot, bounce, layup, block, pass, fadeaway, bounce pass, check, dribble |
+| snorkeling | dive mask, snorkel tube, fins | pool | 10 | 11 | kick, float, duck dive, slow kick, swim, dolphin, tread water, dive down and kick, scull, breaststroke kick |
+| snowboarding | snowboard, ski helmet, snow |  | 27 | 0 | trim, edge to edge, powerslide, pump, ollie, spin, tail grab, grab, nollie, stalefish, method, melon grab, tail press, nose press, 180 spin, 720 spin, backflip, boardslide, 50-50, halfpipe air, carving, get up, race start, fall leaf, jump and stop, linked turns, board pump |
+| snowmobile racing | snowmobile, full helmet, snow |  | 14 | 10 | ride, stand up, lean through the turn, fast ride, slow ride, long race, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| snowshoeing | snowshoes, walking poles, snow |  | 8 | 15 | walk, run, climb, fast walk, race, slow walk, walk and run, uphill steps |
+| soccer | shin guards | soccer ball, soccer goal | 27 | 0 | instep shot, inside foot pass, outside foot pass, chip, volley, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, slide tackle, block tackle, rabona, diving header, throw in, goalkeeper dive, goalkeeper set, goal kick, dribble and shoot, trap and pass, chest and volley, knee slide, goalkeeper throw |
+| soft tennis |  | tennis racket, tennis ball, tennis net | 20 | 0 | forehand, two handed backhand, one handed backhand, serve, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, serve and volley, approach and volley, lob and smash, drop shot and lob, trophy position, ready position, forehand volley to smash |
+| softball | batting helmet | softball bat, softball | 21 | 0 | windmill pitch, slap hit, swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running |
+| spearfishing | dive mask, snorkel tube, fins | pool | 8 | 13 | dive, kick, glide, dolphin, dive and glide, float, tread water, slow kick |
+| speed skating | speed skates, oval |  | 20 | 5 | stride, corner crossovers, start, start and stride, finish lunge, stride and corner, sprint, lap, sprint finish, t stop, plow stop, crossovers, long glide, two laps, lateral bounds, low squat hold, balance, corner exit, backward skating, team pursuit |
+| sprinting | track lanes | starting blocks | 21 | 3 | start and sprint, on your marks, set, block start, full start, relay hand back, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, bounding, strides, straight leg run, hill sprint, start and five steps, falling start, wicket run, skip into sprint |
+| squash |  | squash racket, squash ball, target wall | 20 | 1 | boast, forehand drive, backhand drive, volley, backhand volley, drop shot, lob, serve, lob serve, slice, lunge to the front, ghosting, split step, drive and boast, boast and drop, volley drop, drive and volley, ready position, court sprint, forehand and backhand |
+| steeplechase | track lanes, steeple |  | 21 | 3 | water jump, run and water jump, water jump and go, barrier hurdle, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, bounding, strides, straight leg run, two barriers, water jump and sprint, barrier and race pace, trail leg drill, lateral leg swings, finish kick, step over drill |
+| stickball | street | rounders bat, tennis ball | 10 | 10 | swing, bunt, pitch, swing and run, catch, scoop, stance, field and throw, slide, underhand pitch |
+| stone throw | throw circle | shot put | 8 | 13 | put, spin, two hand throw, push, underhand, two throws, celebrate, slow put |
+| stoolball | lawn | pickleball paddle, stool ball, wicket stool | 23 | 0 | hit, bowl, overhead hit, swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running, hit and run |
+| strongman |  |  | 23 | 0 | atlas stone, log press, farmers walk, yoke walk, truck pull, tyre flip, keg toss, stone lift, sandbag over shoulder, bear hug carry, overhead hold, sled drag, sled push, axle deadlift, husafell carry, viking press, hercules hold, power stairs, two tyre flips, stone run, circus dumbbell, suitcase carry, zercher squat |
+| sumo | mawashi, dohyo |  | 20 | 0 | tachiai, thrusting, sliding feet, shiko stomp, charge, crouch, grip and push, throw, overarm throw, charge and thrust, stomp and crouch, slap down, lift out, deep squat, split stretch, foot sweep, push out, salt throw, ready, side step |
+| surf lifesaving | rescue tube, sand |  | 10 | 12 | run into the water, beach sprint, beach flags, signal, run with the tube, flags dive, wade, scan the water, start, jog along the beach |
+| surfing | surfboard, water, wave |  | 21 | 0 | carve the wave, ride the wave, paddle out, pop up, bottom turn, cutback, snap off the lip, tube ride, floater, aerial, nose ride, duck dive, wipeout, paddle and pop up, take off and turn, bottom turn to snap, cutback combo, full ride, turtle roll, finish air, practice stance |
+| sweep rowing | sweep shell, water |  | 24 | 5 | stroke, one stroke, steady state, long piece, power ten, race start, race pace, easy oars, stroke and rest, backing, start into stroke, two strokes, pause, hold water, build, finish sprint, four strokes, warm up, double backing, settle, arms only, pause drill, arms only into full stroke, arms and back |
+| swimming | swim cap | pool | 23 | 0 | freestyle, freestyle sprint, butterfly, backstroke, breaststroke, individual medley, flutter kick drill, dolphin kick drill, back dolphin kick, sculling drill, treading water, sidestroke, elementary backstroke, survival float, breaststroke pullout, backstroke start, streamline glide, flip turn, open turn, racing start, kick into freestyle, deep water start, underwater into butterfly |
+| table tennis |  | table tennis paddle, table tennis ball, table tennis table | 21 | 0 | forehand loop, backhand flick, chop, serve, serve and loop, flick and loop, loop twice, forehand drive, backhand drive, block, push, smash, lob, drop shot, slice, footwork, chop and loop, serve and flick, ready position, footwork and loop, block and drive |
+| taekwondo | martial belt, head guard, tatami |  | 21 | 0 | turning kick, roundhouse, axe kick, hook kick, spinning hook kick, back kick, crescent kick, tornado kick, flying side kick, side kick, front kick, push kick, low block, high block, punch, double kick, kick and punch, fighting stance, horse stance, poomsae, footwork |
+| tag games | lawn |  | 12 | 9 | sprint, dodge, side dodge, cut, tag, chase and tag, change direction, shuffle, spin away, crouched start, dive, jog |
+| tai chi | lawn |  | 20 | 0 | cloud hands, part the horse's mane, opening, crane stance, bow stance, cat stance, snake creeps down, opening into cloud hands, mane and cloud hands, horse stance, heel kick, push hands, closing, standing meditation, side stretch, balance, form, waist turns, arm circles, slow step |
+| tamburello | lawn | pickleball paddle, tennis ball | 11 | 9 | forehand, backhand, serve, volley, smash, slice, lob, drop shot, split step and forehand, ready, two shots |
+| target shooting | ear defenders, range | target rifle | 24 | 4 | standing shot, prone shot, kneeling shot, standing aim, kneeling aim, prone aim, lower and breathe, raise and aim, kneel down, three positions, pistol aim, rapid fire, clay shot, shotgun mount, long standing hold, prone to kneeling, two pistol aims, double rapid fire, three clays, walk to the line, mount and hold, kneeling to standing, prone load, long prone hold |
+| tchoukball | knee pads | tchoukball, tchoukball frame | 21 | 0 | shot, pass, chest pass, defend, diving catch, catch, two handed catch, overhand pass, run and shoot, catch and shoot, pass and shoot, ready position, pivot, side pass, two shots, catch dive, pass and catch, shuffle and catch, pivot and shoot, pass pass shoot, low save |
+| tennis |  | tennis racket, tennis ball, tennis net | 20 | 0 | forehand, two handed backhand, one handed backhand, serve, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, serve and volley, approach and volley, lob and smash, drop shot and lob, trophy position, ready position, forehand volley to smash |
+| teqball |  | teqball, teq table | 21 | 0 | volley, header, juggle, thigh, chest, bicycle kick, inside foot, chip, chest and volley, thigh and header, outside foot, trap, smash, serve, split step, chest and header, thigh and volley, trap and chip, juggle and volley, two headers, juggle and header |
+| tetherball | tetherball pole, lawn |  | 8 | 12 | hit, two fist hit, block, ready, hit twice, serve, shuffle and hit, backhand hit |
+| throwball |  | volleyball, volleyball net | 13 | 7 | throw over, push throw, serve, overhead serve, spike, set, bump, block, ready, catch, dive, set and spike, serve and ready |
+| time trial cycling | tt bike, bike helmet, road |  | 20 | 1 | time trial position, ride, sprint, climb standing, descend, corner, drink, hand signal, in the drops, victory salute, getting on, easy spin, track stand, attack, sprint finish, climb and descend, breakaway, ride and drink, ride and corner, long ride |
+| tobogganing | toboggan, ski helmet, snow |  | 13 | 11 | ride, fast ride, slow ride, long ride, short ride, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| torball | blindfold, goalball court | goalball | 7 | 14 | throw, block, roll, block and throw, ready, two throws, long throw |
+| tower running | stair flight |  | 13 | 11 | climb, fast climb, slow climb, long climb, short climb, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| track cycling | track bike, bike helmet, velodrome |  | 20 | 3 | ride, sprint, climb standing, bank, corner, standing start, flying lap, in the drops, time trial position, victory salute, getting on, easy spin, track stand, attack, sprint finish, climb and descend, breakaway, ride and drink, ride and corner, long ride |
+| trampolining | trampoline |  | 21 | 0 | bounce, barani, seat drop, tuck jump, straddle jump, pike jump, back somersault, full twist, front somersault, bounce to barani, seat drop to stand, bounce to back flip, star jump, split jump, routine, double bounce, stop, straddle to tuck, half turn, ten bounce, pike to barani |
+| triathlon |  |  | 21 | 1 | swim, open water sighting, swim sprint, beach start, bike, aero position, climb, bike sprint, descend, drink on the bike, bike mount, run, run sprint, finish line, transition run, cornering, calf stretch, backstroke rest, drops, run drill, aid station |
+| tricking | floor mat |  | 12 | 8 | back tuck, butterfly kick, tornado kick, full twist, cartwheel, front flip, hook kick, round off back tuck, tornado and tuck, flares, capoeira kick, flying kick |
+| triple jump | track lanes | long jump pit | 21 | 2 | jump, hop step jump, bounding, hops, hop and stick, standing jump, approach, knee drive, depth jump, sprint, easy run, race pace, a skip, b skip, high knees, butt kicks, strides, straight leg run, bound and jump, jump and celebrate, single leg triple |
+| tug of war | tug rope, lawn |  | 21 | 3 | pull, long pull, ready, hold, drop and pull, back step pull, anchor hold, celebrate, strong slow pull, fast pull, pull hold pull, pull and celebrate, very long pull, grip hold, leg drive, backward drag, seated row, deadlift, squat, bent over row, wall sit |
+| ultimate frisbee | lawn | frisbee | 21 | 0 | backhand, forehand flick, hammer, layout, pancake catch, high catch, pivot, cut, mark, pivot and flick, cut and layout, pull, jump catch, catch and throw, fake and throw, defensive shuffle, sprint, pivot and backhand, jump catch and flick, sprint and layout, mark and shuffle |
+| underwater hockey | swim cap, fins | underwater stick, pool | 20 | 1 | duck dive, puck swim, fin sprint, dolphin kick, flutter kick, dive and kick, surface recovery, streamline, turn, back dolphin, side swim, start, scull, dive and dolphin, double dive, sighting swim, open turn, breaststroke glide, float, burst |
+| underwater rugby | swim cap, fins, dive mask | pool | 8 | 13 | swim, kick, dive down, streamline, sprint, dive and kick, tread water, scull |
+| unicycling | unicycle, bike helmet, road |  | 13 | 11 | ride, slow ride, fast ride, long ride, short ride, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| volleyball | knee pads | volleyball, volleyball net | 21 | 0 | spike, jump serve, float serve, underhand serve, set, bump, block, pancake dig, dive, platform ready, pass and spike, set and cover, bump set spike, jump set, block and dig, approach, tip, split step, shuffle and pass, serve and defend, roll |
+| wakeboarding | wake board, life jacket, water |  | 20 | 2 | ride, wake jump, deep water start, start and ride, ride and jump, double jump, long ride, trim, edge to edge, powerslide, pump, ollie, spin, tail grab, grab, nollie, stalefish, full run, big spin, method grab |
+| water polo | swim cap | water polo ball, pool, water polo goal | 20 | 3 | shot, lob shot, eggbeater, goalkeeper save, head up freestyle, sprint for the ball, swim and shoot, penalty shot, pass, treading water, counter attack, vertical jump, block, backstroke watch, sculling, turn and swim, double shot, eggbeater and lob, kick legs, breaststroke kick |
+| water skiing | water ski, life jacket, water |  | 21 | 5 | start, stance, slalom turns, jump, crouch, start and ride, one ski lift, wave to the boat, double jump, long slalom, start and carve, knees bent, jump and ride, fast slalom, long ride, full run, slalom then jump, warm up squats, ready to fall, crouch and jump, start and wave |
+| water tubing | tow tube, life jacket, water |  | 13 | 11 | ride, fast ride, slow ride, long ride, short ride, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| weight throw | throw circle | hammer | 12 | 9 | throw, two throws, slow throw, celebrate, winds, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, rest |
+| weightlifting |  | barbell | 22 | 0 | snatch, clean and jerk, split jerk, power clean, overhead squat, front rack, back squat, push press, deadlift, sumo deadlift, good morning, zercher squat, overhead press, thruster, bent over row, romanian deadlift, box squat, shrugs, upright row, hip thrust, snatch and hold, clean and press |
+| wheelchair basketball | sports wheelchair, wheel court | basketball, basketball hoop | 21 | 1 | shot, push, turn, push and shoot, turn and shoot, push and turn, fast break, pick, shoot and push, sprint and stop, sprint turn sprint, turn and pick, two shots, chest pass, push and pass, overhead pass, reach for the rebound, catch, catch and shoot, slow push, tip off reach |
+| wheelchair curling | sports wheelchair, curling sheet, curling stick |  | 14 | 9 | delivery, two deliveries, slow delivery, hard delivery, roll to the hack, turn, roll and deliver, celebrate, warm up, trunk twists, wrist warm up, arm swings, turn and roll, long roll |
+| wheelchair fencing | fencing mask, sports wheelchair, piste | fencing foil | 18 | 7 | lunge, parry and riposte, on guard, two attacks, parry then attack, fast attack, slow attack, two parries, attack and celebrate, warm up, trunk twists, wrist warm up, long guard, fast parry, slow parry, parry parry attack, guard and attack, arm swings |
+| wheelchair racing | racing wheelchair, bike helmet, track lanes |  | 21 | 4 | push, sprint, turn, start, push and turn, finish celebration, lean forward, victory wave, interval, long steady push, slow technique push, start and sprint, two turns, sprint and turn, turn and sprint, seated arm circles, seated twist, seated band pulls, seated curls, seated chest opener, cool down push |
+| wheelchair rugby | sports wheelchair, wheel court |  | 21 | 1 | hit, push, turn, push and hit, turn and go, pass, hit and turn, push and pass, score run, sprint and hit, two hits, spin and hit, chest pass, overhead pass, catch, catch and go, long sprint, double turn, pass and turn, inbound pass, celebrate |
+| wheelchair tennis | sports wheelchair, wheel court | tennis racket, tennis ball, tennis net | 21 | 5 | forehand, push, turn, push and forehand, turn and forehand, forehand and push, push and turn, recover to the hub, full point, sprint and turn, two forehands, turn and recover, chase and hit, short push, long push, hit turn push, double turn, serve toss practice, seated shoulder warm up, seated twist, slow push |
+| wiffle ball |  | softball bat, wiffle ball | 21 | 0 | swing, bunt, overhand throw, fielding, fly ball catch, slide, catcher crouch, stance, field and throw, swing and run, base steal, diving catch, crow hop throw, fielder ready, double play pivot, underhand flip, tag, over the shoulder catch, base running, swing and celebrate, warm up throws |
+| windsurfing | windsurf board, water |  | 22 | 5 | sail, pump and sail, tack, gybe, uphaul, pumping, uphaul and sail, tack and sail, gybe and sail, pump start, upwind, hold a pump and sail, double tack, gust and pump, gybe and pump, race start, full lap, long reach, uphaul and pump, double gybe, gust, ride out a gust |
+| wing foiling | wing foil, life jacket, water |  | 7 | 16 | ride, gust, jump, ride and jump, slow ride, long ride, fast ride |
+| wingsuit | wingsuit, bike helmet, sky |  | 14 | 8 | fly, long flight, short flight, track, turn, pull, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| wrestling | head guard, wrestling mat |  | 22 | 0 | double leg, single leg, suplex, arm drag, snap down, stand up, gut wrench, bridge, sprawl, level change shot, stance, hip throw, clinch, pin, snap down and spin, arm drag to double leg, shot and finish, sprawl and shoot, sit out, referee position, foot sweep, stance motion |
+| yacht racing | yacht, life jacket, water |  | 23 | 4 | grind the winch, hoist the sail, fast grind, hoist and grind, short grind, spinnaker hoist, one pull, pull the sheet, crouch low, cross the deck, tack grind, halyard pull, lookout, point to the mark, duck the boom, carry the sail, grind and hoist, trim grind, celebrate, sprint grind, steer at the wheel, tail the sheet, grind and tail |
+| yo yo | yo yo, stage |  | 13 | 11 | throw, fast throws, slow throw, long set, one throw, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| yoga |  | yoga mat | 25 | 0 | downward dog, warrior one, warrior two, warrior three, tree pose, triangle, chair pose, cobra, child's pose, crow, headstand, wheel, pigeon, boat, camel, half moon, eagle, dancer, plough, shoulder stand, cat cow, sun salutation, garland, bow, lotus |

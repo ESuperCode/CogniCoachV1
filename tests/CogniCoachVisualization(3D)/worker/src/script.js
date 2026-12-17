@@ -636,6 +636,10 @@ const ARM_WAYPOINTS = [
   { raise: 60, dir: 95, twist: 0, elbow: 30 },
   { raise: 110, dir: 60, twist: 0, elbow: 30 },
   { raise: 45, dir: 30, twist: 0, elbow: 60 },
+  { raise: 80, dir: 90, twist: 0, elbow: 10 },
+  { raise: 90, dir: 20, twist: 0, elbow: 20 },
+  { raise: 40, dir: 95, twist: 0, elbow: 15 },
+  { raise: 140, dir: 80, twist: 0, elbow: 20 },
 ];
 
 const slerpM = (a, b, u) => me.quatToMatrix(me.slerp(me.matrixToQuat(a), me.matrixToQuat(b), u));
@@ -663,14 +667,17 @@ function slerpSteady(a, b, u, prev) {
   return q;
 }
 
-function armRoutePenetration(r0, r1, side, wp) {
+// along: the [w, rotations] the blend really passes; the pose it heads for moves on while the blend runs.
+function armRoutePenetration(r0, along, side, wp) {
   let worst = 0;
   const sh = side + "shoulder", el = side + "elbow";
-  for (const u of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+  const last = new Map();
+  for (const [u, r1] of along) {
     const rot = {};
-    for (const j in r1) rot[j] = slerpM(r0[j], r1[j], u);
-    if (wp) {
-      for (const j of [sh, el]) rot[j] = u < 0.5 ? slerpM(r0[j], wp[j], u / 0.5) : slerpM(wp[j], r1[j], (u - 0.5) / 0.5);
+    for (const j in r1) {
+      const via = wp && (j === sh || j === el);
+      const q = !via ? slerpSteady(r0[j], r1[j], u, last.get(j)) : u < 0.5 ? slerpSteady(r0[j], wp[j], u / 0.5, last.get(j)) : slerpSteady(wp[j], r1[j], (u - 0.5) / 0.5, last.get(j));
+      last.set(j, q); rot[j] = me.quatToMatrix(q);
     }
     const world = me.worldRotations(rot);
     worst = Math.max(worst, bodyPenetration(world, me.forwardKinematics(world), side));
@@ -692,18 +699,19 @@ function buildFrames(samples, loop, fps) {
       const r0 = partRotations(blend.start);
       const key = blend.start;
       if (!routes.has(key)) {
-        const r = {};
+        const r = {}, all = samples.filter((q) => q[1].start === key && q[1].w > 0 && q[1].w < 1), along = all.map((q) => [q[1].w, partRotations(q[0])]);
         for (const [side, sign] of [["right", 1], ["left", -1]]) {
-          if (armRoutePenetration(r0, rot, side) <= 0.03) continue;
+          const plain = armRoutePenetration(r0, along, side);
+          if (plain <= 0.03) continue;
           let best = null;
           for (const wpa of ARM_WAYPOINTS) {
             const wp = { ...rot };
             wp[side + "shoulder"] = me.limbLocalRotation(wpa.raise, wpa.dir, wpa.twist, sign);
             wp[side + "elbow"] = me.rx(-wpa.elbow);
-            const d = armRoutePenetration(r0, rot, side, wp);
+            const d = armRoutePenetration(r0, along, side, wp);
             if (!best || d < best[0]) best = [d, wp];
           }
-          if (best && best[0] <= 0.03) r[side] = best[1];
+          if (best && (best[0] <= 0.03 || best[0] < plain - 0.02)) r[side] = best[1];
         }
         routes.set(key, r);
       }

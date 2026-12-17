@@ -472,6 +472,7 @@
     });
     out = out.replace(/\bping ?pong\b/gi, "table tennis").replace(/\btable ?tenis\b/gi, "table tennis");
     out = out.replace(/\bsynch?ro(ni[sz]ed)?[ -]*(swim(ming|mer|mers)?)\b/gi, "artistic $2");
+    out = out.replace(/\brun(ning)? (a )?(fast )?sprints?\b/gi, "sprint");
     return { text: out, changes: changes };
   }
 
