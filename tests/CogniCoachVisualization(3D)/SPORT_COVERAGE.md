@@ -2,8 +2,8 @@
 
 Generated from the site's own sport list by `node motions/coverage.mjs` (in `worker`). Do not edit by hand.
 
-306 sports, 6970 moves and drills. Every sport has at least 20.
-241 sports reach 20 with their own moves; the other 65 are filled up with general training moves for that kind of sport.
+306 sports, 6975 moves and drills. Every sport has at least 20.
+243 sports reach 20 with their own moves; the other 63 are filled up with general training moves for that kind of sport.
 Many sports share motions (a run is a run), so the number of different motions is smaller: 1,126 in the library.
 
 | Sport | Wears and stands on | Holds or plays with | Own moves | Training | The moves |
@@ -102,7 +102,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | flyboarding | flyboard, bike helmet, life jacket, water |  | 8 | 15 | hover, spin, two spins, hover and spin, slow hover, fast spin, long hover, spin and hover |
 | folk wrestling | martial belt, wrestling mat |  | 15 | 5 | double leg, single leg, hip throw, suplex, foot sweep, snap down, sprawl, stance, clinch, arm drag, stand up, shoulder throw, leg trip, snap down and sweep, clinch and throw |
 | foosball | foosball table |  | 6 | 17 | play, fast play, slow play, goal, long rally, goal celebration |
-| footgolf | lawn | soccer ball | 8 | 13 | tee shot, putt, chip, run up and kick, curl, soft putt, celebrate, walk to the ball |
+| footgolf | lawn | soccer ball | 20 | 5 | tee shot, putt, chip, run up and kick, curl, soft putt, celebrate, walk to the ball, read the green, read and putt, lay up, approach shot, chip out of the bunker, drive and walk, tee shot and celebrate, long putt, curl around a tree, two putts, approach and putt, sink it |
 | footvolley | sand | beach volleyball, beach volleyball net | 23 | 0 | volley, instep shot, inside foot pass, outside foot pass, chip, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, rabona, diving header, dribble and shoot, trap and pass, chest and volley, shark attack, shoulder set, thigh set, split step |
 | four square | street | volleyball | 8 | 12 | serve, smash, toss, two hand hit, ready, shuffle and hit, jump, dodge |
 | freediving | swim cap, fins | pool | 20 | 1 | duck dive, dolphin descent, flutter descent, dynamic apnea, static apnea, surface breathing, streamline glide, no fins stroke, pull out stroke, turn, relaxed float, surface swim, back kick, side kick, recovery breaths, sculling down, push off, kick cycle, fin warm up, rescue tow |
@@ -244,7 +244,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | ski jumping | jumping skis, ski helmet, ski jump |  | 20 | 2 | full jump, inrun, flight, take off, telemark landing, take off and flight, flight and landing, imitation jump, inrun and take off, outrun stop, squat jump, balance hold, box jump, landing drill, inrun squat, snowplough stop, core hold, calf raise, tuck, land and stop |
 | ski mountaineering | cross country skis, ski helmet, snow |  | 20 | 3 | skin up, boot pack, descent, kick turn, short turns, tuck, transition, stop, herringbone, sprint, snowplough, skate, double pole, side step, get up, climb and descend, moguls, carving, start, finish |
 | skimboarding | skim board, sand |  | 20 | 0 | run and ride, ride, pop shove it, ollie, turn, cutback, snap, spin, grab, slide nollie, wipeout, air, run up, kickflip, stalefish, long slide, edge change, half turn, run and spin, tail press |
-| skydiving | parachute pack, bike helmet, sky |  | 13 | 8 | freefall, track, turn, pull, open the parachute, canopy flight, landing, steer the canopy, arch and turn, two turns, track and pull, arch track and pull, slow arch |
+| skydiving | parachute pack, bike helmet, sky |  | 22 | 0 | freefall, track, turn, pull, open the parachute, canopy flight, landing, steer the canopy, arch and turn, two turns, track and pull, arch track and pull, slow arch, exit, backloop, wave off, altitude check, sit fly, head down, exit and arch, full skydive, loop and turn |
 | slacklining | slack line, lawn |  | 20 | 5 | walk, balance, walk and balance, long walk, slow walk, fast walk, balance and walk, long balance, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest, kneel, drop knee, walk and kneel, kneel and balance |
 | slamball |  | basketball, basketball hoop | 10 | 10 | dunk, jump shot, bounce, layup, block, pass, fadeaway, bounce pass, check, dribble |
 | snorkeling | dive mask, snorkel tube, fins | pool | 20 | 3 | kick, float, duck dive, slow kick, swim, dolphin, tread water, dive down and kick, scull, breaststroke kick, frog kick, surface dive and frog kick, turn on the spot, slow frog kick, frog kick and turn, look around, dive and turn, glide and frog kick, long frog kick, kick styles |

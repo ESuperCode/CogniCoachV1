@@ -241,3 +241,51 @@ act("esports_win", "Esports win: push back from the desk, both arms shoot up in 
   [1.2, { rh: [0.32, 0.9, 0.12, "in"], lh: [-0.32, 0.9, 0.12, "in"] }],
   [1.9, T(-4, 0, 0, -6), { rh: [0.14, 0.8, -0.02, "in"], lh: [-0.14, 0.8, -0.02, "in"] }]);
 more("esports", `flick shot: esports_flick_shot; key combo: esports_keyboard_combo(times=4); controller play: esports_controller(times=4); callout: esports_callout; clutch: esports_clutch_lean; win: esports_win; play and flick: esports_play(times=2) | esports_flick_shot; clutch and win: esports_clutch_lean | esports_flick_shot | esports_win; combo and callout: esports_keyboard_combo(times=2) | esports_callout`);
+
+// ---- skydiving: belly to earth (as skydive_arch in extra.mjs), in the air the whole time
+const prone2 = (roll = 0, pitch = 82, turn = 0) => ({ body: B(pitch, turn, roll, 0, 1) });
+const arch2 = (bend = 66) => on({ right_leg: L(16, 180, 0, bend), left_leg: L(16, 180, 0, bend) }, T(-20, 0, 0, -40));
+const boxArms = { right_arm: A(96, 84, 0, 50), left_arm: A(96, 84, 0, 50) };
+act("skydive_exit", "Skydive exit: leave the door upright and facing the wind, hips pushed forward, arms coming out wide, and roll onto the belly into a stable arch.",
+  [0, { body: B(10, 0, 0, 0, 1) }, { right_leg: L(20, 0, 0, 30), left_leg: L(20, 0, 0, 30) }, T(-10, 0, 0, -10), { right_arm: A(70, 60, 0, 40), left_arm: A(70, 60, 0, 40) }],
+  [0.6, { body: B(40, 0, 0, 0, 1) }, { right_leg: L(10, 180, 0, 50), left_leg: L(10, 180, 0, 50) }, T(-18, 0, 0, -30), { right_arm: A(90, 80, 0, 45), left_arm: A(90, 80, 0, 45) }],
+  [1.3, prone2(), arch2(), boxArms],
+  [2.2, prone2(), arch2(66), boxArms]);
+act("skydive_backloop", "Freefall backloop: from the box, pull the knees in and sweep the arms forward to flip over backwards, and open back out into the arch facing the same way.",
+  [0, prone2(), arch2(), boxArms],
+  [0.4, prone2(0, 50), { right_leg: L(70, 0, 0, 110), left_leg: L(70, 0, 0, 110) }, T(10, 0, 0, -10), { right_arm: A(120, 40, 0, 40), left_arm: A(120, 40, 0, 40) }],
+  [0.8, { body: B(-40, 0, 0, 0.5, 1) }], [1.2, { body: B(-140, 0, 0, 0.7, 1) }], [1.6, { body: B(-230, 0, 0, 0.4, 1) }],
+  [2.1, prone2(0, -278), arch2(), boxArms]);
+act("skydive_wave_off", "Skydive wave off: at break-off altitude, sweep both arms across over the head twice to warn the others, then stay in the arch ready to pull.",
+  [0, prone2(), arch2(), boxArms],
+  [0.4, { right_arm: A(160, 60, 0, 10), left_arm: A(160, 60, 0, 10) }],
+  [0.8, { right_arm: A(150, 120, 0, 10), left_arm: A(150, 120, 0, 10) }],
+  [1.2, { right_arm: A(160, 60, 0, 10), left_arm: A(160, 60, 0, 10) }],
+  [1.6, { right_arm: A(150, 120, 0, 10), left_arm: A(150, 120, 0, 10) }],
+  [2.1, boxArms]);
+act("skydive_altimeter_check", "Skydive altitude check: hold the arch, bring the left wrist in to read the altimeter, glance at it, and put the arm back out.",
+  [0, prone2(), arch2(), boxArms],
+  [0.5, { left_arm: A(70, 40, 0, 110) }, T(-20, 0, 0, -20, 0, -10)],
+  [1.2, { left_arm: A(70, 40, 0, 110) }, T(-20, 0, 0, -20, 0, -10)],
+  [1.7, boxArms, T(-20, 0, 0, -40)]);
+cyc("skydive_sit_fly", "Freefly sit: falling seated upright, thighs level and shins down into the wind, arms out in front and to the sides holding the position, small adjustments.", 2.4,
+  [0, { body: B(0, 0, 0, 0, 1) }, { right_leg: L(80, 10, 0, 90), left_leg: L(80, 10, 0, 90) }, T(0, 0, 0, 0), { right_arm: A(60, 40, 0, 30), left_arm: A(60, 40, 0, 30) }],
+  [0.6, { body: B(4, 0, 3, 0, 1) }, { right_arm: A(64, 40, 0, 28), left_arm: A(56, 40, 0, 32) }],
+  [1.2, { body: B(0, 0, 0, 0, 1) }, { right_arm: A(60, 40, 0, 30), left_arm: A(60, 40, 0, 30) }],
+  [1.8, { body: B(4, 0, -3, 0, 1) }, { right_arm: A(56, 40, 0, 32), left_arm: A(64, 40, 0, 28) }]);
+cyc("skydive_head_down", "Freefly head down: falling straight upside down, legs together pointing at the sky or split a little, arms out to the sides balancing on the wind.", 2.4,
+  [0, { body: B(180, 0, 0, 0, 1) }, { right_leg: L(3, 90, 0, 6), left_leg: L(3, 90, 0, 6) }, T(0, 0, 0, 20), { right_arm: A(80, 90, 0, 20), left_arm: A(80, 90, 0, 20) }],
+  [0.6, { body: B(176, 0, 3, 0, 1) }, { right_arm: A(84, 90, 0, 18), left_arm: A(76, 90, 0, 22) }],
+  [1.2, { body: B(180, 0, 0, 0, 1) }, { right_arm: A(80, 90, 0, 20), left_arm: A(80, 90, 0, 20) }],
+  [1.8, { body: B(176, 0, -3, 0, 1) }, { right_arm: A(76, 90, 0, 22), left_arm: A(84, 90, 0, 18) }]);
+more("skydiving", `exit: skydive_exit; backloop: skydive_backloop; wave off: skydive_wave_off; altitude check: skydive_altimeter_check; sit fly: skydive_sit_fly(times=2); head down: skydive_head_down(times=2); exit and arch: skydive_exit | skydive_arch; full skydive: skydive_exit | skydive_arch | skydive_altimeter_check | skydive_wave_off | skydive_pull; loop and turn: skydive_backloop | skydive_turn`);
+
+// ---- footgolf
+act("footgolf_read_green", "Footgolf reading the green: crouch down low behind the ball, look along the line to the hole, point out the break with one hand, then stand up ready to putt.",
+  [0, GND(), F(0.14, 0, 0.14, 0, 0.03), T(4), H2(0.22, 0.0, 0.08)],
+  [0.8, F(0.18, 0.02, 0.18, -0.02, 0.5, 12), T(30, 0, 0, -30), { rh: [0.22, 0.12, 0.42, "down"], lh: [-0.22, 0.12, 0.42, "down"] }],
+  [1.8, T(28, 0, 0, -34), { rh: [0.18, 0.26, 0.62, "down"] }],
+  [2.6, T(28, -8, 0, -34, -10), { rh: [0.3, 0.24, 0.6, "down"] }],
+  [3.4, T(30, 0, 0, -30), { rh: [0.22, 0.12, 0.42, "down"] }],
+  [4.2, F(0.14, 0, 0.14, 0, 0.03), T(4), H2(0.22, 0.0, 0.08)]);
+more("footgolf", `read the green: footgolf_read_green; read and putt: footgolf_read_green | inside_foot_kick(speed=0.7); lay up: inside_foot_kick(speed=0.85); approach shot: walk(times=2) | chip_kick; chip out of the bunker: chip_kick(speed=0.8); drive and walk: instep_kick | walk(times=3); tee shot and celebrate: run(pace=jog, times=1) | instep_kick | fist_pump; long putt: footgolf_read_green | inside_foot_kick; curl around a tree: run(pace=jog, times=1) | outside_foot_flick; two putts: inside_foot_kick(speed=0.8) | walk(times=2) | inside_foot_kick(speed=0.6); approach and putt: chip_kick | walk(times=3) | footgolf_read_green | inside_foot_kick(speed=0.7); sink it: inside_foot_kick(speed=0.6) | fist_pump`);
