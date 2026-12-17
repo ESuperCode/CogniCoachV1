@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>CogniCoach Motion Lab</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=20261217e">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261217f">
   <style>
     /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
     #motion-controls {
@@ -127,12 +127,12 @@
       w.onmessage = function () { var now = q; q = []; now.forEach(function (x) { try { x.fn(performance.now()); } catch (e) { console.error(e); } }); };
     })();
     </script>
-    <script src="worker/dist/motion-compiler.js?v=20261217e"></script>
-    <script src="motion-phrases.js?v=20261217e"></script>
-    <script src="gear.js?v=20261217e"></script>
-    <script src="sport-kit.js?v=20261217e"></script>
-    <script src="motion-pack.js?v=20261217e"></script>
-    <script src="cogni-engine.js?v=20261217e"></script>
+    <script src="worker/dist/motion-compiler.js?v=20261217f"></script>
+    <script src="motion-phrases.js?v=20261217f"></script>
+    <script src="gear.js?v=20261217f"></script>
+    <script src="sport-kit.js?v=20261217f"></script>
+    <script src="motion-pack.js?v=20261217f"></script>
+    <script src="cogni-engine.js?v=20261217f"></script>
     <script>
     (function () {
       "use strict";
@@ -198,7 +198,7 @@
         } else if (type === "error") status(p.message, true);
       };
 
-      var buildUrl = "BuildV2", v = "?v=20261217e";
+      var buildUrl = "BuildV2", v = "?v=20261217f";
       var config = {
         dataUrl: buildUrl + "/Builds.data" + v, frameworkUrl: buildUrl + "/Builds.framework.js" + v, codeUrl: buildUrl + "/Builds.wasm" + v,
         streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
