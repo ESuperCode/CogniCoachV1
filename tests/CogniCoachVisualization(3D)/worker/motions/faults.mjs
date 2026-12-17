@@ -117,3 +117,17 @@ export function faultsOf(m, kind) {
   if (m.grip !== undefined && m.grip > L.grip) f.push(`hands on one implement drift ${(m.grip * 100).toFixed(0)} cm apart`);
   return f;
 }
+
+/** Where the body goes when a planted foot cannot slide (how the player moves a clip): each frame the lower foot, if on
+ *  the floor, stays where it is and the body moves by the opposite of that foot's own motion. Returns metres [x, z] in
+ *  the athlete's starting frame (+z forward, +x right) and the path length. An estimate: the player's own rules are in Unity. */
+export function travel(script, side = "right") {
+  const { pts } = track(script, side); let x = 0, z = 0, path = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], on = (j) => a[j][1] + a.rooty <= ANKLE_FLOOR + PLANT, sp = (j) => Math.hypot(b[j][0] - a[j][0], b[j][2] - a[j][2]);
+    const cands = ["right_foot", "left_foot"].filter(on); if (!cands.length) continue;
+    const k = cands.sort((p, q) => sp(p) - sp(q))[0];          // of the feet on the floor, the one that moves least holds
+    const dx = -(b[k][0] - a[k][0]), dz = -(b[k][2] - a[k][2]); x += dx; z += dz; path += Math.hypot(dx, dz);
+  }
+  return { x: +x.toFixed(2), z: +z.toFixed(2), path: +path.toFixed(2) };
+}

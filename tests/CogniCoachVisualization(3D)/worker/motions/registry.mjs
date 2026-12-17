@@ -55,9 +55,20 @@ export function armsOnly(line) {
 }
 /** A punch with one hand: the other one stays up and guards. */
 const oneArm = (l) => { const ps = new Set((l.replace(/\([^)]*\)/g, " ").match(/[a-z_][a-z0-9_]*/g) || []).flatMap((n) => entry(n)?.parts || [])); return ps.has("left_arm") !== ps.has("right_arm"); };
+// A sport named on its own plays its first move (sport-kit.js signature()): that has to be the skill the sport is known
+// for, done, not a stance or a ready position held still. Where the list starts with one, the move named here goes first.
+// (motions/faults_test.mjs checks every sport's first move moves; the exceptions it allows are listed there.)
+export const LEAD = {
+  ski_jumping: "full jump", bmx_racing: "race", bmx_freestyle: "hop and tabletop", mountain_biking: "trail ride",
+  snowboarding: "carving", sandboarding: "edge to edge", mountainboarding: "carve", kung_fu: "form", fencing: "advance lunge",
+  kendo: "men strike", body_surfing: "catch a wave", windsurfing: "pump and sail", rifle_shooting: "raise and aim",
+  shooting: "raise and aim", paintball: "run and shoot", crossbow: "raise and aim", pistol_shooting: "raise and aim",
+};
 /** Tops every sport up to MIN different moves with its training pool. */
 export function finish() {
   for (const [id, s] of SPORTS) {
+    const lead = LEAD[id];
+    if (lead) { if (!(lead in s.moves)) problems.push(`${id}: the lead move "${lead}" is not one of its moves`); else s.moves = { [lead]: s.moves[lead], ...s.moves }; }
     const seen = new Set(Object.values(s.moves).map(key));
     for (const n of (POOLS[s.pool] || "").split(" ")) {
       if (seen.size >= MIN) break;

@@ -47,7 +47,29 @@ if (faultsOf(measure("zz_flight"), "action").some((f) => kindOf(f) === "trunk"))
 for (const n of ["zz_skate", "zz_jolt", "zz_pop", "zz_floor", "zz_knee", "zz_still", "zz_grip", "zz_flight"]) { delete DB[n]; MOTION_NAMES.splice(MOTION_NAMES.indexOf(n), 1); KIT.delete(n); }
 console.log(failed ? "the fault checks missed a broken example" : "the fault checks catch all 8 deliberately broken motions");
 
-// ---- 2. every motion and drill against the known faults
+// ---- 2. a sport named on its own plays a move that moves; a held pose is not given repeats it cannot play
+// Posing is the sport itself for yoga and bodybuilding, and a wingsuit flight is held still on the air.
+const STILL_OK = new Set(["yoga", "bodybuilding", "wingsuit"]);
+import { LIMITS } from "./faults.mjs";
+for (const [id, s] of SPORTS) {
+  const [phrase, script] = Object.entries(s.moves)[0];
+  if (!STILL_OK.has(id)) { let st = 0; try { st = measure(script).still; } catch (e) { fail(`${id}: its first move "${phrase}" does not compile`); continue; } if (st < LIMITS.still) fail(`${id}: named on its own it plays "${phrase}" (${script}), which hardly moves (${(st * 100).toFixed(1)} cm)`); }
+  for (const [p, x] of Object.entries(s.moves)) for (const m of x.matchAll(/([a-z_][a-z0-9_]*)\(([^)]*times=\d+[^)]*)\)/g)) if (DB[m[1]] && DB[m[1]].kind === "pose") fail(`${id}: "${p}" repeats ${m[1]}, a held pose (times= does nothing; use hold= or a moving motion)`);
+}
+
+// ---- on a line (slackline, tightrope): whatever carries the weight stays on it (gear.js lays it along z at x = 0)
+import { ANKLE_FLOOR } from "./faults.mjs"; import { track } from "./probe.mjs";
+for (const [phrase, script] of Object.entries(SPORTS.get("slacklining").moves)) {
+  if (!/slackline_/.test(script)) continue;            // warm-ups are done on the grass beside the line
+  const { pts } = track(script); let worst = 0;
+  for (const p of pts) for (const j of ["right_foot", "left_foot", "right_knee", "left_knee"]) {
+    const y = p[j][1] + p.rooty - (/knee/.test(j) ? ANKLE_FLOOR + 0.02 : ANKLE_FLOOR);
+    if (y < 0.015) worst = Math.max(worst, Math.abs(p[j][0]));    // (a free foot may hang near or below the line)
+  }
+  if (worst > 0.04) fail(`slacklining "${phrase}": a foot or knee carries weight ${(worst * 100).toFixed(0)} cm beside the line`);
+}
+
+// ---- 3. every motion and drill against the known faults
 const water = new Set(); for (const [, s] of SPORTS) if (s.wear.some((w) => /^(water|lake|wave|swim_cap|fins|scuba_tank|snorkel_tube|dive_mask|kayak|canoe|slalom_kayak|raft|dragon_boat|outrigger|flyboard)$/.test(w))) for (const x of Object.values(s.moves)) for (const n of x.match(/[a-z_][a-z0-9_]*/g) || []) water.add(n);
 const now = {};
 const note = (key, faults, isWater) => { const k = [...new Set(faults.map(kindOf).filter((c) => !(isWater && c === "floor")))].sort(); if (k.length) now[key] = k; };

@@ -1,4 +1,4 @@
-import { K, S, P, N, B, L, motion } from "./kit.mjs";
+import { K, S, P, N, B, L, A, cyc, motion } from "./kit.mjs";
 // Prone in the water. Hand points are in the BODY frame: up (+y) is toward the head (forward in the pool), -z is up out of the
 // water, +z is down into it. The surface is about z = -0.06 from the middle of the body.
 // Freestyle. The body rolls to the recovering side, the elbow leads out of the water and stays highest, the relaxed forearm
@@ -70,3 +70,12 @@ motion("back_crawl", "Backstroke: on the back, straight-arm recovery over the sh
     const r = 30 * cr(u - 0.2), l = beat(Math.sin(2 * Math.PI * 3 * u)), m = beat(-Math.sin(2 * Math.PI * 3 * u));
     return { body: B(-86, 0, 0, 0, 1), spine: S(-2, r, 0), pelvis: P(0, r * 0.6, 0), neck: N(8, -r, 0), rh: along(BACK, 1.4, t), lh: mirrorH(along(BACK, 1.4, t + 0.7)), right_leg: L(l.raise, 0, 0, l.knee), left_leg: L(m.raise, 0, 0, m.knee) };
   }), { period: 1.4 });
+// Sidestroke with a real scissor kick: from the glide the knees draw up together, the top leg reaches forward and the bottom
+// leg back (wide open, about 100 degrees between the thighs), then both sweep shut and straight like closing scissors - the
+// drive - and the swimmer glides on the side with the bottom arm reaching ahead. (The old kick never opened the legs.)
+const SIDE = { body: B(88, 0, -80, 0, 1) }, glide = { left_arm: A(170, 5, 0, 5), right_arm: A(20, 170, 0, 10), right_leg: L(2, 0, 0, 2), left_leg: L(2, 0, 0, 2), spine: S(0) };
+cyc("sidestroke", "Sidestroke: lying on the left side in the water, the lower arm reaching forward and pulling while the upper arm pushes back, with a wide scissor kick that snaps the legs together.", 1.8,
+  [0, SIDE, glide],
+  [0.45, { left_arm: A(95, 5, 0, 90), right_arm: A(80, 10, 0, 100), right_leg: L(50, 0, 0, 100), left_leg: L(40, 0, 0, 105), spine: S(4) }],
+  [0.72, { left_arm: A(140, 5, 0, 30), right_arm: A(60, 120, 0, 40), right_leg: L(75, 0, 0, 15), left_leg: L(30, 180, 0, 70), spine: S(2) }],
+  [0.98, glide]);

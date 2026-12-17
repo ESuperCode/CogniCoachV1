@@ -52,6 +52,37 @@ unless `--allow-new` is given. It was written once at the start (393 faults in 1
 feet, 85 pops, 79 under the floor, 57 trunk jolts, 51 joint range, 10 hardly moving); the sections below say what was
 fixed since.
 
+### Known faults from the brief (part 2)
+- **Backpedal and shuffle travel.** Re-authored (`motions/footwork.mjs`) so that at every moment one foot is on the floor
+  moving against the direction of travel and the other is off it: any foot-lock rule then moves the body. Estimated with
+  a foot-lock emulation (`faults.mjs travel()`): backpedal x4 2.35 m back (was 0), shuffle x4 1.05 m sideways, both ways.
+  Legs and hips are the move, arms and trunk stay soft so a ball or a guard plays over them as before.
+- **Slackline.** The drift came from the free foot of `slackline_balance` dipping to line height, where it is taken for a
+  planted foot. It now stays above the line. New `slackline_kneel` (drop knee: front foot and back knee on the line) and
+  moves "kneel", "drop knee", "walk and kneel", "kneel and balance". New test: in every slackline move whatever carries
+  weight (a foot or a knee at line height) is within 4 cm of the line. "Tightrope" reaches the same sport.
+- **Tug of war.** Both hands now hold one straight, level rope at about 0.54 m (hands were at 0.54 and 0.67 m and 9 cm
+  apart in depth, so the rope drawn through their middle was above one hand); given in world axes so the lean does not
+  tilt it.
+- **Sidestroke.** A real scissor kick: knees draw up, the top leg reaches forward and the bottom leg back (feet 1.13 m
+  apart, was 0.46 at most), then the legs snap shut and the swimmer glides.
+- **Rope climb.** Hand over hand on one vertical line: a holding hand only moves down (the body rises past it), the free
+  hand reaches above the other; knees up while pulling, standing on the foot lock while reaching. Hands stay within 5 cm of
+  the line (they were 8 cm apart in depth and both moved up and down together).
+- **A sport named on its own plays a real move.** The first move of a sport is what plays for "bmx", "ski jumping" and so
+  on. New rule in `registry.mjs` (`LEAD`) and a test that every sport's first move visibly moves (exceptions written down:
+  yoga, bodybuilding, wingsuit, where holding still is the sport). Now first: ski jumping "full jump" (inrun, take-off,
+  flight, telemark landing); BMX racing "race" (gate start, pump track); BMX freestyle "hop and tabletop"; mountain biking
+  "trail ride" (pump, drop); snowboarding, sandboarding, mountainboarding a carve; kung fu "form"; fencing "advance
+  lunge"; kendo "men strike"; body surfing "catch a wave"; windsurfing "pump and sail"; rifle, pistol, crossbow and
+  shooting "raise and aim"; paintball "run and shoot".
+- **BMX elbows.** In the crouch the hands were pulled back to the shoulders (elbows folded to 166 deg); the bars now stay in
+  front as the hips sink (about 100 deg).
+- **Repeats of held poses.** A pose given `times=` does nothing (it was "sail: windsurf_sail(times=2)", standing still).
+  Now a test. `windsurf_sail` became a cycle (riding the chop, sheeting in and out); "superman hold", "mount drill",
+  "pole vault run and plant" fixed.
+- **Horse riding at a walk and sitting trot** hardly moved (2.7 and 3.0 cm); the seat now follows the horse (about 5 cm).
+
 ## Needs to be watched in the real 3D player
 | Prompt to type | What to look for |
 | --- | --- |
@@ -63,6 +94,12 @@ fixed since.
 | `fencing lunge`, `kendo men strike`, `karate lunge punch` | the front foot steps instead of gliding |
 | `walk`, `shuffle`, `badminton net shot` | feet step, no skating at toe-off |
 | `figure skating scratch spin`, `snowboard carve` | skates and boards still glide (left alone on purpose) |
+| `backpedal`, `defensive shuffle`, `shuffle left` | the athlete actually moves back / sideways, feet do not slide |
+| `slackline kneel`, `slackline balance`, `tightrope walk` | stays on the line; the free foot never lands beside it |
+| `tug of war` | rope at hip height, through both hands, level |
+| `sidestroke` | legs open wide and snap shut |
+| `rope climb` | hands hand-over-hand on the rope, body rises |
+| `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
 
 ## Needs Unity
 - Nothing yet.

@@ -27,7 +27,9 @@ cyc("tube_ride", "Towed tube: sitting back in the ring, holding on, bouncing ove
 // ---- line, pole and silks
 const tip = (k) => ({ right_arm: A(96 + 14 * k, 88, 0, 24), left_arm: A(96 - 14 * k, 88, 0, 24) });
 alt("slackline_walk", "Walking a slackline: one foot straight in front of the other, knees soft, arms up and out, eyes on the far anchor.", 2.4, [0, GND(), { rf: [0.02, 0, 0.26, 0], lf: [-0.02, 0, -0.2, 0], drop: 0.1 }, T(2, 0, 3), tip(0.6)], [0.4, { rf: [0.02, 0, 0.08, 0], left_leg: L(26, 70, 0, 50), drop: 0.08 }, T(2, 0, -3), tip(-1)], [0.85, { rf: [0.02, 0, -0.1, 0], lf: [-0.05, 0.1, 0.2, 0], drop: 0.1 }, tip(0.4)]);
-cyc("slackline_balance", "Standing on one foot on the slackline while the free leg and the arms steer the balance.", 2.2, [0, GND(), { rf: [0.02, 0, 0, 0], left_leg: L(40, 84, 0, 30), drop: 0.1 }, T(2, 0, -4), tip(1)], [0.55, { left_leg: L(26, 84, 0, 40) }, T(3, 0, 4), tip(-0.8)], [1.1, { left_leg: L(46, 84, 0, 20), drop: 0.14 }, T(2, 0, -6), tip(0.7)], [1.65, { left_leg: L(30, 84, 0, 36) }, T(2, 0, 2), tip(-1)]);
+cyc("slackline_balance", "Standing on one foot on the slackline while the free leg and the arms steer the balance.", 2.2, [0, GND(), { rf: [0.02, 0, 0, 0], left_leg: L(40, 84, 0, 30), drop: 0.1 }, T(2, 0, -4), tip(1)], [0.55, { left_leg: L(36, 70, 0, 30) }, T(3, 0, 4), tip(-0.8)], [1.1, { left_leg: L(46, 84, 0, 20), drop: 0.12 }, T(2, 0, -6), tip(0.7)], [1.65, { left_leg: L(38, 74, 0, 28) }, T(2, 0, 2), tip(-1)]);
+// (the free foot never comes down to the line: a foot at line height would be taken for a planted one and the body would
+// be carried off sideways with it - the drift that was seen)
 const P = (y, hz = 0.22) => ({ rh: [0.02, y, hz, "out"], lh: [-0.02, y - 0.42, hz + 0.02, "down"] });
 act("pole_spin", "Fireman spin on the pole: both hands on, step round and swing in a circle with the knees drawn up.", [0, GND(), F(0.12, -0.1, 0.12, 0.1, 0.02), T(0), P(0.98)], [0.5, GND(-30), { rf: [0.12, 0, 0.1, 0], left_leg: L(20, 160, 0, 30), drop: 0.04 }], [0.9, { body: B(0, -120, 0, 0.12, 1) }, { right_leg: L(80, 14, 0, 96), left_leg: L(70, 20, 0, 90) }], [1.6, { body: B(0, -330, 0, 0.06, 1) }], [2.2, { body: B(0, -480, 0, -0.06, 1) }], [2.6, GND(-540), F(0.12, 0, 0.12, 0.1, 0.1), T(4)], [3.0, GND(-540), F(0.1, 0, 0.1, 0, 0), T(-4)]);
 act("pole_sit", "Pole sit: climb up, cross the thighs round the pole and let go with the arms out.", [0, AIR(0.5), { right_leg: L(40, 10, 0, 50), left_leg: L(40, 10, 0, 50) }, T(0), P(0.96)], [0.8, AIR(0.8), { right_leg: L(86, 6, 0, 40), left_leg: L(80, 4, 0, 60) }, P(0.6)], [1.5, AIR(0.8, -14), T(-12, 0, 0, -10), { right_arm: A(110, 70, 0, 6), lh: [-0.02, 0.2, 0.26, "down"] }], [2.4, OUTW, T(-16, 0, 0, -16)], [3.2, AIR(0.6), T(0), P(0.8)]);
@@ -97,3 +99,10 @@ act("curling_delivery", "Curling delivery: crouched in the hack with the hand on
   [0, CH([0.14, 0.02, -0.3, 4], [-0.12, 0, 0.12, 4], 0.4, 48, [0.16, -0.2, 0.56], [-0.5, -0.16, 0.36])], [0.55, CH([0.14, 0.02, -0.3, 4], [-0.12, 0, 0, 4], 0.24, 62, [0.16, -0.36, 0.44], [-0.5, -0.3, 0.3])],
   [1.0, CH([0.16, 0.05, -0.66, 4], [-0.08, 0, 0.1, 14], 0.46, 56, [0.14, -0.14, 0.6], [-0.52, -0.1, 0.3])], [1.9, CH([0.18, 0.05, -0.72, 4], [-0.06, 0, 0.12, 14], 0.5, 56, [0.1, -0.1, 0.64], [-0.54, -0.08, 0.3])],
   [2.15, CH([0.18, 0.05, -0.72, 4], [-0.06, 0, 0.12, 14], 0.5, 52, [0.1, 0.06, 0.7], [-0.54, -0.08, 0.3])], [2.8, CH([0.18, 0.05, -0.72, 4], [-0.06, 0, 0.12, 14], 0.5, 48, [0.1, 0.1, 0.66], [-0.54, -0.08, 0.3])]);
+// Kneeling on the line: front foot and back knee both on it (x = 0, where gear.js lays the line), arms wide for balance.
+// Every point that carries weight stays on the line: motions/faults_test.mjs checks that for every slackline move.
+const kneelOn = (drop, k) => ({ rf: [0.0, 0, 0.3, 0], left_leg: L(21, -90, 0, k), drop });
+act("slackline_kneel", "Slackline drop knee: from standing on the line, lower the back knee onto it behind the front foot, balance with the arms wide, and stand up again.",
+  [0, GND(), { rf: [0.0, 0, 0.18, 0], lf: [0.0, 0, -0.18, 0], drop: 0.1 }, T(2, 0, 2), tip(0.6)],
+  [0.9, GND(), kneelOn(0.34, 96), T(8, 0, -3), tip(-0.8)], [1.6, kneelOn(0.36, 98), T(6, 0, 4), tip(0.9)], [2.3, kneelOn(0.35, 97), T(7, 0, -2), tip(-0.5)],
+  [3.2, GND(), { rf: [0.0, 0, 0.18, 0], lf: [0.0, 0, -0.18, 0], drop: 0.1 }, T(2, 0, 2), tip(0.6)]);

@@ -1,5 +1,5 @@
 // Sports beyond the Olympic programme, and corrections for names that used to land on the wrong sport.
-import { def } from "./registry.mjs"; import { SPORTS } from "./kit.mjs";
+import { def, more } from "./registry.mjs"; import { SPORTS } from "./kit.mjs";
 const RIDERS = `gallop: horse_gallop; canter: horse_canter; walk: horse_walk; trot: rising_trot; sitting trot: sitting_trot; turn: horse_rein_turn; halt: horse_halt_salute; pat the horse: horse_pat_neck; mount up: horse_mount; dismount: horse_dismount; two point: horse_two_point`;
 // ---- air
 def("paragliding", /paraglid|para ?sail|paramotor|parapent/, "paraglider, bike_helmet, sky", "", `fly: paraglide_fly(times=2); launch: paraglide_launch | paraglide_fly; turn: paraglide_turn; landing: paraglide_fly | paraglide_flare; flare: paraglide_flare; take off and turn: paraglide_launch | paraglide_turn; two turns: paraglide_turn | paraglide_turn; spiral: paraglide_turn | paraglide_turn | paraglide_turn; slow flight: paraglide_fly(times=1, speed=0.6); full flight: paraglide_launch | paraglide_fly | paraglide_flare; turn and land: paraglide_turn | paraglide_flare; long glide: paraglide_fly(times=3)`, { train: "ride", owns: /^paraglide_/ });
@@ -98,3 +98,8 @@ also("triathlon", /swim ?run|quadrathl/); also("biathlon", /military patrol/); a
 also("road_cycling", /tricycle|spinning class/);
 also("billiards", /^pool$/); also("table_tennis", /\bheadis\b/); also("handball", /\bsandball\b/);
 def("tag_games", /capture the flag|\btag (game|rugby drill)|^(world chase )?tag$|\bkho[- ]?kho\b|\bsharks and minnows\b/, "lawn", "", `sprint: run(pace=sprint, times=4); dodge; side dodge: lateral_bound(times=3); cut: run(pace=run, times=2) | dodge; tag: raid_touch; chase and tag: run(pace=sprint, times=3) | raid_touch; change direction: split_step | run(pace=sprint, times=2); shuffle: shuffle(times=2); spin away: spin_move; crouched start: low_crouch | run(pace=sprint, times=3); dive: rugby_dive_try; jog: run(pace=jog, times=4)`, { train: "run" });
+// What a BMX race, a freestyle run and a trail ride are, played when only the sport is named (registry.mjs LEAD).
+more("bmx_racing", `race: bmx_gate_start | bmx_pump_track(times=2)`);
+more("bmx_freestyle", `hop and tabletop: bmx_bunny_hop | bmx_tabletop`);
+more("mountain_biking", `trail ride: bmx_pump_track(times=2) | mountain_bike_drop`);
+more("slacklining", `kneel: slackline_kneel; drop knee: slackline_kneel; walk and kneel: slackline_walk | slackline_kneel; kneel and balance: slackline_kneel | slackline_balance`);
