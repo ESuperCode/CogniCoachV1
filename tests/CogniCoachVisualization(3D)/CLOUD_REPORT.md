@@ -168,6 +168,13 @@ pull shot, goalie block, pass. A `speargun` is drawn in `gear.js` for the spearf
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
 
+### Known faults fixed at the cause (part 3, continued)
+- `plank_jacks` (feet slid 39 cm apart and back along the floor): re-authored in `gym.mjs` from the push-up helper,
+  the feet now hop out and in.
+- `decline_push_up` (hands 10 cm through the floor): the push-up helper put the hands a fixed 8 cm too low for a
+  hand on the floor; the helper now takes the hand height, and the decline push-up's shoulder heights were re-measured
+  so the hands stay planted (within 2.4 cm) through the whole rep.
+
 ### Blends between moves: which way round an arm turns
 The pair check (random two-move joins) caught `surf_snap` then `defensive_wall` with an arm 6 cm into the body for
 one frame. Cause: each joint's blend picked, frame by frame, whichever way round followed on from the last frame; that
@@ -239,7 +246,7 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
   left limbs blue, right red) were made for everything in the watch table and every motion added in this round; walks,
   lunges, stance changes and footwork were looked at for marching from the step pass and none was seen (steps lift only
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
-- **363 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
+- **361 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
 - **49 sports still fill up with general training moves** (257 of 306 have 20 of their own). Paintball, scuba diving,
   snorkeling, spearfishing, juggling, hula hoop, chess, esports, skydiving, footgolf, paragliding, kite flying, unicycling, pogo and yo-yo done this round; next by how
