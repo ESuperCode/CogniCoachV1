@@ -162,7 +162,8 @@ dive and pull-up, reeling in. Unicycling: idling, riding backwards, hop, turn. P
 foot. Yo-yo: sleeper, walk the dog, around the world, rock the baby, loop the loop. Hopscotch: picking up the stone on one
 foot (now also what "pick up the stone" plays). Tag games: freeze, flag grab; "freeze tag", "chain tag", "playing tag"
 and the like now reach tag games (they went to kabaddi's raid touch). Four square: drills from its real hits. Twelve of
-the new moves are now in the routing tests. A `speargun` is drawn in `gear.js` for the spearfishing moves.
+the new moves are now in the routing tests. Pole dancing: chair spin, back hook spin, climb, body wave. Aerial
+silks: foot lock, split, Russian climb. Tetherball, slamball and throwball: drills from their real skills. A `speargun` is drawn in `gear.js` for the spearfishing moves.
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
 
@@ -206,6 +207,7 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
 | `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
+| `pole dancing chair spin`, `pole climb`, `aerial silks foot lock`, `aerial silks split` | carried round the pole; silk through the hands |
 | `hopscotch pick up`, `freeze tag`, `capture the flag grab the flag` | one foot stays up while bending; arms out wide and still |
 | `unicycle idle`, `unicycle backwards`, `pogo high bounce`, `yo-yo walk the dog`, `yo-yo around the world`, `upright row` | wheel and pogo stick under the feet; yo-yo string from the right hand; the bar rises with elbows high |
 | `paragliding big ears`, `paraglider spiral dive`, `kite flying figure eight`, `fly a kite and reel it in` | wing drawn over the flying moves; kite line still in the hands |
@@ -227,9 +229,10 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
 - **363 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
-- **55 sports still fill up with general training moves** (251 of 306 have 20 of their own). Paintball, scuba diving,
+- **50 sports still fill up with general training moves** (256 of 306 have 20 of their own). Paintball, scuba diving,
   snorkeling, spearfishing, juggling, hula hoop, chess, esports, skydiving, footgolf, paragliding, kite flying, unicycling, pogo and yo-yo done this round; next by how
-  often they are played: pole dancing, aerial silks, slamball, throwball, tetherball.
+  often they are played: scootering, foosball, drone racing, hang gliding, wing foiling and the rest listed by
+  `motions/coverage.mjs`.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
   on tag games and capture the flag. The kickboard: the Unity side already has a `kickboard` prop held in both hands
   for flutter and dolphin kicks, so `swim_float` is not added on top (it would draw a second board); instead a new

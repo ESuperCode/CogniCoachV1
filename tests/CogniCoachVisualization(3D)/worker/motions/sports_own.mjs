@@ -454,3 +454,69 @@ more("tag_games", `freeze: run(pace=sprint, times=2) | tag_freeze; freeze tag: r
 more("four_square", `serve after a bounce: underhand_serve; return to the next square: push_throw; low return: underhand_serve(speed=0.8); spike it down: overhead_arm_strike; ready in the square: ready_arms(hold=1) | shuffle(times=1); shuffle and return: shuffle(times=1) | push_throw; back up and hit: backpedal(times=1) | push_throw; two hits: push_throw | push_throw; serve and ready: underhand_serve | ready_arms(hold=1); spike and ready: overhead_arm_strike | ready_arms(hold=1); dodge out of the way: dodge; jump over the ball: jump`);
 // the stone is picked up balanced on one foot, not with a two-footed scoop
 more("hopscotch", `pick up the stone: hopscotch_pick_up`, { replace: true });
+
+// ---- pole dancing (gear.js stands the pole at the hands; moves named pole_spin* are carried round it)
+const PH = (y, hz = 0.22) => ({ rh: [0.02, y, hz, "out"], lh: [-0.02, y - 0.42, hz + 0.02, "down"] });
+act("pole_spin_chair", "Chair spin: hands on the pole one above the other, step round and swing off the floor with the knees together and bent up in front as if sitting in a chair, and land softly.",
+  [0, GND(), F(0.12, -0.1, 0.12, 0.1, 0.02), T(0), PH(0.98)],
+  [0.5, GND(-30), { rf: [0.12, 0, 0.1, 0], left_leg: L(20, 160, 0, 30), drop: 0.04 }],
+  [0.9, { body: B(0, -120, 0, 0.14, 1) }, { right_leg: L(90, 0, 0, 90), left_leg: L(90, 0, 0, 90) }, T(-6)],
+  [1.6, { body: B(0, -330, 0, 0.08, 1) }],
+  [2.2, { body: B(0, -480, 0, -0.04, 1) }],
+  [2.6, GND(-540), F(0.12, 0, 0.12, 0.1, 0.1), T(4)],
+  [3.0, GND(-540), F(0.1, 0, 0.1, 0, 0), T(-4)]);
+act("pole_spin_back_hook", "Back hook spin: hands on the pole, swing round with the inside leg hooked round the pole behind the knee and the outside leg stretched long behind, chest lifted, and land.",
+  [0, GND(), F(0.12, -0.1, 0.12, 0.1, 0.02), T(0), PH(0.98)],
+  [0.5, GND(-30), { rf: [0.12, 0, 0.1, 0], left_leg: L(20, 160, 0, 30), drop: 0.04 }],
+  [0.9, { body: B(0, -120, 0, 0.14, 1) }, { right_leg: L(70, 20, 0, 110), left_leg: L(30, 180, 0, 10) }, T(-12, 0, 0, -10)],
+  [1.6, { body: B(0, -330, 0, 0.08, 1) }],
+  [2.2, { body: B(0, -480, 0, -0.04, 1) }],
+  [2.6, GND(-540), F(0.12, 0, 0.12, 0.1, 0.1), T(4)],
+  [3.0, GND(-540), F(0.1, 0, 0.1, 0, 0), T(-4)]);
+act("pole_climb", "Pole climb: hands high on the pole, pull the knees up and grip the pole between the shins and feet, stand up the legs to reach higher, and climb down again.",
+  [0, GND(), F(0.1, 0.0, 0.1, 0.06, 0.02), T(0), PH(0.98)],
+  [0.7, AIR(0.3), { right_leg: L(70, 4, 0, 100), left_leg: L(60, 4, 0, 100) }, T(-4), PH(0.9)],
+  [1.4, AIR(0.6), { right_leg: L(20, 4, 0, 20), left_leg: L(26, 4, 0, 30) }, T(0), PH(0.98)],
+  [2.1, AIR(0.6), { right_leg: L(70, 4, 0, 100), left_leg: L(60, 4, 0, 100) }, PH(0.62)],
+  [2.8, AIR(0.9), { right_leg: L(20, 4, 0, 20), left_leg: L(26, 4, 0, 30) }, PH(0.98)],
+  [4.0, AIR(0.3), { right_leg: L(40, 4, 0, 50), left_leg: L(40, 4, 0, 50) }, PH(0.98)],
+  [4.6, GND(), F(0.1, 0.0, 0.1, 0.06, 0.02), T(0), PH(0.98)]);
+act("pole_body_wave", "Pole body wave: standing close with one hand high on the pole, roll the body against it from the chest down through the hips and knees, twice, slow and smooth.",
+  [0, GND(), F(0.12, 0.0, 0.12, 0.08, 0.02), T(0), { rh: [0.02, 0.98, 0.22, "out"], left_arm: A(40, 60, 0, 30) }],
+  [0.6, T(-14, 0, 0, -10), F(0.12, 0.0, 0.12, 0.08, 0.04)],
+  [1.2, T(10, 0, 0, 6), F(0.12, 0.0, 0.12, 0.08, 0.14)],
+  [1.8, T(0), F(0.12, 0.0, 0.12, 0.08, 0.02)],
+  [2.4, T(-14, 0, 0, -10), F(0.12, 0.0, 0.12, 0.08, 0.04)],
+  [3.0, T(10, 0, 0, 6), F(0.12, 0.0, 0.12, 0.08, 0.14)],
+  [3.6, T(0), F(0.12, 0.0, 0.12, 0.08, 0.02)]);
+more("pole_dancing", `chair spin: pole_spin_chair; back hook spin: pole_spin_back_hook; pole climb: pole_climb; body wave: pole_body_wave; spin combo: pole_spin | pole_spin_chair; climb and sit: pole_climb | pole_sit; climb and invert: pole_climb | pole_invert; wave and spin: pole_body_wave | pole_spin_back_hook; three spins: pole_spin | pole_spin_chair | pole_spin_back_hook`, { owns: /^pole_(spin|sit|invert|climb|body)/ });
+
+// ---- aerial silks (gear.js hangs the fabric from the rig through the hands to the floor)
+const longL = { right_leg: L(4, 0, 0, 4), left_leg: L(4, 0, 0, 4) };
+const highHands = (y = 1.0) => ({ rh: [0.03, y, 0.1, "out"], lh: [-0.03, y - 0.06, 0.1, "out"] });
+act("silks_foot_lock", "Aerial silks foot lock: hanging from the fabric, draw the right knee up and wrap the silk round the foot, step down on the lock to stand up tall in the air, then unwrap and hang again.",
+  [0, AIR(0.6), longL, T(-4), highHands()],
+  [0.8, { right_leg: L(90, 10, 0, 100), left_leg: L(20, 0, 0, 20) }, T(-2)],
+  [1.4, { right_leg: L(80, 40, 30, 110) }, T(10, 0, 0, 10)],
+  [2.0, { right_leg: L(70, 10, 0, 100), left_leg: L(60, 0, 0, 90) }, T(6)],
+  [2.8, AIR(0.9), longL, T(0), highHands(0.78)],
+  [4.0, AIR(0.9), longL, T(-2, 0, 0, -10), { rh: [0.03, 0.78, 0.1, "out"], left_arm: A(90, 90, 0, 10) }],
+  [4.8, AIR(0.6), longL, T(-4), highHands()]);
+act("silks_split", "Aerial silks split: standing in a foot lock high on the fabric, hold on with both hands and open the legs into a front split in the air, hold it, and close back to the lock.",
+  [0, AIR(0.9), longL, T(0), highHands(0.78)],
+  [1.0, { right_leg: L(80, 0, 0, 0), left_leg: L(60, 180, 0, 0) }, T(-6, 0, 0, -10), highHands(0.7)],
+  [2.6, { right_leg: L(84, 0, 0, 0), left_leg: L(64, 180, 0, 0) }, T(-8, 0, 0, -12)],
+  [3.6, longL, T(0), highHands(0.78)]);
+act("silks_russian_climb", "Aerial silks Russian climb: hands high on the silk, knees up, pinch the fabric between the feet, stand up on it to reach higher, and repeat.",
+  [0, AIR(0.5), longL, T(-4), highHands()],
+  [0.7, { right_leg: L(80, 4, 0, 110), left_leg: L(80, 4, 0, 110) }, T(-8), highHands(0.9)],
+  [1.4, AIR(0.9), longL, T(-2), highHands(1.0)],
+  [2.1, { right_leg: L(80, 4, 0, 110), left_leg: L(80, 4, 0, 110) }, T(-8), highHands(0.9)],
+  [2.8, AIR(1.3), longL, T(-2), highHands(1.0)],
+  [3.6, AIR(1.3), longL, T(-4), highHands()]);
+more("aerial_silks", `foot lock: silks_foot_lock; split: silks_split; russian climb: silks_russian_climb; climb and lock: silks_russian_climb | silks_foot_lock; lock and split: silks_foot_lock | silks_split; climb and invert: silks_russian_climb | silks_straddle_invert; full routine: silks_russian_climb | silks_foot_lock | silks_split | silks_straddle_invert`);
+
+// ---- ball games built from real skills already in the library
+more("tetherball", `wind up and hit: hands_up_ready(hold=0.5) | overhead_arm_strike; fist hit high: overhand_punch | overhead_arm_strike; block and hit back: arms_up_block | overhead_arm_strike; jump and hit: jump | overhead_arm_strike; backhand and forehand: one_hand_backhand | overhead_arm_strike; shuffle round: shuffle(times=2) | overhead_arm_strike; serve and follow: overhand_punch | shuffle(times=1) | overhead_arm_strike; finish it: overhead_arm_strike | overhead_arm_strike | fist_pump; duck the ball: low_crouch | hands_up_ready(hold=0.5); two fist and block: two_fist_punch | arms_up_block; ready and serve: hands_up_ready(hold=1) | overhand_punch; three hits: overhead_arm_strike | one_hand_backhand | overhead_arm_strike`);
+more("slamball", `bounce and dunk: trampoline_bounce(times=2) | dunk; dribble and lay up: hand_dribble(times=2) | running_lay_up; pass and dunk: chest_pass | trampoline_bounce(times=1) | dunk; block the dunk: trampoline_bounce(times=1) | arms_up_block; check and dribble: body_check | hand_dribble(times=2); fadeaway off the bounce: trampoline_bounce(times=1) | fadeaway_jump; bounce pass and cut: bounce_pass | run(pace=sprint, times=2); fast break: hand_dribble(times=2) | running_lay_up; jump shot off the dribble: hand_dribble(times=2) | one_hand_set_shot; rebound and dunk: arms_up_block | trampoline_bounce(times=1) | dunk`);
+more("throwball", `catch and throw back: two_hand_catch_high | two_hand_overhead_throw; jump throw: jump | two_hand_overhead_throw; push throw from the back: shuffle(times=1) | push_throw; serve throw: two_hand_overhead_throw(speed=0.8); quick return: two_hand_catch_high | push_throw; low catch and throw: low_scoop | two_hand_overhead_throw; dive and catch: side_dive; ready and throw: ready_arms(hold=1) | two_hand_overhead_throw`);
