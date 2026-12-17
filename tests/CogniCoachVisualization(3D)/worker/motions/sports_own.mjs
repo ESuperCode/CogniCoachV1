@@ -139,3 +139,105 @@ cyc("hula_hoop_squat", "Hula hoop half squat: keep the hoop turning while bendin
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 2, d = 0.04 + 0.16 * (1 - Math.cos(i * Math.PI / 4)) / 2;
     return [i * 0.2375, GND(), { rf: [0.18 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], lf: [-0.18 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], drop: d }, T(6 + 10 * (d - 0.04) / 0.16 - 5 * Math.cos(a), 0, 5 * Math.sin(a)), hoopArms]; }));
 more("hula_hoop", `on one leg: hula_hoop_one_leg(times=4); arm waves: hula_hoop_arm_waves(times=2); half squat: hula_hoop_squat(times=2); spin into one leg: hula_hoop_spin(times=3) | hula_hoop_one_leg(times=3); spin into arm waves: hula_hoop_spin(times=3) | hula_hoop_arm_waves(times=2); low and back up: hula_hoop_spin(times=2) | hula_hoop_squat(times=2) | hula_hoop_spin(times=2); routine: hula_hoop_spin(times=2) | hula_hoop_arm_waves | hula_hoop_squat | hula_hoop_one_leg(times=2)`);
+
+// ---- chess and draughts: seated at the board (as chess_move: board at hand height about 0.26, 0.5 to 0.7 in front)
+const seat = () => [{ body: B(0, 0, 0, -0.34, 1) }, { right_leg: L(88, 4, 0, 88), left_leg: L(88, 4, 0, 88) }];
+const rest = { rh: [0.18, 0.22, 0.36, "down"], lh: [-0.2, 0.2, 0.38, "down"] };
+act("chess_capture", "Chess capture: reach out, lift the opponent's piece off its square and set it down beside the board, then move your own piece onto that square and press the clock.",
+  [0, ...seat(), T(18, 0, 0, 14), rest],
+  [0.6, T(26, 0, 0, 18), { rh: [0.02, 0.28, 0.62, "down"] }],
+  [0.9, { rh: [0.02, 0.34, 0.62, "down"] }],
+  [1.4, T(24, -10, 0, 16), { rh: [0.36, 0.3, 0.6, "down"] }],
+  [1.7, { rh: [0.38, 0.26, 0.6, "down"] }],
+  [2.2, T(26, 0, 0, 18), { rh: [0.08, 0.28, 0.58, "down"] }],
+  [2.5, { rh: [0.08, 0.34, 0.58, "down"] }],
+  [2.8, { rh: [0.02, 0.28, 0.64, "down"] }],
+  [3.3, T(22, -8, 0, 12, 10), { rh: [0.34, 0.26, 0.5, "down"] }],
+  [3.8, T(18, 0, 0, 14), rest]);
+act("chess_castle", "Chess castling: with one hand, slide the king two squares toward the rook, then lift the rook over and set it down on the king's other side, and press the clock.",
+  [0, ...seat(), T(18, 0, 0, 14), rest],
+  [0.6, T(26, 0, 0, 18), { rh: [0.0, 0.28, 0.5, "down"] }],
+  [1.1, T(26, -6, 0, 18), { rh: [0.14, 0.28, 0.5, "down"] }],
+  [1.5, T(26, -10, 0, 18), { rh: [0.24, 0.3, 0.5, "down"] }],
+  [1.8, { rh: [0.24, 0.36, 0.5, "down"] }],
+  [2.2, T(26, -6, 0, 18), { rh: [0.1, 0.36, 0.5, "down"] }],
+  [2.5, { rh: [0.1, 0.28, 0.5, "down"] }],
+  [3.0, T(22, -8, 0, 12, 10), { rh: [0.34, 0.26, 0.5, "down"] }],
+  [3.5, T(18, 0, 0, 14), rest]);
+act("chess_think", "Chess thinking: elbows on the table and chin in both hands, leaning over the board, eyes moving across it, then sitting back for a moment and leaning in again.",
+  [0, ...seat(), T(30, 0, 0, 14), { rh: [0.1, 0.5, 0.3, "down"], lh: [-0.1, 0.5, 0.3, "down"] }],
+  [1.4, T(32, 6, 0, 16, 6), { rh: [0.1, 0.5, 0.32, "down"], lh: [-0.1, 0.5, 0.32, "down"] }],
+  [2.8, T(32, -6, 0, 16, -6)],
+  [3.8, T(10, 0, 0, 6), { rh: [0.14, 0.16, 0.3, "down"], lh: [-0.16, 0.16, 0.3, "down"] }],
+  [5.0, T(30, 0, 0, 14), { rh: [0.1, 0.5, 0.3, "down"], lh: [-0.1, 0.5, 0.3, "down"] }]);
+act("chess_write_move", "Chess scoresheet: after the move, pick up the pen and write it down on the scoresheet beside the board, the other hand holding the sheet flat.",
+  [0, ...seat(), T(18, 0, 0, 14), rest],
+  [0.6, T(30, -8, 0, 24), { rh: [0.26, 0.22, 0.36, "down"], lh: [0.12, 0.2, 0.4, "down"] }],
+  [1.0, { rh: [0.22, 0.22, 0.37, "down"] }], [1.3, { rh: [0.25, 0.23, 0.36, "down"] }], [1.6, { rh: [0.21, 0.22, 0.38, "down"] }],
+  [1.9, { rh: [0.26, 0.23, 0.37, "down"] }], [2.2, { rh: [0.22, 0.22, 0.36, "down"] }],
+  [2.8, T(18, 0, 0, 14), rest]);
+act("chess_handshake", "Chess handshake: before the game (or to resign), reach across the board and shake the opponent's hand, a few firm pumps, then sit back.",
+  [0, ...seat(), T(14, 0, 0, 8), rest],
+  [0.6, T(22, -8, 0, 6), { rh: [0.06, 0.4, 0.68, "in"] }],
+  [0.85, { rh: [0.06, 0.36, 0.68, "in"] }], [1.1, { rh: [0.06, 0.42, 0.68, "in"] }], [1.35, { rh: [0.06, 0.36, 0.68, "in"] }],
+  [2.0, T(14, 0, 0, 8), rest]);
+act("chess_resign", "Chess resigning: look at the board a moment, reach out and tip your own king over with one finger, then sit back.",
+  [0, ...seat(), T(24, 0, 0, 16), rest],
+  [1.0, T(24, 0, 0, 20), rest],
+  [1.6, T(26, 0, 0, 18), { rh: [0.06, 0.34, 0.52, "down"] }],
+  [1.9, { rh: [0.06, 0.32, 0.6, "down"] }],
+  [2.6, T(6, 0, 0, 6), { rh: [0.18, 0.18, 0.3, "down"], lh: [-0.18, 0.18, 0.3, "down"] }]);
+act("chess_promote", "Chess promotion: push the pawn onto the last rank, lift it off the board, take the queen from beside the board and put it on that square, then press the clock.",
+  [0, ...seat(), T(18, 0, 0, 14), rest],
+  [0.6, T(28, 0, 0, 20), { rh: [-0.02, 0.28, 0.68, "down"] }],
+  [1.0, { rh: [-0.02, 0.28, 0.72, "down"] }],
+  [1.4, { rh: [-0.02, 0.36, 0.72, "down"] }],
+  [1.9, T(24, -12, 0, 14), { rh: [0.4, 0.26, 0.48, "down"] }],
+  [2.4, T(28, 0, 0, 20), { rh: [-0.02, 0.34, 0.72, "down"] }],
+  [2.7, { rh: [-0.02, 0.28, 0.72, "down"] }],
+  [3.2, T(22, -8, 0, 12, 10), { rh: [0.34, 0.26, 0.5, "down"] }],
+  [3.7, T(18, 0, 0, 14), rest]);
+act("checkers_double_jump", "Draughts double jump: lift a piece and hop it diagonally over one of the opponent's, then over a second, and take both jumped pieces off the board.",
+  [0, ...seat(), T(18, 0, 0, 14), rest],
+  [0.5, T(26, 0, 0, 18), { rh: [0.12, 0.28, 0.48, "down"] }],
+  [0.8, { rh: [0.06, 0.36, 0.56, "down"] }], [1.0, { rh: [0.0, 0.28, 0.62, "down"] }],
+  [1.3, { rh: [0.06, 0.36, 0.68, "down"] }], [1.5, { rh: [0.12, 0.28, 0.74, "down"] }],
+  [2.0, T(26, -4, 0, 18), { rh: [0.04, 0.28, 0.68, "down"] }], [2.3, T(24, -12, 0, 14), { rh: [0.38, 0.28, 0.56, "down"] }],
+  [2.8, T(26, 0, 0, 18), { rh: [0.04, 0.28, 0.58, "down"] }], [3.1, T(24, -12, 0, 14), { rh: [0.38, 0.28, 0.56, "down"] }],
+  [3.6, T(18, 0, 0, 14), rest]);
+more("chess", `capture: chess_capture; castle: chess_castle; think it over: chess_think; write the move: chess_write_move; shake hands: chess_handshake; resign: chess_resign; promote a pawn: chess_promote; double jump in draughts: checkers_double_jump; start of the game: chess_handshake | chess_move; think and capture: chess_think | chess_capture; move and write it down: chess_move | chess_write_move; castle early: chess_move | chess_castle; endgame: chess_move(speed=0.8) | chess_promote; lose and resign: chess_think | chess_resign | chess_handshake`);
+
+// ---- esports: seated at the desk, mouse in the right hand, keys under the left (as esports_play)
+const desk = { rh: [0.26, 0.16, 0.46, "down"], lh: [-0.2, 0.16, 0.44, "down"] };
+act("esports_flick_shot", "Esports flick shot: still and focused, then a fast wrist and forearm flick of the mouse across the pad onto the target, a click, and back to centre.",
+  [0, ...seat(), T(10, 0, 0, 4), desk],
+  [0.5, T(12, 0, 0, 4)],
+  [0.6, { rh: [0.4, 0.16, 0.5, "down"] }],
+  [0.75, { rh: [0.38, 0.15, 0.5, "down"] }],
+  [1.3, T(10, 0, 0, 4), desk]);
+cyc("esports_keyboard_combo", "Esports key combo: both hands busy, the left fingers pressing a quick run of keys while the right sweeps the mouse to follow the fight, the shoulders turning a little with it.", 0.8,
+  [0, ...seat(), T(10, 0, 0, 4), desk],
+  [0.2, T(11, 4, 0, 4), { lh: [-0.24, 0.17, 0.47, "down"], rh: [0.33, 0.16, 0.5, "down"] }],
+  [0.4, T(10, 0, 0, 4), { lh: [-0.16, 0.16, 0.42, "down"], rh: [0.25, 0.16, 0.46, "down"] }],
+  [0.6, T(11, -4, 0, 4), { lh: [-0.24, 0.17, 0.44, "down"], rh: [0.19, 0.16, 0.48, "down"] }]);
+cyc("esports_controller", "Esports on a controller: leaning slightly forward, both hands together on the pad in front, thumbs working, the hands and shoulders steering with the action on screen.", 1.2,
+  [0, ...seat(), T(14, 0, 0, 6), { rh: [0.08, 0.16, 0.34, "in"], lh: [-0.08, 0.16, 0.34, "in"] }],
+  [0.3, T(16, 6, 4, 6), { rh: [0.12, 0.2, 0.36, "in"], lh: [-0.04, 0.14, 0.36, "in"] }],
+  [0.6, T(14, 0, 0, 6), { rh: [0.08, 0.16, 0.38, "in"], lh: [-0.08, 0.16, 0.38, "in"] }],
+  [0.9, T(16, -6, -4, 6), { rh: [0.04, 0.14, 0.36, "in"], lh: [-0.12, 0.2, 0.36, "in"] }]);
+act("esports_callout", "Esports callout: keep aiming with the mouse while the left hand comes up to press the headset's push-to-talk and call the play to the team.",
+  [0, ...seat(), T(8, 0, 0, 4), desk],
+  [0.5, { lh: [-0.17, 0.8, -0.02, "in"] }, T(8, 6, 0, 2)],
+  [1.5, { lh: [-0.17, 0.8, -0.02, "in"], rh: [0.3, 0.16, 0.48, "down"] }, T(8, 8, 0, 2)],
+  [2.1, T(8, 0, 0, 4), desk]);
+act("esports_clutch_lean", "Esports clutch moment: lean in close to the screen, shoulders up and still, small precise mouse movements, then sit back with relief.",
+  [0, ...seat(), T(8, 0, 0, 4), desk],
+  [0.6, T(26, 0, 0, -4), { rh: [0.24, 0.18, 0.48, "down"], lh: [-0.2, 0.18, 0.46, "down"] }],
+  [1.4, { rh: [0.26, 0.18, 0.49, "down"] }], [2.0, { rh: [0.25, 0.18, 0.47, "down"] }],
+  [2.8, T(-6, 0, 0, 10), { rh: [0.22, 0.08, 0.3, "down"], lh: [-0.2, 0.08, 0.3, "down"] }]);
+act("esports_win", "Esports win: push back from the desk, both arms shoot up in the chair, a shout, then hands to the head.",
+  [0, ...seat(), T(8, 0, 0, 4), desk],
+  [0.5, T(-8, 0, 0, -10), { rh: [0.3, 0.96, 0.1, "in"], lh: [-0.3, 0.96, 0.1, "in"] }],
+  [1.2, { rh: [0.32, 0.9, 0.12, "in"], lh: [-0.32, 0.9, 0.12, "in"] }],
+  [1.9, T(-4, 0, 0, -6), { rh: [0.14, 0.8, -0.02, "in"], lh: [-0.14, 0.8, -0.02, "in"] }]);
+more("esports", `flick shot: esports_flick_shot; key combo: esports_keyboard_combo(times=4); controller play: esports_controller(times=4); callout: esports_callout; clutch: esports_clutch_lean; win: esports_win; play and flick: esports_play(times=2) | esports_flick_shot; clutch and win: esports_clutch_lean | esports_flick_shot | esports_win; combo and callout: esports_keyboard_combo(times=2) | esports_callout`);

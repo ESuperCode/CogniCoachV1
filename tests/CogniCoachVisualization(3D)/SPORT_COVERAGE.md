@@ -3,7 +3,7 @@
 Generated from the site's own sport list by `node motions/coverage.mjs` (in `worker`). Do not edit by hand.
 
 306 sports, 6970 moves and drills. Every sport has at least 20.
-239 sports reach 20 with their own moves; the other 67 are filled up with general training moves for that kind of sport.
+241 sports reach 20 with their own moves; the other 65 are filled up with general training moves for that kind of sport.
 Many sports share motions (a run is a run), so the number of different motions is smaller: 1,126 in the library.
 
 | Sport | Wears and stands on | Holds or plays with | Own moves | Training | The moves |
@@ -60,7 +60,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | canyoning | climbing harness, kayak helmet, climb rope line, climbing wall |  | 9 | 12 | climb, heel hook, clip, drop knee, side step, climb and clip, fast climb, jump, slow climb |
 | capoeira | dojo |  | 21 | 0 | ginga, au, meia lua, negativa, martelo, ginga and meia lua, ginga and au, ginga and martelo, negativa to au, handstand, cartwheel, front push kick, bridge, six step, headstand, crescent kick, spinning hook kick, butterfly kick, handstand walk, roda sequence, flares |
 | cheerleading | pompoms, floor mat |  | 21 | 0 | motions, herkie, basket toss, high v, toe touch, liberty, stunt base, motions and herkie, toe touch back tuck, round off back handspring, clap, high kicks, cartwheel, jumps, dance, scale, split, cheer and clap, pirouette, tumbling pass, tuck jump |
-| chess | chess table |  | 6 | 17 | move, blitz, think, two moves, three moves, fast move |
+| chess | chess table |  | 20 | 3 | move, blitz, think, two moves, three moves, fast move, capture, castle, think it over, write the move, shake hands, resign, promote a pawn, double jump in draughts, start of the game, think and capture, move and write it down, castle early, endgame, lose and resign |
 | clay shooting | ear defenders, lawn, clays | shotgun | 20 | 6 | swing, mount, mount and swing, double, ready, call pull, walk to the station, right and left pair, three clays, mount drill, mount and hold, slow swing, fast swing, walk and mount, mount hold swing, swing and lower, step and swing, celebrate, trunk rotation, pair and walk |
 | climbing | climbing harness, climb rope line, climbing wall |  | 22 | 0 | climb, heel hook, drop knee, clip the rope, dyno, speed climb, dead hang, climb and clip, climb and dyno, heel hook and clip, drop knee and reach, rest and shake out, pull up, campus, toes to bar, front lever, finger warm up, hip opener, heel hook to dyno, sprint route, plank, antagonist push up |
 | club swinging | rhythmic clubs, floor mat |  | 14 | 9 | mills, halo, arm circles, swings, fast mills, slow mills, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
@@ -88,7 +88,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | drone racing | drone set |  | 8 | 16 | fly, race, slow lap, fly and celebrate, step up and fly, crash, one lap, long race |
 | epee | fencing mask, piste | epee | 23 | 0 | wrist hit, advance to the wrist, en garde, advance, retreat, lunge, fleche, balestra, parry four, parry six, parry seven, parry eight, disengage, beat attack, counter attack, duck, salute, advance lunge, parry riposte, parry six riposte, retreat parry, advance and retreat, balestra lunge |
 | escrima | escrima sticks, dojo |  | 21 | 1 | sinawali, fast sinawali, overhand strike, backhand strike, low strike, slip, footwork, sinawali and kick, block, knee, elbow, guard, front kick, disarm grip, sinawali and elbow, sinawali and knee, block and strike, strike and slip, step and sinawali, long sinawali flow, low kick |
-| esports | gaming desk |  | 13 | 11 | play, fast play, calm play, long game, short game, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
+| esports | gaming desk |  | 22 | 2 | play, fast play, calm play, long game, short game, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest, flick shot, key combo, controller play, callout, clutch, win, play and flick, clutch and win, combo and callout |
 | eventing | horse, riding helmet, life jacket, arena |  | 23 | 2 | cross country jump, jump, double jump, walk, rising trot, sitting trot, canter, gallop, two point seat, mounting, walk to trot, trot to canter, halt and salute, gallop and slow, course, jump and gallop, dressage phase, finish gallop, warm up, long trot, dismount, pat the horse, turn |
 | fencing | fencing mask, piste | fencing foil | 21 | 0 | advance lunge, en garde, advance, retreat, lunge, fleche, balestra, parry four, parry six, parry seven, parry eight, disengage, beat attack, counter attack, duck, salute, parry riposte, parry six riposte, retreat parry, advance and retreat, balestra lunge |
 | field hockey | shin guards | field hockey stick, field hockey ball, wide goal | 21 | 0 | drag flick, reverse stick, reverse and pass, penalty corner, wrist shot, push pass, stickhandling, backhand pass, ready, hit, run and shoot, dribble and shoot, dribble and pass, pass and run, lifted pass, block, two push passes, reverse and drag flick, run and drag flick, block and pass, jab tackle |

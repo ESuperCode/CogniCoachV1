@@ -150,7 +150,11 @@ sheet: paintball bunker peek, snake crawl, pod reload; scuba frog kick, mask cle
 speargun aim and shot, speargun load. With drills these give paintball 10, scuba diving 10, snorkeling 10 and
 spearfishing 12 of their own moves. Then juggling (reverse cascade, claw catches, shower, under the leg, behind
 the back, flash; the drawn balls follow the hands, so they pass hand to hand in every one) and hula hoop (on one leg,
-arm waves, half squat; all keep the hoop at the waist, where gear.js draws it). A `speargun` is drawn in `gear.js` for the spearfishing moves.
+arm waves, half squat; all keep the hoop at the waist, where gear.js draws it), chess (capture, castling, thinking,
+scoresheet, handshake, resigning, promotion, a draughts double jump) and esports (flick shot, key combo, controller,
+headset callout, clutch lean, win). Seated chess and esports moves had their feet 8 cm through the floor (seat height
+too low for the leg); the seat now sits 8 cm higher, which also cleared 4 known faults (chess_move, esports_play and
+two chess drills). A `speargun` is drawn in `gear.js` for the spearfishing moves.
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
 
@@ -181,6 +185,7 @@ measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already
 | `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
+| `chess castling`, `chess resign`, `esports flick shot`, `esports controller play` | sitting on the chair, feet on the floor; table and desk still at the hands |
 | `juggling reverse cascade`, `juggle behind the back`, `juggling under the leg`, `hula hoop on one leg`, `hula hoop arm waves` | balls still pass between the hands; the hoop stays round the waist |
 | `paintball bunker peek`, `paintball snake crawl`, `scuba frog kick`, `scuba mask clear`, `spearfishing aim and shoot` | the new moves read as the skill; speargun in hand for spearfishing |
 | `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
@@ -195,9 +200,9 @@ measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already
   left limbs blue, right red) were made for everything in the watch table and every motion added in this round; walks,
   lunges, stance changes and footwork were looked at for marching from the step pass and none was seen (steps lift only
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
-- **367 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
+- **363 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
-- **67 sports still fill up with general training moves** (239 of 306 have 20 of their own). Paintball, scuba diving,
+- **65 sports still fill up with general training moves** (241 of 306 have 20 of their own). Paintball, scuba diving,
   snorkeling, spearfishing, juggling and hula hoop done this round; next by how often they are played: chess, esports,
   skydiving, footgolf, paragliding, kite flying, tag games, four square, hopscotch, unicycling, pogo, yo-yo.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
