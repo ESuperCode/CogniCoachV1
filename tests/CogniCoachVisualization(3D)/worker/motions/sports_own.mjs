@@ -448,7 +448,9 @@ act("tag_flag_grab", "Flag grab: closing on the runner, reach low and fast for t
   [0.6, { rh: [0.2, 0.0, 0.6, "down"] }, T(30, -8, 0, -6)],
   [1.1, F(0.14, 0.06, 0.14, -0.06, 0.06), T(4), { rh: [0.2, 0.92, 0.16, "out"], lh: [-0.3, 0.1, 0.1, "out"] }],
   [1.6, { rh: [0.2, 0.9, 0.16, "out"] }]);
-more("tag_games", `freeze: run(pace=sprint, times=2) | tag_freeze; grab the flag: run(pace=sprint, times=2) | tag_flag_grab; dodge and freeze: dodge | tag_freeze; chase and grab: run(pace=sprint, times=3) | dodge | tag_flag_grab; run home with the flag: tag_flag_grab | run(pace=sprint, times=4); tag back: raid_touch | backpedal(times=2) | run(pace=sprint, times=2); sharks and minnows run: run(pace=sprint, times=2) | dodge | run(pace=sprint, times=2) | spin_move; free a teammate: run(pace=sprint, times=2) | raid_touch`);
+more("tag_games", `freeze: run(pace=sprint, times=2) | tag_freeze; freeze tag: run(pace=sprint, times=2) | tag_freeze; grab the flag: run(pace=sprint, times=2) | tag_flag_grab; dodge and freeze: dodge | tag_freeze; chase and grab: run(pace=sprint, times=3) | dodge | tag_flag_grab; run home with the flag: tag_flag_grab | run(pace=sprint, times=4); tag back: raid_touch | backpedal(times=2) | run(pace=sprint, times=2); sharks and minnows run: run(pace=sprint, times=2) | dodge | run(pace=sprint, times=2) | spin_move; free a teammate: run(pace=sprint, times=2) | raid_touch`);
 
 // ---- four square: open-handed hits of the ball after one bounce
 more("four_square", `serve after a bounce: underhand_serve; return to the next square: push_throw; low return: underhand_serve(speed=0.8); spike it down: overhead_arm_strike; ready in the square: ready_arms(hold=1) | shuffle(times=1); shuffle and return: shuffle(times=1) | push_throw; back up and hit: backpedal(times=1) | push_throw; two hits: push_throw | push_throw; serve and ready: underhand_serve | ready_arms(hold=1); spike and ready: overhead_arm_strike | ready_arms(hold=1); dodge out of the way: dodge; jump over the ball: jump`);
+// the stone is picked up balanced on one foot, not with a two-footed scoop
+more("hopscotch", `pick up the stone: hopscotch_pick_up`, { replace: true });

@@ -44,7 +44,7 @@ export function def(id, re, wear, equip, text, o = {}) {
 /** Adds moves, a training pool or owned motions to a sport. */
 export function more(id, text = "", o = {}) {
   const s = SPORTS.get(id); if (!s) { problems.push(`more(): no sport ${id}`); return; }
-  const add = parseMoves(id, text); for (const p in add) if (!(p in s.moves)) s.moves[p] = add[p];
+  const add = parseMoves(id, text); for (const p in add) if (o.replace || !(p in s.moves)) s.moves[p] = add[p];
   if (o.train) s.pool = o.train; if (o.owns) s.owns = o.owns;
 }
 const BASE_STANCE = { combat: "fighting_stance", racket: "stance(width=wide, depth=0.4)", ball: "stance(width=wide, depth=0.3)" };

@@ -159,6 +159,10 @@ const PHRASED = [
   ["throw in then sprint", "two_hand_overhead_throw sprint_start run", "right"], ["dive save left", "goalkeeper_set side_dive", "left-last"], ["penalty save", "goalkeeper_set side_dive", "right"],
   ["relay throw from outfield", "catch stride_step overhand_throw", "right"],
   ["swim with a kickboard", "kickboard_kick", "right"],
+  ["freeze tag", "run tag_freeze", "right"], ["hopscotch pick up", "hopscotch_pick_up", "right"], ["juggling reverse cascade", "juggle_three_reverse", "right"],
+  ["skydiving backloop", "skydive_backloop", "right"], ["paragliding big ears", "paraglide_fly_big_ears", "right"], ["yo-yo walk the dog", "yo_yo_walk_the_dog", "right"],
+  ["chess castling", "chess_castle", "right"], ["esports flick shot", "esports_flick_shot", "right"], ["scuba frog kick", "scuba_frog_kick", "right"],
+  ["paintball snake crawl", "paintball_snake_crawl", "right"], ["unicycle idle", "unicycle_idle", "right"], ["pogo high bounce", "pogo_high_bounce", "right"],
   ["sculling", "rowing_stroke", "right"], ["rowing sculling", "rowing_stroke", "right"], ["sculling in the pool", "sculling", "right"], ["swimming sculling", "sculling", "right"],
 ];
 for (const [text, want, side] of PHRASED) {

@@ -160,7 +160,9 @@ Footgolf: reading the green, and footgolf drills built from the real kicks. Para
 check, weight shift, spiral dive, ground handling (kiting the wing). Kite flying: launch, sport-kite figure eight,
 dive and pull-up, reeling in. Unicycling: idling, riding backwards, hop, turn. Pogo: high bounce, turning bounce, one
 foot. Yo-yo: sleeper, walk the dog, around the world, rock the baby, loop the loop. Hopscotch: picking up the stone on one
-foot. Tag games: freeze, flag grab. Four square: drills from its real hits. A `speargun` is drawn in `gear.js` for the spearfishing moves.
+foot (now also what "pick up the stone" plays). Tag games: freeze, flag grab; "freeze tag", "chain tag", "playing tag"
+and the like now reach tag games (they went to kabaddi's raid touch). Four square: drills from its real hits. Twelve of
+the new moves are now in the routing tests. A `speargun` is drawn in `gear.js` for the spearfishing moves.
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
 
