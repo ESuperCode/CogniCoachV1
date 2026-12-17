@@ -289,3 +289,68 @@ act("footgolf_read_green", "Footgolf reading the green: crouch down low behind t
   [3.4, T(30, 0, 0, -30), { rh: [0.22, 0.12, 0.42, "down"] }],
   [4.2, F(0.14, 0, 0.14, 0, 0.03), T(4), H2(0.22, 0.0, 0.08)]);
 more("footgolf", `read the green: footgolf_read_green; read and putt: footgolf_read_green | inside_foot_kick(speed=0.7); lay up: inside_foot_kick(speed=0.85); approach shot: walk(times=2) | chip_kick; chip out of the bunker: chip_kick(speed=0.8); drive and walk: instep_kick | walk(times=3); tee shot and celebrate: run(pace=jog, times=1) | instep_kick | fist_pump; long putt: footgolf_read_green | inside_foot_kick; curl around a tree: run(pace=jog, times=1) | outside_foot_flick; two putts: inside_foot_kick(speed=0.8) | walk(times=2) | inside_foot_kick(speed=0.6); approach and putt: chip_kick | walk(times=3) | footgolf_read_green | inside_foot_kick(speed=0.7); sink it: inside_foot_kick(speed=0.6) | fist_pump`);
+
+// ---- paragliding: sitting back in the harness under the wing (as paraglide_fly); names with paraglide_fly / _spiral
+// fly under the drawn wing (gear.js flightOf)
+const hns = (roll = 0, pitch = -18) => on({ body: B(pitch, 0, roll, 0, 1) }, { right_leg: L(50, 4, 0, 78), left_leg: L(50, 4, 0, 78) }, T(6, 0, -roll * 0.3, 10));
+const brakes = H2(0.3, 0.74, 0.14, "out");
+act("paraglide_fly_big_ears", "Paragliding big ears: reach up to the outer A-lines on both sides, pull them down to the shoulders to fold the wing tips in and come down faster, hold, then let them go.",
+  [0, hns(), brakes],
+  [0.6, H2(0.36, 1.0, 0.1, "out")],
+  [1.2, H2(0.34, 0.6, 0.12, "out")],
+  [2.6, H2(0.34, 0.6, 0.12, "out")],
+  [3.2, H2(0.36, 0.92, 0.1, "out")],
+  [3.8, brakes]);
+act("paraglide_fly_speed_bar", "Paragliding speed bar: hands stay up on the brakes while the feet find the bar and push it out, legs straightening forward to speed the wing up, then ease back.",
+  [0, hns(), brakes],
+  [0.8, { right_leg: L(30, 4, 0, 50), left_leg: L(30, 4, 0, 50) }],
+  [1.6, { right_leg: L(14, 4, 0, 6), left_leg: L(14, 4, 0, 6) }, T(0, 0, 0, 10)],
+  [3.0, { right_leg: L(14, 4, 0, 6), left_leg: L(14, 4, 0, 6) }],
+  [3.8, { right_leg: L(50, 4, 0, 78), left_leg: L(50, 4, 0, 78) }, T(6, 0, 0, 10)]);
+act("paraglide_fly_wing_check", "Paragliding wing check: brakes in hand, look straight up at the wing, then out to the left and right tips to see it is open and flying.",
+  [0, hns(), brakes],
+  [0.7, T(2, 0, 0, -40)],
+  [1.5, T(2, 0, 0, -36, 50)],
+  [2.3, T(2, 0, 0, -36, -50)],
+  [3.0, T(6, 0, 0, 10, 0)]);
+act("paraglide_fly_weight_shift", "Paragliding weight shift: steer without the brakes by leaning the hips hard into one side of the harness, crossing the leg over, then centre again.",
+  [0, hns(), brakes],
+  [0.8, hns(14), { right_leg: L(46, -20, 0, 78), left_leg: L(54, 20, 0, 78) }],
+  [2.0, hns(14), { right_leg: L(46, -20, 0, 78), left_leg: L(54, 20, 0, 78) }],
+  [2.8, hns()]);
+act("paraglide_spiral", "Paragliding spiral dive: pull one brake deep and lean into it so the wing banks steeply round and round, then ease the brake up slowly to come out.",
+  [0, hns(), brakes],
+  [0.8, hns(24, -10), { rh: [0.3, 0.3, 0.2, "out"], lh: [-0.3, 0.74, 0.14, "out"] }],
+  [2.4, hns(34, -6), { rh: [0.3, 0.26, 0.2, "out"], lh: [-0.3, 0.76, 0.14, "out"] }],
+  [3.4, hns(16, -12), { rh: [0.3, 0.5, 0.18, "out"] }],
+  [4.2, hns(), brakes]);
+cyc("paraglide_kiting", "Paraglider ground handling: standing facing the wing overhead, a brake in each hand, stepping and dabbing the brakes to keep it balanced above the head.", 2.4,
+  [0, GND(), F(0.16, 0.08, 0.16, -0.08, 0.06), T(-6, 0, 0, -30), H2(0.36, 0.5, 0.24, "out")],
+  [0.6, F(0.16, 0.14, 0.16, -0.02, 0.06), { rh: [0.36, 0.34, 0.22, "out"], lh: [-0.36, 0.56, 0.24, "out"] }, T(-6, -6, 0, -30)],
+  [1.2, F(0.16, 0.08, 0.16, -0.08, 0.06), H2(0.36, 0.5, 0.24, "out"), T(-6, 0, 0, -30)],
+  [1.8, F(0.16, 0.02, 0.16, -0.14, 0.06), { rh: [0.36, 0.56, 0.24, "out"], lh: [-0.36, 0.34, 0.22, "out"] }, T(-6, 6, 0, -30)]);
+more("paragliding", `big ears: paraglide_fly_big_ears; speed bar: paraglide_fly_speed_bar; wing check: paraglide_fly_wing_check; weight shift: paraglide_fly_weight_shift; spiral dive: paraglide_spiral; ground handling: paraglide_kiting(times=2); launch and check: paraglide_launch | paraglide_fly_wing_check; descend: paraglide_fly_big_ears | paraglide_flare; glide fast: paraglide_fly | paraglide_fly_speed_bar`);
+
+// ---- kite flying: line in the hands to the kite above (gear.js flown_kite)
+act("kite_fly_launch", "Kite launch: a helper holds the kite downwind; stand with the line tight, then pull it in hand over hand fast as it lifts and climbs, stepping back.",
+  [0, GND(), F(0.16, -0.1, 0.16, 0.14, 0.06), T(-2, 0, 0, -10), { rh: [0.06, 0.3, 0.4, "down"], lh: [-0.04, 0.34, 0.46, "down"] }],
+  [0.5, T(-6, 0, 0, -20), { rh: [0.12, 0.2, 0.22, "back"], lh: [-0.04, 0.5, 0.5, "down"] }],
+  [1.0, F(0.16, -0.18, 0.16, 0.06, 0.06), { rh: [0.06, 0.5, 0.5, "down"], lh: [-0.1, 0.2, 0.22, "back"] }],
+  [1.5, T(-8, 0, 0, -30), { rh: [0.12, 0.2, 0.22, "back"], lh: [-0.04, 0.5, 0.5, "down"] }],
+  [2.1, F(0.16, -0.1, 0.16, 0.14, 0.06), T(-8, 0, 0, -26, 10), { rh: [0.06, 0.4, 0.4, "down"], lh: [-0.04, 0.5, 0.46, "down"] }]);
+cyc("kite_fly_figure_eight", "Sport kite figure eight: a handle in each hand at the waist, pull the right back then the left, steering the kite round a figure of eight across the sky.", 3.2,
+  [0, GND(), F(0.18, 0.04, 0.18, -0.04, 0.06), T(-6, 0, 0, -26), H2(0.22, 0.12, 0.34, "in")],
+  [0.8, { rh: [0.24, 0.12, 0.16, "in"], lh: [-0.2, 0.12, 0.42, "in"] }, T(-6, -8, 0, -26, -16)],
+  [1.6, H2(0.22, 0.12, 0.34, "in"), T(-6, 0, 0, -26)],
+  [2.4, { rh: [0.2, 0.12, 0.42, "in"], lh: [-0.24, 0.12, 0.16, "in"] }, T(-6, 8, 0, -26, 16)]);
+act("kite_fly_dive_pull", "Kite dive and pull-up: give slack to let the kite dive, both hands forward, then pull the line in sharply with a step back so it climbs again.",
+  [0, GND(), F(0.16, -0.1, 0.16, 0.14, 0.06), T(-8, 0, 0, -26, 10), { rh: [0.06, 0.4, 0.4, "down"], lh: [-0.04, 0.5, 0.46, "down"] }],
+  [0.6, T(6, 0, 0, -14), { rh: [0.06, 0.3, 0.6, "down"], lh: [-0.04, 0.36, 0.62, "down"] }],
+  [1.1, T(6, 0, 0, -10), { rh: [0.06, 0.26, 0.62, "down"], lh: [-0.04, 0.3, 0.64, "down"] }],
+  [1.5, F(0.16, -0.24, 0.16, 0.06, 0.06), T(-14, 0, 0, -30), { rh: [0.1, 0.24, 0.14, "back"], lh: [-0.06, 0.3, 0.2, "back"] }],
+  [2.2, F(0.16, -0.1, 0.16, 0.14, 0.06), T(-8, 0, 0, -26, 10), { rh: [0.06, 0.4, 0.4, "down"], lh: [-0.04, 0.5, 0.46, "down"] }]);
+act("kite_fly_reel_in", "Reeling in the kite: holding the spool in one hand, wind the line on with the other in steady circles, looking up at the kite coming down.",
+  [0, GND(), F(0.16, -0.1, 0.16, 0.14, 0.06), T(0, 0, 0, -20), { rh: [0.1, 0.22, 0.34, "in"], lh: [-0.04, 0.24, 0.36, "in"] }],
+  ...[1, 2, 3, 4, 5, 6].map((i) => [i * 0.4, { rh: [0.1 + 0.06 * Math.cos(i * Math.PI / 2), 0.22 + 0.06 * Math.sin(i * Math.PI / 2), 0.34, "in"] }]),
+  [2.8, { rh: [0.1, 0.22, 0.34, "in"] }]);
+more("kite_flying", `launch: kite_fly_launch; figure eight: kite_fly_figure_eight(times=2); dive and pull up: kite_fly_dive_pull; reel it in: kite_fly_reel_in; launch and climb: kite_fly_launch | kite_fly(times=2); loops: kite_fly_figure_eight(times=3); dive twice: kite_fly_dive_pull | kite_fly_dive_pull; bring it down: kite_fly(times=1) | kite_fly_reel_in; full flight: kite_fly_launch | kite_fly | kite_fly_dive_pull | kite_fly_reel_in; steer and dive: kite_fly_figure_eight | kite_fly_dive_pull; walk back and fly: walk(times=2) | kite_fly_launch`);

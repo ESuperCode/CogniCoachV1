@@ -2,8 +2,8 @@
 
 Generated from the site's own sport list by `node motions/coverage.mjs` (in `worker`). Do not edit by hand.
 
-306 sports, 6975 moves and drills. Every sport has at least 20.
-243 sports reach 20 with their own moves; the other 63 are filled up with general training moves for that kind of sport.
+306 sports, 6976 moves and drills. Every sport has at least 20.
+245 sports reach 20 with their own moves; the other 61 are filled up with general training moves for that kind of sport.
 Many sports share motions (a run is a run), so the number of different motions is smaller: 1,126 in the library.
 
 | Sport | Wears and stands on | Holds or plays with | Own moves | Training | The moves |
@@ -150,7 +150,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | kho kho | sand |  | 21 | 1 | chase sprint, sitting block, rise and chase, pole dive, tap, dodge, turn, zig zag, side run, diving tag, duck, quick feet, skater run, jump stop, chase and dive, sit and rise, dodge and sprint, carioca chase, turn and sprint, tap and go, ladder feet |
 | kickball |  | kickball | 21 | 0 | kick, bunt, run up kick, kick and run, pitch, catch, throw, field, slide, base running, peg throw, scoop and throw, volley kick, chip, dodge, kick and slide, field and peg, bunt and run, catch and throw, dive and tag, shuffle and scoop |
 | kickboxing | boxing gloves, boxing ring |  | 21 | 0 | jab, cross, hook, uppercut, low kick, teep, high kick, roundhouse, front kick, side kick, spinning back kick, jab cross low kick, hook low kick, cross high kick, knee, axe kick, slip and counter, footwork, teep cross, hook kick, flying kick |
-| kite flying | flown kite, lawn |  | 9 | 15 | fly, pull it in, run to launch, walk and fly, fast pulls, slow pulls, launch and fly, hold the line, long flight |
+| kite flying | flown kite, lawn |  | 20 | 5 | fly, pull it in, run to launch, walk and fly, fast pulls, slow pulls, launch and fly, hold the line, long flight, launch, figure eight, dive and pull up, reel it in, launch and climb, loops, dive twice, bring it down, full flight, steer and dive, walk back and fly |
 | kitesurfing | kite board, life jacket, water |  | 20 | 3 | ride, jump, water start, carve, ride and jump, double jump, backside 180, powerslide, spin, grab, start and ride, long ride, jump and carve, nollie, upwind, melon grab, method, big spin, pop, combo |
 | kneeboarding | kneeboard, life jacket, water |  | 13 | 11 | ride, cut across, slow ride, long ride, one edge change, shoulder mobility, trunk rotation, wrist warm up, neck warm up, leg swings, easy squats, celebrate, rest |
 | knife throwing |  | throwing knife, axe target | 13 | 12 | throw, step and throw, two knives, five knives, slow throw, fast throw, half spin throw, retrieve, stance, bullseye, walk and throw, throw and hold, throw and retrieve |
@@ -186,7 +186,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | padel |  | padel racket, padel ball, padel court | 22 | 0 | bandeja, vibora, off the back wall, serve, wall and bandeja, volley and vibora, forehand, one handed backhand, volley, backhand volley, slice, drop shot, lob, smash, split step, split step forehand, forehand and backhand, approach and volley, lob and smash, drop shot and lob, ready position, forehand volley to smash |
 | paintball | full helmet, lawn | shotgun | 20 | 1 | run and shoot, standing shot, kneeling shot, prone shot, kneel then stand, snap shot, sweep, run to cover, crawl, run and dive prone, bunker peek, peek the other side, snake crawl, reload, reload and peek, slide into the bunker, crawl and shoot, bump to the next bunker, snap shot from the knee, break off the start |
 | para ice hockey | hockey sledge, hockey helmet, rink | hockey puck, hockey goal | 20 | 3 | double pole push, shot, pass, ready, reach, glide, push and shoot, celebrate, sprint, push and pass, two shots, pass and push, long glide, stickhandle, stickhandle and shoot, seated arm circles, seated twist, slow push, quick pass and shoot, breakaway |
-| paragliding | paraglider, bike helmet, sky |  | 12 | 10 | fly, launch, turn, landing, flare, take off and turn, two turns, spiral, slow flight, full flight, turn and land, long glide |
+| paragliding | paraglider, bike helmet, sky |  | 21 | 1 | fly, launch, turn, landing, flare, take off and turn, two turns, spiral, slow flight, full flight, turn and land, long glide, big ears, speed bar, wing check, weight shift, spiral dive, ground handling, launch and check, descend, glide fast |
 | parkour | vault box |  | 22 | 0 | kong vault, lazy vault, dash vault, speed vault, cat leap, wall flip, wall run, precision jump, roll, safety roll, run and kong, vault and roll, backflip, front flip, cartwheel, climb up, tic tac, stride, vault over, balance, handstand, wall flip and land |
 | pelota | bike helmet | xistera, pelota, fronton | 21 | 1 | basket throw, two throws, run and throw, catch high, side step and throw, serve, forehand, backhand, overhead, ready position, split step, jump catch, throw and recover, split step and throw, run and catch, catch and throw, backpedal and throw, shuffle and throw, three throws, lunge and throw, overhead and recover |
 | petanque | piste gravel | boule, boules jack | 20 | 4 | throw, point, roll, shoot, squat point, throw the jack, pick up, measure, walk to the jack, circle stance, two throws, three boules, point and shoot, walk and throw, crouch and read, celebrate, slow point, shoulder mobility, wrist warm up, trunk rotation |
