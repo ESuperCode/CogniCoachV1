@@ -2,9 +2,10 @@
 import * as me from "../src/rig.js";
 import { compileScript } from "../src/script.js";
 import { MOTIONS as DB, MOTION_NAMES } from "../src/db.js";
-import { MOTIONS } from "./all.mjs"; import { isGlide } from "./kit.mjs";
+import { MOTIONS } from "./all.mjs"; import { isGlide, isGrip } from "./kit.mjs";
 for (const [n, m] of MOTIONS) { if (!DB[n]) MOTION_NAMES.push(n); DB[n] = m; }
 for (const n in DB) if (isGlide(n)) DB[n].glide = 1;
+for (const n in DB) if (isGrip(n)) DB[n].grip = 1;
 export function track(script, side = "right", raw = false) {
   const r = compileScript(script, { strict: true, dominantSide: side, raw }), U = me.UNIT_TO_M;
   return { r, pts: r.frames.map((f) => {

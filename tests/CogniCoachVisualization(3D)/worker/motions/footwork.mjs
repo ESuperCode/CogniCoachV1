@@ -2,7 +2,7 @@
 // should cover ground has, at every moment, one foot on the floor moving against the direction of travel and the other
 // one off the floor: then any rule for which foot holds gives the same travel. (The old backpedal and shuffle had both feet
 // on the floor moving alike, and stayed on the spot.)
-import { T, A, P, K, on, motion } from "./kit.mjs";
+import { T, A, P, K, B, L, on, cyc as kcyc, motion } from "./kit.mjs";
 // Legs and hips are the move; arms and trunk are soft, so a ball, a guard or a stick can be played over them (as before).
 const SOFT = { soft: ["right_arm", "left_arm", "spine", "neck"] };
 const cyc = (name, what, period, ...keys) => motion(name, what, "cycle", keys.map(([t, ...p], i) => K(t, on(i ? {} : { pelvis: P() }, ...p))), { period, ...SOFT });
@@ -22,3 +22,8 @@ cyc("shuffle", "Lateral defensive shuffle to the athlete's right (side=left shuf
   [0.1, { rf: [0.29, 0.05, 0.02, 14], lf: [-0.24, 0, 0.02, 14], drop: 0.21 }, ready(-2)],
   [0.2, { rf: [0.31, 0, 0.02, 14], lf: [-0.31, 0, 0.02, 14], drop: 0.23 }, ready(-2)],
   [0.33, { rf: [0.24, 0, 0.02, 14], lf: [-0.24, 0.05, 0.02, 14], drop: 0.21 }, ready(1)]);
+
+// Kickboard kick: holding a foam board out in front at the surface, arms straight, head up, flutter kick from the hips.
+kcyc("kickboard_kick", "Kickboard kick: lying on the water holding a kickboard out in front with straight arms, head up, flutter kicking from the hips with nearly straight knees.", 0.5,
+  [0, { body: B(78, 0, 0, 0, 1) }, { right_arm: A(158, 6, 0, 8), left_arm: A(158, 6, 0, 8) }, T(-4, 0, 0, -36), { right_leg: L(12, 0, 0, 20), left_leg: L(10, 180, 0, 5) }],
+  [0.25, { right_leg: L(10, 180, 0, 5), left_leg: L(12, 0, 0, 20) }]);

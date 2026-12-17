@@ -219,3 +219,16 @@ export const GND = (turn = 0, pitch = 0, roll = 0) => ({ body: B(pitch, turn, ro
 const GLIDE_YES = /skat|^ski_|_ski|snowboard|surf|curling|slide|telemark|luge|skeleton_start|sled_ride|toboggan|plow|snowplough|scooter|wakeboard|stroking|carving|double_pole|hockey_stop|board_|kneeboard|jet_ski|shot_put_glide|spread_eagle|ina_bauer|shoot_the_duck|kick_double_pole|mono_ski/;
 const GLIDE_NO = /skater_hop|^(a|b)_skip|stop_and_stick|nordic_curl|sled_push|sled_drag|herringbone|bobsled_start|dog_sled_push|paraglide|hang_glide|baseball_pitch_slider|shuffleboard_push|biathlon/;
 export const isGlide = (name) => GLIDE_YES.test(name) && !GLIDE_NO.test(name);
+
+// Moves where both hands hold one rigid implement (a bat, club, stick, sword, bar or handle) for the whole move: the hands
+// keep their distance apart along it (the compiler's keepGrip pass). Not here, on purpose, the moves where a hand really
+// slides or lets go: ax_chop (the top hand slides down the handle), stickhandling (the top hand rolls the stick, the lower
+// one slides), lacrosse shots (overhead_two_hand_strike: the top hand slides down the shaft), hurley_strike (the hands
+// come together for the strike), axe_throw and caber_toss (let go), bunt (the top hand slides up the barrel), windsurf_uphaul (hand over hand on the rope),
+// fishing_reel (one hand turns the reel), the cricket shots (their keys throw the bottom hand 20 cm off the bat at contact: held on, the arm goes through the body; they need re-authoring), and catches and passes of a ball (no implement between the hands).
+const HELD_BOTH = new Set(("two_hand_backhand golf_bunker_shot hammer_throw " +
+  "sweep_shot saucer_pass wrist_shot backhand_stick_pass softball_slap_hit vertical_two_hand_swing sword_diagonal_cut " +
+  "field_hockey_drag_flick push_pass two_hand_ground_strike kendo_kote_strike kendo_suburi kendo_men_strike kendo_do_strike kendo_tsuki " +
+  "chip_swing low_two_hand_swing forward_defense reverse_stick croquet_swing putt level_two_hand_swing sweeping sweep_pause_drill " +
+  "wakeboard_start upright_row seated_cable_row pallof_press bunt hockey_slap_shot hockey_one_timer").split(" "));
+export function isGrip(name) { return HELD_BOTH.has(name); }

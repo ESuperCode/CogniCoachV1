@@ -184,8 +184,8 @@
     [/^(box_jump|depth_jump|step_up)$/, [{ prop: "plyo_box", role: "station" }]],
     [/^(hurdle_step|hurdle_trail_leg)$/, [{ prop: "hurdle", role: "station" }]],
     [/^(ladder_quick_feet)$/, [{ prop: "agility_ladder", role: "station" }]],
-    [/^(flutter_kick|dolphin_kick)$/, [{ prop: "kickboard", role: "held", hand: "both" }, { prop: "pool", role: "station" }]],
-    [/^(start_dive|on_the_blocks|backstroke_start|back_dolphin_kick|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive)$/, [{ prop: "pool", role: "station" }]],
+    [/^(flutter_kick|dolphin_kick|kickboard_kick)$/, [{ prop: "kickboard", role: "held", hand: "both" }, { prop: "pool", role: "station" }]],
+    [/^(start_dive|on_the_blocks|backstroke_start|back_dolphin_kick|kickboard_kick|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive)$/, [{ prop: "pool", role: "station" }]],
     [/^(jab|cross|hook|uppercut|body_hook|overhand_punch|two_fist_punch|elbow_strike|knee_strike)$/, [{ prop: "punching_bag", role: "station" }]]
   ];
 
@@ -206,7 +206,7 @@
     [/^stick_cradle$/, [{ prop: "lacrosse_stick", role: "held" }, { prop: "lacrosse_ball", role: "struck", by: "lacrosse_stick" }]]
   ];
   // Motions done in the water, and the words that put someone there ("pool" alone may be billiards).
-  var SWIMS = /^(artistic_\w+|water_polo_lob|front_crawl_sprint|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive|flutter_kick|dolphin_kick|back_dolphin_kick|start_dive|on_the_blocks|backstroke_start|deep_water_start|push_off)$/;
+  var SWIMS = /^(artistic_\w+|water_polo_lob|front_crawl_sprint|kickboard_kick|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive|flutter_kick|dolphin_kick|back_dolphin_kick|start_dive|on_the_blocks|backstroke_start|deep_water_start|push_off)$/;
   var IN_WATER = /\bswim(?!\w* move)\w*\b|\bkick ?board|\bin (the|a) pool\b|\bpool (flutter|kick|laps?|workout|sprint)/, ON_LAND = /stretch|warm|dry ?land|\b(run|runs|running|jog\w*|bike|biking|cycl\w*|squats?|push ?-?ups?|sit ?-?ups?|walk\w*)\b/;
   function swims(script) { return motionNames(script).some(function (n) { return SWIMS.test(n); }); }
   // Dives from a board: a pool below, but nobody is swimming yet.
@@ -401,7 +401,7 @@
     "yard yards meter meters metre metres foot feet inch inches mile miles low high top bottom bins upper lower middle centre center " +
     "cross court down across inside outside wide narrow deep shallow chip lob drive driven curl curve bend spin top topspin " +
     "backspin slice fade fades draw draws hook hooks curl curls curve curves bend bends bins bin shelf snipe dink drop lob loft lofted skip skims grounder grounders liner homer crow hop iron wood wedge driver corner post upper lower inside outside knuckle power soft gentle placed finesse target goal net wall keeper defender defenders partner teammate " +
-    "quarterback receiver catcher pitcher batter striker winger guard forward center point " +
+    "quarterback receiver catcher pitcher batter striker winger guard forward center point baseman basemen shortstop outfielder infielder hitter " +
     "my me i we you he she they them up down out over under off back side front left right hand hands foot feet leg legs " +
     "arm arms body head ball fast slow quick good great perfect proper basic simple easy hard short long one two three " +
     "first second step steps rep reps set sets time times player athlete coach drill practice training form technique " +
@@ -534,7 +534,8 @@
     [/deadlift/, [[/trap/, "trap_bar_deadlift"], [/./, "deadlift"]]], [/bench press/, [[/./, "bench_press"]]], [/pull ?-?up/, [[/./, "pull_up"]]],
     [/jump rope|skipping rope/, [[/./, "jump_rope"]]], [/box jump/, [[/./, "box_jump"]]], [/tire flip/, [[/./, "tire_flip"]]], [/fencing|lunge with (a )?foil/, [[/./, "fencing_lunge"]]], [/shot put/, [[/./, "stance(depth=0.3) + push_throw"]]],
     [/frisbee|disc/, [[/./, "backhand_disc_throw"]]], [/archery|bow/, [[/./, "archery_shot"]]], [/dart/, [[/./, "dart_throw"]]],
-    [/kickboard|flutter/, [[/./, "flutter_kick(times=2)"]]],
+    [/kick ?-?board/, [[/./, "kickboard_kick(times=4)"]]],
+    [/flutter/, [[/./, "flutter_kick(times=2)"]]],
     [/squat/, [[/./, "back_squat"]]], [/curl/, [[/./, "stand + biceps_curl(times=2)"]]], [/kettlebell/, [[/./, "kettlebell_swing(times=2)"]]],
     [/sprint/, [[/./, "run(pace=sprint, times=2)\nloop"]]], [/jog|run/, [[/./, "run(pace=jog, times=2)\nloop"]]]
   ];
@@ -562,14 +563,37 @@
     [/volleyball/, [[/spike|attack|kill/, "stride_step + jump(height=high) + overhead_arm_strike"]]],
     [/basketball|hoop/, [[/dunk/, "dunk"], [/\bcatch(ing)?( the ball| a pass)?$/, "stance(depth=0.3) + catch"]]],
     [/softball|windmill/, [[/pitch|windmill/, "stance(depth=0.3) + windmill_throw"]]],
-    [/baseball|softball|grounder|field (a|the) ground/, [[/\b(hit|hits|hitting|swing|swinging|bat|batting)\b|home ?run|line ?drive/, "stance(width=wide, depth=0.3) + level_two_hand_swing"],
+    [/baseball|softball|\bhitter\b|\bbatter\b|curve ?ball|fast ?ball|change ?-?up|knuckle ?ball|slider|grounder|field (a|the) ground/, [[/\b(hit|hits|hitting|swing|swinging|bat|batting)\b|home ?run|line ?drive/, "stance(width=wide, depth=0.3) + level_two_hand_swing"],
       [/ground ?ball|grounder/, "low_scoop"], [/fly ?ball|pop ?(fly|up)/, "two_hand_catch_high"]]],
     [/chest (trap|control)|trap\w* (it |the ball )?(on|with) (the |your )?chest/, [[/./, "chest_trap"]]],
     [/thigh (trap|control)/, [[/./, "thigh_trap"]]],
     [/hurdle/, [[/trail/, "hurdle_trail_leg"], [/./, "run(times=2)\nhurdle_step\nrun(times=1)"]]],
-    [/archery|\bbow and arrow/, [[/draw|aim/, "archery_draw(hold=2)"], [/./, "archery_shot"]]],
+    [/archery|\bbow and arrow/, [[/release|loose|shoot|shot|fire/, "archery_shot"], [/draw|aim/, "archery_draw(hold=2)"], [/./, "archery_shot"]]],
     [/^push ?-?ups?$/, [[/./, "push_up(times=2)"]]],
     [/face ?-?off/, [[/./, "faceoff(hold=1)"]]],
+    [/\b(three|3) ?-?point(er|ers)?\b(?! stance)/, [[/./, "jump + one_hand_set_shot(delay=0.35)"]]],
+    // (these few come before a sport's own moves: see FIRST)
+    [/floater|tear ?drop shot/, [[/^(?!.*(surf|wave|skate|board)).*/, "run(pace=run, times=1)\njump + one_hand_set_shot(delay=0.2)"]]],
+    [/bicycle (kick|kik|kic)|overhead kick/, [[/./, "bicycle_kick"]]],
+    [/(goalie|goalkeeper|keeper) punch|punch (the ball )?clear/, [[/./, "goalkeeper_set(hold=0.5)\njump(height=high) + overhead_arm_strike"]]],
+    [/\b(qb|quarterback)\b/, [[/drop ?-?back/, "backpedal(times=3)"]]],
+    [/pick ?-?off/, [[/./, "stride_step + overhand_throw(delay=0.15)"]]],
+    [/yorker|bouncer|\bfast bowl|pace bowl/, [[/./, "run(pace=run, times=2)\ncricket_fast_bowl"]]],
+    [/(breaststroke|butterfly|\bfly) turn|open turn|touch turn/, [[/./, "breaststroke(times=1)\nopen_turn"]]],
+    [/^(?!.*\b(hit|hits|hitting|swing|bat|batting|catch)\b).*(curve ?ball|knuckle ?ball|change ?-?up|fast ?ball|sinker|splitter|cutter|two seam|four seam)/, [[/rise ?ball|drop ?ball|softball/, "stance(depth=0.3) + windmill_throw"], [/slider/, "baseball_pitch_slider"], [/./, "stride_step + overhand_throw(delay=0.25)"]]],
+    [/softball/, [[/rise ?ball|drop ?ball/, "stance(depth=0.3) + windmill_throw"]]],
+    [/^(?!.*kickball).*\bbunt/, [[/./, "stance(width=wide, depth=0.4) + bunt"]]],
+    [/first base\w* stretch|stretch for the (throw|ball)/, [[/./, "long_stretch_reach(hold=1)"]]],
+    [/double play (turn|pivot)|turn (a|the) double play|relay throw|cut ?-?off (throw|man)/, [[/./, "catch\nstride_step + overhand_throw(delay=0.15)"]]],
+    [/\btip ?-?in\b|put ?-?back (shot|lay ?up|dunk)/, [[/./, "jump(height=high) + one_hand_set_shot(delay=0.1)"]]],
+    [/sky ?hook/, [[/./, "stance(width=wide, depth=0.3) + hook_shot"]]],
+    [/step ?-?back (3|three|jumper|jump shot|shot)/, [[/./, "backpedal(times=1)\njump + one_hand_set_shot(delay=0.35)"]]],
+    [/chip (and|n|'n) run|bump and run/, [[/./, "chip_swing"]]],
+    [/tee shot|\bwith (a |the |my )?driver\b|off the tee/, [[/^(?!.*(kick|football|rugby|foot ?golf)).*/, "stance(width=wide, depth=0.2) + low_two_hand_swing(speed=1.1)"]]],
+    [/nutmeg/, [[/./, "foot_dribble(times=2)\ninside_foot_kick"]]],
+    [/\bthrow ?-?in\b(?! the towel)/, [[/./, "two_hand_overhead_throw"]]],
+    [/(dive|diving) save|penalty save|save (a |the )?penalty|keeper dive/, [[/\bleft\b/, "goalkeeper_set(hold=0.4)\nside_dive(side=left)"], [/./, "goalkeeper_set(hold=0.4)\nside_dive"]]],
+    [/^$/, []],
     [/cricket/, [[/spin bowl/, "spin_bowl"], [/\bbowl/, "run(pace=run, times=2)\nstraight_arm_bowl"]]]
   ];
 
@@ -577,7 +601,7 @@
   // stand together in the request; the longest one wins, so "goalkeeper dive" beats "goal".
   var STOP = { the: 1, a: 1, an: 1, of: 1, to: 1, with: 1, "for": 1, from: 1, in: 1, on: 1, at: 1, and: 1, my: 1, your: 1, s: 1 };
   var GROUP_SPORT = [["basketball", /basketball/], ["soccer", /soccer|futbol|futsal/], ["table tennis", /table tennis/], ["tennis", /(^|[^e] )tennis/],
-    ["football", /football(?! \(soccer)|quarterback/], ["baseball", /baseball|softball|^(?!.*lacrosse).*(ground ?ball|grounder|infield)/], ["volleyball", /volleyball/], ["swimming", /swim/], ["cricket", /cricket/],
+    ["football", /football(?! \(soccer)|quarterback|\bqb\b/], ["baseball", /baseball|softball|\bhitter\b|\bbatter\b|^(?!.*lacrosse).*(ground ?ball|grounder|infield)/], ["volleyball", /volleyball/], ["swimming", /swim/], ["cricket", /cricket/],
     ["rugby", /rugby/], ["golf", /golf/], ["badminton", /badminton/], ["pickleball", /pickleball/], ["hockey", /(^|[^d] )hockey/], ["lacrosse", /lacrosse/],
     ["cycling", /cycl|bike/], ["wrestling", /wrestl/], ["weightlifting", /weightlift/], ["yoga", /yoga|stretch|\bpose\b/], ["martial", /martial|karate|taekwondo|kickbox/]];
   function stem(w) {
@@ -664,7 +688,11 @@
     var c = counted(t);
     return mine && mine.exact && (!c.n || /\b(twice|two|three|four|five|six|times|double|triple)\b/.test(mine.phrase || "")) ? resolveBase(t) : swimInstead(t, c.n ? repeated(resolveBase(c.text), c.n) : resolveBase(t));
   }
+  // Named techniques a sport's own list would answer wrongly ("sumo push" is a thrust, not a clinch).
+  var FIRST = null;
   function resolveBase(t) {
+    if (!FIRST) { var a = -1, b = -1; TUNED.forEach(function (x, i) { if (a < 0 && String(x[0]) === String(/floater|tear ?drop shot/)) a = i; if (String(x[0]) === String(/^$/)) b = i; }); FIRST = a >= 0 && b >= a ? TUNED.slice(a, b + 1) : []; }
+    var early = fromIntents(t, FIRST); if (early) return early;
     var K = root.CogniKit, own = K && K.moveFor(t, tokens), sig = K && K.signature(t);
     // A sport the rules below do not know: its own move, or the one it is best known for.
     if (sig && !sig.core) {
@@ -711,8 +739,15 @@
       // a southpaw with no sport said is a boxer
       if (/southpaw/.test(raw) && !namedSports(rest).length && !/box|kick|mma|martial|karate|muay|fight|spar/.test(rest)) rest = "boxing " + rest;
       var r = rest && resolveSteps(rest); return r ? mirrored(r) : r; }
+    // "left hand dribble", "kick with your left foot": one side said for the whole request, the other never.
+    if (/\bleft (hand|foot|leg|arm|side)\b/.test(raw) && !/\bright\b|\bthen\b|,/.test(raw)) {
+      var one = resolveSteps(raw.replace(/\b(with |using |on )?(your |the |his |her |their )?left (hand|foot|leg|arm|side)(ed)?\b/g, " ").replace(/\s+/g, " ").trim() || raw);
+      return one ? mirrored(one) : one;
+    }
     return resolveSteps(raw);
   }
+  // Punches named one after another ("jab cross", "jab cross hook"): a combination, each punch its own step.
+  var COMBO = /^(?:(?:boxing|kickboxing|muay thai) )?(?:(?:jab|cross|lead hook|rear hook|hook|uppercut|lead uppercut|rear uppercut)(?:\s*,\s*|\s+and\s+|\s*-\s*|\s+)){1,5}(?:jab|cross|lead hook|rear hook|hook|uppercut|lead uppercut|rear uppercut)(?: combo| combination)?$/;
   // "do 3 push ups", "5 burpees": a count said before the move.
   var LEADING = /^(?:do |perform |try )?(\d|two|three|four|five|six) (?!(?:m|km|meters?|metres?|yards?|yd|feet|ft|minutes?|mins?|seconds?|secs?|laps?|steps?|sets?|point|pointer|on|vs|v|hands?|handed|arms?|legs?|feet|foot|footed|balls?|man|person|count|ways?|wheel)\b)(?=[a-z])/;
   function countLast(t) {
@@ -721,6 +756,8 @@
     if (h && h.text && t.indexOf(m[1] + " ") >= 0 && h.text.indexOf(m[1]) === 0) return t;
     return m ? t.replace(LEADING, "") + " " + m[1] + " times" : t; }
   function resolveSteps(t) {
+    if (COMBO.test(t)) t = (/box|thai/.test(t) ? "" : "boxing ") + t.replace(/ (combo|combination)$/, "").replace(/(jab|cross|hook|uppercut)(\s*,\s*|\s+and\s+|\s*-\s*|\s+)(?=\w)/g, "$1 then ");
+    t = t.replace(/\bthree( ?-?point)(?! stance)/g, "3$1");
     // "rowing sculling", "sculling a single": sculling is the rowing kind (the swimmer's sculling says swim or pool).
     if (/\brow(ing|er)?\b|\bboat\b|\boars?\b|\bregatta\b/.test(t) && !/swim|pool/.test(t)) t = /\brow/.test(t) ? t.replace(/\s*\bsculling\b/g, "").trim() : t.replace(/\bsculling\b/g, "rowing");
     // A list of steps ("dribble, pass, then shoot"): the commas part steps too.

@@ -90,7 +90,19 @@ export function measure(script, opts = {}) {
   const f0 = r.frames[0]; for (const f of r.frames) still = Math.max(still, Math.abs((f.positiony || 0) - (f0.positiony || 0)) / 180, Math.abs((f.positionx || 0) - (f0.positionx || 0)) / 180);
   res.still = +still.toFixed(3);
   // ---- two hands on one implement
-  if (opts.grip) { let lo = 9, hi = 0; for (const p of pts) { const g = d3(p.right_hand, p.left_hand); lo = Math.min(lo, g); hi = Math.max(hi, g); } res.grip = +(hi - lo).toFixed(3); res.gripMean = +((hi + lo) / 2).toFixed(3); }
+  // grip true: the whole script; grip "held": the hold inside it (the longest run of frames with the hands within 35 cm,
+  // without the hand coming onto the implement at its start and leaving it at its end, where the gap only closes or opens)
+  if (opts.grip) {
+    let d = pts.map((p) => d3(p.right_hand, p.left_hand));
+    if (opts.grip === "held") {
+      let best = [0, -1]; for (let i = 0; i < d.length; i++) { if (d[i] >= 0.35) continue; let e = i; while (e + 1 < d.length && d[e + 1] < 0.35) e++; if (e - i > best[1] - best[0]) best = [i, e]; i = e; }
+      let [a, b] = best; const med = d.slice(a, b + 1).sort((x, y) => x - y)[(b - a) >> 1];
+      while (a < b && Math.abs(d[a] - med) > 0.01 && Math.abs(d[a + 1] - med) <= Math.abs(d[a] - med)) a++;
+      while (b > a && Math.abs(d[b] - med) > 0.01 && Math.abs(d[b - 1] - med) <= Math.abs(d[b] - med)) b--;
+      d = d.slice(a, b + 1);
+    }
+    let lo = 9, hi = 0; for (const g of d) { lo = Math.min(lo, g); hi = Math.max(hi, g); } res.grip = +(hi - lo).toFixed(3); res.gripMean = +((hi + lo) / 2).toFixed(3);
+  }
   res.report = r.report; res.r = r; res.pts = pts;
   return res;
 }

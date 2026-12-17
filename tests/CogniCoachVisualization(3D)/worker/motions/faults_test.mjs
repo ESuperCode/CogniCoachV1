@@ -57,6 +57,23 @@ for (const [id, s] of SPORTS) {
   for (const [p, x] of Object.entries(s.moves)) for (const m of x.matchAll(/([a-z_][a-z0-9_]*)\(([^)]*times=\d+[^)]*)\)/g)) if (DB[m[1]] && DB[m[1]].kind === "pose") fail(`${id}: "${p}" repeats ${m[1]}, a held pose (times= does nothing; use hold= or a moving motion)`);
 }
 
+// ---- two hands on one implement (motion.grip, kit.mjs isGrip): they keep their distance apart while they hold it.
+// The check catches a bunker shot compiled without the grip pass (hands wandering 19 cm on the club).
+// Still over the limit, with the drift they have now (m; may only go down), and why:
+//   wrist_shot, push_pass: the top arm is straight at full reach, where the elbow's turn is undefined, so the pass keeps
+//     its hands off rather than swing the elbow round;
+//   hammer_throw, two_hand_backhand: one hand comes off at the finish as authored (the hammer let go, the top hand off
+//     the racket), and the measured hold runs into it.
+const GRIP_KNOWN = { wrist_shot: 0.066, push_pass: 0.101, hammer_throw: 0.088, two_hand_backhand: 0.1 };
+{
+  const bad = measure("golf_bunker_shot", { grip: "held", raw: true }).grip;
+  if (!(bad > LIMITS.grip)) fail(`the grip check did not catch hands wandering on the club without the grip pass (${bad})`);
+  for (const n of Object.keys(DB).filter((n) => DB[n].grip)) for (const side of ["right", "left"]) {
+    const g = measure(n + (DB[n].kind === "cycle" ? "(times=2)" : ""), { grip: "held", side }).grip;
+    if (g > (GRIP_KNOWN[n] || LIMITS.grip) + 0.002) fail(`${n} (${side}): the hands on one implement drift ${(g * 100).toFixed(1)} cm apart`);
+  }
+}
+
 // ---- on a line (slackline, tightrope): whatever carries the weight stays on it (gear.js lays it along z at x = 0)
 import { ANKLE_FLOOR } from "./faults.mjs"; import { track } from "./probe.mjs";
 for (const [phrase, script] of Object.entries(SPORTS.get("slacklining").moves)) {

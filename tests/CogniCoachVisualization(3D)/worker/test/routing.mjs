@@ -145,13 +145,27 @@ const PHRASED = [
   ["left handed batter bunt", "stance bunt", "left"], ["lefty hockey slap shot", "hockey_slap_shot", "left"], ["baseball swing", "stance level_two_hand_swing", "right"],
   ["socer dribble, pass, then shoot", "foot_dribble inside_foot_kick instep_kick", "right"], ["do 3 push ups then a plank", "push_up plank", "right"],
   ["5 burpees", "burpee burpee burpee burpee burpee", "right"], ["two hand chest pass", "stance chest_pass", "right"],
+  ["three point shot", "jump one_hand_set_shot", "right"], ["football three point stance", "three_point_stance", "right"],
+  ["jab cross", "fighting_stance guard jab fighting_stance guard cross", "right"], ["jab, cross, hook", "fighting_stance guard jab fighting_stance guard cross fighting_stance guard hook", "right"],
+  ["left hand dribble", "stance hand_dribble", "left"], ["kick with your left foot", "instep_kick", "left"],
+  ["floater in the lane", "run jump one_hand_set_shot", "right"], ["surf floater", "surf_floater", "right"], ["socer bicycle kik", "bicycle_kick", "right"],
+  ["goalie punch the ball", "goalkeeper_set jump overhead_arm_strike", "right"], ["qb dropback and throw", "backpedal stride_step overhand_throw", "right"],
+  ["pitcher pickoff to first", "stride_step overhand_throw", "right"], ["cricket yorker", "run cricket_fast_bowl", "right"], ["breaststroke turn", "breaststroke open_turn", "right"],
+  ["archery draw and release", "archery_shot", "right"], ["archery draw", "archery_draw", "right"], ["baseball bunt for a hit", "stance bunt", "right"],
+  ["switch hitter swing left side", "stance level_two_hand_swing", "left"], ["softball rise ball", "stance windmill_throw", "right"], ["curveball", "stride_step overhand_throw", "right"],
+  ["hit a curveball", "stance level_two_hand_swing", "right"], ["first baseman stretch", "long_stretch_reach", "right"], ["double play turn", "catch stride_step overhand_throw", "right"],
+  ["tip in", "jump one_hand_set_shot", "right"], ["skyhook", "stance hook_shot", "right"], ["step back three", "backpedal jump one_hand_set_shot", "right"],
+  ["chip and run", "chip_swing", "right"], ["tee shot with driver", "stance low_two_hand_swing", "right"], ["soccer nutmeg", "foot_dribble inside_foot_kick", "right"],
+  ["throw in then sprint", "two_hand_overhead_throw sprint_start run", "right"], ["dive save left", "goalkeeper_set side_dive", "left-last"], ["penalty save", "goalkeeper_set side_dive", "right"],
+  ["relay throw from outfield", "catch stride_step overhand_throw", "right"],
+  ["swim with a kickboard", "kickboard_kick", "right"],
   ["sculling", "rowing_stroke", "right"], ["rowing sculling", "rowing_stroke", "right"], ["sculling in the pool", "sculling", "right"], ["swimming sculling", "sculling", "right"],
 ];
 for (const [text, want, side] of PHRASED) {
   n++;
   const s = P.resolveLocal(text) || "", got = P.motionNames(s).join(" "), left = (s.match(/\bside=left/g) || []).length, calls = P.motionNames(s).length;
   const times = (s.match(/times=(\d+)/) || [])[1];
-  const ok = got === want && (side === "left" ? left === calls : left === 0) && !(text === "do 3 push ups then a plank" && times !== "3");
+  const ok = got === want && (side === "left" ? left === calls : side === "left-last" ? left === 1 : left === 0) && !(text === "do 3 push ups then a plank" && times !== "3");
   if (!ok) { bad++; console.log(`PHRASE ${text}: ${s.replace(/\n/g, " / ")}`); }
 }
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);

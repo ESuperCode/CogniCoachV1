@@ -59,7 +59,7 @@ const OWNED = {
 };
 const HOME = new Map();
 OWNED.swimming = "breaststroke streamline flutter_kick dolphin_kick back_dolphin_kick tread_water flip_turn start_dive " +
-  "backstroke_start on_the_blocks sculling open_turn sidestroke elementary_backstroke dog_paddle survival_float " +
+  "backstroke_start on_the_blocks sculling kickboard_kick open_turn sidestroke elementary_backstroke dog_paddle survival_float " +
   "freestyle_sighting breaststroke_pullout front_crawl butterfly_stroke back_crawl duck_dive";
 for (const [fam, list] of Object.entries(OWNED)) {
   for (const name of list.split(/\s+/)) {
@@ -115,7 +115,7 @@ const WRONG_IN = {
 
 // Motions that need a setting the request has to mention. "use" replaces the motion (or drops it).
 const WATER = "breaststroke streamline flutter_kick dolphin_kick back_dolphin_kick tread_water flip_turn start_dive backstroke_start " +
-  "on_the_blocks sculling open_turn swim_move water_polo_shot eggbeater_arms_up sidestroke elementary_backstroke dog_paddle " +
+  "on_the_blocks sculling kickboard_kick open_turn swim_move water_polo_shot eggbeater_arms_up sidestroke elementary_backstroke dog_paddle " +
   "survival_float freestyle_sighting breaststroke_pullout deep_water_start front_crawl butterfly_stroke back_crawl duck_dive push_off";
 const LYING = "knee_to_chest scissor_kicks flutter_kicks_back bicycle_crunch leg_raises v_up dead_bug lie_on_back lie_face_down " +
   "supine_twist happy_baby figure_four_stretch reclined_butterfly legs_up_the_wall sit_up crunch toe_touch_crunch reverse_crunch " +

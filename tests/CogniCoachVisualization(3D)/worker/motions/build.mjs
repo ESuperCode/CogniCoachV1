@@ -3,7 +3,7 @@
 //     node --import ./motions/json_hook.mjs motions/build.mjs        (from the worker folder)
 // base_data.json is what export_worker_data.py exports from motion_database.py.
 import { readFileSync, writeFileSync } from "node:fs";
-import { MOTIONS, SPORTS } from "./all.mjs"; import { isGlide } from "./kit.mjs";
+import { MOTIONS, SPORTS } from "./all.mjs"; import { isGlide, isGrip } from "./kit.mjs";
 const at = (p) => new URL(p, import.meta.url), read = (p) => readFileSync(at(p), "utf8");
 const D = JSON.parse(read("./base_data.json"));
 
@@ -20,6 +20,7 @@ for (const [name, m] of MOTIONS) {
   D.catalog[name] = `- ${name} [${label(m)}] ${m.comment.split(/[:.]/)[0]}`;
 }
 for (const name in D.motions) { if (isGlide(name)) D.motions[name].glide = 1; else delete D.motions[name].glide; }
+for (const name in D.motions) { if (isGrip(name)) D.motions[name].grip = 1; else delete D.motions[name].grip; }
 // An older phrase or recipe that says the name of a new motion plays that motion, not the stand-in it had before.
 const FRESH = [...MOTIONS.keys()].filter((n) => !BASE.has(n)).sort((a, b) => b.length - a.length);
 const meant = (phrase, script) => {

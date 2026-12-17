@@ -610,7 +610,8 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         for (const [part, [tr]] of owners) cur[part] = sampled.get(tr)[part];
         const w = first ? 1 : smooth(Math.min(1, i / fps / (BLEND_SECONDS + ease)));
         const legs = owners.get("right_leg") || owners.get("left_leg");
-        samples.push([cur, { w, start: blendFrom, glide: !!(legs && legs[0].motion.glide) }]);
+        const ra = owners.get("right_arm"), la = owners.get("left_arm"), held = ra && la && ra[0] === la[0] && ra[0].motion.grip;
+        samples.push([cur, { w, start: blendFrom, glide: !!(legs && legs[0].motion.glide), grip: held ? (ra[0].mirror ? "left" : "right") : null }]);
       }
       const last = copyPose(startPose);
       const endSamples = new Map();
@@ -626,7 +627,8 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
     lineInfo.push({ line: no, seconds: me.pyRound(L * repeat + eased, 2), parts });
   }
   if (!loop) {
-    for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose }]);
+    const held = samples.length ? samples[samples.length - 1][1].grip : null;
+    for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose, grip: held }]);
   }
 
   let frames = buildFrames(samples, loop, fps, raw);
@@ -771,6 +773,74 @@ export function liftSteps(recs) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Grips: two hands on one implement keep their distance apart
+// ---------------------------------------------------------------------------
+// A bat, club, stick or sword is rigid: the hands on it cannot drift apart or together, but authored keys blended one
+// joint at a time do (a cricket drive let them wander 17 cm). In the moves that hold one implement in both hands
+// (motion.grip, kit.mjs isGrip) the lead hand (the right, the left when mirrored) keeps its path and the other hand is
+// put back on the line through both at the span's own typical distance, the arm reaching it by turning at the shoulder
+// and bending the elbow. A span begins and ends over a few frames so that nothing jumps.
+const GRIP_NEAR = 0.35 / me.UNIT_TO_M, GRIP_EASE = 6;
+function reachArm(rot, scal, side, to) {
+  const world = me.worldRotations({ ...rot, body: me.eulerToMatrix(scal.pitch, scal.turn, -scal.roll) }), pos = me.forwardKinematics(world);
+  const S = pos[side + "_shoulder"], A = pos[side + "_hand"], U = me.UPPER_ARM, F = me.FOREARM;
+  const d1 = Math.max(Math.abs(U - F) + 0.5, Math.min(U + F - 0.05, me.norm3(me.sub(to, S))));
+  const bend = 180 - Math.acos(Math.max(-1, Math.min(1, (U * U + F * F - d1 * d1) / (2 * U * F)))) * 180 / Math.PI;
+  const swing = rotBetween(unit3(me.sub(A, S)), unit3(me.sub(to, S))), base = me.mul(swing, world[side + "shoulder"]), b = bend * Math.PI / 180;
+  const v = [0, -U - F * Math.cos(b), F * Math.sin(b)], w = me.tmulv(base, me.sub(to, S)), k = (Math.atan2(w[2], w[1]) - Math.atan2(v[2], v[1])) * 180 / Math.PI;
+  const out = { ...rot };
+  out[side + "shoulder"] = me.mul(me.transpose(world.spine), me.mul(base, me.rx(k)));
+  out[side + "elbow"] = me.rx(-bend);
+  return out;
+}
+// a reach that would swing the elbow round much further than the hand moves (an arm nearly straight, where the elbow's
+// plane is ill-defined) is not taken
+function steady(rec, rot, side, moved) {
+  const pose = (r) => me.forwardKinematics(me.worldRotations({ ...r, body: me.eulerToMatrix(rec.scal.pitch, rec.scal.turn, -rec.scal.roll) }));
+  const a = pose(rec.rot)[side + "_elbow"], b = pose(rot)[side + "_elbow"];
+  return me.norm3(me.sub(a, b)) > moved + 1.5 ? rec.rot : rot;
+}
+function handsOf(rec) {
+  const world = me.worldRotations({ ...rec.rot, body: me.eulerToMatrix(rec.scal.pitch, rec.scal.turn, -rec.scal.roll) }), pos = me.forwardKinematics(world);
+  return { right: pos.right_hand, left: pos.left_hand };
+}
+export function keepGrip(recs) {
+  const n = recs.length;
+  for (let i = 0; i < n; i++) {
+    if (!recs[i].grip) continue;
+    let e = i; while (e + 1 < n && recs[e + 1].grip === recs[i].grip) e++;
+    const lead = recs[i].grip, trail = lead === "right" ? "left" : "right", hs = [];
+    for (let j = i; j <= e; j++) hs.push(handsOf(recs[j]));
+    const ds = hs.map((h) => me.norm3(me.sub(h[trail], h[lead]))), near = ds.filter((d) => d < GRIP_NEAR).sort((a, b) => a - b);
+    if (near.length >= 3) {
+      const D = near[Math.floor(near.length / 2)];
+      // where the hands meet the line through them is lost: the last good one stands (else the next one ahead)
+      const dirs = hs.map((h, k) => ds[k] > 0.5 ? unit3(me.sub(h[trail], h[lead])) : null);
+      for (let k = 1; k < dirs.length; k++) if (!dirs[k]) dirs[k] = dirs[k - 1];
+      for (let k = dirs.length - 2; k >= 0; k--) if (!dirs[k]) dirs[k] = dirs[k + 1];
+      // the move each frame needs, faded out as the hands come apart to let go and smoothed over time, so that the
+      // correction never starts or stops from one frame to the next
+      // hands that come apart for a moment between two holds (a few frames) were never meant to let go
+      const on = ds.map((d) => d < GRIP_NEAR);
+      for (let k = 0; k < on.length; k++) { if (on[k]) continue; let q = k; while (q < on.length && !on[q]) q++; if (k > 0 && q < on.length && q - k <= 8) for (let r = k; r < q; r++) on[r] = true; k = q; }
+      let wt = ds.map((d, k) => !on[k] || !dirs[k] ? 0 : d >= GRIP_NEAR ? 1 : Math.min(1, (GRIP_NEAR - d) / (0.4 * (GRIP_NEAR - D) || 1)));
+      for (let pass = 0; pass < 2; pass++) { const w0 = wt; wt = w0.map((x, k) => { let t = 0, ws = 0; for (let q = -2; q <= 2; q++) { if (w0[k + q] === undefined) continue; t += w0[k + q] * (3 - Math.abs(q)); ws += 3 - Math.abs(q); } return Math.min(x, t / ws) || t / ws; }); }
+      const cs = hs.map((h, k) => !dirs[k] ? [0, 0, 0] : me.scale(me.sub(me.add(h[lead], me.scale(dirs[k], D)), h[trail]), wt[k]));
+      for (let j = i; j <= e; j++) {
+        const c = cs[j - i]; if (me.norm3(c) < 0.2) continue;
+        const ease = Math.min(1, i === 0 ? 1 : (j - i + 1) / GRIP_EASE, e === n - 1 ? 1 : (e - j + 1) / GRIP_EASE), h = hs[j - i];
+        const to = me.add(h[trail], me.scale(c, ease));
+        recs[j].rot = steady(recs[j], reachArm(recs[j].rot, recs[j].scal, trail, to), trail, me.norm3(c) * ease);
+        // an arm already straight cannot reach further: the lead hand comes the rest of the way along the same line
+        const h2 = handsOf(recs[j]), miss = me.sub(to, h2[trail]);
+        if (me.norm3(miss) > 0.3) recs[j].rot = steady(recs[j], reachArm(recs[j].rot, recs[j].scal, lead, me.sub(h2[lead], miss)), lead, me.norm3(miss));
+      }
+    }
+    i = e;
+  }
+}
+
 // raw: without the step and flight passes (only for the tests that show the checks catch what those passes remove)
 function buildFrames(samples, loop, fps, raw = false) {
   const frames = [];
@@ -826,9 +896,10 @@ function buildFrames(samples, loop, fps, raw = false) {
       // the turn blends the short way round (a spin may have ended whole turns away from the next line's start)
       for (const k in pose.body) scal[k] = s0[k] + (k === "turn" || k === "pitch" || k === "roll" ? wrap180(pose.body[k] - s0[k]) : pose.body[k] - s0[k]) * w;
     }
-    recs.push({ rot, scal, glide: blend.glide });
+    recs.push({ rot, scal, glide: blend.glide, grip: w >= 1 ? blend.grip : null });
   }
   if (!raw) liftSteps(recs);
+  if (!raw) keepGrip(recs);
   for (const { rot, scal } of recs) {
     const world = me.worldRotations(rot);
     const pos = me.forwardKinematics(world);

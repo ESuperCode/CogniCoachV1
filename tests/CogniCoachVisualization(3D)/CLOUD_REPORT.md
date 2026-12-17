@@ -94,14 +94,40 @@ Tried varied prompts through the page's own resolver (no AI call). Fixed, each n
   start with a number ("four square", "two hand chest pass") or distances ("run 5 laps").
 - **Bare "sculling"** now plays the rowing stroke (the sport); "sculling in the pool", "swimming sculling" and
   synchronized swimming keep the swimmer's sculling; "rowing sculling" no longer falls to the swimmer's.
-- Seen and not fixed: "three point shot" without "basketball" plays a blowgun shot; "jab cross" without a sport drops
-  the jab; "left hand dribble" is not mirrored.
+- Second round: "three point shot" (was a blowgun shot) is a jump shot; "jab cross" and "jab, cross, hook" keep every
+  punch; "left hand dribble", "kick with your left foot" mirror. Then about 230 more prompts over 60 sports were run;
+  wrong ones fixed and added as cases: floater, bicycle kick typed badly (was cycling), goalie punch (was a kick),
+  quarterback dropback (was a goalball throw), pickoff, yorker (was a cover drive), breaststroke turn, archery release,
+  bunt for a hit (was a swing), switch hitter from the left side, rise ball, curveball / changeup / knuckleball (were
+  nothing), hit a curveball, first baseman stretch ("baseman" was corrected to "batsman"), double play turn and relay
+  throw (was a relay baton), tip in, skyhook, step back three, chip and run (was a jog), tee shot with a driver (was a
+  kick), nutmeg, throw in then sprint (lost the throw in), dive save left, penalty save (was a kick), kickboard.
+- Seen and left: "uneven bars kip" plays a giant (no kip motion), "tap dance" plays a hip hop bounce, "pass and move"
+  plays the pass only, "chip shot over the keeper" plays a full instep kick.
 
 ### Gear that drew nothing
 `dance_heels` (6 cm heeled dance shoe), `flag_rag` (rag tucked at the back of the waistband) and `swim_float` (44 x 30 cm
 kickboard in both hands) now draw. New check in `test/gear.mjs`: every gear id fitted to a plain walk draws something
 (three that only draw for their own move are listed with the reason); shown to catch an empty `swim_float`. None of
 the three is given to a sport yet (no move holds a kickboard with straight arms).
+
+### Two hands on one implement (grip pass)
+New compiler pass `keepGrip` in `src/script.js`: in moves where both hands hold one rigid implement (`kit.mjs isGrip`:
+33 motions, bats, clubs, sticks, swords, bars and handles) the lead hand keeps its path and the other hand is put back on
+the line through both at the hold's typical distance, the arm reaching it with an analytic two-bone solve (shoulder turn
+plus elbow bend); where that arm is already straight the lead hand comes the rest of the way; the correction is faded
+where the hands part to let go, bridged over a few frames where they part by mistake, and smoothed so nothing jumps.
+A reach that would swing the elbow round further than the hand moves is not taken. Results (largest drift of the gap
+between the hands during the hold): golf bunker shot 18.7 cm to under 1 cm,
+kendo strikes 6 to 8 down to under 1, hockey slap shot, softball slap, wakeboard start, sword cut all under 1 cm.
+Left on purpose (listed in `kit.mjs`): ax chop and bunt (a hand slides along the handle), stickhandling and lacrosse
+shots (the top hand slides), hurley strike, axe throw, caber toss (let go), windsurf uphaul (hand over hand), fishing
+reel, ball catches and passes, and the five cricket shots (their keys throw the bottom hand about 20 cm off the bat
+for 2 to 3 frames at contact; held on, the arm went 10 cm through the body, which `check.mjs` caught: the keys need
+re-authoring).
+New check in `faults_test.mjs`: every grip motion, right and left handed, holds within 5 cm; shown to catch a cricket
+bunker shot compiled without the pass. Still over, recorded with their drift (may only go down) and why: wrist shot and push pass (7 and 10 cm: top arm straight at full reach), hammer throw and two-handed backhand (9 and 10 cm:
+one hand comes off at the finish).
 
 ### Static stand-ins (part 3, survey)
 Every sport move whose script is only stances, crouches or holds: 21, and each is a real held moment of its sport (a
@@ -126,6 +152,8 @@ rides the gallop (10 cm). The sport-lead rule above already removed the static p
 | `tug of war` | rope at hip height, through both hands, level |
 | `sidestroke` | legs open wide and snap shut |
 | `rope climb` | hands hand-over-hand on the rope, body rises |
+| `swim with a kickboard`, `salsa`, `capture the flag` | board held out front; heeled shoes; rag at the waist |
+| `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
 | `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
@@ -134,17 +162,20 @@ rides the gallop (10 cm). The sport-lead rule above already removed the static p
 - Nothing yet.
 
 ## Unfinished
-- **How this was checked visually: it was not.** No headless WebGL view and no contact sheets were made; every claim
-  above is from the measurements (`motions/audit.mjs`, `motions/faults_test.mjs`, `faults.mjs travel()`). Everything in
-  the watch table needs eyes in the real player.
-- **Hands leaving two-handed implements.** Measured, not fixed or tested: of 164 motions where both hands hold one
-  implement, 83 let the hands drift apart by more than 5 cm (axe chop 18.6 cm, hammer throw 31, cricket shots about 16.5,
-  stickhandling 17). Plan: a compiler pass that keeps the trail hand at a fixed distance along the lead hand's grip
-  (needs arm IK in `script.js`), then a grip check in `faults_test.mjs` for every two-handed motion.
+- **Visual check: stick-figure contact sheets, not the 3D player.** Headless Chromium with SwiftShader WebGL does load
+  the Unity build (about 110 s), but `lab_grid.js` did not finish 8 prompts in 15 minutes (screenshots of the canvas
+  time out), so it was dropped. Instead, contact sheets from the compiled joint positions (7 frames, front and side,
+  left limbs blue, right red) were made for everything in the watch table and every motion added in this round; walks,
+  lunges, stance changes and footwork were looked at for marching from the step pass and none was seen (steps lift only
+  the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
 - **376 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
 - **73 sports still fill up with general training moves** (233 of 306 have 20 of their own). Not started.
-- **Kickboard, dance heels, flag rag** draw but no sport is given them yet.
+- **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
+  on tag games and capture the flag. The kickboard: the Unity side already has a `kickboard` prop held in both hands
+  for flutter and dolphin kicks, so `swim_float` is not added on top (it would draw a second board); instead a new
+  `kickboard_kick` motion (arms straight out in front holding the board, head up, flutter kick) plays for "kickboard"
+  prompts and swimming's new "kickboard kick" and "kickboard drill" moves, and gets that prop.
 - Prompts seen wrong and left: "three point shot" (blowgun) and "jab cross" (no jab) without a sport named;
   "left hand dribble" not mirrored.
 - **Needs Unity:** nothing found that the web side could not fix.
