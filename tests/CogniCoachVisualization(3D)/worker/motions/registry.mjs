@@ -27,6 +27,7 @@ export function parseMoves(id, text) {
   for (let part of text.split(/;|\n/)) {
     part = part.trim(); if (!part) continue;
     const m = part.match(/^([a-z0-9' -]+):\s*(.+)$/s);
+    if (!m && /^[^|(]*:/.test(part)) problems.push(`${id}: the move name in "${part.slice(0, 40)}" may only have letters, digits, spaces, hyphens and apostrophes`);
     const script = (m ? m[2] : part).split("|").map((l) => l.trim()).join("\n");
     const phrase = m ? m[1].trim() : words(script.replace(/\(.*$/s, "").trim(), id);
     for (const w of script.replace(/\([^)]*\)/g, " ").split(/[\s+]+/).filter(Boolean)) if (!known(w)) problems.push(`${id}: "${phrase}" uses unknown motion ${w}`);

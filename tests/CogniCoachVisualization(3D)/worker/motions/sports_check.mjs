@@ -15,5 +15,5 @@ for (const [id, s] of SPORTS) {
   const singles = new Set(Object.values(s.moves).join(" ").replace(/\([^)]*\)/g, " ").match(/[a-z_0-9]+/g)).size;
   rows.push(`${id} ${own}+${s.train.length} (${singles})`);
 }
-console.log(rows.join(", ")); console.log(`\n${SPORTS.size} sports, ${bad.length} problems`); console.log([...new Set(bad)].slice(0, 150).join("\n"));
+if (!process.argv.includes("--quiet")) console.log(rows.join(", ")); console.log(`\n${SPORTS.size} sports, ${bad.length} problems`); console.log([...new Set(bad)].slice(0, 150).join("\n"));
 process.exitCode = bad.length ? 1 : 0;

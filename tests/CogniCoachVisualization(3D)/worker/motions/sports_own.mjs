@@ -427,3 +427,28 @@ cyc("yo_yo_loop", "Yo-yo loop the loop: throw the yo-yo out forward and, as it c
   [0.25, { rh: [0.24, 0.22, 0.48, "in"] }],
   [0.5, { rh: [0.24, 0.3, 0.38, "in"] }]);
 more("yo_yo", `sleeper: yo_yo_sleeper; walk the dog: yo_yo_walk_the_dog; around the world: yo_yo_around_the_world; rock the baby: yo_yo_rock_the_baby; loop the loop: yo_yo_loop(times=5); sleeper then walk the dog: yo_yo_sleeper | yo_yo_walk_the_dog; trick run: yo_yo_throw | yo_yo_around_the_world | yo_yo_loop(times=3); cradle and around: yo_yo_rock_the_baby | yo_yo_around_the_world`);
+
+// ---- hopscotch: picking up the stone balanced on one foot (the left leg held up behind)
+act("hopscotch_pick_up", "Hopscotch pick up: balanced on the right foot in the square before the stone, the left foot held up behind, bend down and pick the stone up without putting the other foot down, then stand tall again.",
+  [0, GND(), { rf: [0.04, 0, 0, 4], left_leg: L(10, 180, 0, 80), drop: 0.04 }, T(4), H2(0.34, 0.16, 0.2, "back")],
+  [0.8, { rf: [0.04, 0, 0, 4], left_leg: L(40, 180, 0, 60), drop: 0.2 }, T(58, 0, 0, 20), { rh: [0.12, -0.36, 0.46, "down"], lh: [-0.4, 0.2, 0.1, "out"] }],
+  [1.2, { rh: [0.12, -0.34, 0.44, "down"] }],
+  [2.0, { rf: [0.04, 0, 0, 4], left_leg: L(10, 180, 0, 80), drop: 0.04 }, T(4), H2(0.34, 0.16, 0.2, "back")]);
+more("hopscotch", `pick up on one foot: hopscotch_pick_up; throw and pick up: underhand_toss | hopscotch_pick_up; hop up and turn: hopscotch_hop | turn | hopscotch_pick_up; one foot balance: hopscotch_pick_up | single_leg_hop(times=2); full turn: underhand_toss | hopscotch_hop | turn | hopscotch_pick_up | hopscotch_hop; hop fast and turn: hopscotch_hop(speed=1.3) | turn; careful pick up: hopscotch_pick_up(speed=0.7); hop out and back: hopscotch_hop | turn | hopscotch_hop | jump; two rounds: hopscotch_hop | turn | hopscotch_hop | hopscotch_hop | turn | hopscotch_hop; jump off the end: hopscotch_hop | jump; toss again: hopscotch_pick_up | underhand_toss`);
+
+// ---- tag games
+act("tag_freeze", "Freeze tag: tagged while running, stop dead and hold still with the legs apart and arms out wide, waiting for a teammate to crawl through or tag you free.",
+  [0, GND(), F(0.14, 0.2, 0.14, -0.2, 0.1, 6), T(14, 0, 0, 0), { right_arm: A(40, 0, 0, 90), left_arm: A(30, 180, 0, 90) }],
+  [0.3, F(0.26, 0.1, 0.26, -0.1, 0.06), T(4), { right_arm: A(90, 90, 0, 6), left_arm: A(90, 90, 0, 6) }],
+  [2.4, T(4, 0, 0, -4), { right_arm: A(88, 90, 0, 6), left_arm: A(88, 90, 0, 6) }],
+  [2.8, F(0.14, 0, 0.14, 0, 0.04), T(4), { right_arm: A(20, 90, 0, 20), left_arm: A(20, 90, 0, 20) }]);
+act("tag_flag_grab", "Flag grab: closing on the runner, reach low and fast for the flag hanging at their hip, snatch it, and hold it up.",
+  [0, GND(), F(0.16, 0.12, 0.16, -0.12, 0.2), T(24, 0, 0, -10), H2(0.3, 0.12, 0.3, "down")],
+  [0.35, F(0.18, 0.34, 0.16, -0.2, 0.34), T(40, -14, 0, -10), { rh: [0.14, -0.02, 0.86, "down"], lh: [-0.36, 0.2, 0.06, "out"] }],
+  [0.6, { rh: [0.2, 0.0, 0.6, "down"] }, T(30, -8, 0, -6)],
+  [1.1, F(0.14, 0.06, 0.14, -0.06, 0.06), T(4), { rh: [0.2, 0.92, 0.16, "out"], lh: [-0.3, 0.1, 0.1, "out"] }],
+  [1.6, { rh: [0.2, 0.9, 0.16, "out"] }]);
+more("tag_games", `freeze: run(pace=sprint, times=2) | tag_freeze; grab the flag: run(pace=sprint, times=2) | tag_flag_grab; dodge and freeze: dodge | tag_freeze; chase and grab: run(pace=sprint, times=3) | dodge | tag_flag_grab; run home with the flag: tag_flag_grab | run(pace=sprint, times=4); tag back: raid_touch | backpedal(times=2) | run(pace=sprint, times=2); sharks and minnows run: run(pace=sprint, times=2) | dodge | run(pace=sprint, times=2) | spin_move; free a teammate: run(pace=sprint, times=2) | raid_touch`);
+
+// ---- four square: open-handed hits of the ball after one bounce
+more("four_square", `serve after a bounce: underhand_serve; return to the next square: push_throw; low return: underhand_serve(speed=0.8); spike it down: overhead_arm_strike; ready in the square: ready_arms(hold=1) | shuffle(times=1); shuffle and return: shuffle(times=1) | push_throw; back up and hit: backpedal(times=1) | push_throw; two hits: push_throw | push_throw; serve and ready: underhand_serve | ready_arms(hold=1); spike and ready: overhead_arm_strike | ready_arms(hold=1); dodge out of the way: dodge; jump over the ball: jump`);
