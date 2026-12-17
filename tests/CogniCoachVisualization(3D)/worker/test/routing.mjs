@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
+let suffixBad = 0;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ctx = { console }; ctx.self = ctx; vm.createContext(ctx);
 for (const f of ["motion-phrases.js", "gear.js", "sport-kit.js", "motion-pack.js"]) vm.runInContext(readFileSync(join(root, f), "utf8"), ctx);
@@ -100,6 +101,9 @@ for (const s of K.list()) {
     n++;
     const text = `${s.title} ${phrase}`.trim(), got = P.resolveLocal(text) || "", want = K.names(script || got), plays = K.names(got);
     const kit = K.kitFor(P.normalizeText(text).text.toLowerCase(), got);
+    // What the page really passes: the words with the motion's own name behind them. The sport must stay the same.
+    const suffixed = K.kitFor(P.normalizeText(`${text} ${(String(got).match(/[a-z]+_[a-z_0-9]+/) || [""])[0]} script`).text.toLowerCase(), got);
+    if ((kit && kit.sport) !== (suffixed && suffixed.sport)) { suffixBad++; if (suffixBad < 20) console.log(`  "${text}": ${kit && kit.sport} but ${suffixed && suffixed.sport} with the motion's name behind it`); }
     const why = !plays.length ? "plays nothing" : !plays.some((m) => want.includes(m)) ? `plays ${plays.join(" ")} not ${want.join(" ")}` : !kit ? "no sport" : kit.sport !== s.id ? `taken for ${kit.sport}` : phrase && kit.dropped.length ? `lost its ${kit.dropped.join(" ")}` : "";
     if (why) off.push(`${text}: ${why}`);
   }
@@ -134,4 +138,5 @@ for (const [sport, phrase, script] of recipes) {
 }
 if (miss > 22) bad++;
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
-process.exit(bad ? 1 : 0);
+console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");
+process.exit(bad || suffixBad ? 1 : 0);

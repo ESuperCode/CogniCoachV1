@@ -31,7 +31,9 @@
   // The sport a text names -> { sport, at, text } or null
   // script: of several sports the words could mean, one that has the moves of this script comes first.
   function named(text, script) {
-    var t = String(text || "").toLowerCase(), best = null, ns = script ? names(script).filter(function (n) { return !NEUTRAL.test(n); }) : [];
+    // The page adds the motion's own name to the words ("quad race motocross_standing script"): that is not the sport.
+    var full = String(text || "").toLowerCase(), t = full.replace(/\b[a-z0-9]*_\w*\b/g, " ").replace(/ script\s*$/, " "); if (!/[a-z]/.test(t)) t = full;
+    var best = null, ns = script ? names(script).filter(function (n) { return !NEUTRAL.test(n); }) : [];
     function has(s) { return ns.some(function (n) { return s.own[n]; }); }
     list().forEach(function (s) {
       var m = s.words.exec(t), i = t.indexOf(s.title), title = i >= 0 && (i === 0 || !/[a-z]/.test(t[i - 1])) && !/[a-z]/.test(t[i + s.title.length] || "");
@@ -94,6 +96,7 @@
     // Words that only looked like the sport ("bicycle crunches") bring nothing of it.
     if (hit && !hit.title && !s.core && !plays && n.length) return null;
     var wear = k.wear.filter(function (w) { return off.indexOf(w) < 0 && !(off.length && /^(water|wave|lane_buoys|slalom_poles|snow|horse_fence|moguls|halfpipe|rail|ski_jump|slalom_gates)$/.test(w)); });
+    if (/half ?pipe|\bvert ramp/.test(String(text)) && /^(snowboarding|freestyle_skiing|skateboarding|bmx_freestyle|bmx_racing|roller_skating|inline_skating|scootering)$/.test(s.id) && plays && wear.indexOf("halfpipe") < 0) wear = wear.concat("halfpipe");
     return { sport: s.id, title: s.title, core: s.core, wear: wear, dropped: off, equip: plays ? parse(k.equip) : [], plays: plays };
   }
 
@@ -108,17 +111,28 @@
       tk = tokens(text.slice(0, hit.at) + " " + text.slice(hit.at + hit.text.length));
       var all = tokens(text);
       hit.sport.moves.forEach(function (m, i) {
-        var k = tokens(m[0].replace(/^training /, "")).filter(function (w, j, a) { return a.indexOf(w) === j; }), inRest = k.length && k.every(function (w) { return tk.indexOf(w) >= 0; }), inAll = inRest || k.length > 1 && k.join(" ") === all.join(" ") || k.length > 1 && k.some(function (w) { return tk.indexOf(w) >= 0; }) && k.every(function (w) { return all.indexOf(w) >= 0; });
+        var k = tokens(m[0].replace(/^training /, "")).filter(function (w, j, a) { return a.indexOf(w) === j; }), inRest = k.length && k.every(function (w) { return tk.indexOf(w) >= 0; }), inAll = inRest || k.length > 1 && k.join(" ") === all.join(" ") || k.length > 1 && (!hit.title || k.some(function (w) { return tk.indexOf(w) >= 0; })) && k.every(function (w) { return all.indexOf(w) >= 0; });
         if (!inAll) return;
         var same = inRest && tk.every(function (w) { return k.indexOf(w) >= 0; }), sc = k.length * 10 + (tokens(m[0]).join(" ") === tk.join(" ") ? 600 : same ? 500 : inRest ? 2 : 0) + k.join("").length * 0.1 - i * 0.001;
         if (sc > bs) { bs = sc; best = { script: m[1], size: k.length, sport: hit.sport, exact: same, phrase: m[0] }; }
       });
       if (best) { best.owned = owned(best.sport, best.script); return best; }
       // Said with fewer words than the move has ("gymnastics rings" for "rings support hold").
+      // A noun of the sport itself ("horse dressage") is not a move ("pat the horse").
+      var GEN = /^(horse?|bike?|board|ski|ball|team|men|women|olympic|sport|event|competition|game)s?$/;
       hit.sport.moves.forEach(function (m) {
         var k = tokens(m[0].replace(/^training /, ""));
-        if (!best && tk.length && tk.every(function (w) { return k.indexOf(w) >= 0; })) best = { script: m[1], size: tk.length, loose: true, sport: hit.sport, owned: owned(hit.sport, m[1]) };
+        if (!best && tk.length && !tk.every(function (w) { return GEN.test(w); }) && tk.every(function (w) { return k.indexOf(w) >= 0; })) best = { script: m[1], size: tk.length, loose: true, sport: hit.sport, owned: owned(hit.sport, m[1]) };
       });
+      // The words around it only say that it is practised ("rifle prone shooting drill"): what is left is the move.
+      if (!best) {
+        var FILL = /^(shoot|shooting|shot|drill|practice|practise|training|position|form|technique|exercise|motion|movement|session|work|basic|simple|proper|horse?|bike?|board|ski|team|men|women|olympic|sport|event|competition|game)s?$/, core = tokens(text.slice(0, hit.at) + " " + text.slice(hit.at + hit.text.length)).filter(function (w) { return !FILL.test(w); });
+        if (core.length && core.length < tk.length) hit.sport.moves.forEach(function (m) {
+          if (best || /^training /.test(m[0])) return;
+          var k = tokens(m[0]);
+          if (core.every(function (w) { return k.indexOf(w) >= 0; }) && k.length <= core.length + 1) best = { script: m[1], size: core.length, sport: hit.sport, owned: owned(hit.sport, m[1]), phrase: m[0] };
+        });
+      }
       return best;
     }
     if (!index) {

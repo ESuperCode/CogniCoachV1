@@ -26,7 +26,7 @@ for (const [id, s] of SPORTS) for (const [phrase, script] of Object.entries(s.mo
   if (wear.length) fitAll(key, wear, S, script, "");
   // Nobody plays on nothing: every sport's move has water, snow, a mat, a court or a pitch under it.
   const at = {}; for (const e of (kit.equip || []).map((x) => typeof x === "string" ? { prop: x.split(":")[0], role: x.split(":")[1] || "station" } : x)) if (e.role === "station") at[e.prop] = { p: [0, 0, 8], yaw: 180 };
-  const app = G.apparatus(script, phrase).wear, all = wear.concat(app), OWN = /^(snow|ice|rink|oval|curling_sheet|water|lake|road|race_track|velodrome|dirt|trail|sand|tatami|wrestling_mat|boxing_ring|octagon|dohyo|piste|piste_gravel|street|dojo|stage|floor_mat|track_lanes|lawn|wheel_court|arena|ski_jump|trampoline|climbing_wall)$/;
+  const app = G.apparatus(script, phrase).wear, all = wear.concat(app), OWN = /^(snow|ice|rink|oval|curling_sheet|water|lake|road|race_track|velodrome|dirt|trail|sand|tatami|wrestling_mat|boxing_ring|octagon|dohyo|piste|piste_gravel|street|dojo|stage|floor_mat|track_lanes|lawn|wheel_court|arena|ski_jump|trampoline|climbing_wall|sky|stair_flight)$/;
   for (const hit of [null, { p: [0.3, 0.6], dir: [0.1, 0.99] }]) {
     let g = null; try { g = G.playedOn(id, all, at, { samples: S, script, words: phrase, hit }); } catch (e) { say(key + " ground", "ground threw " + e.message); continue; }
     if (g) { grounds.add(g.kind); for (const d of g.parts) if ([...(d.p || []), ...(d.r || []), ...(d.s || []), ...(d.pts || [])].some((v) => !Number.isFinite(v)) || (d.s || []).some((v) => v < 0)) say(`${key} ground ${g.kind}`, "a part with a bad number"); }

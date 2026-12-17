@@ -853,7 +853,7 @@
   // held props from the first frame, thrown ones released at the right moment (aimed at a hoop or goal that is
   // part of the drill), kicked and struck balls placed or fed so contact lands, stations set out in front.
   // The best view of a kit: degrees round from behind, metres away, how far the aim is raised.
-  var SHOTS = [[/\brange\b/, [24, 3.6, 0.25]], [/\bvault_box\b/, [58, 6, 0.2]], [/\byacht\b/, [75, 11, 2.2]], [/\bdinghy\b/, [75, 8, 1.4]], [/windsurf_board/, [70, 6.5, 0.9]], [/\bcaber\b/, [75, 9, 1.8]], [/vault_pit|high_jump/, [75, 7, 0.4]], [/tug_rope/, [75, 5.5, 0]], [/shuffle_set/, [35, 4.6, 0]]];
+  var SHOTS = [[/pistol_shooting/, [112, 3.4, 0.35]], [/\brange\b/, [24, 3.6, 0.25]], [/\bparaglider\b/, [62, 13, 2.6]], [/wingsuit/, [62, 5.5, 0.2]], [/parachute/, [62, 10, 1.4]], [/hang_glider/, [60, 8, 0.6]], [/flown_kite/, [40, 9, 1.5]], [/drone_set/, [28, 6, 0.3]], [/wing_foil/, [68, 6.5, 0.7]], [/powerboat/, [66, 7, 0.1]], [/dog_sled/, [62, 8.5, 0]], [/stair_flight/, [78, 5.5, 0.3]], [/\blance\b/, [60, 6.5, 0.2]], [/tetherball_pole/, [55, 6, 0.5]], [/\bvault_box\b/, [58, 6, 0.2]], [/\byacht\b/, [75, 11, 2.2]], [/\bdinghy\b/, [75, 8, 1.4]], [/windsurf_board/, [70, 6.5, 0.9]], [/\bcaber\b/, [75, 9, 1.8]], [/vault_pit|high_jump/, [75, 7, 0.4]], [/tug_rope/, [75, 5.5, 0]], [/shuffle_set/, [35, 4.6, 0]]];
   var STATION_PLACE = {
     basketball_hoop: { p: [0, 0, 4.85], yaw: 180 }, soccer_goal: { p: [0, 0, 14], yaw: 180 }, hockey_goal: { p: [0, 0, 9], yaw: 180 },
     lacrosse_goal: { p: [0, 0, 9], yaw: 180 }, tennis_net: { p: [0, 0, 11.9], yaw: 0 }, volleyball_net: { p: [0, 0, 6], yaw: 0 },
@@ -1179,7 +1179,7 @@
   }
 
   // Someone for the ball to go to, where its flight comes down to the hands (or its roll ends).
-  var RECEIVED = /^(soccer_ball|basketball|american_football|australian_football|gaelic_football|beach_soccer_ball|beach_volleyball|korfball|tchoukball|goalball|floorball|bandy_ball|ringette_ring|shinty_ball|roller_hockey_ball|wiffle_ball|stool_ball|fistball|rugby_ball|baseball|softball|cricket_ball|volleyball|hockey_puck|field_hockey_ball|lacrosse_ball|frisbee|handball|netball|dodgeball|futsal_ball|medicine_ball|kickball|sepak_takraw_ball|water_polo_ball)$/;
+  var RECEIVED = /^(soccer_ball|basketball|american_football|australian_football|gaelic_football|beach_soccer_ball|beach_volleyball|korfball|tchoukball|floorball|bandy_ball|ringette_ring|shinty_ball|roller_hockey_ball|wiffle_ball|stool_ball|fistball|rugby_ball|baseball|softball|cricket_ball|volleyball|hockey_puck|field_hockey_ball|lacrosse_ball|frisbee|handball|netball|dodgeball|futsal_ball|medicine_ball|kickball|sepak_takraw_ball|water_polo_ball)$/;
   // Sent down an open field or lane on purpose: golf, the throwing events, a batted ball (ctx.open).
   var OPEN_FIELD = /^(golf_ball|javelin|discus|shot_put|hammer|sliotar|croquet_ball|bocce_ball|bowling_ball|billiard_ball|curling_stone|horseshoe|cornhole_bag|boomerang|dart|arrow|keg|atlas_stone|sandbag|slam_ball|pull_buoy|polo_ball|boule|jack_ball|lawn_bowl|five_pin_ball|hammer_weight|quoit|molkky_pin|golf_disc|axe_hatchet|throwing_knife|pelota|roundnet_ball)$/;
   function receive(steps, ctx, equip) {
@@ -1229,7 +1229,7 @@
     var went = steps.filter(function (f) { return f.op === "fly" && !f.keep && f.landed; }).map(function (f) { return f.landed; });
     if (ctx.passing && went.length && went.every(function (w) { return w === "goal" || w === "hoop"; })) out.push("the words say pass but the ball goes at the " + went[0]);
     // A move that plays a ball has a ball.
-    if (ctx.names.some(function (n) { return ctx.ballMoves.indexOf(n) >= 0; }) && !equip.some(function (e) { return e.role !== "station"; })) out.push("the move plays a ball but there is none");
+    if (ctx.names.some(function (n) { return ctx.ballMoves.indexOf(n) >= 0; }) && !equip.some(function (e) { return e.role !== "station"; }) && !(plan.gear || []).some(function (g) { return g.id === "tetherball_pole"; })) out.push("the move plays a ball but there is none");
     if (ctx.water) {
       var off = 0;
       pr.samples.forEach(function (q) { if (!ctx.dive || q.t > ctx.dive.wet) off = Math.max(off, (q.Chest[1] + q.Pelvis[1]) / 2 - WATER); });
@@ -1273,7 +1273,7 @@
   var SKILLS = [[/\bflutter kick (drill|swim)|kick ?board/, /flutter_kick$|dolphin_kick/], [/\b(slam ?)?dunk/, /^(dunk|alley_oop_catch)$/], [/\blay ?-?up/, /lay_up/], [/\bheader\b|head the ball/, /head_strike/], [/bicycle kick|overhead kick/, /bicycle_kick/],
     [/front crawl|freestyle (swim|stroke)|swim\w* freestyle/, /front_crawl|freestyle/], [/backstroke/, /back_crawl|backstroke/], [/breaststroke/, /breaststroke/], [/butterfly (stroke|swim)/, /butterfly_stroke/],
     [/\bforehand/, /forehand|volley|overhead|drop_shot|lob_shot|dink/], [/\bbackhand/, /backhand|volley|drop_shot|lob_shot|slice/], [/\bbunt/, /bunt/], [/\bputt(ing)?\b/, /putt/], [/\bpunt/, /punt/],
-    [/hook shot/, /hook_shot/], [/chest pass/, /chest_pass/], [/bounce pass/, /bounce_pass/], [/javelin/, /long_arm_throw|javelin/], [/discus/, /discus/], [/slap ?shot/, /two_hand_ground_strike/]];
+    [/hook shot/, /hook_shot/], [/chest pass/, /chest_pass/], [/bounce pass/, /bounce_pass/], [/javelin/, /long_arm_throw|javelin/], [/discus/, /discus/], [/slap ?shot/, /two_hand_ground_strike|slap_shot|one_timer/]];
   function missingSkills(text, script) {
     var names = root.CogniPack.motionNames(script || ""), low = String(text || "").toLowerCase();
     var wet = root.CogniPack.inWater && root.CogniPack.inWater(low) && !root.CogniPack.swims(script || "") ? ["swimming"] : [];
@@ -1339,6 +1339,7 @@
           lift = lift ? lift.map(function (y, i) { return y + (worn.lift[Math.min(i, worn.lift.length - 1)] || 0); }) : worn.lift;
         }
         if (worn.slide) { if (!lift) lift = worn.slide.map(function () { return 0; }); slideBy(pr, worn.slide); slide = slide ? slide.map(function (z, i) { return z + (worn.slide[Math.min(i, worn.slide.length - 1)] || 0); }) : worn.slide; }
+        if (worn.sway) { if (!lift) lift = worn.sway.map(function () { return 0; }); pr.samples.forEach(function (q) { var x = liftAt(worn.sway, q.t); POINTS.forEach(function (k) { if (q[k]) q[k][0] += x; }); }); }
       }
       addHands(pr);
       var blocking = /arms_up_block/.test(String(script));
@@ -1838,12 +1839,14 @@
         var laid = root.CogniGear.playedOn(kit && kit.sport || "", wears, stood, { samples: pr.samples, script: String(script), words: String(text || "").toLowerCase(), ring: worn && worn.ring, hit: hitP ? { p: [hitP[0], hitP[2]], dir: q0 && swing ? [strikeDir[0], strikeDir[2]] : [0, 1] } : null });
         if (laid) { plan.gear = (plan.gear || []).filter(function (g) { return !/^(lawn|street|parquet|sand|hall|court|wheel_court)$/.test(g.id); }).concat({ id: laid.id, parts: laid.parts }); plan.home = true; ctx.ground = laid.kind; }
       }
-      if (lift) { plan.lift = lift; plan.liftDt = LIFT_DT; if (slide) plan.slide = slide; }
+      if (lift) { plan.lift = lift; plan.liftDt = LIFT_DT; if (slide) plan.slide = slide; if (worn && worn.sway) plan.sway = worn.sway; }
       // The view: the words' own ("side view"), else one that shows the athlete and what the drill is aimed at.
       if (ctx.targets.length) {
         var tg = ctx.targets[0], bz = shotQ ? (dunk ? sampleNear(pr, dunk.t) : shotQ).Pelvis : [0, 0, 0], viewAsked = /\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT);
         var b0 = pr.samples[0].Pelvis, b1 = pr.samples[pr.samples.length - 1].Pelvis;
-        plan.look = [tg.p[0], tg.p[2], tg.half, tg.h, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
+        // Posts 22 m away look the same size as posts half as far and half as big: framing those keeps the kicker large.
+        var tx = tg.p[0] - b1[0], tz = tg.p[2] - b1[2], near = Math.min(1, 11 / Math.max(1, Math.hypot(tx, tz)));
+        plan.look = [b1[0] + tx * near, b1[2] + tz * near, tg.half * near, tg.h * near, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
         plan.askedView = viewAsked;
       }
       // On a wall the climber is only seen from behind.

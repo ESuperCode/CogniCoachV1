@@ -471,6 +471,7 @@
       return c;
     });
     out = out.replace(/\bping ?pong\b/gi, "table tennis").replace(/\btable ?tenis\b/gi, "table tennis");
+    out = out.replace(/\bsynch?ro(ni[sz]ed)?[ -]*(swim(ming|mer|mers)?)\b/gi, "artistic $2");
     return { text: out, changes: changes };
   }
 
@@ -519,7 +520,7 @@
     [/soccer|futbol|football \(soccer\)|penalty|free kick|corner kick|goal/, [[/pass|inside/, "inside_foot_kick"], [/./, "instep_kick"]]],
     [/golf/, [[/\bput/, "stance(width=normal, depth=0.2) + putt"], [/chip/, "chip_swing"], [/./, "stance(width=wide, depth=0.2) + low_two_hand_swing"]]],
     [/baseball|softball/, [[/bunt/, "bunt"], [/pitch|throw/, "stride_step + overhand_throw(delay=0.2)"], [/./, "stance(width=wide, depth=0.3) + level_two_hand_swing"]]],
-    [/cricket/, [[/spin/, "spin_bowl"], [/bowl/, "run(pace=run, times=2)\nstraight_arm_bowl"], [/defen/, "forward_defense"], [/./, "stance(width=wide, depth=0.3) + level_two_hand_swing"]]],
+    [/cricket/, [[/spin/, "spin_bowl"], [/bowl/, "run(pace=run, times=2)\nstraight_arm_bowl"], [/defen/, "forward_defense"], [/pull|hook/, "cricket_pull_shot"], [/./, "cricket_cover_drive"]]],
     [/hockey/, [[/./, "stance(width=wide, depth=0.5) + wrist_shot"]]],
     [/lacrosse/, [[/cradle/, "stick_cradle"], [/./, "overhead_two_hand_strike"]]],
     [/volleyball/, [[/dig|bump|pass|forearm/, "forearm_platform"], [/serve/, "stance(depth=0.2) + underhand_serve"], [/spike|attack|hit|kill/, "stride_step + jump(height=high) + overhead_arm_strike"], [/./, "stance(depth=0.3) + overhead_two_hand_set"]]],
@@ -669,7 +670,9 @@
       if (own) return own.script;
       // Nothing of the sport's own: the rest of the words said exactly ("gymnastics splits"), or words that only looked
       // like the sport ("bicycle crunches", "stair climber").
-      var h = K.named(t), rest = tokens(t.slice(0, h.at) + " " + t.slice(h.at + h.text.length)), p = h.title ? rest.length ? fromPhrases(rest.join(" "), false, 1, true) : null : fromPhrases(t, false, 1, true), n = h.title ? rest.length : tokens(t).length;
+      var h = K.named(t), rest = tokens(t.slice(0, h.at) + " " + t.slice(h.at + h.text.length)).filter(function (w) { return !/^(horse?|bike?|board|ski|team|men|women|olympic|sport|event|competition|game)$/.test(w); }), p = h.title ? rest.length ? fromPhrases(rest.join(" "), false, 1, true) : null : fromPhrases(t, false, 1, true), n = h.title ? rest.length : tokens(t).length;
+      // "bocce throw", "croquet hit": the sport's name with a plain word for playing it asks for how that sport throws or hits.
+      if (h.title && rest.length && rest.every(function (w) { return /^(throw|toss|roll|shot|shoot|swing|stroke|hit|strike|play|action|technique|form)$/.test(w); })) return sig.script;
       return p && p.k.length === n && !sig.bare ? p.script : sig.script;
     }
     if (sig && sig.first && sig.bare) return sig.script;

@@ -10,6 +10,8 @@ for (const [name, m] of MOTIONS) {
     if (r.report.max_joint_step_m > 0.42) out.push("joint jumps " + r.report.max_joint_step_m);
     const low = Math.min(...pts.flatMap((p) => [p.right_hand[1], p.left_hand[1], p.head[1] - 0.12].map((y) => y + p.rooty)));   // below standing floor level
     const ground = !m.variants[""].keys.some((k) => k[1].body && k[1].body.air > 0); if (ground && low < -0.97) out.push("a hand or the head is " + ((-0.8 - low) * 100).toFixed(0) + " cm under the floor");
+    // Floor moves that are flown by hand (air above 0) get no help from the floor: nothing may sink into it.
+    if (/^(flares|six_step|breaking_)/.test(name)) { const deep = Math.min(...pts.flatMap((p) => ["right_hand", "left_hand", "right_foot", "left_foot"].map((j) => p[j][1] + p.rooty))); if (deep < -0.96) out.push("a hand or foot is " + ((-0.8 - deep) * 100).toFixed(0) + " cm under the floor"); }
   } catch (e) { out.push("does not compile: " + e.message); }
   if (out.length) { bad++; console.log(name + ": " + out.join("; ")); }
 }
