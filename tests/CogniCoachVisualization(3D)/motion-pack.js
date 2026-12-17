@@ -693,8 +693,38 @@
     return SPORT_NAMES.some(function (s) { return t === s[0].replace("_", " "); }) || /^(softball|field hockey|ping pong|archery|bowling|water polo|american football|futsal)$/.test(t);
   }
   // A drill said in steps ("dribble, then shoot"): each step resolves with the request's sport, played in order.
+  // A left-handed (left-footed, southpaw) athlete does every move mirrored: the phrase is taken out of the request
+  // and every motion of the script gets side=left (a side said for one step stays as said).
+  var LEFTY = /,?\s*\b(?:as an? |for an? |by an? )?(?:left[- ]?(?:handed|hander|footed|footer)|lefty|leftie|southpaw)\b(?: (?:player|athlete|batter|pitcher|golfer|boxer|kicker|swimmer))?\s*/g;
+  function mirrored(script) {
+    return script.split("\n").map(function (line) {
+      if (/^loop\s*$/.test(line)) return line;
+      return line.replace(/(^|\+\s*)([a-z_][a-z0-9_]*)(?:\(([^)]*)\))?/g, function (m, pre, name, args) {
+        if (args && /\bside\s*=/.test(args)) return m;
+        return pre + name + "(" + (args ? args + ", " : "") + "side=left)";
+      });
+    }).join("\n");
+  }
   function resolveLocal(text) {
-    var t = normalizeText(text).text.toLowerCase().trim();
+    var raw = normalizeText(text).text.toLowerCase().trim();
+    if (LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").trim();
+      // a southpaw with no sport said is a boxer
+      if (/southpaw/.test(raw) && !namedSports(rest).length && !/box|kick|mma|martial|karate|muay|fight|spar/.test(rest)) rest = "boxing " + rest;
+      var r = rest && resolveSteps(rest); return r ? mirrored(r) : r; }
+    return resolveSteps(raw);
+  }
+  // "do 3 push ups", "5 burpees": a count said before the move.
+  var LEADING = /^(?:do |perform |try )?(\d|two|three|four|five|six) (?!(?:m|km|meters?|metres?|yards?|yd|feet|ft|minutes?|mins?|seconds?|secs?|laps?|steps?|sets?|point|pointer|on|vs|v|hands?|handed|arms?|legs?|feet|foot|footed|balls?|man|person|count|ways?|wheel)\b)(?=[a-z])/;
+  function countLast(t) {
+    var m = t.match(LEADING), h = m && root.CogniKit && root.CogniKit.named(t);
+    // a name that starts with a number ("four square", "three point shot") is not a count
+    if (h && h.text && t.indexOf(m[1] + " ") >= 0 && h.text.indexOf(m[1]) === 0) return t;
+    return m ? t.replace(LEADING, "") + " " + m[1] + " times" : t; }
+  function resolveSteps(t) {
+    // "rowing sculling", "sculling a single": sculling is the rowing kind (the swimmer's sculling says swim or pool).
+    if (/\brow(ing|er)?\b|\bboat\b|\boars?\b|\bregatta\b/.test(t) && !/swim|pool/.test(t)) t = /\brow/.test(t) ? t.replace(/\s*\bsculling\b/g, "").trim() : t.replace(/\bsculling\b/g, "rowing");
+    // A list of steps ("dribble, pass, then shoot"): the commas part steps too.
+    if (/\b(then|followed by|after that)\b/.test(t)) t = t.replace(/,\s*(?!(?:then|and then|followed by|after that)\b)(?=\w+(?: \w+){0,3}\s*(?:,|\bthen\b|\band then\b))/g, " then ");
     // "field it and throw", "catch and shoot": a second action is a second step (but not inside a move's own name).
     var whole = tokens(t).join(" ");
     var mine = root.CogniKit && root.CogniKit.moveFor(t, tokens);
@@ -706,13 +736,14 @@
       var sports = namedSports(t), lines = [], reg = root.CogniKit && root.CogniKit.named(t);
       if (reg && (!reg.sport.core || !sports.length)) sports = [reg.text];
       parts.forEach(function (p) {
+        p = countLast(p);
         if (sports.length && p.indexOf(sports[0]) < 0 && !namedSports(p).length && !RECOVER.test(p) && !(sports[0] === "swimming" && ON_LAND.test(p))) p = sports[0] + " " + p;
         var one = resolveOne(p);
         if (one) lines.push(one.replace(/\n?loop\s*$/, ""));
       });
       if (lines.length) return lines.join("\n");
     }
-    return resolveOne(t);
+    return resolveOne(countLast(t));
   }
   // A script that only stands (what a planner sends back when it could not plan): nothing in it moves.
   function isIdleScript(script) {

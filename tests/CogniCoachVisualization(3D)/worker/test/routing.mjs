@@ -137,6 +137,23 @@ for (const [sport, phrase, script] of recipes) {
   if (!got.some((g) => want.includes(g))) { miss++; if (process.argv.includes("-v")) console.log("recipe", sport, "|", phrase, "->", r); }
 }
 if (miss > 22) { bad++; console.log(`RECIPE ${miss} database recipes are not reached (22 are known): run with -v to see them`); }
+// Prompts typed the way people type them: handedness, counts said first, steps listed with commas, ambiguous words.
+// want: motion names in order; left: every motion mirrored (side=left), right: none mirrored.
+const PHRASED = [
+  ["left handed golf swing", "stance low_two_hand_swing", "left"], ["lefty baseball swing", "stance level_two_hand_swing", "left"],
+  ["southpaw jab cross", "fighting_stance guard jab fighting_stance guard cross", "left"], ["left-footed soccer penalty kick", "instep_kick", "left"],
+  ["left handed batter bunt", "stance bunt", "left"], ["lefty hockey slap shot", "hockey_slap_shot", "left"], ["baseball swing", "stance level_two_hand_swing", "right"],
+  ["socer dribble, pass, then shoot", "foot_dribble inside_foot_kick instep_kick", "right"], ["do 3 push ups then a plank", "push_up plank", "right"],
+  ["5 burpees", "burpee burpee burpee burpee burpee", "right"], ["two hand chest pass", "stance chest_pass", "right"],
+  ["sculling", "rowing_stroke", "right"], ["rowing sculling", "rowing_stroke", "right"], ["sculling in the pool", "sculling", "right"], ["swimming sculling", "sculling", "right"],
+];
+for (const [text, want, side] of PHRASED) {
+  n++;
+  const s = P.resolveLocal(text) || "", got = P.motionNames(s).join(" "), left = (s.match(/\bside=left/g) || []).length, calls = P.motionNames(s).length;
+  const times = (s.match(/times=(\d+)/) || [])[1];
+  const ok = got === want && (side === "left" ? left === calls : left === 0) && !(text === "do 3 push ups then a plank" && times !== "3");
+  if (!ok) { bad++; console.log(`PHRASE ${text}: ${s.replace(/\n/g, " / ")}`); }
+}
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");
 process.exit(bad || suffixBad ? 1 : 0);

@@ -83,6 +83,26 @@ fixed since.
   "pole vault run and plant" fixed.
 - **Horse riding at a walk and sitting trot** hardly moved (2.7 and 3.0 cm); the seat now follows the horse (about 5 cm).
 
+### Prompt understanding (local resolver, `motion-pack.js`)
+Tried varied prompts through the page's own resolver (no AI call). Fixed, each now a case in `test/routing.mjs` (PHRASED):
+- **Left-handed** ("left handed golf swing", "lefty baseball swing", "left-footed penalty kick", "southpaw jab cross")
+  played right-handed. Now the handedness words are taken out and every motion of the script gets `side=left`
+  (a side said for one step stays). "Southpaw" with no sport means boxing.
+- **Steps listed with commas** ("soccer dribble, pass, then shoot") lost the middle step; commas now part steps when
+  the request is a sequence.
+- **A count said first** ("do 3 push ups then a plank", "5 burpees") was lost; it is now a count, except in names that
+  start with a number ("four square", "two hand chest pass") or distances ("run 5 laps").
+- **Bare "sculling"** now plays the rowing stroke (the sport); "sculling in the pool", "swimming sculling" and
+  synchronized swimming keep the swimmer's sculling; "rowing sculling" no longer falls to the swimmer's.
+- Seen and not fixed: "three point shot" without "basketball" plays a blowgun shot; "jab cross" without a sport drops
+  the jab; "left hand dribble" is not mirrored.
+
+### Gear that drew nothing
+`dance_heels` (6 cm heeled dance shoe), `flag_rag` (rag tucked at the back of the waistband) and `swim_float` (44 x 30 cm
+kickboard in both hands) now draw. New check in `test/gear.mjs`: every gear id fitted to a plain walk draws something
+(three that only draw for their own move are listed with the reason); shown to catch an empty `swim_float`. None of
+the three is given to a sport yet (no move holds a kickboard with straight arms).
+
 ## Needs to be watched in the real 3D player
 | Prompt to type | What to look for |
 | --- | --- |
@@ -99,6 +119,7 @@ fixed since.
 | `tug of war` | rope at hip height, through both hands, level |
 | `sidestroke` | legs open wide and snap shut |
 | `rope climb` | hands hand-over-hand on the rope, body rises |
+| `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
 | `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
 
 ## Needs Unity

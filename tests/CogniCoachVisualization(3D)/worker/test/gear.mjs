@@ -55,6 +55,16 @@ function fitAll(key, wear, S, script, words) {
     }
   }
 }
+// Every gear id draws something on a plain walk (an empty drawing shipped for dance_heels, flag_rag and swim_float).
+// These three draw only for their own moves: a partner for a throw, a spotter for a hand spot, bars over a hurdle step.
+{
+  const ONLY_FOR = new Set(["grapple_partner", "hand_spot", "hurdle_bars"]), S = samples("walk(times=2)");
+  for (const id of Object.keys(G.GEAR)) {
+    if (ONLY_FOR.has(id)) continue;
+    let f; try { f = G.fit([id], S, { script: "walk(times=2)" }); } catch (e) { say(id + " alone", "threw " + e.message); continue; }
+    if (!f.gear.some((g) => g.parts.length)) say(id + " alone", "draws nothing");
+  }
+}
 console.log(`fitted gear to ${n} moves (right and left handed), ${grounds.size} kinds of court and pitch, ${bad.size} problems`);
 console.log([...bad].slice(0, 60).map(([k, w]) => `  ${k} - ${w}`).join("\n"));
 process.exitCode = bad.size ? 1 : 0;
