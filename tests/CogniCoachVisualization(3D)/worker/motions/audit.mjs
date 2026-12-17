@@ -10,7 +10,7 @@ for (const name of Object.keys(DB).sort()) {
   if (only.length && !only.some((o) => name.includes(o))) continue;
   const m = DB[name], script = name + (m.kind === "cycle" ? "(times=2)" : "");
   try {
-    const x = measure(script); delete x.r; delete x.pts;
+    const x = measure(script); delete x.r; delete x.pts; x.glide = !!m.glide;
     if (m.kind === "cycle") x.seam = seam(name);
     rows.push({ name, kind: m.kind, ...x, faults: faultsOf(x, m.kind) });
   } catch (e) { rows.push({ name, kind: m.kind, error: e.message, faults: ["does not compile"] }); }

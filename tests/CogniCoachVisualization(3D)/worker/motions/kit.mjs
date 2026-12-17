@@ -213,3 +213,9 @@ export function alt(name, comment, period, ...keys) { const k = keys.map(([t, ..
 /** Airborne: the whole body, lifted by h metres. */
 export const AIR = (h, pitch = 0, turn = 0, roll = 0) => ({ body: B(pitch, turn, roll, h, 1) });
 export const GND = (turn = 0, pitch = 0, roll = 0) => ({ body: B(pitch, turn, roll, 0, 0) });
+
+// Moves on skates, skis, boards and other runners, and slides on the floor: the feet glide over the surface by design, so
+// the compiler does not turn their sliding into steps (script.js liftSteps) and the slide check leaves them alone.
+const GLIDE_YES = /skat|^ski_|_ski|snowboard|surf|curling|slide|telemark|luge|skeleton_start|sled_ride|toboggan|plow|snowplough|scooter|wakeboard|stroking|carving|double_pole|hockey_stop|board_|kneeboard|jet_ski|shot_put_glide|spread_eagle|ina_bauer|shoot_the_duck|kick_double_pole|mono_ski/;
+const GLIDE_NO = /skater_hop|^(a|b)_skip|stop_and_stick|nordic_curl|sled_push|sled_drag|herringbone|bobsled_start|dog_sled_push|paraglide|hang_glide|baseball_pitch_slider|shuffleboard_push|biathlon/;
+export const isGlide = (name) => GLIDE_YES.test(name) && !GLIDE_NO.test(name);

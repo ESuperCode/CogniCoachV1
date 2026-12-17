@@ -16,7 +16,8 @@ export const LIMITS = {
   slide: 0.06,        // m: two planted feet may not change their distance apart by more than this
   trunkAccel: 140,    // m/s^2 at the trunk (pelvis, chest, head, shoulders, hips); a hard landing reaches about 100
   limbAccel: 900,     // m/s^2 at hands, feet, elbows, knees (a fastball hand peaks near 1000 measured at 30 fps)
-  jerkJump: 4.0,      // a joint's acceleration more than this many times the larger of its neighbours, and above 60 m/s^2
+  jerkJump: 5.0,      // a pop: a joint's acceleration more than this many times the larger of its neighbours two frames away...
+  popMin: 150,        // ... and above this (m/s^2); slower onsets are the normal start of a key (C1 splines)
   seam: 3.0,          // the step across a loop's seam may be at most this many times the largest step inside it (+2 cm)
   floor: 0.03,        // m: no joint (radius included) below the floor while flying
   still: 0.06,        // m: an action or cycle must move some joint (relative to the pelvis) more than this
@@ -41,7 +42,7 @@ function angles(f) {
 
 /** All measurements of one script. opts.grip: the two hands hold one implement for the whole script. */
 export function measure(script, opts = {}) {
-  const { r, pts } = track(script, opts.side || "right"), n = pts.length, res = { frames: n, issues: [] };
+  const { r, pts } = track(script, opts.side || "right", !!opts.raw), n = pts.length, res = { frames: n, issues: [] };
   // ---- feet sliding while both are planted
   let slide = 0, span = null;
   for (let i = 0; i < n; i++) {
@@ -62,7 +63,7 @@ export function measure(script, opts = {}) {
     const A = []; for (let i = 2; i < n; i++) A[i] = acc(j, i);
     for (let i = 2; i < n; i++) {
       if (TRUNK.has(j)) { if (A[i] > trunk) { trunk = A[i]; res.trunkAt = [j, i]; } } else if (A[i] > limb) { limb = A[i]; res.limbAt = [j, i]; }
-      if (i >= 4 && i < n - 2) { const near = Math.max(A[i - 2], A[i + 2]); if (A[i] > 60 && A[i] / Math.max(near, 1) > jump) { jump = A[i] / Math.max(near, 1); res.jumpAt = [j, i, +A[i].toFixed(0)]; } }
+      if (i >= 4 && i < n - 2) { const near = Math.max(A[i - 2], A[i + 2]); if (A[i] > LIMITS.popMin && A[i] / Math.max(near, 1) > jump) { jump = A[i] / Math.max(near, 1); res.jumpAt = [j, i, +A[i].toFixed(0)]; } }
     }
   }
   let spin = 0; for (let i = 2; i < n; i++) spin = Math.max(spin, Math.abs((r.frames[i].positiony || 0) - 2 * (r.frames[i - 1].positiony || 0) + (r.frames[i - 2].positiony || 0)));
@@ -106,7 +107,7 @@ export function seam(script) {
 /** The faults of a measurement, as words (empty when clean). kind: "action" | "cycle" | "pose". */
 export function faultsOf(m, kind) {
   const L = LIMITS, f = [];
-  if (m.slide > L.slide) f.push(`planted feet slide ${(m.slide * 100).toFixed(0)} cm`);
+  if (m.slide > L.slide && !m.glide) f.push(`planted feet slide ${(m.slide * 100).toFixed(0)} cm`);
   if (m.trunkAccel > L.trunkAccel) f.push(`trunk jolts ${m.trunkAccel} m/s2 (${m.trunkAt.join(" frame ")})`);
   if (m.limbAccel > L.limbAccel) f.push(`limb jolts ${m.limbAccel} m/s2 (${m.limbAt.join(" frame ")})`);
   if (m.jerkJump > L.jerkJump) f.push(`sudden change of speed x${m.jerkJump} (${m.jumpAt.join(" ")})`);

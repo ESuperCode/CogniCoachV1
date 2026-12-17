@@ -407,7 +407,7 @@ const smooth = (u) => u * u * (3 - 2 * u);
  * part on one line play one after the other, over-long clips are trimmed (all listed in
  * report.warnings). strict=true turns them into errors. validateOnly=true stops before animating.
  */
-export function compileScript(script, { dominantSide = "right", fps = FPS, strict = false, validateOnly = false } = {}) {
+export function compileScript(script, { dominantSide = "right", fps = FPS, strict = false, validateOnly = false, raw = false } = {}) {
   const parsed = parse(script);
   const { lines, loop } = parsed;
   let errors = parsed.errors;
@@ -609,7 +609,8 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         const sampled = new Map(tracks.map((tr) => [tr, tr.sample(t)]));
         for (const [part, [tr]] of owners) cur[part] = sampled.get(tr)[part];
         const w = first ? 1 : smooth(Math.min(1, i / fps / (BLEND_SECONDS + ease)));
-        samples.push([cur, { w, start: blendFrom }]);
+        const legs = owners.get("right_leg") || owners.get("left_leg");
+        samples.push([cur, { w, start: blendFrom, glide: !!(legs && legs[0].motion.glide) }]);
       }
       const last = copyPose(startPose);
       const endSamples = new Map();
@@ -628,7 +629,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
     for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose }]);
   }
 
-  let frames = buildFrames(samples, loop, fps);
+  let frames = buildFrames(samples, loop, fps, raw);
   if (dominantSide === "left") frames = frames.map(mirrorFrame);
   const report = check(frames);
   const ground = !samples.some(([s]) => Math.abs(s.body.pitch) > 45 || Math.abs(s.body.roll) > 45 ||
@@ -695,13 +696,90 @@ function armRoutePenetration(r0, along, side, wp) {
 
 const wrap180 = (d) => d - 360 * Math.round(d / 360);
 
-function buildFrames(samples, loop, fps) {
+// ---------------------------------------------------------------------------
+// Steps: a foot does not skate along the floor
+// ---------------------------------------------------------------------------
+// While both feet are on the floor they cannot change their distance apart: Unity locks a planted foot, so one of them
+// would skate. Where they do (a lunge, a stance change, a shuffle, the blend into a wider stance) the foot that moves
+// more (the right one when they move alike) is lifted on a low arc for that part, the way a step is taken, and the
+// other one carries the weight. Gliding moves (skates, skis, boards: motion.glide) are left alone.
+const STEP = { toe: 0.005 / me.UNIT_TO_M, knee: 0.12 / me.UNIT_TO_M, plant: 0.025 / me.UNIT_TO_M, skim: 0.06 / me.UNIT_TO_M, speed: 0.002 / me.UNIT_TO_M, least: 0.04 / me.UNIT_TO_M, rise: 0.35, lo: 0.03 / me.UNIT_TO_M, hi: 0.1 / me.UNIT_TO_M };
+const ANKLE_STAND = me.HIP_OFFSET[1] - me.THIGH - me.SHIN;
+function legPositions(rot, scal) {
+  const world = me.worldRotations({ ...rot, body: me.eulerToMatrix(scal.pitch, scal.turn, -scal.roll) }), pos = me.forwardKinematics(world);
+  return { world, pos, ground: groundOffset(pos, world) / me.UNIT_TO_M + scal.root / me.UNIT_TO_M };
+}
+// Lift the ankle of one leg by h (rig units), keeping the hip, the knee's plane and the foot's place on the floor.
+function liftLeg(rot, scal, side, h) {
+  const { world, pos } = legPositions(rot, scal), H = pos[side + "_hip"], A = pos[side + "_foot"];
+  const to = [A[0], A[1] + h, A[2]], T = me.THIGH, S = me.SHIN;
+  const d1 = Math.min(T + S - 0.05, me.norm3(me.sub(to, H)));
+  const bend = 180 - Math.acos(Math.max(-1, Math.min(1, (T * T + S * S - d1 * d1) / (2 * T * S)))) * 180 / Math.PI;
+  // swing the hip-to-ankle line onto the new target (shortest rotation), then turn the thigh about its hinge until the
+  // bent leg reaches it
+  const u0 = unit3(me.sub(A, H)), u1 = unit3(me.sub(to, H)), swing = rotBetween(u0, u1);
+  // the bent leg in the thigh's own frame (knee hinge = local x), turned about that hinge onto the target direction
+  const base = me.mul(swing, world[side + "hip"]), b = bend * Math.PI / 180, v = [0, -T - S * Math.cos(b), -S * Math.sin(b)];
+  const w = me.tmulv(base, me.sub(to, H)), k = (Math.atan2(w[2], w[1]) - Math.atan2(v[2], v[1])) * 180 / Math.PI;
+  const best = [0, me.mul(base, me.rx(k))];
+  const out = { ...rot };
+  out[side + "hip"] = me.mul(me.transpose(world.hip), best[1]);
+  out[side + "knee"] = me.rx(bend);
+  return out;
+}
+const unit3 = (v) => { const n = me.norm3(v) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+function rotBetween(a, b) {
+  const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], s = me.norm3(c), co = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (s < 1e-9) return me.I3();
+  const k = [c[0] / s, c[1] / s, c[2] / s], t = 1 - co, [x, y, z] = k;
+  return [t * x * x + co, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + co, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + co];
+}
+export function liftSteps(recs) {
+  const n = recs.length, info = recs.map(({ rot, scal }) => {
+    const { pos, ground } = legPositions(rot, scal), up = (j) => pos[j][1] + ground - ANKLE_STAND;
+    const ok = !(scal.air > 0.5) && Math.abs(scal.pitch) < 35 && Math.abs(scal.roll) < 35 && up("right_knee") > STEP.knee && up("left_knee") > STEP.knee;
+    const hr = up("right_foot"), hl = up("left_foot");
+    return { r: pos.right_foot, l: pos.left_foot, h: { r: hr, l: hl }, down: ok && Math.min(hr, hl) < STEP.plant && Math.max(hr, hl) < STEP.skim };
+  });
+  const gap = (i) => [info[i].r[0] - info[i].l[0], info[i].r[2] - info[i].l[2]], lifts = { r: new Array(n).fill(0), l: new Array(n).fill(0) };
+  const moving = (i) => i > 0 && info[i].down && info[i - 1].down && !recs[i].glide && Math.hypot(...gap(i).map((g, k) => g - gap(i - 1)[k])) > STEP.speed;
+  for (let i = 1; i < n; i++) {
+    if (!moving(i)) continue;
+    // one step runs while the gap keeps changing the same way (a foot that goes out and comes back is two steps)
+    const vel = (j) => gap(j).map((g, k) => g - gap(j - 1)[k]), d0 = vel(i), same = (j) => { const v = vel(j); return v[0] * d0[0] + v[1] * d0[1] > 0; };
+    let e = i; while (e + 1 < n && same(e + 1) && (moving(e + 1) || (e + 2 < n && moving(e + 2)) || (e + 3 < n && moving(e + 3)))) e++;
+    const s0 = i - 1, len = Math.hypot(...gap(e).map((g, k) => g - gap(s0)[k]));
+    if (len >= STEP.least) {
+      const mv = (k) => Math.hypot(info[e][k][0] - info[s0][k][0], info[e][k][2] - info[s0][k][2]);
+      // the foot that is already off the floor more (a heel rising, a toe-off) is the one stepping; else the one that moves
+      let hr = 0, hl = 0; for (let j = s0; j <= e; j++) { hr += info[j].h.r; hl += info[j].h.l; }
+      const off = (hr - hl) / (e - s0 + 1), side = off > STEP.toe ? "right" : off < -STEP.toe ? "left" : mv("l") > mv("r") * 1.2 ? "left" : "right", key = side[0];
+      // progress along the foot's own path, so the arc peaks halfway along the step
+      const path = [0]; for (let j = s0 + 1; j <= e; j++) path.push(path[path.length - 1] + Math.hypot(info[j][key][0] - info[j - 1][key][0], info[j][key][2] - info[j - 1][key][2]));
+      const total = path[path.length - 1] || 1, peak = Math.max(STEP.lo, Math.min(STEP.hi, STEP.rise * len));
+      for (let j = s0 + 1; j < e; j++) { const u = path[j - s0] / total; lifts[key][j] = Math.max(lifts[key][j], peak * Math.sin(Math.PI * u) - Math.max(0, info[j].h[key])); }
+    }
+    i = e;
+  }
+  // smoothed, so that a lift never starts or stops from one frame to the next (a foot that leaves the floor on its own
+  // before the arc is over keeps the rest of its lift and loses it gradually)
+  for (const [key, side] of [["r", "right"], ["l", "left"]]) {
+    const l = lifts[key]; if (!l.some((x) => x > 0)) continue;
+    let a = l.map((_, j) => { let m = 0; for (let d = -3; d <= 3; d++) m = Math.max(m, l[j + d] || 0); return m; });
+    for (let pass = 0; pass < 2; pass++) { const c = a; a = c.map((_, j) => { let t = 0; for (let d = -2; d <= 2; d++) t += (c[j + d] || 0) * (3 - Math.abs(d)); return t / 9; }); }
+    for (let j = 0; j < n; j++) if (a[j] > 0.2) recs[j].rot = liftLeg(recs[j].rot, recs[j].scal, side, a[j]);
+  }
+}
+
+// raw: without the step and flight passes (only for the tests that show the checks catch what those passes remove)
+function buildFrames(samples, loop, fps, raw = false) {
   const frames = [];
   const prevE = {};
   const routes = new Map();
   let prevBlend = new Map();
   let prevBlendKey = null, lastTurn = null;
   const airs = [];
+  const recs = [];
   for (const [pose, blend] of samples) {
     let rot = partRotations(pose);
     const w = blend.w;
@@ -748,6 +826,10 @@ function buildFrames(samples, loop, fps) {
       // the turn blends the short way round (a spin may have ended whole turns away from the next line's start)
       for (const k in pose.body) scal[k] = s0[k] + (k === "turn" || k === "pitch" || k === "roll" ? wrap180(pose.body[k] - s0[k]) : pose.body[k] - s0[k]) * w;
     }
+    recs.push({ rot, scal, glide: blend.glide });
+  }
+  if (!raw) liftSteps(recs);
+  for (const { rot, scal } of recs) {
     const world = me.worldRotations(rot);
     const pos = me.forwardKinematics(world);
     const f = {};
@@ -769,7 +851,7 @@ function buildFrames(samples, loop, fps) {
     airs.push(air);
     frames.push(f);
   }
-  joinFlights(frames, airs);
+  if (!raw) joinFlights(frames, airs);
   return frames;
 }
 

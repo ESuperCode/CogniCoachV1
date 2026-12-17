@@ -2,10 +2,11 @@
 import * as me from "../src/rig.js";
 import { compileScript } from "../src/script.js";
 import { MOTIONS as DB, MOTION_NAMES } from "../src/db.js";
-import { MOTIONS } from "./all.mjs";
+import { MOTIONS } from "./all.mjs"; import { isGlide } from "./kit.mjs";
 for (const [n, m] of MOTIONS) { if (!DB[n]) MOTION_NAMES.push(n); DB[n] = m; }
-export function track(script, side = "right") {
-  const r = compileScript(script, { strict: true, dominantSide: side }), U = me.UNIT_TO_M;
+for (const n in DB) if (isGlide(n)) DB[n].glide = 1;
+export function track(script, side = "right", raw = false) {
+  const r = compileScript(script, { strict: true, dominantSide: side, raw }), U = me.UNIT_TO_M;
   return { r, pts: r.frames.map((f) => {
     const local = {}; for (const j of me.JOINT_NAMES) local[j] = me.frameRotation(f, j);
     local.body = me.eulerToMatrix(f.positionx || 0, f.positiony || 0, f.positionz || 0);
