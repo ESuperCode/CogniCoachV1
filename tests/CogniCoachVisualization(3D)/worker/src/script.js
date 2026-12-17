@@ -841,6 +841,7 @@ export function keepGrip(recs) {
   }
 }
 
+const AIR_CLEAR = 0.04;
 // raw: without the step and flight passes (only for the tests that show the checks catch what those passes remove)
 function buildFrames(samples, loop, fps, raw = false) {
   const frames = [];
@@ -918,7 +919,15 @@ function buildFrames(samples, loop, fps, raw = false) {
     f.positiony = me.pyRound(lastTurn[1], 2);
     f.positionz = me.pyRound(lastTurn[2], 2);
     const air = Math.max(0, Math.min(1, scal.air));
-    f.rooty = me.pyRound((1 - air) * groundOffset(pos, world) + scal.root, 3);
+    // in the air the feet are off the floor: a flight authored with its height at the floor's (a take-off, the feet
+    // moving apart in a jumping jack) would leave planted-looking feet skating, so the feet clear the floor by up to
+    // AIR_CLEAR as the body leaves it (only the feet: a roll or a dive is carried by its own height)
+    const g = groundOffset(pos, world);
+    const gFeet = -(Math.min(pos.right_foot[1], pos.left_foot[1]) - me.SOLE_DROP - STAND_SOLE_Y) * me.UNIT_TO_M;
+    const upright = Math.max(0, Math.min(1, (40 - Math.max(Math.abs(scal.pitch), Math.abs(scal.roll))) / 20));
+    const standing = Math.max(0, Math.min(1, ((pos.pelvis[1] - Math.min(pos.right_foot[1], pos.left_foot[1])) * me.UNIT_TO_M - 0.5) / 0.2));
+    const base = (1 - air) * g + scal.root, clear = air * upright * standing * AIR_CLEAR, need = gFeet + clear - base;
+    f.rooty = me.pyRound(base + Math.max(0, Math.min(need, clear)), 3);
     airs.push(air);
     frames.push(f);
   }

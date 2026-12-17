@@ -1,3 +1,6 @@
+// Stick-figure contact sheet of compiled scripts (7 frames: front row, then side row; left limbs blue, right red).
+//   node --import ./motions/json_hook.mjs test/stick_sheet.mjs out.png "label::script" ...  writes out.png.html;
+//   screenshot that page (any browser) to get the picture.
 // node --import ./motions/json_hook.mjs sheet.mjs out.png "label::script" ...  stick figures: front row and side row, 7 frames
  import fs from "node:fs";
 const { track } = await import(process.cwd() + "/motions/probe.mjs");

@@ -125,9 +125,17 @@ shots (the top hand slides), hurley strike, axe throw, caber toss (let go), wind
 reel, ball catches and passes, and the five cricket shots (their keys throw the bottom hand about 20 cm off the bat
 for 2 to 3 frames at contact; held on, the arm went 10 cm through the body, which `check.mjs` caught: the keys need
 re-authoring).
-New check in `faults_test.mjs`: every grip motion, right and left handed, holds within 5 cm; shown to catch a cricket
+New check in `faults_test.mjs`: every grip motion, right and left handed, holds within 5 cm; shown to catch a
 bunker shot compiled without the pass. Still over, recorded with their drift (may only go down) and why: wrist shot and push pass (7 and 10 cm: top arm straight at full reach), hammer throw and two-handed backhand (9 and 10 cm:
 one hand comes off at the finish).
+
+### Flights clear the floor
+A flight authored with its height still at the floor (a jumping jack's feet moving apart at take-off) left the feet
+skating on the floor while "in the air". In `buildFrames` the feet now clear the floor by up to 4 cm as the body goes
+up (only an upright, standing body, only as far as the clearance: a dive, a roll, a prone landing or feet in a boat are
+left to their own height; a version that also lifted sunken feet fixed 115 faults but made 10 to 30 new jolts in prone
+and rolling moves, so it was not kept). Fixed: jumping jack, cross jacks, straddle jump and 6 more; known faults 376 to
+367.
 
 ### Static stand-ins (part 3, survey)
 Every sport move whose script is only stances, crouches or holds: 21, and each is a real held moment of its sport (a
@@ -168,7 +176,7 @@ rides the gallop (10 cm). The sport-lead rule above already removed the static p
   left limbs blue, right red) were made for everything in the watch table and every motion added in this round; walks,
   lunges, stance changes and footwork were looked at for marching from the step pass and none was seen (steps lift only
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
-- **376 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
+- **367 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
 - **73 sports still fill up with general training moves** (233 of 306 have 20 of their own). Not started.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
