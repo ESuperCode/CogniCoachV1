@@ -103,7 +103,9 @@ function groundOffset(pos, world) {
 // ---------------------------------------------------------------------------
 // Splines
 // ---------------------------------------------------------------------------
-function spline(ts, ys, period, qSeam) {
+// wind: a cycle whose angle keeps turning (a spin) ends a whole turn away from where it began; the curve carries on
+// through the seam instead of running back (Track.sample adds the turns already made).
+function spline(ts, ys, period, qSeam, wind = 0) {
   if (period && ts.length > 1 && ts[ts.length - 1] >= period - 1e-4) {
     ts = ts.slice(0, -1);
     ys = ys.slice(0, -1);
@@ -117,11 +119,16 @@ function spline(ts, ys, period, qSeam) {
       first = -first; second = -second; last = -last;
     }
     x = [ts[ts.length - 1] - period, ...ts, period, period + ts[1]];
-    y = [last, ...ys, first, second];
+    y = [last - wind, ...ys, first + wind, second + wind];
   } else {
     x = ts; y = ys;
   }
-  return { x, y, m: me.pchipSlopes(x, y) };
+  return { x, y, m: me.pchipSlopes(x, y), wind };
+}
+// Whole turns a cycle's keys go round (0 unless the last key is more than half a turn from the first).
+function winding(ys) {
+  const d = ys[ys.length - 1] - ys[0];
+  return Math.abs(d) >= 180 ? 360 * Math.round(d / 360) || 360 * Math.sign(d) : 0;
 }
 
 const evalSpline = (sp, u) => ("c" in sp ? sp.c : me.hermite(sp.x, sp.y, sp.m, u));
@@ -218,7 +225,7 @@ class Track {
         };
       } else {
         const c = {};
-        for (const k of PART_PARAMS[p]) c[k] = spline(ts, col(k), period);
+        for (const k of PART_PARAMS[p]) c[k] = spline(ts, col(k), period, null, period && p === "body" && k !== "root" && k !== "air" ? winding(col(k)) : 0);
         curves[p] = c;
       }
     }
@@ -233,9 +240,10 @@ class Track {
 
   sample(tLine) {
     let tau = (tLine - this.delay) * this.speed;
-    let u;
+    let u, turns = 0;
     if (this.kind === "cycle") {
       u = this.period > 0 ? me.pmod(tau, this.period) : 0;
+      turns = this.period > 0 ? Math.floor(tau / this.period + 1e-9) : 0;
     } else if (this.kind === "pose" && this.period > 0 && this.motion.loop_pose) {
       u = me.pmod(tau, this.period);
     } else {
@@ -256,7 +264,7 @@ class Track {
         out[p] = { q: me.qnormalize(pv.q.map((sp) => evalSpline(sp, u))), [BEND[p]]: evalSpline(pv[BEND[p]], u) };
       } else {
         const o = {};
-        for (const k in pv) o[k] = evalSpline(pv[k], u);
+        for (const k in pv) o[k] = evalSpline(pv[k], u) + (turns && pv[k].wind ? pv[k].wind * turns : 0);
         out[p] = o;
       }
     }
@@ -685,12 +693,15 @@ function armRoutePenetration(r0, along, side, wp) {
   return worst;
 }
 
+const wrap180 = (d) => d - 360 * Math.round(d / 360);
+
 function buildFrames(samples, loop, fps) {
   const frames = [];
   const prevE = {};
   const routes = new Map();
   let prevBlend = new Map();
-  let prevBlendKey = null;
+  let prevBlendKey = null, lastTurn = null;
+  const airs = [];
   for (const [pose, blend] of samples) {
     let rot = partRotations(pose);
     const w = blend.w;
@@ -734,7 +745,8 @@ function buildFrames(samples, loop, fps) {
       rot = blended;
       const s0 = blend.start.body;
       scal = {};
-      for (const k in pose.body) scal[k] = s0[k] + (pose.body[k] - s0[k]) * w;
+      // the turn blends the short way round (a spin may have ended whole turns away from the next line's start)
+      for (const k in pose.body) scal[k] = s0[k] + (k === "turn" || k === "pitch" || k === "roll" ? wrap180(pose.body[k] - s0[k]) : pose.body[k] - s0[k]) * w;
     }
     const world = me.worldRotations(rot);
     const pos = me.forwardKinematics(world);
@@ -746,14 +758,42 @@ function buildFrames(samples, loop, fps) {
       f[j + "y"] = me.pyRound(e[1], 2);
       f[j + "z"] = me.pyRound(e[2], 2);
     }
-    f.positionx = me.pyRound(scal.pitch, 2);
-    f.positiony = me.pyRound(scal.turn, 2);
-    f.positionz = me.pyRound(-scal.roll, 2);
+    // the facing never jumps by whole turns from one frame to the next (Unity may interpolate the number itself)
+    const ang = [scal.pitch, scal.turn, -scal.roll];
+    lastTurn = lastTurn === null ? ang : lastTurn.map((a, i) => a + wrap180(ang[i] - a));
+    f.positionx = me.pyRound(lastTurn[0], 2);
+    f.positiony = me.pyRound(lastTurn[1], 2);
+    f.positionz = me.pyRound(lastTurn[2], 2);
     const air = Math.max(0, Math.min(1, scal.air));
     f.rooty = me.pyRound((1 - air) * groundOffset(pos, world) + scal.root, 3);
+    airs.push(air);
     frames.push(f);
   }
+  joinFlights(frames, airs);
   return frames;
+}
+
+// A flight's height is authored on its own, the ground under the body before and after it is measured: where the two
+// disagree the body would jump up or down in one frame at take-off or touch-down (or where a support changes, a hand
+// taking the weight from a foot). Such a step is spread over the frames on the flying side of it (up to 8 frames, a
+// quarter of a second), so the body arrives where the ground phase starts instead of teleporting there.
+const STEP_M = 0.06;
+export function joinFlights(frames, airs) {
+  const n = frames.length, y0 = frames.map((f) => f.rooty), y = y0.slice();
+  for (let i = 2; i < n; i++) {
+    const v = y0[i - 1] - y0[i - 2], e = y0[i] - y0[i - 1] - Math.max(-0.12, Math.min(0.12, v));
+    if (Math.abs(e) < STEP_M || Math.abs(airs[i] - airs[i - 1]) < 0.2) continue;
+    const landing = airs[i - 1] > airs[i] || (airs[i - 1] > 0 && airs[i] === 0), K = 8;
+    if (landing) {
+      // the frames before i come down to meet the ground: add e, fully at i-1, fading out K frames earlier
+      let k = 0; while (k < K && i - 1 - k >= 0 && (k === 0 || airs[i - 1 - k] > 0 || k < 3)) k++;
+      for (let j = 1; j <= k; j++) { const u = (k - j + 1) / k, w = u * u * (3 - 2 * u); y[i - j] += e * w; }
+    } else {
+      let k = 0; while (k < K && i + k < n && (k === 0 || airs[i + k] > 0 || k < 3)) k++;
+      for (let j = 0; j < k; j++) { const u = (k - j) / k, w = u * u * (3 - 2 * u); y[i + j] -= e * w; }
+    }
+  }
+  for (let i = 0; i < n; i++) frames[i].rooty = me.pyRound(y[i], 3);
 }
 
 function mirrorFrame(f) {
