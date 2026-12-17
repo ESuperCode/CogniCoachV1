@@ -670,7 +670,7 @@
       if (own) return own.script;
       // Nothing of the sport's own: the rest of the words said exactly ("gymnastics splits"), or words that only looked
       // like the sport ("bicycle crunches", "stair climber").
-      var h = K.named(t), rest = tokens(t.slice(0, h.at) + " " + t.slice(h.at + h.text.length)).filter(function (w) { return !/^(horse?|bike?|board|ski|team|men|women|olympic|sport|event|competition|game)$/.test(w); }), p = h.title ? rest.length ? fromPhrases(rest.join(" "), false, 1, true) : null : fromPhrases(t, false, 1, true), n = h.title ? rest.length : tokens(t).length;
+      var h = K.named(t), rest = tokens(t.slice(0, h.at) + " " + t.slice(h.at + h.text.length)).filter(function (w) { return /horse stance/.test(t) || !/^(horse?|bike?|board|ski|team|men|women|olympic|sport|event|competition|game)$/.test(w); }), p = h.title ? rest.length ? fromPhrases(rest.join(" "), false, 1, true) : null : fromPhrases(t, false, 1, true), n = h.title ? rest.length : tokens(t).length;
       // "bocce throw", "croquet hit": the sport's name with a plain word for playing it asks for how that sport throws or hits.
       if (h.title && rest.length && rest.every(function (w) { return /^(throw|toss|roll|shot|shoot|swing|stroke|hit|strike|play|action|technique|form)$/.test(w); })) return sig.script;
       return p && p.k.length === n && !sig.bare ? p.script : sig.script;

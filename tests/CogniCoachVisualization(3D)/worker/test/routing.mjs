@@ -136,7 +136,7 @@ for (const [sport, phrase, script] of recipes) {
   const r = P.resolveLocal(sport.replace(/ positions.*/i, "") + " " + phrase), want = P.motionNames(script), got = P.motionNames(r || "");
   if (!got.some((g) => want.includes(g))) { miss++; if (process.argv.includes("-v")) console.log("recipe", sport, "|", phrase, "->", r); }
 }
-if (miss > 22) bad++;
+if (miss > 22) { bad++; console.log(`RECIPE ${miss} database recipes are not reached (22 are known): run with -v to see them`); }
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");
 process.exit(bad || suffixBad ? 1 : 0);
