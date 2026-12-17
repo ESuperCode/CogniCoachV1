@@ -103,6 +103,13 @@ kickboard in both hands) now draw. New check in `test/gear.mjs`: every gear id f
 (three that only draw for their own move are listed with the reason); shown to catch an empty `swim_float`. None of
 the three is given to a sport yet (no move holds a kickboard with straight arms).
 
+### Static stand-ins (part 3, survey)
+Every sport move whose script is only stances, crouches or holds: 21, and each is a real held moment of its sport (a
+bowls player crouching to read the jack, a shooter lowering to breathe, a sumo crouch), not a stand-in for a skill.
+The fault check's "hardly moves" list: 8 motions, 7 are held by nature (archery draw, track stand, calf raises,
+shrugs, wrist curls, squat pulses, BMX manual); `tent_peg_gallop` was a real fault (5 cm of seat at a gallop) and now
+rides the gallop (10 cm). The sport-lead rule above already removed the static poses that played for a sport's name.
+
 ## Needs to be watched in the real 3D player
 | Prompt to type | What to look for |
 | --- | --- |
@@ -119,6 +126,7 @@ the three is given to a sport yet (no move holds a kickboard with straight arms)
 | `tug of war` | rope at hip height, through both hands, level |
 | `sidestroke` | legs open wide and snap shut |
 | `rope climb` | hands hand-over-hand on the rope, body rises |
+| `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
 | `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
 
@@ -126,4 +134,17 @@ the three is given to a sport yet (no move holds a kickboard with straight arms)
 - Nothing yet.
 
 ## Unfinished
-- See the list of tasks in the session brief; this section is filled in as work ends.
+- **How this was checked visually: it was not.** No headless WebGL view and no contact sheets were made; every claim
+  above is from the measurements (`motions/audit.mjs`, `motions/faults_test.mjs`, `faults.mjs travel()`). Everything in
+  the watch table needs eyes in the real player.
+- **Hands leaving two-handed implements.** Measured, not fixed or tested: of 164 motions where both hands hold one
+  implement, 83 let the hands drift apart by more than 5 cm (axe chop 18.6 cm, hammer throw 31, cricket shots about 16.5,
+  stickhandling 17). Plan: a compiler pass that keeps the trail hand at a fixed distance along the lead hand's grip
+  (needs arm IK in `script.js`), then a grip check in `faults_test.mjs` for every two-handed motion.
+- **376 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
+  floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
+- **73 sports still fill up with general training moves** (233 of 306 have 20 of their own). Not started.
+- **Kickboard, dance heels, flag rag** draw but no sport is given them yet.
+- Prompts seen wrong and left: "three point shot" (blowgun) and "jab cross" (no jab) without a sport named;
+  "left hand dribble" not mirrored.
+- **Needs Unity:** nothing found that the web side could not fix.
