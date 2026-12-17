@@ -277,7 +277,7 @@ Still open:
 - The two-handed backhand still meets the ball low (0.81 m).
 - The Python copy of the new dunk motion has not been run (no Python 3.6+ here).
 
-## 306 sports, and filming them (v=20261217f)
+## 306 sports, and filming them (v=20261217g)
 Asked for: swim strokes that look right, gear for every Olympic or widely played sport, at least 20 motions per sport.
 
 - 306 sports with their own gear, ground and words, each with at least 20 moves. SPORT_COVERAGE.md lists them all, and says
@@ -294,11 +294,11 @@ rule that now prevents it:
 - Cricket bowling ran off the pitch; cricket batting swung like baseball; the bocce throw had no ball and the wrong throw.
 - "Horse show jumping" patted the horse, "mogul skiing" did snowplough turns, "uneven bars" did a back tuck with no bars:
   a word that only names the sport no longer picks the move.
-- "Powerslide" brought a grind rail. The curling broom left the ice. The foil and pistol could not be seen.
+- "Powerslide" brought a grind rail. The curling broom left the ice, and the curler never let go of the stone (new delivery). The foil and pistol could not be seen.
 - A dive blended through the air back to the board at the end of each loop. It now cuts.
 - The first deploy of this work failed: the routing test had been failing without saying why. It names the fault now.
 
-Live site, real AI: 8 multi-step prompts in new sports, 8 sensible plans, about 4 to 6 s each.
+Live site, real AI: 13 multi-step prompts in new sports, 13 sensible plans, about 3 to 6 s each.
 
 Still open:
 - Not filmed: most single moves of most sports. They are only checked by the tests (gear fitted to 11,900 moves, both hands).

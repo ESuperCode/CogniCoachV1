@@ -20,6 +20,7 @@
   function grid(on, p, rows, c, o) { return part("grid", on, p, [], c, Object.assign({ cols: rows[0].length / 3, pts: [].concat.apply([], rows).map(num) }, o)); }
   function link(on, p, to, q, r, c, o) { return Object.assign({ on: on, p: p.map(num), to: to, q: q.map(num), s: [r], c: c }, o); }
   function node(n, on, p, o) { return Object.assign({ n: n, on: on, p: p.map(num) }, o); }
+  function STONE() { return par([loft("", [0, 0, 0], [[0, 0.1, 0.1, 0], [0.03, 0.14, 0.14, 0], [0.085, 0.14, 0.14, 0], [0.114, 0.1, 0.1, 0]], "#7C8288", { sm: 0.8 }), disc("", [0, 0.116, 0], 0.1, 0.008, RED), rod("", [[0, 0.12, -0.05], [0, 0.155, -0.04], [0, 0.155, 0.06]], 0.012, RED)], "cst"); }
   function par(list, n) { list.forEach(function (d) { d.par = n; delete d.on; }); return list; }
   function both(fn) { return fn("r", 1).concat(fn("l", -1)); }
   function lerp(a, b, u) { return a + (b - a) * u; }
@@ -728,10 +729,23 @@
     },
     // The ball comes round the pole into the striking hand, and is sent on round it.
     // The brush head stays on the ice and scrubs to and fro in front of the sliding stone.
+    // The delivery: the curler slides out behind the stone, lets go, and the stone runs on (to a spot in front of the brush if a sweep follows).
+    curling_run: function (c) {
+      var w = c.windows(/^curling_delivery$/), n = Math.max(1, +(/curling_delivery\([^)]*times=(\d+)/.exec(c.script) || [])[1] || 1), a = w[0][0], T = (w[0][1] - a) / n, k = 2.8 / Math.max(2.8, T) * (T < 2.8 ? 2.8 / T : 1), D = 1.9;
+      var u = function (t) { return clamp(t - a, 0, n * T - 0.001) % T * k; }, r = function (t) { return Math.floor(clamp(t - a, 0, n * T - 0.001) / T); }, e = function (v) { v = clamp((v - 0.6) / 2.2, 0, 1); return D * (1 - (1 - v) * (1 - v)) * Math.min(1, v * 6); };
+      c.slide(function (q, t) { return r(t) * D + e(u(t)); });
+      var sweep = has(c, /sweeping/), end = c.at(Math.min(c.last, a + n * T + 0.6)), h = function (q) { return c.pt(q, "RightHand"); }, hand = c.opts.left ? "LeftHand" : "RightHand"; h = function (q) { return c.pt(q, hand); };
+      c.add([node("cst", "world", [0, 0, 0], { track: c.track(function (q, t) {
+        var v = u(t), t1 = a + r(t) * T + 1.95 / k, p = h(v < 1.95 && t <= w[0][1] ? q : c.at(t1)); if (v < 1.95 && t <= w[0][1]) return [p[0], 0, p[2] + 0.02, 0, 0, 0];
+        var s = t - t1; if (sweep) { var goal = c.pt(end, "Pelvis")[2] + 1.5; return [p[0], 0, lerp(p[2] + 0.02, Math.max(goal, p[2] + 0.4), 1 - Math.exp(-s * 1.3)), 0, s * 50, 0]; }
+        return [p[0], 0, p[2] + 0.02 + 1.9 * s - 0.04 * s * s, 0, s * 50, 0]; }) })], STONE());
+    },
     curling_brush: function (c) {
-      var m = c.med(c.hands), hi = c.med(function (q) { return [0, c.pt(q, "RightHand")[1] - c.pt(q, "LeftHand")[1], 0]; })[1] > 0 ? "r" : "l", head = function (q) { var h = c.hands(q); return [h[0] + (h[0] - m[0]) * 1.2, 0.035, h[2] + 0.62 + (h[2] - m[2]) * 1.4]; };
+      var both = has(c, /curling_delivery/), sw = c.windows(/^sweeping$/), in1 = function (t) { return !both || sw.some(function (x) { return t >= x[0] - 0.05 && t <= x[1]; }); }, qs = c.s.filter(function (q) { return in1(q.t); }), mean = function (f) { return qs.reduce(function (o, q) { var v = f(q); return [o[0] + v[0] / qs.length, o[1] + v[1] / qs.length, o[2] + v[2] / qs.length]; }, [0, 0, 0]); };
+      var m = mean(c.hands), hi = both ? (c.opts.left ? "r" : "l") : c.med(function (q) { return [0, c.pt(q, "RightHand")[1] - c.pt(q, "LeftHand")[1], 0]; })[1] > 0 ? "r" : "l", side = c.opts.left ? 1 : -1;
+      var head = function (q, t) { if (!in1(t)) { var g = c.pt(q, c.opts.left ? "RightHand" : "LeftHand"); return [g[0] + side * 0.55, 0.035, g[2] + 0.5]; } var h = c.hands(q); return [h[0] + (h[0] - m[0]) * 1.2, 0.035, h[2] + 0.62 + (h[2] - m[2]) * 1.4]; };
       c.add([node("bh", "world", [0, 0, 0], { track: c.track(head) }), link(hi + "hand", [0, 0.05, 0], "bh", [0, 0.02, 0], 0.013, YEL)], par([box("", [0, 0, 0], [0.2, 0.04, 0.075, 0.012], BLK), box("", [0, -0.02, 0], [0.19, 0.02, 0.07, 0.004], BLUE)], "bh"));
-      var z = m[2] + 1.15; c.add([node("cst", "world", [m[0], 0, z], { osc: [8, 0.12, 0, 0, 1, 0] })], par([loft("", [0, 0, 0], [[0, 0.1, 0.1, 0], [0.03, 0.14, 0.14, 0], [0.085, 0.14, 0.14, 0], [0.114, 0.1, 0.1, 0]], "#7C8288", { sm: 0.8 }), disc("", [0, 0.116, 0], 0.1, 0.008, RED), rod("", [[0, 0.12, -0.05], [0, 0.155, -0.04], [0, 0.155, 0.06]], 0.012, RED)], "cst"));
+      if (!both) c.add([node("cst", "world", [m[0], 0, m[2] + 1.15], { osc: [8, 0.12, 0, 0, 1, 0] })], STONE());
     },
     // The partner of a throw or takedown: stands in the grips, goes over, down or back with the throw, and lies there.
     // [seconds into the move at normal speed, right, hips up, ahead, pitch (+ over its own front), roll]
