@@ -520,3 +520,44 @@ more("aerial_silks", `foot lock: silks_foot_lock; split: silks_split; russian cl
 more("tetherball", `wind up and hit: hands_up_ready(hold=0.5) | overhead_arm_strike; fist hit high: overhand_punch | overhead_arm_strike; block and hit back: arms_up_block | overhead_arm_strike; jump and hit: jump | overhead_arm_strike; backhand and forehand: one_hand_backhand | overhead_arm_strike; shuffle round: shuffle(times=2) | overhead_arm_strike; serve and follow: overhand_punch | shuffle(times=1) | overhead_arm_strike; finish it: overhead_arm_strike | overhead_arm_strike | fist_pump; duck the ball: low_crouch | hands_up_ready(hold=0.5); two fist and block: two_fist_punch | arms_up_block; ready and serve: hands_up_ready(hold=1) | overhand_punch; three hits: overhead_arm_strike | one_hand_backhand | overhead_arm_strike`);
 more("slamball", `bounce and dunk: trampoline_bounce(times=2) | dunk; dribble and lay up: hand_dribble(times=2) | running_lay_up; pass and dunk: chest_pass | trampoline_bounce(times=1) | dunk; block the dunk: trampoline_bounce(times=1) | arms_up_block; check and dribble: body_check | hand_dribble(times=2); fadeaway off the bounce: trampoline_bounce(times=1) | fadeaway_jump; bounce pass and cut: bounce_pass | run(pace=sprint, times=2); fast break: hand_dribble(times=2) | running_lay_up; jump shot off the dribble: hand_dribble(times=2) | one_hand_set_shot; rebound and dunk: arms_up_block | trampoline_bounce(times=1) | dunk`);
 more("throwball", `catch and throw back: two_hand_catch_high | two_hand_overhead_throw; jump throw: jump | two_hand_overhead_throw; push throw from the back: shuffle(times=1) | push_throw; serve throw: two_hand_overhead_throw(speed=0.8); quick return: two_hand_catch_high | push_throw; low catch and throw: low_scoop | two_hand_overhead_throw; dive and catch: side_dive; ready and throw: ready_arms(hold=1) | two_hand_overhead_throw`);
+
+// ---- scootering (gear.js puts the deck under the standing left foot and the bar in the hands)
+const deck = (d = 0.08) => ({ lf: [-0.03, 0, 0.12, 2], rf: [0.03, 0, -0.16, 20], drop: d });
+const sbar = (lean = 14) => on(T(lean, 0, 0, -6), H2(0.2, 0.1, 0.42, "out"));
+act("scooter_brake", "Scooter braking: gliding along, the back foot moves to the rear fender and presses it down onto the wheel while the knees bend and the weight goes back, slowing to a stop.",
+  [0, deck(), sbar(12)],
+  [0.5, { lf: [-0.03, 0, 0.12, 2], rf: [0.04, 0.06, -0.34, 10], drop: 0.08 }, sbar(10)],
+  [0.8, { lf: [-0.03, 0, 0.12, 2], rf: [0.04, 0.02, -0.36, 10], drop: 0.16 }, T(4, 0, 0, -6)],
+  [1.8, { lf: [-0.03, 0, 0.12, 2], rf: [0.04, 0.02, -0.36, 10], drop: 0.16 }, T(2, 0, 0, -6)],
+  [2.3, deck(), sbar(12)]);
+cyc("scooter_carve", "Scooter carving: both feet on the deck, knees bent low, lean the whole body and the bar into a turn one way and then the other in smooth S-curves.", 2.4,
+  [0, deck(0.14), sbar(16)],
+  [0.6, { body: B(0, -8, 12, 0, 0) }, deck(0.18), T(16, -8, 4, -6)],
+  [1.2, { body: B(0, 0, 0, 0, 0) }, deck(0.14), T(16, 0, 0, -6)],
+  [1.8, { body: B(0, 8, -12, 0, 0) }, deck(0.18), T(16, 8, -4, -6)]);
+hold("scooter_tuck", "Scooter downhill tuck: both feet on the deck, crouch low with the chest down near the bar and the elbows in to cut the wind.",
+  deck(0.3), T(40, 0, 0, -30), H2(0.18, 0.06, 0.4, "out"));
+more("scootering", `brake: scooter_push(times=2) | scooter_brake; carve: scooter_carve(times=2); downhill tuck: scooter_push(times=2) | scooter_tuck(hold=2); push and carve: scooter_push(times=3) | scooter_carve; ride and brake: scooter_ride | scooter_brake; hop and carve: scooter_bunny_hop | scooter_carve; push hop and brake: scooter_push(times=2) | scooter_bunny_hop | scooter_brake; tuck and carve: scooter_tuck(hold=1) | scooter_carve; commute: scooter_push(times=3) | scooter_ride | scooter_brake; skatepark line: scooter_push(times=2) | scooter_bunny_hop | scooter_carve | scooter_bunny_hop; slow down: scooter_carve | scooter_brake`);
+
+// ---- foosball: leaning over the table, a rod in each hand (gear.js fits the table to the hands)
+const rods = { rh: [0.24, 0.04, 0.42, "back"], lh: [-0.2, 0.04, 0.42, "back"] };
+act("foosball_pull_shot", "Foosball pull shot: with the ball set beside a forward player, slide that rod across fast with the right hand and snap the wrist to shoot as the man lines up with the gap.",
+  [0, GND(), F(0.18, -0.04, 0.18, 0.1, 0.08), T(16, 0, 0, 14), rods],
+  [0.6, T(18, 4, 0, 16), { rh: [0.12, 0.04, 0.42, "back"] }],
+  [0.9, T(18, 0, 0, 16), { rh: [0.34, 0.04, 0.42, "back"] }],
+  [1.0, { rh: [0.34, 0.1, 0.44, "down"] }],
+  [1.3, { rh: [0.32, 0.04, 0.42, "back"] }],
+  [1.8, T(16, 0, 0, 14), rods]);
+act("foosball_goalie_block", "Foosball goalie: both hands on the goalie and defence rods, sliding them together side to side to track the ball and block the shot.",
+  [0, GND(), F(0.18, -0.04, 0.18, 0.1, 0.08), T(14, 0, 0, 14), rods],
+  [0.4, { rh: [0.32, 0.04, 0.42, "back"], lh: [-0.12, 0.04, 0.42, "back"] }, T(14, -4, 0, 14)],
+  [0.8, { rh: [0.16, 0.04, 0.42, "back"], lh: [-0.28, 0.04, 0.42, "back"] }, T(14, 4, 0, 14)],
+  [1.2, { rh: [0.3, 0.04, 0.42, "back"], lh: [-0.14, 0.04, 0.42, "back"] }, T(14, -2, 0, 14)],
+  [1.6, rods, T(14, 0, 0, 14)]);
+act("foosball_pass", "Foosball pass: from the five-man rod, tap the ball sideways to set it, then pass it forward to the three-bar with a quick wrist roll of the left hand.",
+  [0, GND(), F(0.18, -0.04, 0.18, 0.1, 0.08), T(16, 0, 0, 14), rods],
+  [0.4, { lh: [-0.26, 0.04, 0.42, "back"] }],
+  [0.7, { lh: [-0.14, 0.04, 0.42, "back"] }],
+  [0.9, { lh: [-0.14, 0.1, 0.44, "down"] }],
+  [1.4, rods]);
+more("foosball", `pull shot: foosball_pull_shot; goalie block: foosball_goalie_block; pass: foosball_pass; pass and shoot: foosball_pass | foosball_pull_shot; block and pass: foosball_goalie_block | foosball_pass; rally and shoot: foosball_play(times=2) | foosball_pull_shot; score: foosball_pull_shot | fist_pump; full point: foosball_goalie_block | foosball_pass | foosball_pull_shot | fist_pump; two shots: foosball_pull_shot | foosball_pull_shot; defend: foosball_goalie_block | foosball_goalie_block; set and pass: foosball_play(times=1) | foosball_pass; quick shot: foosball_pull_shot(speed=1.3)`);

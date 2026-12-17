@@ -163,9 +163,20 @@ foot. Yo-yo: sleeper, walk the dog, around the world, rock the baby, loop the lo
 foot (now also what "pick up the stone" plays). Tag games: freeze, flag grab; "freeze tag", "chain tag", "playing tag"
 and the like now reach tag games (they went to kabaddi's raid touch). Four square: drills from its real hits. Twelve of
 the new moves are now in the routing tests. Pole dancing: chair spin, back hook spin, climb, body wave. Aerial
-silks: foot lock, split, Russian climb. Tetherball, slamball and throwball: drills from their real skills. A `speargun` is drawn in `gear.js` for the spearfishing moves.
+silks: foot lock, split, Russian climb. Tetherball, slamball and throwball: drills from their real skills. Scootering: brake, carve, downhill tuck. Foosball:
+pull shot, goalie block, pass. A `speargun` is drawn in `gear.js` for the spearfishing moves.
 Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
 a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
+
+### Blends between moves: which way round an arm turns
+The pair check (random two-move joins) caught `surf_snap` then `defensive_wall` with an arm 6 cm into the body for
+one frame. Cause: each joint's blend picked, frame by frame, whichever way round followed on from the last frame; that
+can lock onto the long way round, and the pose then jumped to the short way on the last frame. Only switching to "keep
+the target's sign" made other joins worse (7 of 2000 pairs, up to 17 cm), because the long way sometimes does keep an
+arm clear of the trunk. Now the arm route planner, which already tried waypoints for an arm that would pass through
+the body, also tries both ways of turning with and without each waypoint, and keeps the one that stays out of the
+body. 2000 random pairs: 1 bad before, 0 now; `npm test` now runs 2000 pairs instead of 400 (12 s).
+Also: a line shorter than the blend into it (a held pose given no time) now lasts until the blend is done.
 
 ### Sport move lists are checked in npm test
 `motions/sports_check.mjs` (every sport's moves name known motions, gear exists, at least 20 moves) was not part of
@@ -207,6 +218,7 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
 | `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
+| `scooter brake`, `scooter carve`, `foosball pull shot`, `foosball goalie` | deck stays under the feet; table at the hands |
 | `pole dancing chair spin`, `pole climb`, `aerial silks foot lock`, `aerial silks split` | carried round the pole; silk through the hands |
 | `hopscotch pick up`, `freeze tag`, `capture the flag grab the flag` | one foot stays up while bending; arms out wide and still |
 | `unicycle idle`, `unicycle backwards`, `pogo high bounce`, `yo-yo walk the dog`, `yo-yo around the world`, `upright row` | wheel and pogo stick under the feet; yo-yo string from the right hand; the bar rises with elbows high |
@@ -229,9 +241,9 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
 - **363 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
-- **50 sports still fill up with general training moves** (256 of 306 have 20 of their own). Paintball, scuba diving,
+- **49 sports still fill up with general training moves** (257 of 306 have 20 of their own). Paintball, scuba diving,
   snorkeling, spearfishing, juggling, hula hoop, chess, esports, skydiving, footgolf, paragliding, kite flying, unicycling, pogo and yo-yo done this round; next by how
-  often they are played: scootering, foosball, drone racing, hang gliding, wing foiling and the rest listed by
+  often they are played: drone racing, hang gliding, wing foiling and the rest listed by
   `motions/coverage.mjs`.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
   on tag games and capture the flag. The kickboard: the Unity side already has a `kickboard` prop held in both hands

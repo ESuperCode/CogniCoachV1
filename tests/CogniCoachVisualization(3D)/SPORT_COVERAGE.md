@@ -2,8 +2,8 @@
 
 Generated from the site's own sport list by `node motions/coverage.mjs` (in `worker`). Do not edit by hand.
 
-306 sports, 6992 moves and drills. Every sport has at least 20.
-256 sports reach 20 with their own moves; the other 50 are filled up with general training moves for that kind of sport.
+306 sports, 6993 moves and drills. Every sport has at least 20.
+257 sports reach 20 with their own moves; the other 49 are filled up with general training moves for that kind of sport.
 Many sports share motions (a run is a run), so the number of different motions is smaller: 1,126 in the library.
 
 | Sport | Wears and stands on | Holds or plays with | Own moves | Training | The moves |
@@ -101,7 +101,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | floorball |  | floorball stick, floorball, low goal | 21 | 0 | drag shot, goalkeeper, wrist shot, slap shot, one timer, push pass, stickhandling, backhand pass, ready, hit, face off, run and shoot, dribble and shoot, dribble and pass, pass and run, lifted pass, block, pass and shoot, dribble and slap, face off and pass, block and run |
 | flyboarding | flyboard, bike helmet, life jacket, water |  | 8 | 15 | hover, spin, two spins, hover and spin, slow hover, fast spin, long hover, spin and hover |
 | folk wrestling | martial belt, wrestling mat |  | 15 | 5 | double leg, single leg, hip throw, suplex, foot sweep, snap down, sprawl, stance, clinch, arm drag, stand up, shoulder throw, leg trip, snap down and sweep, clinch and throw |
-| foosball | foosball table |  | 6 | 17 | play, fast play, slow play, goal, long rally, goal celebration |
+| foosball | foosball table |  | 18 | 6 | play, fast play, slow play, goal, long rally, goal celebration, pull shot, goalie block, pass, pass and shoot, block and pass, rally and shoot, score, full point, two shots, defend, set and pass, quick shot |
 | footgolf | lawn | soccer ball | 20 | 5 | tee shot, putt, chip, run up and kick, curl, soft putt, celebrate, walk to the ball, read the green, read and putt, lay up, approach shot, chip out of the bunker, drive and walk, tee shot and celebrate, long putt, curl around a tree, two putts, approach and putt, sink it |
 | footvolley | sand | beach volleyball, beach volleyball net | 23 | 0 | volley, instep shot, inside foot pass, outside foot pass, chip, bicycle kick, header, dribble, step over, drag back, trap, chest trap, thigh trap, juggle, rabona, diving header, dribble and shoot, trap and pass, chest and volley, shark attack, shoulder set, thigh set, split step |
 | four square | street | volleyball | 20 | 6 | serve, smash, toss, two hand hit, ready, shuffle and hit, jump, dodge, serve after a bounce, return to the next square, low return, spike it down, ready in the square, shuffle and return, back up and hit, two hits, serve and ready, spike and ready, dodge out of the way, jump over the ball |
@@ -228,7 +228,7 @@ Many sports share motions (a run is a run), so the number of different motions i
 | sambo | martial belt, wrestling mat |  | 22 | 0 | osoto gari, uchi mata, tomoe nage, foot sweep, hip throw, shoulder throw, side breakfall, rolling breakfall, back breakfall, grip fighting, pin, armlock, triangle choke, closed guard, turnover, choke from behind, throw and pin, foot sweep into uchi mata, double leg, suplex, snap down, single leg |
 | sandboarding | sandboard, sand |  | 22 | 0 | edge to edge, trim, powerslide, pump, ollie, spin, tail grab, grab, nollie, stalefish, method, melon grab, tail press, nose press, 180 spin, 720 spin, backflip, linked turns, get up, walk up, jump and stop, tuck race |
 | savate | boxing gloves, boxing ring |  | 14 | 6 | fouette, chasse, high fouette, low kick, jab, cross, hook, uppercut, kick combination, revers, jab cross kick, spinning kick, slip and kick, stance |
-| scootering | kick scooter, skate helmet, street |  | 9 | 15 | push, ride, hop, fast push, two hops, ride and hop, slow ride, long ride, long push |
+| scootering | kick scooter, skate helmet, street |  | 20 | 4 | push, ride, hop, fast push, two hops, ride and hop, slow ride, long ride, long push, brake, carve, downhill tuck, push and carve, ride and brake, hop and carve, push hop and brake, tuck and carve, commute, skatepark line, slow down |
 | scuba diving | scuba tank, dive mask, fins | pool | 20 | 3 | swim, kick, hover, slow kick, swim and hover, float at the surface, tread water, streamline, scull, long swim, frog kick, mask clear, regulator recovery, helicopter turn, frog kick and turn, skills on the bottom, slow frog kick, turn around, frog kick into a hover, descend and clear the mask |
 | self defence | martial belt, dojo |  | 20 | 0 | front kick, side kick, round kick, low kick, jab, cross, elbow, knee, block, spinning back kick, palm strike, hip throw, foot sweep, jab cross knee, block and counter, low stance, crane stance, flying kick, breakfall, stance |
 | sepak takraw |  | sepak takraw ball, sepak net | 21 | 0 | inside kick, roll spike, roof kick, header, thigh, inside kick and spike, serve, juggle, block, two inside kicks, instep, chest, header and spike, thigh and inside, side flick, thigh and spike, header and block, juggle and spike, split step and kick, three inside kicks, chest and inside kick |

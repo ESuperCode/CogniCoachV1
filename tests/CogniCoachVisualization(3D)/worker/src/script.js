@@ -602,7 +602,9 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
       for (const [part, [tr]] of owners) opening[part] = tr.sample(0)[part];
       const ease = first ? 0 : easeSeconds(blendFrom, opening, samples[Math.max(0, samples.length - 4)][0]), wait = me.pyRound(ease * fps);
       eased += wait / fps;
-      const n = Math.max(1, me.pyRound(L * fps)) + wait;
+      // a line shorter than its blend (a held pose with no time given) lasts until the blend is done: cut short, the
+      // pose would snap the rest of the way in one frame
+      const n = Math.max(Math.max(1, me.pyRound(L * fps)) + wait, first ? 0 : Math.ceil((BLEND_SECONDS + ease) * fps) + 1);
       for (let i = 0; i < n; i++) {
         const t = Math.max(0, i - wait) / fps;
         const cur = copyPose(startPose);
@@ -666,20 +668,31 @@ function slerpDir(qa, qb, u) {
   return [a * qa[0] + b * qb[0], a * qa[1] + b * qb[1], a * qa[2] + b * qb[2], a * qa[3] + b * qb[3]];
 }
 
-function slerpSteady(a, b, u, prev) {
+// One leg of a blend, frame after frame (prev: what the last frame chose).
+// mode 0: of the two ways round, the one whose result follows on from the last frame (it can lock onto the long way).
+// mode 1: the target keeps the sign it had the frame before, and a new leg (seg changes) starts the short way.
+// Neither is right everywhere: the arm route below tries both for each arm and keeps the one that stays out of the body
+// (mode 0 alone took surf_snap into defensive_wall the long way and jumped to the short way in the last frame, an arm
+// 6 cm into the body; mode 1 alone sent other arms through the trunk the short way).
+function slerpSteady(a, b, u, prev, seg = 0, mode = 0) {
   const qa = me.matrixToQuat(a);
   let qb = me.matrixToQuat(b);
+  if (mode === 1) {
+    const ref = prev && prev.seg === seg ? prev.qb : qa;
+    if (me.qdot(ref, qb) < 0) qb = qb.map((v) => -v);
+    return { q: slerpDir(qa, qb, u), qb, seg };
+  }
   if (me.qdot(qa, qb) < 0) qb = qb.map((v) => -v);
   let q = slerpDir(qa, qb, u);
   if (prev) {
     const q2 = slerpDir(qa, qb.map((v) => -v), u);
-    if (Math.abs(me.qdot(q2, prev)) > Math.abs(me.qdot(q, prev)) + 1e-6) q = q2;
+    if (Math.abs(me.qdot(q2, prev.q)) > Math.abs(me.qdot(q, prev.q)) + 1e-6) q = q2;
   }
-  return q;
+  return { q, qb, seg };
 }
 
 // along: the [w, rotations] the blend really passes; the pose it heads for moves on while the blend runs.
-function armRoutePenetration(r0, along, side, wp) {
+function armRoutePenetration(r0, along, side, wp, mode = 0) {
   let worst = 0;
   const sh = side + "shoulder", el = side + "elbow";
   const last = new Map();
@@ -687,8 +700,9 @@ function armRoutePenetration(r0, along, side, wp) {
     const rot = {};
     for (const j in r1) {
       const via = wp && (j === sh || j === el);
-      const q = !via ? slerpSteady(r0[j], r1[j], u, last.get(j)) : u < 0.5 ? slerpSteady(r0[j], wp[j], u / 0.5, last.get(j)) : slerpSteady(wp[j], r1[j], (u - 0.5) / 0.5, last.get(j));
-      last.set(j, q); rot[j] = me.quatToMatrix(q);
+      const m = j === sh || j === el ? mode : 0;
+      const st = !via ? slerpSteady(r0[j], r1[j], u, last.get(j), 0, m) : u < 0.5 ? slerpSteady(r0[j], wp[j], u / 0.5, last.get(j), 1, m) : slerpSteady(wp[j], r1[j], (u - 0.5) / 0.5, last.get(j), 2, m);
+      last.set(j, st); rot[j] = me.quatToMatrix(st.q);
     }
     const world = me.worldRotations(rot);
     worst = Math.max(worst, bodyPenetration(world, me.forwardKinematics(world), side));
@@ -881,15 +895,14 @@ function buildFrames(samples, loop, fps, raw = false) {
         for (const [side, sign] of [["right", 1], ["left", -1]]) {
           const plain = armRoutePenetration(r0, along, side);
           if (plain <= 0.03) continue;
-          let best = null;
+          let best = [armRoutePenetration(r0, along, side, undefined, 1), { mode: 1 }];
           for (const wpa of ARM_WAYPOINTS) {
             const wp = { ...rot };
             wp[side + "shoulder"] = me.limbLocalRotation(wpa.raise, wpa.dir, wpa.twist, sign);
             wp[side + "elbow"] = me.rx(-wpa.elbow);
-            const d = armRoutePenetration(r0, along, side, wp);
-            if (!best || d < best[0]) best = [d, wp];
+            for (const mode of [0, 1]) { const d = armRoutePenetration(r0, along, side, wp, mode); if (d < best[0]) best = [d, { wp, mode }]; }
           }
-          if (best && (best[0] <= 0.03 || best[0] < plain - 0.02)) r[side] = best[1];
+          if (best[0] <= 0.03 || best[0] < plain - 0.02) r[side] = best[1];
         }
         routes.set(key, r);
       }
@@ -901,13 +914,13 @@ function buildFrames(samples, loop, fps, raw = false) {
       for (const j in rot) {
         let src = r0[j], dst = rot[j], u = w;
         const side = j === "rightshoulder" || j === "rightelbow" ? "right" : j === "leftshoulder" || j === "leftelbow" ? "left" : null;
-        const wp = side ? routes.get(key)[side] : undefined;
+        const route = side ? routes.get(key)[side] : undefined, wp = route && route.wp, mode = route ? route.mode : 0;
         if (wp) {
           if (w < 0.5) { src = r0[j]; dst = wp[j]; u = w / 0.5; } else { src = wp[j]; dst = rot[j]; u = (w - 0.5) / 0.5; }
         }
-        const q = slerpSteady(src, dst, u, prevBlend.get(j));
-        prevBlend.set(j, q);
-        blended[j] = me.quatToMatrix(q);
+        const st = slerpSteady(src, dst, u, prevBlend.get(j), wp ? (w < 0.5 ? 1 : 2) : 0, mode);
+        prevBlend.set(j, st);
+        blended[j] = me.quatToMatrix(st.q);
       }
       rot = blended;
       const s0 = blend.start.body;
