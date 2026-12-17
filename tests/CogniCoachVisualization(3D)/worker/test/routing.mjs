@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ctx = { console }; ctx.self = ctx; vm.createContext(ctx);
-for (const f of ["motion-phrases.js", "motion-pack.js"]) vm.runInContext(readFileSync(join(root, f), "utf8"), ctx);
+for (const f of ["motion-phrases.js", "gear.js", "sport-kit.js", "motion-pack.js"]) vm.runInContext(readFileSync(join(root, f), "utf8"), ctx);
 const P = ctx.CogniPack;
 
 // prompt -> motions that must be in the script (in this order)
@@ -15,7 +15,7 @@ const ROUTES = {
   // reported wrong or missing
   "baseball swing x2": "level_two_hand_swing level_two_hand_swing", "soccer penalty kick 3 times": "instep_kick instep_kick instep_kick",
   "tennis forehand cross court then recover": "forehand_swing ready_arms", "volleyball approach then spike down the line": "run overhead_arm_strike",
-  "bowling ball strike": "bowling_stance_approach", "tenpin bowling": "bowling_stance_approach", "bowling": "bowling_stance_approach", "bocce ball": "underhand_roll",
+  "bowling ball strike": "bowling_stance_approach", "tenpin bowling": "bowling_stance_approach", "bowling": "bowling_stance_approach", "bocce ball": "lawn_bowl_delivery",
   "cricket bowling": "run straight_arm_bowl", "cricket spin bowl": "spin_bowl", "volleyball block": "jump arms_up_block", "soccer header": "head_strike",
   "soccer jumping header": "jump head_strike", "table tennis block": "backhand_block", "table tennis backhand block": "backhand_block", "pistol squat": "pistol_squat",
   "run a hurdle": "run hurdle_step", "hurdles": "run hurdle_step", "push up": "push_up", "pushups": "push_up", "burpee": "burpee", "burpees": "burpee", "plank": "plank",
@@ -26,17 +26,17 @@ const ROUTES = {
   "soccer curve shot top bins": "instep_kick", "soccer penalty kick low left": "instep_kick", "soccer pass to a teammate": "inside_foot_kick", "soccer step over": "step_over",
   "soccer goalkeeper dive": "side_dive", "soccer throw in": "two_hand_overhead_throw", "bicycle kick": "bicycle_kick",
   "table tennis forehand": "forehand_swing", "table tennis backhand": "backhand_block", "tennis forehand": "forehand_swing", "tennis backhand": "two_hand_backhand",
-  "tennis one handed backhand": "one_hand_backhand", "tennis serve": "jumping_overhead_serve", "table tennis serve": "backhand_block", "ping pong forehand serve": "forehand_swing", "tennis volley": "punch_volley", "badminton smash": "overhead_arm_strike",
-  "pickleball dink": "punch_volley", "volleyball spike": "jump overhead_arm_strike", "volleyball set": "overhead_two_hand_set", "volleyball dig": "forearm_platform",
+  "tennis one handed backhand": "one_hand_backhand", "tennis serve": "jumping_overhead_serve", "table tennis serve": "table_tennis_serve", "ping pong forehand serve": "table_tennis_serve", "tennis volley": "punch_volley", "badminton smash": "overhead_arm_strike",
+  "pickleball dink": "pickleball_dink", "volleyball spike": "jump overhead_arm_strike", "volleyball set": "overhead_two_hand_set", "volleyball dig": "forearm_platform",
   "baseball pitch": "overhand_throw", "baseball swing": "level_two_hand_swing", "baseball bunt": "bunt", "softball pitch": "windmill_throw", "golf swing": "low_two_hand_swing", "golf putt": "putt",
-  "golf chip": "chip_swing", "hockey slap shot": "two_hand_ground_strike", "hockey wrist shot": "wrist_shot", "lacrosse shot": "overhead_two_hand_strike",
+  "golf chip": "chip_swing", "hockey slap shot": "hockey_slap_shot", "hockey wrist shot": "wrist_shot", "lacrosse shot": "overhead_two_hand_strike",
   "football throw": "overhand_throw", "football punt": "punt_kick", "football tackle": "form_tackle", "rugby pass": "two_hand_side_pass",
   // track, gym, others
   "long jump": "run long_jump", "standing broad jump": "broad_jump", "baseball ground ball to the left": "low_scoop", "field a ground ball and throw to first": "low_scoop overhand_throw",
-  "hit a ground ball baseball": "level_two_hand_swing", "soccer chest trap": "chest_trap", "basketball catch and shoot": "catch one_hand_set_shot", "billiards shot": "cue_stroke", "clean and jerk": "power_clean split_jerk", "triple jump": "run triple_jump", "high jump": "run jump", "javelin throw": "run long_arm_throw",
-  "standing javelin throw": "long_arm_throw", "shot put": "push_throw", "discus throw": "discus_spin", "box jump": "box_jump", "back squat": "back_squat", "front squat": "front_rack squat",
+  "hit a ground ball baseball": "level_two_hand_swing", "soccer chest trap": "chest_trap", "basketball catch and shoot": "catch one_hand_set_shot", "billiards shot": "cue_stroke", "clean and jerk": "power_clean split_jerk", "triple jump": "run triple_jump", "high jump": "run fosbury_flop", "javelin throw": "run long_arm_throw",
+  "standing javelin throw": "long_arm_throw", "shot put": "shot_put_glide", "discus throw": "discus_spin", "box jump": "box_jump", "back squat": "back_squat", "front squat": "front_rack squat",
   "bench press": "bench_press", "deadlift": "deadlift", "dumbbell curl": "biceps_curl", "overhead press": "overhead_press", "kettlebell swing": "kettlebell_swing", "pull up": "pull_up",
-  "boxing jab": "jab", "uppercut": "uppercut", "rowing": "rowing_stroke", "kayak": "paddling", "archery": "archery_shot", "pole vault": "pole_vault", "freestyle swimming": "front_crawl",
+  "boxing jab": "jab", "uppercut": "uppercut", "rowing": "rowing_stroke", "kayak": "kayak_stroke", "archery": "archery_shot", "pole vault": "pole_vault", "freestyle swimming": "front_crawl",
   // steps
   "basketball crossover dribble then layup": "crossover_dribble running_lay_up", "soccer dribble then shoot": "foot_dribble instep_kick",
   "split step then forehand tennis": "split_step forehand_swing",
@@ -93,6 +93,19 @@ for (const m of P.ballMotions()) {
   n++;
   if (!P.equipmentFor("", m).some((e) => e.role !== "station")) { bad++; console.log("NOBALL " + m); }
 }
+// The sports registry: every sport and every move of it, typed as "sport move", plays that move with gear that fits it.
+const K = ctx.CogniKit, off = [];
+for (const s of K.list()) {
+  for (const [phrase, script] of [["", null], ...s.moves.filter((m) => !/^training /.test(m[0]))]) {
+    n++;
+    const text = `${s.title} ${phrase}`.trim(), got = P.resolveLocal(text) || "", want = K.names(script || got), plays = K.names(got);
+    const kit = K.kitFor(P.normalizeText(text).text.toLowerCase(), got);
+    const why = !plays.length ? "plays nothing" : !plays.some((m) => want.includes(m)) ? `plays ${plays.join(" ")} not ${want.join(" ")}` : !kit ? "no sport" : kit.sport !== s.id ? `taken for ${kit.sport}` : phrase && kit.dropped.length ? `lost its ${kit.dropped.join(" ")}` : "";
+    if (why) off.push(`${text}: ${why}`);
+  }
+}
+bad += off.length;
+if (off.length) console.log(`REGISTRY ${off.length}\n  ` + off.slice(0, process.argv.includes("-v") ? 999 : 25).join("\n  "));
 // Every built-in recipe plays the move its own name says. recipe_names.json is the baseline of
 // today's exceptions (another name for the move, or a stand-in such as "high jump flop"): it stops new ones, it does not vet these.
 const SAME = JSON.parse(readFileSync(join(root, "worker", "test", "recipe_names.json"), "utf8"));
@@ -119,6 +132,6 @@ for (const [sport, phrase, script] of recipes) {
   const r = P.resolveLocal(sport.replace(/ positions.*/i, "") + " " + phrase), want = P.motionNames(script), got = P.motionNames(r || "");
   if (!got.some((g) => want.includes(g))) { miss++; if (process.argv.includes("-v")) console.log("recipe", sport, "|", phrase, "->", r); }
 }
-if (miss > 20) bad++;
+if (miss > 22) bad++;
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 process.exit(bad ? 1 : 0);

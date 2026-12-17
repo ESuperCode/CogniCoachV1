@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Motion contact sheets</title><body style="margin:0;background:#fff">
+<script src="../dist/motion-compiler.js"></script><script src="../../motion-phrases.js"></script>
+<script>
+// Rows of frames of any motions, drawn as simple solid figures: sheet([["name","script"],...], {frames, cols, side}) -> canvas.
+// The right limbs are darker. Two views per row when opt.two is set (three-quarter and side).
+var U = 1.75 / 82, D = Math.PI / 180;
+function mm(a, b) { var o = []; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) o.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return o; }
+function mv(m, v) { return [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]]; }
+function ad(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function eu(x, y, z) { var c = Math.cos, s = Math.sin; x *= D; y *= D; z *= D; return mm(mm([c(y), 0, s(y), 0, 1, 0, -s(y), 0, c(y)], [1, 0, 0, 0, c(x), -s(x), 0, s(x), c(x)]), [c(z), -s(z), 0, s(z), c(z), 0, 0, 0, 1]); }
+function pose(f) {
+  var r = function (j) { return eu(f[j + "x"] || 0, f[j + "y"] || 0, f[j + "z"] || 0); }, b = eu(f.positionx || 0, f.positiony || 0, f.positionz || 0), o = [0, (f.rooty || 0) / U + 37.5, 0];
+  var hip = mm(b, r("hip")), sp = mm(b, r("spine")), nk = mm(sp, r("neck")), neck = ad(o, mv(sp, [0, 30, 0])), seg = [];
+  seg.push([ad(o, mv(sp, [0, 4, 0])), ad(o, mv(sp, [0, 25, 0])), 8.6, "#2b7fd9"], [ad(o, mv(hip, [-4, 0, 0])), ad(o, mv(hip, [4, 0, 0])), 5.5, "#1c56a8"], [ad(neck, mv(nk, [0, 6, 0])), ad(neck, mv(nk, [0, 11, 0])), 6, "#9aa0a6"], [ad(neck, mv(nk, [0, 8, 5])), ad(neck, mv(nk, [0, 8, 7])), 2, "#d33"]);
+  [["right", 1, "#5d646b"], ["left", -1, "#b9bfc5"]].forEach(function (s) {
+    var n = s[0], k = s[1], sh = ad(o, mv(sp, [k * 11, 24, 0])), ms = mm(sp, r(n + "shoulder")), el = ad(sh, mv(ms, [0, -15, 0])), me = mm(ms, r(n + "elbow")), ha = ad(el, mv(me, [0, -16, 0]));
+    var hp = ad(o, mv(hip, [k * 6, -1, 0])), mh = mm(hip, r(n + "hip")), kn = ad(hp, mv(mh, [0, -16.5, 0])), mk = mm(mh, r(n + "knee")), an = ad(kn, mv(mk, [0, -17, 0])), toe = ad(an, mv(mk, [0, -1.5, 8]));
+    seg.push([sh, el, 2.9, s[2]], [el, ha, 2.4, s[2]], [ha, ad(ha, mv(me, [0, -3, 0])), 2.6, s[2]], [hp, kn, 4, s[2]], [kn, an, 3, s[2]], [an, toe, 2.5, "#1c56a8"]);
+  });
+  return seg;
+}
+function draw(g, seg, x0, y0, s, yaw, half) {
+  var cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), el = 12 * D, pj = function (p) { var X = p[0] * cy - p[2] * sy, Z = p[0] * sy + p[2] * cy; return [x0 - X * s, y0 - (p[1] * Math.cos(el) + Z * -Math.sin(el)) * s, Z * Math.cos(el) + p[1] * Math.sin(el)]; };
+  g.strokeStyle = "#d8dde2"; g.lineWidth = 1; [-40, 0, 40].forEach(function (a) { [[[a, 0, -40], [a, 0, 40]], [[-40, 0, a], [40, 0, a]]].forEach(function (l) { var p = pj(l[0]), q = pj(l[1]); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }); });
+  seg.map(function (q) { return [pj(q[0]), pj(q[1]), q[2], q[3]]; }).sort(function (a, b) { return a[0][2] + a[1][2] - b[0][2] - b[1][2]; }).forEach(function (q) {
+    g.lineCap = "round"; [["#222", 1.5], [q[3], 0]].forEach(function (st) { g.strokeStyle = st[0]; g.lineWidth = q[2] * 2 * s + st[1]; g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0] + 0.01, q[1][1]); g.stroke(); });
+  });
+}
+function sheet(list, opt) {
+  opt = opt || {}; window.HZ = 112 * (opt.tall || 1); var n = opt.frames || 6, W = opt.w || 92, H = opt.h || 108, cols = opt.cols || 2, rows = Math.ceil(list.length / cols), c = document.createElement("canvas"); c.width = cols * (n * W + 14); c.height = rows * (H + 13);
+  var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.font = "11px sans-serif";
+  list.forEach(function (it, i) {
+    it = [].concat(it); var cx = (i % cols) * (n * W + 14), y = Math.floor(i / cols) * (H + 13), fr; try { fr = CogniCoachMotion.compilePlan({ script: it[1] || it[0], title: "" }, opt.side || "right"); } catch (e) { g.fillStyle = "#c00"; g.fillText(it[0] + ": " + e.message, cx, y + 10); return; }
+    g.fillStyle = "#000"; var iss = (fr.report && fr.report.issues || []).join("; "); g.fillText(it[0] + (iss ? "  !! " + iss : ""), cx + 2, y + 10);
+    var f = fr.frames, a = 0.04, b = it[1] && /times|\n/.test(it[1]) ? 0.9 : 0.86;
+    for (var k = 0; k < n; k++) { g.save(); g.beginPath(); g.rect(cx + k * W, y + 13, W, H); g.clip(); draw(g, pose(f[Math.min(f.length - 1, Math.round(f.length * (a + (b - a) * k / (n - 1))))]), cx + (k + 0.5) * W, y + 13 + H * 0.88, H / HZ, opt.yaw == null ? 35 : opt.yaw); g.restore(); }
+  });
+  return c;
+}
+async function save(c, name) { var b = await new Promise(function (r) { c.toBlob(r, "image/jpeg", 0.8); }); return (await fetch("/save?name=" + name, { method: "POST", body: b })).text(); }
+</script></body></html>

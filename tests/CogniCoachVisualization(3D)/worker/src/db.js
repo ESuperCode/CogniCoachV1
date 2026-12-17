@@ -11,6 +11,10 @@ export const ALIASES = new Map(DATA.aliases);   // instant phrase -> script (ins
 export const NAME_ALIASES = DATA.name_aliases;  // names the model writes that are not database names
 export const RECIPES = DATA.recipes;            // [sport, phrase, script]
 export const NEUTRAL = DATA.neutral;
+// The sports registry (worker/motions/sports_*.mjs): how each sport is named, the motions in its library, and the ones only it owns.
+export const SPORTS = Object.entries(DATA.sports || {}).map(([id, s]) => ({ id, title: s.title, words: new RegExp(s.words), only: s.only, use: new Set(s.use) }));
+export const ONE_SPORT = new Set(SPORTS.flatMap((s) => s.only));
+export const sportsNamed = (text) => { const t = String(text).toLowerCase(); return SPORTS.filter((s) => s.words.test(t)); };
 
 export function hasMotion(name) {
   return Object.prototype.hasOwnProperty.call(MOTIONS, name);

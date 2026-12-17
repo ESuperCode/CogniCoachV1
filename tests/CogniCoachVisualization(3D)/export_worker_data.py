@@ -1,4 +1,4 @@
-"""Export the motion database for the Cloudflare Worker (worker/src/data/motion_data.json).
+"""Export the motion database for the Cloudflare Worker (worker/motions/base_data.json, then: node --import ./motions/json_hook.mjs motions/build.mjs).
 
 The Worker cannot run Python, so every motion is built here once for every parameter value it
 accepts (word parameters: every choice; number parameters: a fine grid that the Worker snaps to)
@@ -18,7 +18,7 @@ import motion_engine as me
 import motion_script as ms
 import sport_coverage as cov
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "worker", "src", "data", "motion_data.json")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "worker", "motions", "base_data.json")
 
 # number parameters -> grid step (the Worker snaps a request to the nearest grid value)
 GRID = {("stance", "depth"): 0.01, ("squat", "depth"): 0.01, ("turn", "deg"): 5, ("pivot_turn", "deg"): 5}

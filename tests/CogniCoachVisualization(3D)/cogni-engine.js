@@ -101,6 +101,15 @@
     curling_stone: {kind:"Throwable", hold:"Palm", action:"curling_delivery", alt:"curling_delivery", speed:3.2, angle:0, gain:1.3},
   };
 
+  // How the registry's implements play their ball: on the ground or in the air, how it leaves, how hard.
+  var USE = {
+    polo_mallet: { feed: "polo_ball", ground: true, elev: 6, min: 12, max: 40 }, gateball_mallet: { feed: "croquet_ball", ground: true, elev: 0, min: 3, max: 10 }, lawn_mallet: { feed: "croquet_ball", ground: true, elev: 0, min: 3, max: 10 },
+    padel_racket: { feed: "padel_ball", elev: 8, min: 10, max: 30 }, beach_tennis_paddle: { feed: "beach_tennis_ball", elev: 10, min: 8, max: 25 }, platform_paddle: { feed: "tennis_ball", elev: 8, min: 10, max: 28 }, paddleball_paddle: { feed: "beach_tennis_ball", elev: 6, min: 10, max: 30 },
+    floorball_stick: { feed: "floorball", ground: true, elev: 5, min: 10, max: 35 }, bandy_stick: { feed: "bandy_ball", ground: true, elev: 3, min: 12, max: 38 }, ringette_stick: { feed: "ringette_ring", ground: true, elev: 3, min: 10, max: 28 },
+    shinty_caman: { feed: "shinty_ball", ground: true, elev: 12, min: 12, max: 38 }, roller_hockey_stick: { feed: "roller_hockey_ball", ground: true, elev: 3, min: 12, max: 35 }, underwater_stick: { feed: "hockey_puck", ground: true, elev: 0, min: 2, max: 5 },
+    pelota_bat: { feed: "pelota", elev: 8, min: 14, max: 38 }, softball_bat: { feed: "softball", elev: 18, min: 14, max: 42 }, rounders_bat: { feed: "stool_ball", elev: 16, min: 10, max: 30 }, lapta_bat: { feed: "stool_ball", elev: 20, min: 12, max: 35 },
+    compound_bow: { projectile: "arrow", projectileSpeed: 80 }
+  };
   // Exercise at each station (primary, alternative).
   var STATION_MOVES = {
     pullup_bar: ["pull_up", "hanging_knee_raise"], plyo_box: ["step_up", "depth_jump"], dip_bars: ["dips", "l_sit"],
@@ -157,6 +166,13 @@
     unity = instance;
     var prev = root.cogniUnityEvent;
     root.cogniUnityEvent = function (type, payload) { onUnity(type, payload); if (typeof prev === "function") prev(type, payload); };
+    // Props and stations described as data (gear.js), built by Unity the first time they are used.
+    if (root.CogniGear) {
+      send("Define", JSON.stringify({ props: root.CogniGear.PROPS.filter(function (p) { return !HANDLING[p.id]; }), stations: root.CogniGear.STATIONS }));
+      root.CogniGear.PROPS.forEach(function (p) {
+        if (!HANDLING[p.id]) HANDLING[p.id] = Object.assign({ kind: p.kind, hold: p.hold, action: p.action, alt: p.alt, speed: p.speed, angle: p.angle, gain: p.gain || 1.3 }, USE[p.id]);
+      });
+    }
     return query("defs").then(function (d) {
       physics = { g: d.gravity, rho: d.rho, damping: d.damping };
       d.defs.forEach(function (x) { physDefs[x.id] = x; });
@@ -685,12 +701,19 @@
     tennis_net: { net: { z: 11.9, h: 0.914 }, land: 18.6, src: [0, 1.15, 23.2], bounceZ: 3.4, groundY: 0, feedT: [1.1, 0.5], maxSpeed: 40, angles: [2, 22], spin: 40, after: 1.6 },
     pickleball_net: { net: { z: 6.7, h: 0.86 }, land: 10.6, src: [0, 1.0, 12.9], bounceZ: 2.6, groundY: 0, feedT: [1.0, 0.45], maxSpeed: 20, angles: [3, 30], spin: 10, after: 1.4 },
     badminton_net: { net: { z: 6.7, h: 1.55 }, land: 11.2, src: [0, 2.4, 12.4], feedT: [1.3], maxSpeed: 32, angles: [4, 50], spin: 0, after: 1.6 },
+    padel_court: { net: { z: 6.7, h: 0.9 }, land: 12, src: [0, 1.0, 14], bounceZ: 3, groundY: 0, feedT: [1.0, 0.45], maxSpeed: 26, angles: [3, 40], spin: 15, after: 1.4 },
+    sitting_net: { net: { z: 2.6, h: 1.15 }, land: 5.5, src: [0, 1.3, 5.5], feedT: [0.9], maxSpeed: 15, angles: [0, 55], spin: 0, after: 1.3 },
+    beach_tennis_net: { net: { z: 6, h: 1.7 }, land: 10.5, src: [0, 1.9, 11.5], feedT: [1.1], maxSpeed: 24, angles: [4, 50], spin: 5, after: 1.4 },
+    beach_volleyball_net: { net: { z: 5, h: 2.43 }, land: 10, src: [0, 2.6, 11], feedT: [1.3], maxSpeed: 22, angles: [4, 60], spin: 0, after: 1.5 },
+    fistball_line: { net: { z: 5, h: 2 }, land: 15, src: [0, 2.2, 14], feedT: [1.3], maxSpeed: 26, angles: [4, 50], spin: 0, after: 1.5 },
+    sepak_net: { net: { z: 3.4, h: 1.52 }, land: 7.5, src: [0, 2.2, 6.8], feedT: [0.9], maxSpeed: 20, angles: [0, 65], spin: 0, after: 1.2 },
+    teq_table: { surface: { y: 0.72, x0: -0.8, x1: 0.8, z0: 1.75, z1: 4.65, e: 0.8 }, net: { z: 3.2, h: 0.9 }, land: 4, src: [0, 1.4, 5.6], feedT: [0.8], maxSpeed: 11, angles: [10, 70], spin: 0, after: 1 },
     volleyball_net: { net: { z: 6, h: 2.43 }, land: 11.5, src: [0, 2.6, 12.5], feedT: [1.4], maxSpeed: 24, angles: [4, 50], spin: 0, after: 1.6 }
   };
 
   // How the words describe the shot: spin, height, which way it bends. mirror: -1 for a left-footed / handed athlete.
   // Implements always played with one hand (the other arm stays free even when it comes close).
-  var ONE_HAND_ONLY = { table_tennis_paddle: 1, badminton_racket: 1, squash_racket: 1, racquetball_racket: 1, pickleball_paddle: 1,
+  var ONE_HAND_ONLY = { polo_mallet: 1, target_rifle: 1, biathlon_rifle: 1, shotgun: 1, padel_racket: 1, beach_tennis_paddle: 1, platform_paddle: 1, paddleball_paddle: 1, pelota_bat: 1, rounders_bat: 1, xistera: 1, epee: 1, sabre: 1, riding_crop: 1, target_pistol: 1, underwater_stick: 1, axe_hatchet: 1, compound_bow: 1, table_tennis_paddle: 1, badminton_racket: 1, squash_racket: 1, racquetball_racket: 1, pickleball_paddle: 1,
     fencing_foil: 1, relay_baton: 1, recurve_bow: 1, ski_pole: 1, curling_broom: 0 };
 
   function shotStyle(text, side) {
@@ -829,6 +852,8 @@
   // Stages the equipment for a demo clip (athlete at the origin facing +Z) and times it to the motion:
   // held props from the first frame, thrown ones released at the right moment (aimed at a hoop or goal that is
   // part of the drill), kicked and struck balls placed or fed so contact lands, stations set out in front.
+  // The best view of a kit: degrees round from behind, metres away, how far the aim is raised.
+  var SHOTS = [[/\brange\b/, [24, 3.6, 0.25]], [/\bvault_box\b/, [58, 6, 0.2]], [/\byacht\b/, [75, 11, 2.2]], [/\bdinghy\b/, [75, 8, 1.4]], [/windsurf_board/, [70, 6.5, 0.9]], [/\bcaber\b/, [75, 9, 1.8]], [/vault_pit|high_jump/, [75, 7, 0.4]], [/tug_rope/, [75, 5.5, 0]], [/shuffle_set/, [35, 4.6, 0]]];
   var STATION_PLACE = {
     basketball_hoop: { p: [0, 0, 4.85], yaw: 180 }, soccer_goal: { p: [0, 0, 14], yaw: 180 }, hockey_goal: { p: [0, 0, 9], yaw: 180 },
     lacrosse_goal: { p: [0, 0, 9], yaw: 180 }, tennis_net: { p: [0, 0, 11.9], yaw: 0 }, volleyball_net: { p: [0, 0, 6], yaw: 0 },
@@ -837,15 +862,29 @@
     table_tennis_table: { p: [0, 0, 2.1], yaw: 0 }, billiards_table: { p: [0, 0, 1.2], yaw: 0 }, punching_bag: { p: [0, 0, 0.75], yaw: 180 },
     netball_post: { p: [0, 0, 3.5], yaw: 180 }, handball_goal: { p: [0, 0, 8], yaw: 180 }, water_polo_goal: { p: [0, 1.4, 5], yaw: 180 }, cricket_stumps: { p: [0, 0, 20.4], yaw: 180 },
     field_goal_posts: { p: [0, 0, 25], yaw: 180 }, bowling_lane: { p: [0, 0, 0.6], yaw: 0 },
+    rugby_posts: { p: [0, 0, 22], yaw: 180 }, afl_posts: { p: [0, 0, 25], yaw: 180 }, gaelic_goal: { p: [0, 0, 14], yaw: 180 }, wide_goal: { p: [0, 0, 9], yaw: 180 }, low_goal: { p: [0, 0, 7], yaw: 180 },
+    korfball_post: { p: [0, 0, 3.5], yaw: 180 }, tchoukball_frame: { p: [0, 0, 6], yaw: 180 }, quidditch_hoops: { p: [0, 0, 7], yaw: 180 }, cage_goal: { p: [0, 0, 5], yaw: 180 }, disc_golf_basket: { p: [0, 0, 12], yaw: 180 },
+    padel_court: { p: [0, 0, 6.7], yaw: 0 }, beach_tennis_net: { p: [0, 0, 6], yaw: 0 }, sitting_net: { p: [0, 0, 2.6], yaw: 0 }, sepak_net: { p: [0, 0, 3.4], yaw: 0 }, beach_volleyball_net: { p: [0, 0, 5], yaw: 0 }, fistball_line: { p: [0, 0, 5], yaw: 0 }, teq_table: { p: [0, 0, 3.2], yaw: 0 }, roundnet_net: { p: [0, 0, 1.5], yaw: 0 },
+    boules_jack: { p: [0, 0, 7], yaw: 0 }, bowls_jack: { p: [0, 0, 14], yaw: 0 }, stake: { p: [0, 0, 9], yaw: 0 }, cornhole_board: { p: [0, 0, 8.2], yaw: 0 }, skittles: { p: [0, 0, 3.6], yaw: 0 }, pinsetter: { p: [0, 0, 9], yaw: 0 },
+    axe_target: { p: [0, 0, 4.2], yaw: 180 }, chop_block: { p: [0, 0, 0.62], yaw: 0 }, fronton: { p: [0, 0, 10], yaw: 180 }, gate_hoops: { p: [0, 0, 4], yaw: 0 }, wrestling_dummy: { p: [0, 0, 0.75], yaw: 180 }, wicket_stool: { p: [0, 0, 10], yaw: 180 },
+    yoga_mat: { p: [0, 0, 0], yaw: 0 }, long_jump_pit: { p: [0, 0, 6], yaw: 0 }, starting_blocks: { p: [0, 0, 0], yaw: 0 }, croquet_hoop: { p: [0, 0, 4], yaw: 0 }, gym_rings: { p: [0, 0, 0], yaw: 0 },
     target_wall: { p: [0, 0, 18], yaw: 180 }, archery_target: { p: [0, 0, 18], yaw: 180 }, dartboard: { p: [0, 0, 2.4], yaw: 180 }
   };
 
   // What a drill is aimed at and how big it is (half width, height): the camera keeps it in the picture.
-  var TARGET_SIZE = { basketball_hoop: [0.9, 3.95], soccer_goal: [2.6, 2.1], hockey_goal: [0.95, 1.25], lacrosse_goal: [0.95, 1.85], netball_post: [0.3, 3.1], handball_goal: [1.6, 2.1], water_polo_goal: [1.6, 2.4], cricket_stumps: [0.4, 0.9], field_goal_posts: [2.9, 7], target_wall: [2, 3], archery_target: [0.7, 1.7], dartboard: [0.3, 2] };
+  var TARGET_SIZE = { basketball_hoop: [0.9, 3.95], soccer_goal: [2.6, 2.1], hockey_goal: [0.95, 1.25], lacrosse_goal: [0.95, 1.85], netball_post: [0.3, 3.1], handball_goal: [1.6, 2.1], water_polo_goal: [1.6, 2.4], cricket_stumps: [0.4, 0.9], field_goal_posts: [2.9, 7], target_wall: [2, 3], archery_target: [0.7, 1.7], dartboard: [0.3, 2],
+    rugby_posts: [2.8, 8], afl_posts: [3.4, 6], gaelic_goal: [3.2, 3], wide_goal: [1.75, 2.1], low_goal: [0.8, 1.15], korfball_post: [0.3, 3.5], tchoukball_frame: [0.5, 1], quidditch_hoops: [1.6, 2.7], disc_golf_basket: [0.35, 1.4],
+    boules_jack: [0.5, 0.2], bowls_jack: [0.6, 0.2], stake: [0.5, 0.4], cornhole_board: [0.4, 0.4], skittles: [0.3, 0.2], axe_target: [0.6, 2.1], fronton: [3, 5], roundnet_net: [0.5, 0.3], sepak_net: [3, 1.6], teq_table: [0.9, 1] };
+  // Where a throw at each of these lands: the point in the station's own frame (it faces the thrower), and the angles tried.
+  var THROW_AT = {
+    korfball_post: { p: [0, 3.5, 0.22], a: [58, 55, 62, 50, 66], hoop: true }, tchoukball_frame: { p: [0, 0.55, 0.05], a: [-4, 0, 4, 8, 12] }, quidditch_hoops: { p: [0, 2.22, 0], a: [8, 12, 16, 20, 26] },
+    disc_golf_basket: { p: [0, 1, 0.1], a: [2, 4, 6, 9, 12, 16] }, axe_target: { p: [0, 1.17, 0.1], a: [2, 6, 10, 14, 18] }, cornhole_board: { p: [0, 0.31, -0.3], a: [35, 40, 30, 45] }, stake: { p: [0, 0.12, -0.12], a: [32, 38, 28, 44] },
+    boules_jack: { p: [0.05, 0.06, -0.25], a: [35, 40, 30, 45] }, bowls_jack: { p: [0.1, 0.07, -0.35], roll: true }, skittles: { p: [0, 0.08, 0.05], a: [18, 24, 12, 30] }, fronton: { p: [0.6, 2.2, 0.2], a: [4, 8, 12, 0, 16] }, dartboard: null
+  };
 
   // Which motions of a script touch the ball, and how often ("forehand_swing x2", "jab(times=3)").
-  var SWINGS = /^(forehand_swing|two_hand_backhand|one_hand_backhand|slice_backhand|punch_volley|backhand_block|drop_shot|lob_shot|level_two_hand_swing|bunt|forward_defense|sweep_shot|vertical_two_hand_swing|low_two_hand_swing|chip_swing|putt|wrist_shot|two_hand_ground_strike|backhand_stick_pass|saucer_pass|push_pass|overhead_two_hand_strike|hurley_strike|croquet_swing|cue_stroke|overhead_arm_strike|jumping_overhead_serve|underhand_serve|forearm_platform|overhead_two_hand_set|arms_up_block|head_strike)$/;
-  var CATCHES = /^(catch|scoop_ground_ball|two_hand_catch_high|over_shoulder_catch|low_scoop|side_dive|alley_oop_catch|high_mark)$/;
+  var SWINGS = /^(forehand_swing|two_hand_backhand|one_hand_backhand|slice_backhand|punch_volley|backhand_block|drop_shot|lob_shot|level_two_hand_swing|bunt|forward_defense|sweep_shot|vertical_two_hand_swing|low_two_hand_swing|chip_swing|putt|wrist_shot|two_hand_ground_strike|backhand_stick_pass|saucer_pass|push_pass|overhead_two_hand_strike|hurley_strike|croquet_swing|cue_stroke|overhead_arm_strike|jumping_overhead_serve|underhand_serve|forearm_platform|overhead_two_hand_set|arms_up_block|head_strike|polo_forehand|polo_backhand|polo_nearside|wheelchair_forehand|pickleball_dink|pickleball_third_shot_drop|pickleball_speed_up|pickleball_erne|padel_bandeja|padel_vibora|padel_back_wall|table_tennis_loop|table_tennis_backhand_flick|table_tennis_chop|table_tennis_serve|badminton_jump_smash|badminton_net_shot|badminton_backhand_clear|squash_boast|cricket_cover_drive|cricket_pull_shot|cricket_sweep|cricket_square_cut|cricket_scoop|softball_slap_hit|field_hockey_drag_flick|hockey_slap_shot|hockey_one_timer|lacrosse_overhand_shot|golf_bunker_shot|volleyball_jump_serve|roundnet_spike|volleyball_pancake|soccer_diving_header)$/;
+  var CATCHES = /^(catch|scoop_ground_ball|two_hand_catch_high|over_shoulder_catch|low_scoop|side_dive|alley_oop_catch|high_mark|cricket_keeper_stumping|ultimate_layout|rugby_lineout_jump|goalball_block)$/;
   function countMotions(script, re) {
     var n = 0;
     String(script || "").split("\n").forEach(function (line) {
@@ -1081,6 +1120,39 @@
     for (var t = 0; t <= pr.last + LIFT_DT; t += LIFT_DT) { var g = Math.max(0, Math.min(1, (t - inn) / 0.8)); out.push(+(d * share(t) + 0.6 * g * (2 - g)).toFixed(3)); }
     return out;
   }
+  // A dive from the board: feet on it until they leave, then the whole body falls the way a body does and goes in head
+  // first, clear of the board. -> { lift, slide, go, wet, height, dir } or null
+  function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  // Where the last flight of the clip comes down (z of the feet), or null when nothing leaves the ground.
+  function lastLanding(pr) {
+    var s = pr.samples, y = function (q) { return Math.min(q.LeftFoot[1], q.RightFoot[1]); }, floor = Math.min.apply(null, s.map(y)), top = -1;
+    for (var i = 0; i < s.length; i++) if (y(s[i]) > floor + 0.16) top = i;
+    if (top < 0 || top >= s.length - 1) return null;
+    for (i = top; i < s.length && y(s[i]) > floor + 0.06; i++);
+    return s[Math.min(i, s.length - 1)];
+  }
+  function planDive(pr, clip, script) {
+    var ls = root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || [], t0 = 0, s = pr.samples, found = false;
+    for (var i = 0; i < ls.length && !found; i++) { if (Object.keys(ls[i].parts || {}).some(function (k) { return root.CogniPack.dives(ls[i].parts[k]); })) found = true; else t0 += +ls[i].seconds || 0; }
+    var up = function (q) { return q.Head[1] - q.Pelvis[1]; }, feet = function (q) { return Math.min(q.LeftFoot[1], q.RightFoot[1]); }, q0 = sampleNear(pr, t0), floor = Math.min(feet(q0), q0.Head[1], q0.LeftHand[1]), arm = up(q0) < 0;
+    var goQ = s.filter(function (q) { return q.t > t0 + 0.1 && (arm ? up(q) > -0.62 : feet(q) > floor + 0.1 || up(q) < 0.5); })[0];
+    if (!goQ) return null;
+    var inQ = null;
+    for (i = s.length - 1; i >= 0 && s[i].t > goQ.t + 0.3 && up(s[i]) < -0.68; i--) inQ = s[i];
+    if (!inQ) inQ = s[s.length - 1];
+    // The board is as high as the time in the air says (a 1 m to a 5 m one).
+    var Ta = Math.max(0.4, inQ.t - goQ.t), H = clampN(WATER + 1.15 - (goQ.Pelvis[1] - floor) + 0.5 * physics.g * Ta * Ta - 4.4 * Ta, WATER + 0.9, WATER + 4.2), go = goQ.t, wet = inQ.t, T = Math.max(0.4, wet - go), dir = /back_dive|inward/.test(script) ? -1 : 1, lift = [], slide = [];
+    var y0 = goQ.Pelvis[1] - floor + H, yIn = WATER + 1.15, v0 = (yIn - y0 + 0.5 * physics.g * T * T) / T, vIn = v0 - physics.g * T, z0 = goQ.Pelvis[2], far = 1.5;
+    for (var t = 0; t <= pr.last + LIFT_DT; t += LIFT_DT) {
+      var q = sampleNear(pr, t), w = t - go, deep = t - wet;
+      if (w <= 0) { lift.push(+(H - floor).toFixed(3)); slide.push(0); continue; }
+      // Under water it slows down within a couple of metres.
+      var y = deep <= 0 ? y0 + v0 * w - 0.5 * physics.g * w * w : yIn + vIn / 3.2 * (1 - Math.exp(-3.2 * deep));
+      var z = z0 + dir * far * Math.min(1, w / T) + (deep > 0 ? dir * 0.5 * (1 - Math.exp(-2 * deep)) : 0), ease = Math.min(1, w / 0.12);
+      lift.push(+((y - q.Pelvis[1]) * ease + (H - floor) * (1 - ease)).toFixed(3)); slide.push(+((z - q.Pelvis[2]) * ease).toFixed(3));
+    }
+    return { lift: lift, slide: slide, go: go, wet: wet + 0.45, height: H, dir: dir, z: (q0.LeftFoot[2] + q0.RightFoot[2]) / 2 };
+  }
   function slideBy(pr, slide) { pr.samples.forEach(function (q) { var z = liftAt(slide, q.t); POINTS.forEach(function (k) { if (q[k]) q[k][2] += z; }); }); }
   function liftAt(lift, t) { var u = Math.max(0, Math.min(lift.length - 1.001, t / LIFT_DT)), k = Math.floor(u); return lift[k] + (lift[k + 1] - lift[k]) * (u - k); }
   var POINTS = ["LeftHand", "RightHand", "LeftFoot", "RightFoot", "Head", "Pelvis", "Chest", "HeldR", "HeldL", "HeldBoth", "Sweet"];
@@ -1107,9 +1179,9 @@
   }
 
   // Someone for the ball to go to, where its flight comes down to the hands (or its roll ends).
-  var RECEIVED = /^(soccer_ball|basketball|american_football|rugby_ball|baseball|softball|cricket_ball|volleyball|hockey_puck|field_hockey_ball|lacrosse_ball|frisbee|handball|netball|dodgeball|futsal_ball|medicine_ball|kickball|sepak_takraw_ball|water_polo_ball)$/;
+  var RECEIVED = /^(soccer_ball|basketball|american_football|australian_football|gaelic_football|beach_soccer_ball|beach_volleyball|korfball|tchoukball|goalball|floorball|bandy_ball|ringette_ring|shinty_ball|roller_hockey_ball|wiffle_ball|stool_ball|fistball|rugby_ball|baseball|softball|cricket_ball|volleyball|hockey_puck|field_hockey_ball|lacrosse_ball|frisbee|handball|netball|dodgeball|futsal_ball|medicine_ball|kickball|sepak_takraw_ball|water_polo_ball)$/;
   // Sent down an open field or lane on purpose: golf, the throwing events, a batted ball (ctx.open).
-  var OPEN_FIELD = /^(golf_ball|javelin|discus|shot_put|hammer|sliotar|croquet_ball|bocce_ball|bowling_ball|billiard_ball|curling_stone|horseshoe|cornhole_bag|boomerang|dart|arrow|keg|atlas_stone|sandbag|slam_ball|pull_buoy)$/;
+  var OPEN_FIELD = /^(golf_ball|javelin|discus|shot_put|hammer|sliotar|croquet_ball|bocce_ball|bowling_ball|billiard_ball|curling_stone|horseshoe|cornhole_bag|boomerang|dart|arrow|keg|atlas_stone|sandbag|slam_ball|pull_buoy|polo_ball|boule|jack_ball|lawn_bowl|five_pin_ball|hammer_weight|quoit|molkky_pin|golf_disc|axe_hatchet|throwing_knife|pelota|roundnet_ball)$/;
   function receive(steps, ctx, equip) {
     if (ctx.self) return;
     var placed = [];
@@ -1136,6 +1208,13 @@
         ctx.targets.push({ p: stand, half: 0.5, h: 1.8 });
       });
     });
+  }
+
+  // A flight cut where it comes closest to a mark (a board, a stake, a frame), if it comes within d of it.
+  function pathUntil(path, at, d) {
+    var best = 1e9, k = 0, n = path.length / 3;
+    for (var i = 0; i < n; i++) { var g = len(sub(pathPoint(path, i), at)); if (g < best) { best = g; k = i; } }
+    return best < Math.max(d, 0.4) ? path.slice(0, (k + 1) * 3) : path;
   }
 
   // The distance from a point to the athlete's trunk at that moment, less the trunk's own thickness there.
@@ -1233,10 +1312,33 @@
       .then(function (pr0) { return impl && !swing && !ONE_HAND_ONLY[impl] && twoHanded(pr0) ? probe(clip, 0, [0, 0, 0], 72, { travel: true, prop: impl, held: heldBall, left: left, twoHand: true }) : pr0; }).then(function (pr) {
       var steps = [{ t: 0, op: "clear" }], rim = null, goal = null, court = null, fwd = [0, 0, 1], last = pr.last;
       var dunking = /\b(dunk|alley_oop_catch)\b/.test(String(script)), dunk = null, lift = null, slide = null, start = null, inPool = equip.some(function (e) { return e.prop === "pool"; });
-      if (inPool) { lift = waterLift(pr, clip); raise(pr, lift); start = diveAt(clip); if (start && start.go < 1e5) { slide = diveSlide(pr, start.go); slideBy(pr, slide); } }
+      var board = inPool && root.CogniPack.dives(script) ? planDive(pr, clip, String(script)) : null;
+      if (board) { start = { go: board.go, wet: board.wet, board: true }; lift = board.lift; slide = board.slide; raise(pr, lift); slideBy(pr, slide); }
+      else if (inPool) { lift = waterLift(pr, clip); raise(pr, lift); start = diveAt(clip); if (start && start.go < 1e5) { slide = diveSlide(pr, start.go); slideBy(pr, slide); } }
       else if (dunking && pr.samples[0].HeldR) {
         dunk = planDunk(pr, left ? "HeldL" : "HeldR", (physDefs.basketball || { radius: 0.12 }).radius || 0.12);
         if (dunk) { lift = dunk.lift; raise(pr, lift); }
+      }
+      // What the sport wears, rides and stands on: fitted to where the body is in this clip. A ride carries the body
+      // (seat, deck, water line), so everything after this works with where it ends up.
+      var kit = root.CogniKit && root.CogniGear ? root.CogniKit.kitFor(root.CogniPack.normalizeText(text || "").text.toLowerCase(), script) : null, worn = null;
+      // What the exercise itself hangs on, sits on or pushes: there for every sport, and instead of a station standing elsewhere.
+      var app = root.CogniGear ? root.CogniGear.apparatus(script, text) : { wear: [], drop: [] }, wears = kit && !app.alone ? kit.wear.slice() : [];
+      if (wears.some(function (w) { return root.CogniGear.rides.indexOf(w) >= 0 || /^(high_bar|parallel_bars|pommel|beam|climb_rope)$/.test(w); })) app = { wear: [], drop: [] };
+      // A heavy bag hangs in a gym, a bout is in a ring: never both.
+      if (equip.some(function (e) { return e.prop === "punching_bag"; })) {
+        if (/shadow|\bspar|\bring\b|\bbout\b|opponent/.test(String(text || "").toLowerCase())) equip = equip.filter(function (e) { return e.prop !== "punching_bag"; });
+        else wears = wears.filter(function (w) { return !/_ring$|cage|octagon/.test(w); });
+      }
+      app.wear.forEach(function (w) { if (wears.indexOf(w) < 0) wears.push(w); });
+      if (app.drop.length) equip = equip.filter(function (e) { return !app.drop.some(function (r) { return r.test(e.prop); }); });
+      if (wears.length || board) {
+        worn = root.CogniGear.fit(board ? wears.concat("springboard") : wears, pr.samples, { lines: root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || null, words: String(text || "").toLowerCase(), script: String(script), left: left, floor: 0, board: board });
+        if (worn.lift) {
+          raise(pr, worn.lift);
+          lift = lift ? lift.map(function (y, i) { return y + (worn.lift[Math.min(i, worn.lift.length - 1)] || 0); }) : worn.lift;
+        }
+        if (worn.slide) { if (!lift) lift = worn.slide.map(function () { return 0; }); slideBy(pr, worn.slide); slide = slide ? slide.map(function (z, i) { return z + (worn.slide[Math.min(i, worn.slide.length - 1)] || 0); }) : worn.slide; }
       }
       addHands(pr);
       var blocking = /arms_up_block/.test(String(script));
@@ -1250,7 +1352,7 @@
       }
       if (dunk) equip = equip.map(function (e) { return e.prop === "basketball" ? Object.assign({}, e, { role: "thrown" }) : e; });   // caught or carried, it ends up thrown down
       // How far the approach carries the athlete: the goal and the hoop keep their distance from the shot, not the start.
-      var names0 = root.CogniPack.motionNames(script || ""), overhead = names0.indexOf("bicycle_kick") >= 0, frontWall = 0, posts = null, bowl = null;
+      var names0 = root.CogniPack.motionNames(script || ""), overhead = names0.indexOf("bicycle_kick") >= 0, frontWall = 0, posts = null, bowl = null, throwAt = null;
       var keeping = names0.some(function (n) { return /^(side_dive|goalkeeper_set)$/.test(n); }) && !equip.some(function (e) { return e.role === "kicked"; });
       // A pass, a throw-in: thrown to someone, not at the goal or hoop.
       var passOnly = /\bpass|\bfeed\b|outlet|throw ?in\b/.test(lowT) && !/\bshot|shoot|score|lay ?-?up|dunk|free throw/.test(lowT);
@@ -1275,6 +1377,7 @@
           // Centred on the swim; a racing start stands on the block at the end wall.
           var zs = pr.samples.map(function (q) { return q.Pelvis[2]; }), z0 = Math.min.apply(null, zs), z1 = Math.max.apply(null, zs);
           at = { p: [0, 0, ctx.dive ? POOL_END + POOL_L / 2 : (z0 + z1) / 2], yaw: 0 };
+          if (board) at.p = [0, 0, board.dir * (POOL_L / 2 - 1.1)];
           ctx.pool = at.p;
         }
         // Shot at from 11 m out; behind a goalkeeper; behind the back of a bicycle kick (it goes over the head).
@@ -1283,12 +1386,18 @@
         if (e.prop === "netball_post") at = { p: [0, 0, shotZ + 3.5], yaw: 180 };
         if (e.prop === "water_polo_goal") at = { p: [0, WATER, shotZ + 5], yaw: 180 };
         if (e.prop === "target_wall" && equip.some(function (q) { return /^(squash_ball|racquetball)$/.test(q.prop); })) { at = { p: [0, 0, 5.5], yaw: 180 }; frontWall = 5.4; }
+        if (e.prop === "target_wall" && kit && /^(paddleball|american_handball)$/.test(kit.sport)) { at = { p: [0, 0, 5.5], yaw: 180 }; frontWall = 5.4; }
+        // The sand is where the jump ends.
+        if (e.prop === "long_jump_pit") { var ld = lastLanding(pr); at = { p: [0, 0, ld ? Math.max(ld.LeftFoot[2], ld.RightFoot[2]) - 1.3 : pr.samples[pr.samples.length - 1].Pelvis[2] + 3], yaw: 0 }; }
         if (e.prop === "basketball_hoop") {
           var hk = left ? "HeldL" : "HeldR", qD = dunk && sampleNear(pr, dunk.t);
           if (qD) at = { p: [qD[hk][0], 0, qD[hk][2] + 0.25], yaw: 180 };
           else if (/running_lay_up|euro_step/.test(String(script)) && shotQ) at = { p: [shotQ.Pelvis[0], 0, shotZ + 1.35], yaw: 180 };
           else at = { p: [0, 0, shotZ + 4.85], yaw: 180 };
         }
+        if (/^(rugby|afl)_posts$/.test(e.prop)) { at = { p: [0, 0, shotZ + at.p[2]], yaw: 180 }; if (equip.some(function (q) { return q.role === "kicked"; })) posts = at.p; }
+        if (e.prop === "gaelic_goal" || THROW_AT[e.prop] && e.prop !== "bowls_jack") at = { p: [0, 0, shotZ + at.p[2]], yaw: at.yaw };
+        if (THROW_AT[e.prop]) { var ta0 = e.prop === "boules_jack" && /lawn_bowl_delivery|underhand_roll/.test(String(script)) ? { p: [0.1, 0.07, -0.3], roll: true } : THROW_AT[e.prop], ry = at.yaw * DEG; throwAt = Object.assign({}, ta0, { at: add(at.p, [ta0.p[0] * Math.cos(ry) + ta0.p[2] * Math.sin(ry), ta0.p[1], ta0.p[2] * Math.cos(ry) - ta0.p[0] * Math.sin(ry)]), id: e.prop }); }
         if (e.prop === "field_goal_posts") { at = { p: [0, 0, shotZ + 25], yaw: 180 }; posts = at.p; }
         if (e.prop === "bowling_lane") {
           // The foul line just past the hand at its lowest: the ball is set down there, not thrown.
@@ -1310,7 +1419,7 @@
         var r = at.yaw * DEG;
         if (e.prop === "basketball_hoop") rim = add(at.p, [Math.sin(r) * 0.25, 3.05, Math.cos(r) * 0.25]);
         if (e.prop === "netball_post") rim = add(at.p, [Math.sin(r) * 0.19, 3.05, Math.cos(r) * 0.19]);
-        if (/goal$/.test(e.prop)) goal = { center: at.p, forward: [Math.sin(r), 0, Math.cos(r)], width: e.prop === "soccer_goal" ? 5 : /hand|water/.test(e.prop) ? 3 : 1.83, height: /soccer|handball/.test(e.prop) ? 2 : /water/.test(e.prop) ? 0.9 : e.prop === "hockey_goal" ? 1.22 : 1.83 };
+        if (/goal$/.test(e.prop)) goal = { center: at.p, forward: [Math.sin(r), 0, Math.cos(r)], width: e.prop === "soccer_goal" ? 5 : e.prop === "gaelic_goal" ? 6 : e.prop === "wide_goal" ? 3.3 : e.prop === "low_goal" ? 1.5 : /hand|water/.test(e.prop) ? 3 : 1.83, height: /soccer|handball|wide|gaelic/.test(e.prop) ? 2 : e.prop === "low_goal" ? 1.05 : /water/.test(e.prop) ? 0.9 : e.prop === "hockey_goal" ? 1.22 : 1.83 };
         if (COURTS[e.prop]) { court = COURTS[e.prop]; ctx.surface = court.surface || null; }
         if (e.prop === "volleyball_net" && blocking) court = { net: { z: 0.75, h: 2.43 }, land: 4.5, src: [0.3, 3.0, 5], groundY: 0, feedT: [0.4], maxSpeed: 14, angles: [-50, 25], block: true, spin: 0, after: 1 };
       });
@@ -1321,7 +1430,7 @@
         if (e.role === "held" || e.role === "thrown") {
           var twoBall = h.hold === "TwoHandAxis" || h.hold === "TwoHandBall";
           // A two-handed swing takes both hands on the handle; a pair of dumbbells for a two-arm exercise.
-          var hand = twoBall || (h.kind === "Implement" && two && !ONE_HAND_ONLY[e.prop]) ? "both" : h.projectile ? (left ? "right" : "left") : (left ? "left" : "right");
+          var hand = twoBall || e.prop === "hammer" || (h.kind === "Implement" && two && !ONE_HAND_ONLY[e.prop]) ? "both" : h.projectile ? (left ? "right" : "left") : (left ? "left" : "right");
           if (dunk && e.prop === "basketball") { hand = left ? "left" : "right"; twoBall = false; }   // slammed with one hand
           var s0 = pr.samples[0], names_ = root.CogniPack.motionNames(script || ""), got = null;
           // Fielded, then thrown: the ball comes to the hands first.
@@ -1376,6 +1485,22 @@
             var from = hand === "both" ? (rel.HeldBoth || mul(add(rel.RightHand, rel.LeftHand), 0.5)) : (rel[eff === "LeftHand" ? "HeldL" : "HeldR"] || rel[eff]);
             var w = mul(cross([0, 1, 0], dir), -8), v = null;
             if (target) v = solveForEntry(from, target, e.prop, w, 42);
+            var hitAt = throwAt && !isPass && !target && !atGoal ? throwAt : null;
+            if (hitAt && hitAt.roll) {
+              // Set down close to the ground and rolled to rest beside the mark.
+              var rBl = (physDefs[e.prop] || { rest: 0.06 }).rest || 0.06, toB = [hitAt.at[0], rBl, hitAt.at[2]], gB = [from[0], rBl, from[2] + 0.35], dB = len(flat(sub(toB, gB))), TB = Math.sqrt(2 * dB / 0.5), pB2 = [], dirB = norm(flat(sub(toB, gB)));
+              for (var bt2 = 0; bt2 <= 0.12; bt2 += FLY_DT) pB2.push(from[0], Math.max(rBl, from[1] + (rBl - from[1]) * bt2 / 0.12), from[2] + 0.35 * bt2 / 0.12);
+              for (bt2 = FLY_DT; bt2 <= TB; bt2 += FLY_DT) { var dd2 = 0.5 * TB * bt2 - 0.25 * bt2 * bt2, side2 = 0.5 * Math.sin(Math.PI * Math.min(1, dd2 / dB)); pB2.push(gB[0] + dirB[0] * dd2 + side2, rBl, gB[2] + dirB[2] * dd2); }
+              steps.push({ t: rel.t, op: "fly", prop: tag, path: pB2, dt: FLY_DT, v: [0, 0, 0], w: [4, 0, 0], landed: "mark" });
+              ctx.checks.push({ ok: from[1] < 0.6, what: e.prop + " is dropped from " + (from[1] * 100).toFixed(0) + " cm" });
+              return;
+            }
+            if (hitAt) {
+              for (var hi = 0; hi < hitAt.a.length && !v; hi++) { var hv2 = solveAimed(from, hitAt.at, hitAt.a[hi], e.prop, [0, 0, 0]); if (hv2 && len(hv2) < 45) v = hv2; }
+              ctx.checks.push({ ok: !!v, what: "no throw reaches the " + hitAt.id.replace(/_/g, " ") });
+              w = hitAt.hoop ? w : [0, 0, 0];
+              spec.applied = { kind: "mark", at: hitAt.id, ms: v ? +len(v).toFixed(1) : null };
+            }
             if (atGoal) {
               // Thrown at goal: into a corner, flat and hard.
               var tx = (spec.side != null ? spec.side : 0.75 * style.mirror) * (goal.width / 2 - 0.3), ty = 0.18 + (spec.height != null ? spec.height : 0.7) * (goal.height - 0.4);
@@ -1398,7 +1523,7 @@
             }
             if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, dribbleEnd(clip, target || passTo ? rel.t - 0.12 : last * 0.95)).forEach(function (d) { steps.push(d); });
             var fs = flyStep(rel.t, tag, from, v, e.prop, w, target ? throughHoop(rim) : atGoal && spec.applied && spec.applied.kind === "goal" && spec.applied.ms ? overLine(goal) : null);
-            if (target) fs.landed = "hoop"; else if (atGoal) fs.landed = "goal"; else if (e.prop === "cricket_ball" && equip.some(function (q) { return q.prop === "cricket_stumps"; })) fs.landed = "wicket";
+            if (target) fs.landed = "hoop"; else if (atGoal) fs.landed = "goal"; else if (hitAt) { fs.landed = "mark"; fs.path = pathUntil(fs.path, hitAt.at, 0.16); if (/^(axe_hatchet|throwing_knife)$/.test(e.prop)) { fs.stick = true; fs.turns = 1; } } else if (e.prop === "cricket_ball" && equip.some(function (q) { return q.prop === "cricket_stumps"; })) fs.landed = "wicket";
             steps.push(fs);
             if (target) {
               var dRim = 1e9;
@@ -1468,7 +1593,7 @@
           } else steps.push({ t: tBall, op: "pin", prop: tag, p: p0 });
           if (drib) drib.steps.forEach(function (d) { steps.push(d); if (d.by) expect(e.prop, d.t, d.by, d.gap); });
           expect(e.prop, hit.t, foot, sub(hit[foot], at));
-          var vk = null, wk = [0, 0, 0];
+          var vk = null, wk = [0, 0, 0], netK = false;
           var lowerK = lowT, passK = /\bpass|\bto a (partner|teammate)|\bcross\b(?! ?court)|switch( the)? play/.test(lowerK) && !/\bshot|shoot|goal|score/.test(lowerK);
           // "Pass, then shoot": the inside-foot kick of the two is the pass.
           if (kicks.length > 1 && /\bpass/.test(lowerK) && kickName) passK = kickName === "inside_foot_kick" && !(kickNo === hits.length - 1 && /\bshot|shoot|goal|score/.test(lowerK));
@@ -1512,6 +1637,13 @@
             ctx.checks.push({ ok: !!vk, what: "the kick does not clear the bar" });
             spec.applied = { kind: "posts", side: spec.side || 0, ms: vk ? +len(vk).toFixed(1) : null };
           }
+          if (!vk && court && !passK) {
+            // Over the net and in (foot-tennis sports).
+            var overK = courtReturn(at, court, e.prop, [0, 0, 0], (spec.side || 0) * 2);
+            if (overK) { vk = overK.v; netK = true; }
+            ctx.checks.push({ ok: !!overK, what: "no kick clears the net and lands in" });
+            spec.applied = { kind: "court", side: spec.side || 0, ms: vk ? +len(vk).toFixed(1) : null };
+          }
           if (!vk) {
             // No goal: the kind of kick the words ask for, over the asked distance.
             var dist = spec.distance || (spec.arc === "lob" ? 25 : 18), ang2 = spec.arc === "lob" ? 38 : spec.arc === "high" ? 28 : spec.arc === "flat" ? 6 : h.angle;
@@ -1520,7 +1652,7 @@
             if (!vk) { var ka = h.angle * DEG; vk = [0, h.speed * Math.sin(ka), h.speed * Math.cos(ka)]; }
           }
           if (passK && rollK) steps.push({ t: hit.t, op: "fly", prop: tag, path: rollK, dt: FLY_DT, v: vk, w: [0, 0, 0], by: foot });
-          else steps.push(Object.assign(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null), { by: foot, landed: goal && !passK ? "goal" : posts && vk ? "posts" : "" }));
+          else steps.push(Object.assign(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null), { by: foot, landed: netK ? "court" : goal && !passK ? "goal" : posts && vk ? "posts" : "" }));
           ctx.checks.push({ ok: hit.t > last * 0.08 && hit.t < last * 0.95, what: "the kick's contact is outside the motion" });
           });
         } else if (e.role === "at_feet") {
@@ -1698,6 +1830,14 @@
       // Steps run in time order (stable: same-time steps keep their written order).
       steps = steps.map(function (st, i) { return [st, i]; }).sort(function (a, b) { return a[0].t - b[0].t || a[1] - b[1]; }).map(function (x) { return x[0]; });
       var plan = { clip: clip, demo: true, isolate: true, home: equip.length > 0, steps: steps };
+      if (worn) { plan.gear = worn.gear; plan.home = true; }
+      // The court, pitch or floor the sport is played on, laid out from where its net, goal or plate stands.
+      if (root.CogniGear && !inPool) {
+        var stood = {}, c0 = pr.contacts && pr.contacts.length && pr.contacts[0], q0 = c0 && sampleNear(pr, c0), hitP = q0 && q0.Sweet || kit && kit.sport === "kickball" && shotQ && shotQ.RightFoot;
+        steps.forEach(function (s) { if (s.op === "station") stood[s.tag] = { p: s.p, yaw: s.yaw }; });
+        var laid = root.CogniGear.playedOn(kit && kit.sport || "", wears, stood, { samples: pr.samples, script: String(script), words: String(text || "").toLowerCase(), ring: worn && worn.ring, hit: hitP ? { p: [hitP[0], hitP[2]], dir: q0 && swing ? [strikeDir[0], strikeDir[2]] : [0, 1] } : null });
+        if (laid) { plan.gear = (plan.gear || []).filter(function (g) { return !/^(lawn|street|parquet|sand|hall|court|wheel_court)$/.test(g.id); }).concat({ id: laid.id, parts: laid.parts }); plan.home = true; ctx.ground = laid.kind; }
+      }
       if (lift) { plan.lift = lift; plan.liftDt = LIFT_DT; if (slide) plan.slide = slide; }
       // The view: the words' own ("side view"), else one that shows the athlete and what the drill is aimed at.
       if (ctx.targets.length) {
@@ -1706,7 +1846,20 @@
         plan.look = [tg.p[0], tg.p[2], tg.half, tg.h, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
         plan.askedView = viewAsked;
       }
+      // On a wall the climber is only seen from behind.
+      else if (kit && kit.wear.indexOf("climbing_wall") >= 0 && !/\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT)) {
+        var cq = pr.samples[0].Pelvis; plan.look = [cq[0], cq[2] + 1, 0.7, 2.4, cq[0], cq[2], cq[0], cq[2], cq[0], cq[2]]; plan.lookLeft = left; plan.askedView = false;
+      }
+      else if (!/\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT)) {
+        // Played over a net: seen from behind the player, net and all. Otherwise the kit's own best view.
+        var netAt = equip.filter(function (e) { return e.role === "station" && COURTS[e.prop]; })[0], sh = kit && SHOTS.filter(function (v) { return v[0].test(kit.wear.join(" ") + " " + kit.sport); })[0];
+        if (netAt) { var np = (STATION_PLACE[netAt.prop] || { p: [0, 0, 6] }).p, nq = pr.samples[0].Pelvis; plan.look = [np[0], np[2], Math.min(1.6, COURTS[netAt.prop].net.h), COURTS[netAt.prop].net.h, nq[0], nq[2], nq[0], nq[2], nq[0], nq[2]]; plan.lookLeft = left; }
+        else if (sh) { plan.shot = sh[1]; plan.lookLeft = left; }
+      }
       var report = validate(plan, ctx);
+      report.ground = ctx.ground || null;
+      if (worn) worn.missing.forEach(function (m) { report.issues.push("no gear for " + m); });
+      if (kit) kit.dropped.forEach(function (m) { report.issues.push("the " + m.replace(/_/g, " ") + " is left out: these moves are not done on it"); });
       report.issues = report.issues.concat(sceneIssues(plan, ctx, pr, equip, clip));
       missingSkills(text, script).forEach(function (w) { report.issues.push("the words say \u201c" + w + "\u201d but the motion has none"); });
       report.ok = !report.issues.length;

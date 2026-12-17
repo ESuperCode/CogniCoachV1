@@ -7,7 +7,7 @@
 //      when the request mentions that setting.
 // Motions that are not listed here are generic and always stay. Every stored recipe passes both gates
 // unchanged (checked in test/run_tests.mjs).
-import { ALIASES, MOTIONS } from "./db.js";
+import { ALIASES, MOTIONS, ONE_SPORT, sportsNamed } from "./db.js";
 
 // sport word in the request -> family
 const SPORT_FAMILY = {
@@ -172,6 +172,8 @@ export function sportGate(script, requestText, guessText = "") {
   const flat = ` ${text.replace(/[^a-z]+/g, " ").trim()} `;
   let fams = sportFamilies(text);
   if (!fams.size && guessText) fams = sportFamilies(guessText);
+  let here = sportsNamed(text);
+  if (!here.length && guessText) here = sportsNamed(guessText);
   const onIce = fams.has("hockey") && ICE.test(text);
   const out = [];
   for (const line of script.split("\n")) {
@@ -182,6 +184,11 @@ export function sportGate(script, requestText, guessText = "") {
     for (const it of items) {
       const name = (it.match(/^([a-z_][a-z0-9_]*)/) || [, ""])[1];
       let to = name;
+      // The registry decides first: a motion in the named sport's library belongs there, and one that only another sport owns does not.
+      if (here.length) {
+        if (!/^blocks_/.test(name) && here.some((s) => s.use.has(name))) { if (!kept.some((k) => k.split("(")[0] === name)) kept.push(it); continue; }
+        if (ONE_SPORT.has(name)) continue;
+      }
       const home = HOME.get(name);
       if (home && fams.size && ![...home].some((f) => fams.has(f))) {
         const swap = SWAP[name] || {};

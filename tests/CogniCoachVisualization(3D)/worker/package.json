@@ -8,7 +8,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "build:client": "node build_client.mjs",
-    "test": "node test/run_tests.mjs && node test/routing.mjs"
+    "test": "node --import ./motions/json_hook.mjs motions/check.mjs && node test/run_tests.mjs && node test/routing.mjs && node --import ./motions/json_hook.mjs test/gear.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

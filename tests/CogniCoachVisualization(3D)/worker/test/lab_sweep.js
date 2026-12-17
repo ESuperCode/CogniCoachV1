@@ -1,11 +1,17 @@
 /* Runs a list of prompts in motion-lab.html and records what Unity measured (paste into the console, or
    import it there). LabSweep.run(["tennis forehand", ...]) then read LabSweep.results. Nothing calls the AI. */
+// Timers in a worker: a browser slows a page's own timers to one a second or less when nobody is looking at it.
+window.labWait = window.labWait || (function () {
+  var w = new Worker(URL.createObjectURL(new Blob(["onmessage=function(e){setTimeout(function(){postMessage(e.data[0])},e.data[1])}"]))), n = 0, due = {};
+  w.onmessage = function (e) { var f = due[e.data]; delete due[e.data]; f(); };
+  return function (ms) { return new Promise(function (r) { due[++n] = r; w.postMessage([n, ms]); }); };
+})();
 window.LabSweep = (function () {
   var $ = function (id) { return document.getElementById(id); }, self = { results: [], busy: false, last: null };
   var cur = null;
   CogniEngine.on("planned", function (r) { if (cur) { cur.plan = r; cur.issues = r.validation.issues.slice(); } });
   CogniEngine.on("contact", function (a) { if (cur && cur.plan) cur.events.push({ kind: a.kind, prop: a.prop, by: a.by, cm: +(a.miss * 100).toFixed(1), h: a.height == null ? null : +(a.height * 100).toFixed(1), d: a.d }); });
-  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var wait = window.labWait;
   self.one = async function (text, script, seconds) {
     script = script || CogniPack.resolveLocal(text);
     cur = { text: text, script: script, events: [], issues: [] };
@@ -73,7 +79,7 @@ window.LabSweep = (function () {
 /* LabSweep.sheet([[prompt, script?], ...], [frame offsets from contact], "front"): a contact sheet of real frames,
    returned as a canvas (close: how tightly to crop around the athlete). */
 LabSweep.sheet = async function (list, frames, view, crop) {
-  var c = document.getElementById("unity-canvas"), W = 300, H = 300, o = document.createElement("canvas"), wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var c = document.getElementById("unity-canvas"), W = 300, H = 300, o = document.createElement("canvas"), wait = window.labWait;
   o.width = W * frames.length; o.height = (H + 14) * list.length;
   var g = o.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, o.width, o.height); g.font = "12px sans-serif"; crop = crop || 0.8;
   for (var r = 0; r < list.length; r++) {

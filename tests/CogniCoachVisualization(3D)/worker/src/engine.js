@@ -1,6 +1,6 @@
 // Text -> motion script -> frames. A port of the script pipeline in motion_engine.py:
 // instant phrases, request-specific catalog retrieval, ONE gpt-5.6-luna call, then the compiler.
-import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIASES, RECIPES } from "./db.js";
+import { ALIASES, CATALOG, ENGINE_DATA_VERSION, MOTIONS, MOTION_NAMES, NAME_ALIASES, RECIPES, sportsNamed } from "./db.js";
 import { compileScript, ScriptError } from "./script.js";
 import { sportFamilies, sportGate } from "./sport_gate.js";
 
@@ -50,7 +50,8 @@ const cmpDesc = (a, b) => {
   return 0;
 };
 
-const RECIPE_INDEX = RECIPES.map(([sport, phrase, script]) => ({
+const RECIPE_INDEX = RECIPES.map(([sport, phrase, script, id]) => ({
+  id,
   pw: contentWords(phrase),
   sw: new Set(alphaWords(sport).map(rstripS)),
   sport: sport.split(" ")[0].toLowerCase(),
@@ -60,10 +61,11 @@ const RECIPE_INDEX = RECIPES.map(([sport, phrase, script]) => ({
 }));
 
 export function relevantRecipes(text, n = 8) {
-  const words = contentWords(text);
+  const words = contentWords(text), here = new Set(sportsNamed(text).map((s) => s.id));
   const scored = [];
   for (const r of RECIPE_INDEX) {
-    const score = 2 * overlap(words, r.pw) + overlap(words, r.sw);
+    if (r.id && !here.has(r.id)) continue;                      // a sport's own move: only for that sport
+    const score = 2 * overlap(words, r.pw) + (r.id ? 2 : overlap(words, r.sw));
     if (score >= 2) scored.push([score, -r.pw.size, r.line]);
   }
   scored.sort(cmpDesc);
@@ -103,6 +105,8 @@ export function relevantCatalog(request, n = CATALOG_N) {
     for (const w of tail.match(/[a-z_0-9]+/g) || []) if (w in CATALOG) hinted.add(w);
   }
   const have = new Set(names);
+  // Everything in the library of the sport the request names.
+  for (const s of sportsNamed(request)) for (const nm of s.use) if (!have.has(nm) && nm in CATALOG) { have.add(nm); names.push(nm); }
   const scored = [];
   for (const [name, nw, aw, cw] of index) {
     const sc = 3 * overlap(q, nw) + 2 * overlap(q, aw) + overlap(q, cw) + (hinted.has(name) ? 4 : 0);
@@ -466,7 +470,7 @@ const CONTEXT_MOTIONS = {
   knee_hug: { ok: /\b(knee hugs?|hug\w* (your|the|each|one) knees?|knees? to (your |the )?chest|warm\w*|stretch\w*|mobility|dynamic)\b/, use: null },
   hip_circles: { ok: /\b(hip circles?|circl\w* (your|the) hips|hips? (in )?circles?|warm\w*|mobility|loosen\w*|hula)\b/, use: null },
   prone_reach: { ok: /\b(prone|face.?down|on (your|the) (stomach|belly)|lie\w*|lying|superman|swimmers?|y.?raise|reach\w* (forward|out) on|slid\w*|pancake|head.?first)\b/, use: null },
-  step_over: { ok: /\b(step.?overs?|scissors?|rainbow|tricks?|feint\w*|fake\w*|over the ball|around the ball|stepovers?|step (down|off|over)|box|hurdles?|cones?|ladder)\b/, use: null },
+  step_over: { ok: /\b(step.?overs?|scissors?|rainbow|tricks?|feint\w*|fake\w*|over the ball|around the ball|stepovers?|step (down|off|over)|box(?! jumps?)|hurdles?|cones?|ladder)\b/, use: null },
   push_block: { ok: { test: (t) => !/\bpush\w* (back|off|away) (to|toward|towards|into|from)\b/.test(t) || /\b(block\w*|lineman|linemen|punch\w* (your|the|both) hands|pass pro|shiver|engage\w*|hand fight\w*)\b/.test(t) },
     use: (t) => (/\bpush\w* back\b/.test(t) ? "backpedal" : null) },
   touch_low: { ok: /\b(touch\w*|tee\w*|tap\w* (the )?(floor|ground|line|cone|toes?)|reach\w* (down|low|to the (floor|ground))|pick\w* (it |the ball |the cone )?up|bend\w* down|scoop\w*|toes?)\b/, use: null },
@@ -478,7 +482,9 @@ const CONTEXT_MOTIONS = {
   underhand_serve: { ok: { test: (t) => /\b(underhand|under.?arm)\b/.test(t) || !/\b(toss\w*|jump\w*|overhead|overhand)\b/.test(t) }, use: null },
   // "step up in the pocket" is a step forward, not the box step-up
   step_up: { ok: /^\s*step.?ups?\s*$|\b(box(?! jumps?)|bench|step-ups?|step ?ups|step.?ups? (onto|on to|on)|stairs?|platform|onto (a|the) step|(do|perform|alternat\w*|single.?leg|weighted|dumbbell|lateral) (a |\w+ )?step.?ups?)\b/,
-    use: (t) => (/\bbox jumps?\b/.test(t) ? "jump" : null) },
+    use: (t) => (/\bbox jumps?\b/.test(t) ? "box_jump" : null) },
+  // three box jumps are jumps onto the box (unless another jump is asked for as well)
+  jump: { ok: { test: (t) => !/\bbox jumps?\b/.test(t) || /\bjump(s|ing|ed)?\b/.test(t.replace(/\bbox jumps?\b/g, " ")) }, use: () => "box_jump" },
   // a forward jump; "jump to meet the ball" goes up
   broad_jump: { ok: /\b(broad|forward|ahead|as far|standing long|long jump\w*|frog\w*|bound\w*|leap\w*|distance|over (the|a) (line|cone|hurdle|bag|mini)|across|out)\b/, use: () => "jump" },
   hockey_stop: { ok: /\b(stop\w*|snow|brake|halt\w*|stops? and starts?)\b/, use: null },
@@ -538,7 +544,7 @@ const CONTEXT_MOTIONS = {
   push_press: { ok: { test: (t) => !/\b(football|receivers?|coverage|jam\w*|cornerback|line of scrimmage|wideout|dips)\b/.test(t) || /\b(push press\w*|barbell|dumbbells?|kettlebells?|weights?)\b/.test(t) },
     use: (t) => (/\bdips\b/.test(t) && !/\b(football|receivers?|coverage|jam\w*|cornerback|line of scrimmage|wideout)\b/.test(t) ? null : "push_block") },
   // a box jump is a jump up onto the box, not a box squat
-  box_squat: { ok: /\bbox squats?\b/, use: null },
+  box_squat: { ok: /\bbox squats?\b/, use: (t) => (/\bbox jumps?\b/.test(t) ? "box_jump" : null) },
   // freestyle in a drill about another stroke needs the request to ask for it
   front_crawl: { ok: { test: (t) => !/\b(breaststroke|butterfly|backstroke|back crawl|sidestroke)\b/.test(t) || /\b(freestyle|front crawl|crawl stroke|roll(s|ing)? (over )?(onto|on to|to) (your|the) (front|stomach|belly|chest))\b/.test(t) }, use: null },
   // "turn around and walk back": walking forward the other way, not backpedalling
@@ -1017,7 +1023,7 @@ const EXTRA_NAMED = [[/ side ?steps? | side ?stepping | jink\w* /, "cutting_step
   [gated(/ (get|gets|getting|bounce|bounces|pop|pops|spring|springs|jump|jumps) (right |straight |quickly )?back up\b/, (f) => / (fall\w*|fell|dive\w*|charge|floor|ground|mat|lie|lying|roll\w*|tackl\w*|knocked down|sprawl\w*|breakfall\w*) /.test(f)), "get_up_from_floor"],
   [/ touch(es|ing)? (your|the|both) toes\b/, "standing_forward_fold"],
   [gated(/ fold(s|ing)? (forward|down|over)\b| forward fold\b/, (f) => !/ (seated|sitting|sit|sits|kneel\w*|lying|lie|legs straight out) /.test(f)), "standing_forward_fold"],
-  [/ (squat jumps?|jump squats?|box jumps?)\b/, "jump"], [gated(/ teasers?\b/, (f) => / (pilates|core|roll up|lie on your back) /.test(f)), "pilates_teaser"], [gated(/ saws?\b/, (f) => / pilates /.test(f)), "pilates_saw"],
+  [/ (squat jumps?|jump squats?)\b/, "jump"], [/ box jumps?\b/, "box_jump"], [gated(/ teasers?\b/, (f) => / (pilates|core|roll up|lie on your back) /.test(f)), "pilates_teaser"], [gated(/ saws?\b/, (f) => / pilates /.test(f)), "pilates_saw"],
   [/ (up|upward)( facing)? dog\b/, "cobra"], [/ (jog|run|walk|mov|go|shuffl)\w* backwards?\b/, "backpedal"],
   [/ walk(s|ing)? (forward |ahead |back |in |up )?(two|three|four|five|a few|a couple of|\d+) steps\b/, "walk"], [/ kneel(s|ing)? (down )?on (your |one |the )?(right|left|one) knee\b/, "half_kneel"],
   [/ (wrap(s|ping)? up|wrap up) tackle| sack(s|ing)? the (quarterback|qb|passer)\b/, "form_tackle"], [gated(/ jackal(s|ing)?\b/, (f) => / (rugby|ball|ruck|breakdown|tackle\w*) /.test(f)), "jackal_position"],
@@ -2450,7 +2456,7 @@ export function playOrder(script, requestText) {
       if (b !== undefined && r >= 0 && r < b && !lines.slice(b + 1).some((l) => names(l).includes("run"))) { const [l] = lines.splice(r, 1); lines.splice(b, 0, l); }
     }
     // "do two squat jumps" written as squats: each squat drives up into a jump
-    if (SQUAT_JUMP.test(steps) && !lines.some((l) => names(l).some((n) => /^(jump|tuck_jump|star_jump|jump_squat)$/.test(n)))) {
+    if (SQUAT_JUMP.test(steps) && !lines.some((l) => names(l).some((n) => /^(jump|box_jump|tuck_jump|star_jump|jump_squat)$/.test(n)))) {
       // (a box jump's half squat and box squat are its load: one load, then the jumps)
       const sq = (l) => names(l).some((n) => /^(squat|box_squat)$/.test(n)) && names(l).every((n) => /^(squat|box_squat|stand|stance|ready_arms|arms_hang|jump_load)$/.test(n));
       const i = lines.findIndex(sq);
@@ -2459,6 +2465,11 @@ export function playOrder(script, requestText) {
         const t = lines.slice(i, j + 1).map((l) => (l.match(/\btimes\s*=\s*(\d+)/) || l.match(/\s[x*]\s*(\d+)\s*$/) || [])[1]).find(Boolean);
         lines.splice(i, j - i + 1, "squat(end=0.5)", `jump(height=high${t ? `, times=${t}` : ""})`);
       }
+    }
+    // the box jump has its own dip: half squats written before it as its load go
+    if (!/\bsquat/.test(steps)) {
+      const load = (l) => names(l).includes("squat") && names(l).every((n) => /^(squat|stand|stance|ready_arms|arms_hang|jump_load)$/.test(n));
+      for (let i = lines.length - 2; i >= 0; i--) if (names(lines[i + 1]).includes("box_jump") && load(lines[i])) lines.splice(i, 1);
     }
     // "take the snap, ..., roll out four steps": the rollout comes after the snap
     if (/\broll(s|ing)? out\b|\brollout\b/.test(steps)) {
