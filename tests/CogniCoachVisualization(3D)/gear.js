@@ -557,6 +557,8 @@
     ice_axes: function (c) { c.add(both(function (s) { return [node("ax" + s, s + "hand", [0, 0, 0], { r: [30, 0, 0] })].concat(par([rod("", [[0, -0.06, 0], [0, 0.22, 0.04], [0, 0.42, 0.02]], 0.014, BLK), rod("", [[0, 0.42, -0.1], [0, 0.43, 0.02], [0, 0.36, 0.18]], 0.01, STEEL)], "ax" + s)); })); },
     climb_rope_line: function (c) { var w = c.wallTop || [4.6, c.max(function (q) { return c.hands(q)[2]; })]; c.add([node("belay", "world", [0, w[0] - 0.1, w[1] - 0.12]), link("pelvis", [0, 0.04, 0.14], "belay", [0, 0, 0], 0.007, BLUE)]); },
     tow_rope_ski: function (c) { towed(c); },
+    // A speargun: 1.1 m barrel ahead of the right hand's grip, butt behind it, the spear along the top.
+    speargun: function (c) { var s = c.opts.left ? "l" : "r"; c.add([node("sg", s + "hand", [0, 0, 0], { r: [90, 0, 0] })], par([rod("", [[0, -0.16, 0], [0, 1.0, 0]], 0.014, DARK), rod("", [[0, -0.05, 0.02], [0, 1.25, 0.02]], 0.004, STEEL, { mt: 0.9 }), box("", [0, -0.02, -0.05], [0.025, 0.1, 0.03, 0.006], DARK)], "sg")); },
     // Dance heels (latin and ballroom): a closed shoe on a 6 cm heel; the strap round the ankle.
     dance_heels: function () { return both(function (s) { return [box(s + "foot", [0, 0.05, 0.05], [0.09, 0.05, 0.22, 0.03], "#C79A6B"), box(s + "foot", [0, 0.085, -0.02], [0.092, 0.035, 0.1, 0.015], "#C79A6B"), cone(s + "foot", [0, -0.01, -0.07], 0.009, 0.014, 0.06, DARK), torus(s + "foot", [0, 0.11, -0.03], 0.045, 0.005, "#C79A6B", { r: [90, 0, 0] })]; }); },
     // A rag tucked in at the back of the waistband (rag tag, a flag to pull): 30 cm hanging, 8 cm wide.

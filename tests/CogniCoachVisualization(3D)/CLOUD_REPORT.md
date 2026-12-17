@@ -144,6 +144,21 @@ The fault check's "hardly moves" list: 8 motions, 7 are held by nature (archery 
 shrugs, wrist curls, squat pulses, BMX manual); `tent_peg_gallop` was a real fault (5 cm of seat at a gallop) and now
 rides the gallop (10 cm). The sport-lead rule above already removed the static poses that played for a sport's name.
 
+### Own moves for sports that borrowed general ones (part 4)
+New file `worker/motions/sports_own.mjs` (loaded last): 10 motions, each a distinct skill, each looked at on a stick
+sheet: paintball bunker peek, snake crawl, pod reload; scuba frog kick, mask clear, regulator recovery, helicopter turn;
+speargun aim and shot, speargun load. With drills these give paintball 10, scuba diving 10, snorkeling 10 and
+spearfishing 12 of their own moves. A `speargun` is drawn in `gear.js` for the spearfishing moves.
+Four first drafts of drills were caught by the fault check (a float joined to a frog kick or a load jolted the trunk;
+a peek mirrored in place slid the planted foot) and were replaced with joins that flow.
+
+### Grip width the same alone and in a drill
+The pair check (400 random two-move joins) caught `vertical_two_hand_swing` then `catcher_crouch` pushing an arm 5 cm
+into the body. Cause: the grip pass took the hands' width from the whole held span, and the still end hold (present
+only when the move is last) changed it. The width now comes from the move without its end hold, so every two-handed
+move holds one width wherever it plays. Side effect, written in `faults_test.mjs`: push_pass and two_hand_backhand,
+measured alone, drift 0.3 and 1.5 cm more into their end pose (both were already listed for letting go at the finish).
+
 ## Needs to be watched in the real 3D player
 | Prompt to type | What to look for |
 | --- | --- |
@@ -164,6 +179,7 @@ rides the gallop (10 cm). The sport-lead rule above already removed the static p
 | `golf bunker shot`, `kendo men strike`, `hockey slap shot` | both hands stay on the club, sword, stick |
 | `tent pegging` | the rider moves with the gallop |
 | `left handed golf swing`, `southpaw jab cross`, `sculling` | mirrored swing and stance; a rowing stroke |
+| `paintball bunker peek`, `paintball snake crawl`, `scuba frog kick`, `scuba mask clear`, `spearfishing aim and shoot` | the new moves read as the skill; speargun in hand for spearfishing |
 | `ski jumping`, `bmx`, `bmx freestyle`, `mountain biking`, `kendo`, `fencing`, `kung fu`, `snowboarding`, `windsurfing`, `rifle shooting` | the sport's real move plays, not a held stance |
 
 ## Needs Unity
@@ -178,12 +194,12 @@ rides the gallop (10 cm). The sport-lead rule above already removed the static p
   the moving foot, and only a few cm). The 3D player still needs watching for gear and props.
 - **367 known faults** remain in `motions/known_faults.json` (planted-foot slides 110, sudden jumps 85, limb under the
   floor 79, trunk accelerations 57, joint range 38, still 7). The list can only shrink.
-- **73 sports still fill up with general training moves** (233 of 306 have 20 of their own). Not started.
+- **69 sports still fill up with general training moves** (237 of 306 have 20 of their own). Paintball, scuba diving,
+  snorkeling and spearfishing done this round; next by how often they are played: juggling, hula hoop, chess, esports,
+  skydiving, footgolf, paragliding, kite flying, tag games, four square, hopscotch, unicycling, pogo, yo-yo.
 - **Kickboard, dance heels, flag rag** are now used: dance heels for salsa, waltz, chasse and dance hold; the flag rag
   on tag games and capture the flag. The kickboard: the Unity side already has a `kickboard` prop held in both hands
   for flutter and dolphin kicks, so `swim_float` is not added on top (it would draw a second board); instead a new
   `kickboard_kick` motion (arms straight out in front holding the board, head up, flutter kick) plays for "kickboard"
   prompts and swimming's new "kickboard kick" and "kickboard drill" moves, and gets that prop.
-- Prompts seen wrong and left: "three point shot" (blowgun) and "jab cross" (no jab) without a sport named;
-  "left hand dribble" not mirrored.
 - **Needs Unity:** nothing found that the web side could not fix.

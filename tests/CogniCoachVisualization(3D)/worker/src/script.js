@@ -628,7 +628,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
   }
   if (!loop) {
     const held = samples.length ? samples[samples.length - 1][1].grip : null;
-    for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose, grip: held }]);
+    for (let i = 0; i < Math.trunc(END_HOLD_SECONDS * fps); i++) samples.push([copyPose(pose), { w: 1, start: pose, grip: held, endHold: true }]);
   }
 
   let frames = buildFrames(samples, loop, fps, raw);
@@ -812,7 +812,9 @@ export function keepGrip(recs) {
     let e = i; while (e + 1 < n && recs[e + 1].grip === recs[i].grip) e++;
     const lead = recs[i].grip, trail = lead === "right" ? "left" : "right", hs = [];
     for (let j = i; j <= e; j++) hs.push(handsOf(recs[j]));
-    const ds = hs.map((h) => me.norm3(me.sub(h[trail], h[lead]))), near = ds.filter((d) => d < GRIP_NEAR).sort((a, b) => a - b);
+    const ds = hs.map((h) => me.norm3(me.sub(h[trail], h[lead]))), moving = ds.filter((d, k) => !recs[i + k].endHold),
+      // the grip width comes from the move itself, not the still end hold, so a move holds the same width alone or in a drill
+      near = (moving.length >= 3 ? moving : ds).filter((d) => d < GRIP_NEAR).sort((a, b) => a - b);
     if (near.length >= 3) {
       const D = near[Math.floor(near.length / 2)];
       // where the hands meet the line through them is lost: the last good one stands (else the next one ahead)
@@ -897,7 +899,7 @@ function buildFrames(samples, loop, fps, raw = false) {
       // the turn blends the short way round (a spin may have ended whole turns away from the next line's start)
       for (const k in pose.body) scal[k] = s0[k] + (k === "turn" || k === "pitch" || k === "roll" ? wrap180(pose.body[k] - s0[k]) : pose.body[k] - s0[k]) * w;
     }
-    recs.push({ rot, scal, glide: blend.glide, grip: w >= 1 ? blend.grip : null });
+    recs.push({ rot, scal, glide: blend.glide, grip: w >= 1 ? blend.grip : null, endHold: !!blend.endHold });
   }
   if (!raw) liftSteps(recs);
   if (!raw) keepGrip(recs);

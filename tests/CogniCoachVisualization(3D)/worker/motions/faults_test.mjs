@@ -64,7 +64,11 @@ for (const [id, s] of SPORTS) {
 //     its hands off rather than swing the elbow round;
 //   hammer_throw, two_hand_backhand: one hand comes off at the finish as authored (the hammer let go, the top hand off
 //     the racket), and the measured hold runs into it.
-const GRIP_KNOWN = { wrist_shot: 0.066, push_pass: 0.101, hammer_throw: 0.088, two_hand_backhand: 0.1 };
+// Raised on 17 Dec (push_pass 10.1 -> 10.4 cm, two_hand_backhand 10.0 -> 11.5 cm): the grip width is now taken from the
+// move without the still end hold, so a move keeps one width alone and in a drill (vertical_two_hand_swing then
+// catcher_crouch had pushed an arm 5 cm into the body with the width the end hold gave); measured alone, these two
+// now hold the move's width into an end pose where the hands sit a little further apart.
+const GRIP_KNOWN = { wrist_shot: 0.066, push_pass: 0.104, hammer_throw: 0.088, two_hand_backhand: 0.115 };
 {
   const bad = measure("golf_bunker_shot", { grip: "held", raw: true }).grip;
   if (!(bad > LIMITS.grip)) fail(`the grip check did not catch hands wandering on the club without the grip pass (${bad})`);

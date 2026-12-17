@@ -185,7 +185,7 @@
     [/^(hurdle_step|hurdle_trail_leg)$/, [{ prop: "hurdle", role: "station" }]],
     [/^(ladder_quick_feet)$/, [{ prop: "agility_ladder", role: "station" }]],
     [/^(flutter_kick|dolphin_kick|kickboard_kick)$/, [{ prop: "kickboard", role: "held", hand: "both" }, { prop: "pool", role: "station" }]],
-    [/^(start_dive|on_the_blocks|backstroke_start|back_dolphin_kick|kickboard_kick|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive)$/, [{ prop: "pool", role: "station" }]],
+    [/^(start_dive|on_the_blocks|backstroke_start|back_dolphin_kick|kickboard_kick|scuba_frog_kick|scuba_mask_clear|scuba_regulator_recovery|scuba_helicopter_turn|speargun_aim_shot|speargun_load|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive)$/, [{ prop: "pool", role: "station" }]],
     [/^(jab|cross|hook|uppercut|body_hook|overhand_punch|two_fist_punch|elbow_strike|knee_strike)$/, [{ prop: "punching_bag", role: "station" }]]
   ];
 
@@ -206,7 +206,7 @@
     [/^stick_cradle$/, [{ prop: "lacrosse_stick", role: "held" }, { prop: "lacrosse_ball", role: "struck", by: "lacrosse_stick" }]]
   ];
   // Motions done in the water, and the words that put someone there ("pool" alone may be billiards).
-  var SWIMS = /^(artistic_\w+|water_polo_lob|front_crawl_sprint|kickboard_kick|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive|flutter_kick|dolphin_kick|back_dolphin_kick|start_dive|on_the_blocks|backstroke_start|deep_water_start|push_off)$/;
+  var SWIMS = /^(artistic_\w+|water_polo_lob|front_crawl_sprint|kickboard_kick|scuba_\w+|speargun_\w+|front_crawl|back_crawl|breaststroke|butterfly_stroke|sidestroke|elementary_backstroke|tread_water|sculling|dog_paddle|survival_float|eggbeater_arms_up|flip_turn|open_turn|streamline|breaststroke_pullout|freestyle_sighting|water_polo_shot|duck_dive|flutter_kick|dolphin_kick|back_dolphin_kick|start_dive|on_the_blocks|backstroke_start|deep_water_start|push_off)$/;
   var IN_WATER = /\bswim(?!\w* move)\w*\b|\bkick ?board|\bin (the|a) pool\b|\bpool (flutter|kick|laps?|workout|sprint)/, ON_LAND = /stretch|warm|dry ?land|\b(run|runs|running|jog\w*|bike|biking|cycl\w*|squats?|push ?-?ups?|sit ?-?ups?|walk\w*)\b/;
   function swims(script) { return motionNames(script).some(function (n) { return SWIMS.test(n); }); }
   // Dives from a board: a pool below, but nobody is swimming yet.
