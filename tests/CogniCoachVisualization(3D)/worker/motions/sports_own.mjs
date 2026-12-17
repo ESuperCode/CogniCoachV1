@@ -74,3 +74,68 @@ act("speargun_load", "Spearfishing loading: at the surface, the speargun's butt 
 more("scuba_diving", `frog kick: scuba_frog_kick(times=3); mask clear: scuba_mask_clear; regulator recovery: scuba_regulator_recovery; helicopter turn: scuba_helicopter_turn; frog kick and turn: scuba_frog_kick(times=2) | scuba_helicopter_turn; skills on the bottom: scuba_mask_clear | scuba_regulator_recovery; slow frog kick: scuba_frog_kick(times=2, speed=0.7); turn around: scuba_helicopter_turn | scuba_helicopter_turn; frog kick into a hover: scuba_frog_kick(times=2) | deep_water_start(hold=1); descend and clear the mask: breaststroke_pullout | scuba_mask_clear`);
 more("snorkeling", `frog kick: scuba_frog_kick(times=3); surface dive and frog kick: breaststroke_pullout | scuba_frog_kick(times=2); turn on the spot: scuba_helicopter_turn; slow frog kick: scuba_frog_kick(times=2, speed=0.7); frog kick and turn: scuba_frog_kick(times=2) | scuba_helicopter_turn; look around: scuba_helicopter_turn | flutter_kick(times=2); dive and turn: breaststroke_pullout | scuba_helicopter_turn; glide and frog kick: streamline(hold=1) | scuba_frog_kick(times=2); long frog kick: scuba_frog_kick(times=5); kick styles: flutter_kick(times=2) | scuba_frog_kick(times=2)`);
 more("spearfishing", `aim and shoot: speargun_aim_shot; load the gun: speargun_load; load dive and shoot: speargun_load | breaststroke_pullout | speargun_aim_shot; stalk and shoot: scuba_frog_kick(times=2) | speargun_aim_shot; turn and aim: scuba_helicopter_turn | speargun_aim_shot; two shots: speargun_aim_shot | speargun_load | speargun_aim_shot; slow approach: scuba_frog_kick(times=3, speed=0.6) | speargun_aim_shot; frog kick: scuba_frog_kick(times=3); dive and stalk: breaststroke_pullout | scuba_frog_kick(times=2); dive and look around: breaststroke_pullout | scuba_helicopter_turn; glide and shoot: streamline(hold=1) | speargun_aim_shot; load turn and shoot: speargun_load | scuba_helicopter_turn | speargun_aim_shot`);
+
+// ---- juggling (gear.js draws the three balls passing hand to hand, wherever the hands are)
+const jf = () => [GND(), F(0.14, 0, 0.14, 0, 0.02)];
+// Reverse cascade: each ball goes up from the outside and drops over the top, so the hands catch high and throw out wide.
+cyc("juggle_three_reverse", "Juggling reverse cascade: each hand throws from the outside up and over the top of the pattern, then reaches in and down to catch the ball as it drops inside.", 0.9,
+  [0, ...jf(), T(2, 0, 0, -12), { rh: [0.32, 0.12, 0.3, "back"], lh: [-0.12, 0.26, 0.36, "back"] }],
+  [0.225, { rh: [0.26, 0.22, 0.32, "back"], lh: [-0.22, 0.2, 0.34, "back"] }],
+  [0.45, { rh: [0.12, 0.26, 0.36, "back"], lh: [-0.32, 0.12, 0.3, "back"] }],
+  [0.675, { rh: [0.22, 0.2, 0.34, "back"], lh: [-0.26, 0.22, 0.32, "back"] }]);
+// Claw: palms down, each hand snatches the ball out of the air at the top and pulls it down before throwing.
+cyc("juggle_three_claw", "Juggling claw catches: palms face down, each hand reaches up, snatches the ball from the top of its arc and pulls it down to throw it across.", 0.9,
+  [0, ...jf(), T(2, 0, 0, -14), { rh: [0.22, 0.4, 0.34, "down"], lh: [-0.18, 0.12, 0.36, "back"] }],
+  [0.225, { rh: [0.2, 0.18, 0.36, "down"], lh: [-0.2, 0.3, 0.36, "down"] }],
+  [0.45, { rh: [0.18, 0.12, 0.36, "back"], lh: [-0.22, 0.4, 0.34, "down"] }],
+  [0.675, { rh: [0.2, 0.3, 0.36, "down"], lh: [-0.2, 0.18, 0.36, "down"] }]);
+// Shower: the right hand throws every ball high over to the left, the left passes it straight back low across.
+cyc("juggle_three_shower", "Juggling shower: the balls go round in a circle, the right hand throwing each one high over to the left and the left hand passing it straight back across low.", 0.9,
+  [0, ...jf(), T(2, 0, 0, -16), { rh: [0.2, 0.08, 0.34, "back"], lh: [-0.2, 0.16, 0.34, "out"] }],
+  [0.3, { rh: [0.16, 0.34, 0.38, "back"], lh: [-0.14, 0.12, 0.34, "out"] }],
+  [0.6, { rh: [0.22, 0.14, 0.34, "back"], lh: [-0.06, 0.12, 0.34, "out"] }]);
+// Under the leg: one throw goes under the raised right thigh, then back to the cascade.
+act("juggle_three_under_leg", "Juggling under the leg: juggling a cascade, lift the right knee high and throw one ball from under the thigh across to the other hand, then put the foot down and carry on.",
+  [0, ...jf(), T(2, 0, 0, -8), { rh: [0.24, 0.08, 0.34, "back"], lh: [-0.16, 0.18, 0.36, "back"] }],
+  [0.35, { rh: [0.2, 0.14, 0.36, "back"], lh: [-0.22, 0.12, 0.34, "back"] }],
+  [0.7, { right_leg: L(78, 0, 0, 92) }, T(10, 0, 0, -16), { rh: [0.16, -0.14, 0.2, "back"], lh: [-0.2, 0.16, 0.36, "back"] }],
+  [0.95, { right_leg: L(78, 0, 0, 92) }, T(10, 0, 0, -20), { rh: [0.1, -0.12, 0.3, "back"], lh: [-0.22, 0.2, 0.34, "back"] }],
+  [1.3, F(0.14, 0, 0.14, 0, 0.02), T(2, 0, 0, -10), { rh: [0.2, 0.12, 0.36, "back"], lh: [-0.2, 0.14, 0.36, "back"] }],
+  [1.65, { rh: [0.24, 0.08, 0.34, "back"], lh: [-0.16, 0.18, 0.36, "back"] }]);
+// Behind the back: the right hand reaches round behind the hip and flips one ball up over the left shoulder.
+act("juggle_three_behind_back", "Juggling behind the back: juggling a cascade, the right hand swings round behind the back and throws one ball up over the left shoulder, the left hand catches it in front, and the cascade goes on.",
+  [0, ...jf(), T(2, 0, 0, -8), { rh: [0.24, 0.08, 0.34, "back"], lh: [-0.16, 0.18, 0.36, "back"] }],
+  [0.4, T(4, 10, 0, -8), { rh: [0.22, -0.06, -0.12, "back"], lh: [-0.22, 0.14, 0.34, "back"] }],
+  [0.7, T(4, 16, 0, -10), { rh: [0.06, -0.02, -0.18, "back"], lh: [-0.24, 0.3, 0.3, "back"] }],
+  [1.05, T(2, 0, 0, -10), { rh: [0.22, 0.1, 0.34, "back"], lh: [-0.18, 0.16, 0.36, "back"] }],
+  [1.4, { rh: [0.24, 0.08, 0.34, "back"], lh: [-0.16, 0.18, 0.36, "back"] }]);
+// Flash: all three thrown high in a row so both hands are empty for a moment, then caught one by one.
+act("juggle_three_flash", "Juggling flash: throw all three balls high one after another so for a moment both hands are empty and open, then catch them one by one and stop.",
+  [0, ...jf(), T(2, 0, 0, -8), { rh: [0.22, 0.1, 0.34, "back"], lh: [-0.2, 0.1, 0.34, "back"] }],
+  [0.3, { rh: [0.18, 0.3, 0.38, "back"], lh: [-0.22, 0.06, 0.34, "back"] }],
+  [0.6, { rh: [0.22, 0.06, 0.34, "back"], lh: [-0.18, 0.3, 0.38, "back"] }],
+  [0.9, T(2, 0, 0, -30), { rh: [0.18, 0.32, 0.38, "out"], lh: [-0.26, 0.1, 0.34, "out"] }],
+  [1.3, T(2, 0, 0, -34), { rh: [0.3, 0.14, 0.32, "out"], lh: [-0.3, 0.14, 0.32, "out"] }],
+  [1.8, T(2, 0, 0, -12), { rh: [0.22, 0.14, 0.34, "back"], lh: [-0.2, 0.12, 0.34, "back"] }],
+  [2.3, { rh: [0.22, 0.1, 0.34, "back"], lh: [-0.2, 0.1, 0.34, "back"] }]);
+more("juggling", `reverse cascade: juggle_three_reverse(times=4); claw catches: juggle_three_claw(times=4); shower: juggle_three_shower(times=5); under the leg: juggle_three(times=2) | juggle_three_under_leg; behind the back: juggle_three(times=2) | juggle_three_behind_back; flash: juggle_three_flash; cascade into reverse: juggle_three(times=3) | juggle_three_reverse(times=3); cascade then flash: juggle_three(times=3) | juggle_three_flash; tricks routine: juggle_three(times=2) | juggle_three_under_leg | juggle_three(times=2) | juggle_three_behind_back`);
+
+// ---- hula hoop (gear.js keeps the hoop turning round the waist)
+const hoopArms = { rh: [0.42, 0.56, 0.14, "out"], lh: [-0.42, 0.56, 0.14, "out"] };
+const waist = (a) => T(2 - 5 * Math.cos(a), 0, 5 * Math.sin(a));
+const hoopRing = (dur, arms, legs = () => ({}), feet = (a) => ({ rf: [0.16 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], lf: [-0.16 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], drop: 0.04 })) =>
+  [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2; return [i * dur / 4, GND(), feet(a, i), waist(a), arms(a, i), legs(a, i)]; });
+// On one leg: the right knee lifted, the standing hip carries the whole pulse.
+cyc("hula_hoop_one_leg", "Hula hoop on one leg: keep the hoop going round the waist with the right knee lifted in front, balancing on the left foot, arms out to the sides.", 0.95,
+  ...hoopRing(0.95, () => ({ rh: [0.5, 0.42, 0.08, "down"], lh: [-0.5, 0.42, 0.08, "down"] }), () => ({ right_leg: L(62, 0, 0, 80) }),
+    (a) => ({ lf: [-0.06 - 0.04 * Math.sin(a), 0, -0.04 * Math.cos(a), 8], drop: 0.02 })));
+// Arm waves: the waist keeps the hoop up while the arms wave overhead, one up as the other comes down.
+cyc("hula_hoop_arm_waves", "Hula hoop with arm waves: keep the hoop turning round the waist while the arms wave slowly overhead, one rising as the other comes down, like a dancer.", 1.9,
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 2, u = Math.sin(i * Math.PI / 4);
+    return [i * 0.2375, GND(), { rf: [0.16 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], lf: [-0.16 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], drop: 0.04 }, waist(a),
+      { rh: [0.42, 0.56 + 0.12 * u, 0.12, "out"], lh: [-0.42, 0.56 - 0.12 * u, 0.12, "out"] }]; }));
+// Hooping low: the knees bend into a half squat and come back up while the hoop keeps going.
+cyc("hula_hoop_squat", "Hula hoop half squat: keep the hoop turning while bending the knees slowly down into a half squat and back up, the waist pulse never stopping.", 1.9,
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 2, d = 0.04 + 0.16 * (1 - Math.cos(i * Math.PI / 4)) / 2;
+    return [i * 0.2375, GND(), { rf: [0.18 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], lf: [-0.18 - 0.05 * Math.sin(a), 0, -0.05 * Math.cos(a), 8], drop: d }, T(6 + 10 * (d - 0.04) / 0.16 - 5 * Math.cos(a), 0, 5 * Math.sin(a)), hoopArms]; }));
+more("hula_hoop", `on one leg: hula_hoop_one_leg(times=4); arm waves: hula_hoop_arm_waves(times=2); half squat: hula_hoop_squat(times=2); spin into one leg: hula_hoop_spin(times=3) | hula_hoop_one_leg(times=3); spin into arm waves: hula_hoop_spin(times=3) | hula_hoop_arm_waves(times=2); low and back up: hula_hoop_spin(times=2) | hula_hoop_squat(times=2) | hula_hoop_spin(times=2); routine: hula_hoop_spin(times=2) | hula_hoop_arm_waves | hula_hoop_squat | hula_hoop_one_leg(times=2)`);
