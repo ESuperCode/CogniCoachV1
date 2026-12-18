@@ -710,7 +710,8 @@
     if (own && own.size >= 2 && own.owned && own.size >= phraseSize(t)) return own.script;
     // A longer name than the older library has ("golf bunker shot"), or a skill only one sport has ("kickflip").
     if (TUNED[0][0].test(t)) { var first = fromIntents(t, INTENTS); if (first) return first; }
-    if (own && own.size >= phraseSize(t) + (own.owned ? 0 : 1)) return own.script;
+    // No sport said: a move of one sport whose words are also a general move ("walk", a horse walk) is the general move.
+    if (own && own.size >= phraseSize(t) + (own.owned && !own.unnamed ? 0 : 1)) return own.script;
     return fromIntents(t, TUNED.slice(1)) || fromPhrases(t, true) || fromIntents(t, INTENTS) || fromPhrases(t, false) || (sig ? sig.script : null);
   }
   // Only a sport was typed ("soccer", "basketball player"): its signature move says more than a guess would.
@@ -816,7 +817,15 @@
     if (held.prop === "cue_stick") return "";
     return /stick$|golf|croquet/.test(held.prop) ? (held.prop === "lacrosse_stick" ? "cradle" : "stick") : "shoulder";
   }
-  root.CogniPack = { pack: pack, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
+  // Which hand the athlete plays with: a script whose strokes are all said left-handed ("left handed golf swing"
+  // mirrors every line) is a left-hander whatever the page's Hand choice; else the choice. Unity plans the swing,
+  // the ball's contact and the stance from this, so the page must never send the choice alone.
+  function sideOf(script, chosen) {
+    var lines = String(script || "").split("\n").filter(function (l) { return motionNames(l).some(function (n) { return SWING_KIND[n] || !/^(stand|stance|ready_arms|guard|fighting_stance|loop)$/.test(n); }); });
+    if (lines.length && lines.every(function (l) { return /\bside=left\b/.test(l); })) return "left";
+    return chosen === "left" ? "left" : "right";
+  }
+  root.CogniPack = { pack: pack, sideOf: sideOf, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
     bareSport: bareSport, swims: swims, dives: dives, inWater: inWater, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);

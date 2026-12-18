@@ -276,10 +276,11 @@
         clip.loop = true;
         clip.airSpeed = CogniPack.airSpeed(p.script || $("motion-script").value);
         clip.swing = CogniPack.swingOf(p.script, CogniPack.equipmentFor(promptText + " " + (p.title || ""), p.script || ""));
-        clip.mirror = $("motion-side").value === "left";
-        send("SetSide", $("motion-side").value);
+        var hand = CogniPack.sideOf(p.script || $("motion-script").value, $("motion-side").value);
+        clip.mirror = hand === "left";
+        send("SetSide", hand);
         send("LoadLibrary", JSON.stringify({ clips: [clip] }));
-        return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", $("motion-side").value, p.trajectory || null, asked).then(function (plan) {
+        return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", hand, p.trajectory || null, asked).then(function (plan) {
           playing = true; total = clip.count; position = 0; updateFrameControls();
           // A drill aimed at something keeps the view that shows the target, unless the words ask for another.
           if (p.camera_view && !(plan && (plan.look || plan.shot) && !plan.askedView)) send("SetView", p.camera_view);

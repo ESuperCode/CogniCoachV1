@@ -141,13 +141,14 @@
       clip.loop = true;
       clip.airSpeed = CogniPack.airSpeed(plan.script);
       clip.swing = CogniPack.swingOf(plan.script, CogniPack.equipmentFor((text || "") + " " + (plan.title || ""), plan.script || ""));
-      clip.mirror = side === "left";
+      var hand = CogniPack.sideOf(plan.script, side);
+      clip.mirror = hand === "left";
       send("LoadLibrary", JSON.stringify({ clips: [clip] }));
       lastPlan = plan; lastText = text || plan.title || "";
-      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, side, plan.trajectory || null, text || "").then(function () {
+      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, hand, plan.trajectory || null, text || "").then(function () {
         status(plan.title || "Playing");
         post("ready", { title: payload.title, cues: payload.coaching_cues || [], frames: payload.frames.length, fps: payload.playback_fps,
-          duration: payload.duration_seconds, script: payload.script, timing: payload.timing || {}, side: side, loop: payload.loop, plan: plan });
+          duration: payload.duration_seconds, script: payload.script, timing: payload.timing || {}, side: hand, loop: payload.loop, plan: plan });
       });
     }
 

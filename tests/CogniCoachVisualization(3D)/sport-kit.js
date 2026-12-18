@@ -105,6 +105,7 @@
   // tokens: the page's word splitter. -> { script, size, sport } or null
   var index = null;
   function owned(s, script) { return !!s.owns && names(script).some(function (n) { return s.owns.test(n); }); }
+  var UNNAMED_FILL = /^(a|an|the|do|doing|perform|show|me|my|your|how|to|please|drill|drills|practice|practise|training|technique|form|move|motion|movement|exercise|basic|simple|proper|good|perfect|times?|twice|once|\d+|one|two|three|four|five|six|reps?|again|slow|slowly|fast|quick|quickly|in|on|with|of|and|it|then)$/;
   function moveFor(text, tokens) {
     var hit = named(text), tk, best = null, bs = 0;
     if (hit) {
@@ -140,12 +141,19 @@
       list().forEach(function (s) {
         s.moves.forEach(function (m) { if (!/^training /.test(m[0]) && s.owns && names(m[1]).some(function (n) { return s.owns.test(n); })) index.push({ k: tokens(m[0]), script: m[1], sport: s }); });
       });
+      // A move name that sports play differently ("start", "finish", "warm up") says nothing about which sport is
+      // meant; one that sister sports play alike ("nollie", "cutback") still does.
+      var plays = {};
+      list().forEach(function (s) { s.moves.forEach(function (m) { var w = tokens(m[0].replace(/^training /, "")).join(" "), n = names(m[1])[0] || ""; (plays[w] = plays[w] || {})[n] = 1; }); });
+      index = index.filter(function (p) { return Object.keys(plays[p.k.join(" ")] || {}).length < 2; });
     }
     tk = tokens(text);
     index.forEach(function (p) {
       if (!p.k.length || !p.k.every(function (w) { return tk.indexOf(w) >= 0; }) || p.k.length < 2 && tk.length > 1) return;
+      // No sport said, so the move's name must be all that was asked ("one leg balance" is not hula hoop's "one leg").
+      if (tk.some(function (w) { return p.k.indexOf(w) < 0 && !UNNAMED_FILL.test(w); })) return;
       var sc = p.k.length * 10 + p.k.join("").length * 0.1;
-      if (sc > bs) { bs = sc; best = { script: p.script, size: p.k.length, sport: p.sport, owned: true }; }
+      if (sc > bs) { bs = sc; best = { script: p.script, size: p.k.length, sport: p.sport, owned: true, unnamed: true }; }
     });
     return best;
   }

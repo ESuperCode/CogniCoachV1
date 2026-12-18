@@ -1270,7 +1270,7 @@
     return out;
   }
   // The words say one skill, the script plays another: the skill words that have a motion of their own.
-  var SKILLS = [[/\bflutter kick (drill|swim)|kick ?board/, /flutter_kick$|dolphin_kick/], [/\b(slam ?)?dunk/, /^(dunk|alley_oop_catch)$/], [/\blay ?-?up/, /lay_up/], [/\bheader\b|head the ball/, /head_strike/], [/bicycle kick|overhead kick/, /bicycle_kick/],
+  var SKILLS = [[/\bflutter kick (drill|swim)|kick ?board/, /flutter_kick$|dolphin_kick|kickboard_kick/], [/\b(slam ?)?dunk/, /^(dunk|alley_oop_catch)$/], [/\blay ?-?up/, /lay_up/], [/\bheader\b|head the ball/, /head_strike/], [/bicycle kick|overhead kick/, /bicycle_kick/],
     [/front crawl|freestyle (swim|stroke)|swim\w* freestyle/, /front_crawl|freestyle/], [/backstroke/, /back_crawl|backstroke/], [/breaststroke/, /breaststroke/], [/butterfly (stroke|swim)/, /butterfly_stroke/],
     [/\bforehand/, /forehand|volley|overhead|drop_shot|lob_shot|dink/], [/\bbackhand/, /backhand|volley|drop_shot|lob_shot|slice/], [/\bbunt/, /bunt/], [/\bputt(ing)?\b/, /putt/], [/\bpunt/, /punt/],
     [/hook shot/, /hook_shot/], [/chest pass/, /chest_pass/], [/bounce pass/, /bounce_pass/], [/javelin/, /long_arm_throw|javelin/], [/discus/, /discus/], [/slap ?shot/, /two_hand_ground_strike|slap_shot|one_timer/]];

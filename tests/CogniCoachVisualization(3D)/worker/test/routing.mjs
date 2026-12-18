@@ -172,6 +172,24 @@ for (const [text, want, side] of PHRASED) {
   const ok = got === want && (side === "left" ? left === calls : side === "left-last" ? left === 1 : left === 0) && !(text === "do 3 push ups then a plank" && times !== "3");
   if (!ok) { bad++; console.log(`PHRASE ${text}: ${s.replace(/\n/g, " / ")}`); }
 }
+// No sport said: a general word is the general move, and a word many sports use differently picks none of them
+// ("walk" was a horse walk, "lunge" a fencing lunge, "one leg balance" a hula hoop move, "start" water skiing).
+for (const [text, want] of [["walk", "walk"], ["lunge", "lunge"], ["lunges", "lunge"], ["forward lunge", "lunge"]]) {
+  n++; const got = P.motionNames(P.resolveLocal(text) || "").join(" ");
+  if (got !== want) { bad++; console.log(`GENERAL ${text}: ${got} (want ${want})`); }
+}
+for (const text of ["start", "finish", "warm up", "one leg balance", "hold", "stroke", "carve", "roll"]) {
+  n++; const s = P.resolveLocal(text) || "", ns = P.motionNames(s);
+  const owner = ctx.CogniKit.list().find((x) => x.owns && ns.some((m) => x.owns.test(m)));
+  if (owner) { bad++; console.log(`UNNAMED ${text}: ${s.replace(/\n/g, " / ")} belongs to ${owner.id}`); }
+}
+// The hand Unity plans a swing for comes from the script when the words made it left-handed (the page's Hand choice
+// stayed "right" and a left-handed golf swing met the ball at frame 1, 49 cm off).
+for (const [text, chosen, want] of [["left handed golf swing", "right", "left"], ["lefty baseball swing", "right", "left"], ["southpaw jab cross", "right", "left"],
+  ["golf swing", "right", "right"], ["golf swing", "left", "left"], ["dive save left", "right", "right"], ["left hand dribble", "right", "left"]]) {
+  n++; const got = P.sideOf(P.resolveLocal(text) || "", chosen);
+  if (got !== want) { bad++; console.log(`HAND ${text} (${chosen}): ${got}, want ${want}`); }
+}
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");
 process.exit(bad || suffixBad ? 1 : 0);
