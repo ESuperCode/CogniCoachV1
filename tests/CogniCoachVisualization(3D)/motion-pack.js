@@ -775,7 +775,9 @@
     var raw = normalizeText(text).text.toLowerCase().trim();
     var isWritten = raw.length > 90 && /[a-z]\.\s+[a-z]/.test(raw);
     LEFTY.lastIndex = 0;
-    if (!isWritten && LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").trim();
+    // In a written drill "left-handed layup" is one step's; "I am a left-handed player", "as a southpaw" is the athlete's.
+    var athleteLeft = isWritten && /\b(i am|i'm|you are|you're|as an?|for an?|be an?)\s+(an?\s+)?(left[- ]?(handed|footed)|lefty|leftie|southpaw)\b|\bleft[- ]?(handed|footed|hander|footer) (player|athlete|batter|pitcher|golfer|boxer|kicker|hitter|shooter|swimmer|bowler|server)s?\b|\bsouthpaw\b|\blefty\b|\bleftie\b/.test(raw);
+    if ((!isWritten || athleteLeft) && LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").replace(/\b(i am|i'm|you are|you're) an? ?(player|athlete)?\s*\.\s*/g, "").replace(/\s+\./g, ".").trim();
       // a southpaw with no sport said is a boxer
       if (/southpaw/.test(raw) && !namedSports(rest).length && !/box|kick|mma|martial|karate|muay|fight|spar/.test(rest)) rest = "boxing " + rest;
       var r = rest && resolveSteps(rest); return r ? mirrored(r) : r; }

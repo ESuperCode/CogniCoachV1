@@ -186,7 +186,10 @@ for (const text of ["start", "finish", "warm up", "one leg balance", "hold", "st
 // The hand Unity plans a swing for comes from the script when the words made it left-handed (the page's Hand choice
 // stayed "right" and a left-handed golf swing met the ball at frame 1, 49 cm off).
 for (const [text, chosen, want] of [["left handed golf swing", "right", "left"], ["lefty baseball swing", "right", "left"], ["southpaw jab cross", "right", "left"],
-  ["golf swing", "right", "right"], ["golf swing", "left", "left"], ["dive save left", "right", "right"], ["left hand dribble", "right", "left"]]) {
+  ["golf swing", "right", "right"], ["golf swing", "left", "left"], ["dive save left", "right", "right"], ["left hand dribble", "right", "left"],
+  ["I am a left-handed player. Start in an athletic stance at the top of the key. Receive the pass, cross over and drive to the basket. Finish with a layup off the glass.", "right", "left"],
+  ["Begin in a fighting stance as a southpaw. Throw a jab, a cross and a lead hook, then slip and come back with an uppercut. Reset your guard.", "right", "left"],
+  ["Start in an athletic stance at the top of the key. Receive the pass, jab step right, cross over to your left hand and drive to the basket. Finish with a left-handed layup off the glass.", "right", "right"]]) {
   n++; const got = P.sideOf(P.resolveLocal(text) || "", chosen);
   if (got !== want) { bad++; console.log(`HAND ${text} (${chosen}): ${got}, want ${want}`); }
 }
