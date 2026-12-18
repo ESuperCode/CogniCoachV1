@@ -610,6 +610,7 @@
     [/face ?-?off/, [[/./, "faceoff(hold=1)"]]],
     [/\b(three|3) ?-?point(er|ers)?\b(?! stance)/, [[/./, "jump + one_hand_set_shot(delay=0.35)"]]],
     // (these few come before a sport's own moves: see FIRST)
+    [/\b(in (the )?goal|goalkeeper|goalie|keeper)\b[^.;]*\b(set|ready) position\b|\b(set|ready) position\b[^.;]*\b(in (the )?goal|goalkeeper|goalie|keeper)\b/, [[/./, "goalkeeper_set(hold=1)"]]],
     [/floater|tear ?drop shot/, [[/^(?!.*(surf|wave|skate|board)).*/, "run(pace=run, times=1)\njump + one_hand_set_shot(delay=0.2)"]]],
     [/bicycle (kick|kik|kic)|overhead kick/, [[/./, "bicycle_kick"]]],
     [/(goalie|goalkeeper|keeper) punch|punch (the ball )?clear/, [[/./, "goalkeeper_set(hold=0.5)\njump(height=high) + overhead_arm_strike"]]],
