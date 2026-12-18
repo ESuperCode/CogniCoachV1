@@ -943,12 +943,13 @@
     for (var i = 0; i < times.length; i++) {
       var each = times[i].seconds / Math.max(1, per[i]);
       for (var k = 0; k < per[i]; k++) {
-        var a = t0 + k * each + (t0 + k > 0 ? 0.22 : 0.1), b = t0 + (k + 1) * each - 0.05, high = /overhead_arm_strike|jumping_overhead_serve/.test(strokes[i].join(" "));
+        var a = t0 + k * each + (t0 + k > 0 ? 0.22 : 0.1), b = t0 + (k + 1) * each - 0.05, high = /overhead_arm_strike|jumping_overhead_serve|arms_up_block/.test(strokes[i].join(" "));
         var win = pr.samples.filter(function (q) { return q.t >= a && q.t <= b; });
         if (win.length < 3) return null;
         if (high) { var top = Math.max.apply(null, win.map(function (q) { return q[key][1]; })); win = win.filter(function (q) { return q[key][1] >= top - 0.4; }); }
         var best = win.reduce(function (x, y) { return dot(y[key + "V"], dir) > dot(x[key + "V"], dir) ? y : x; });
         out.push(racket && !high ? inFront({ samples: win }, key, dir, best) : best);
+        (out.strokes = out.strokes || []).push(strokes[i].join(" "));
       }
       t0 += times[i].seconds;
     }
@@ -1683,6 +1684,8 @@
           var sdir = /forearm_platform|overhead_two_hand_set/.test(sc) ? norm([0, 1, 0.5]) : blocking ? [0, 1, 0] : fwd;
           var perLine = strokesByLine(pr, key, sdir, script, root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip], useSweet);
           var shots = perLine || strikePeaks(pr, key, sdir, Math.min(6, countMotions(script, SWINGS)), 0.2);
+          // Which stroke each contact is, in the script's order, when the line times could not say.
+          if (!shots.strokes && root.CogniPack) { var named = root.CogniPack.motionNames(sc).filter(function (n) { return SWINGS.test(n); }); if (named.length === shots.length) shots.strokes = named; }
           // Overhead strikes (serve, smash, spike) meet the ball high: the fastest forward moment near the top of
           // the swing, not the low follow-through.
           if (perLine) { /* each stroke already has its moment */ }
@@ -1743,7 +1746,16 @@
           var spinAmt = court ? court.spin : 10;
           var ws = mul(topAxis, style.back ? -spinAmt : style.top || (court && !style.back) ? spinAmt : -spinAmt * 0.5);
           var out = null;
-          if (court) {
+          var stroke = shots.strokes ? shots.strokes[shotNo] || "" : "";
+          if (court && court.block && /forearm_platform|overhead_two_hand_set/.test(stroke)) {
+            // Up to the setter on this side, short of the net and well above head height: a pass, not a return.
+            var to = [contact[0] * 0.5, Math.max(2.4, contact[1] + 0.6), Math.min(contact[2] + 1.2, court.net.z - 0.8)], up = Math.max(2.5, to[1] - contact[1] + 1.2), G = 9.81;
+            var tUp = Math.sqrt(2 * up / G), T = tUp + Math.sqrt(2 * Math.max(0.05, contact[1] + up - to[1]) / G);
+            var pass = [(to[0] - contact[0]) / T, G * tUp, (to[2] - contact[2]) / T];
+            if (pass) { out = { v: pass, f: flight(contact, pass, e.prop, [0, 0, 0], never, 2.5, []) }; ws = [0, 0, 0]; }
+            spec.applied = { kind: "pass", ms: out ? +len(out.v).toFixed(1) : null };
+            ctx.checks.push({ ok: !!out, what: "the dig or set has no way up to the setter from this contact point" });
+          } else if (court) {
             var half = court.surface ? (court.surface.x1 - 0.08) : court === COURTS.tennis_net ? 3.8 : court === COURTS.volleyball_net ? 4 : 2.6;
             var aimX = spec.side != null ? spec.side * half : -contact[0] * 0.3;
             if (spec.spin === "backspin") ws = mul(topAxis, -spinAmt); else if (spec.spin === "topspin") ws = mul(topAxis, spinAmt); else if (spec.spin === "knuckle" || spec.spin === "none") ws = [0, 0, 0];

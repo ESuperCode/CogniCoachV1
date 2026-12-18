@@ -306,3 +306,6 @@ line each contact belongs to.
 - Live AI test (6 prompts, 9 s apart): boxing combo, keeper dive and throw, rowing stroke, ski jump right; the
   planner returned a right-handed drill for "I am a left-handed player...". The page now mirrors a planner script that
   names no side when the words make the athlete left-handed (`CogniPack.leftAthlete`, `choosePlan`). Tag 20261217i.
+- Volleyball block and dig: the dig in a blocking drill is planned as a pass up to the setter (no net to clear); a
+  block contact is taken near the top of the jump; "block and dig" now jumps for the block. Still open: in the short
+  "volleyball block and dig" the fed ball reaches the floor before the dig and ends at the hip (feed timing). Tag 20261217j.
