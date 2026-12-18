@@ -221,6 +221,12 @@ for (const [i, want, not] of [[0, "basketball_hoop", /racket|pullup|punching/], 
   if (!got.includes(want) || got.some((p) => not.test(p))) { bad++; console.log(`LONG GEAR ${i} ${LONG[i].slice(0, 40)}...: ${got.join(",")}, want ${want}`); }
 }
 for (const t of LONG) { const ch = P.normalizeText(t).changes.filter(([a, b]) => !/^(service|sprinter)$/i.test(a)); if (ch.length) { n++; bad++; console.log("SPELLING", ch.map((c) => c.join(" to ")).join(", ")); } }
+// The page mirrors a planner script that ignored a left-handed athlete: which words make the athlete left-handed.
+for (const [t, want] of [["I am a left-handed player. Start in an athletic stance at the top of the key. Receive the pass, cross over and drive to the basket.", true],
+  ["left handed golf swing", true], ["southpaw jab cross", true], ["golf swing", false], ["dribble with your left hand", false],
+  ["Start in an athletic stance at the top of the key. Receive the pass and drive to the basket. Finish with a left-handed layup off the glass.", false]]) {
+  n++; if (P.leftAthlete(t) !== want) { bad++; console.log(`LEFT ATHLETE ${t.slice(0, 50)}: ${!want}, want ${want}`); }
+}
 // "bodyweight squats" are not a barbell back squat.
 for (const [text, want] of [["bodyweight squats", "squat"], ["air squat", "squat"], ["barbell squat", "back_squat"], ["back squat", "back_squat"]]) {
   n++; const got = P.motionNames(P.resolveLocal(text) || "").join(" ");

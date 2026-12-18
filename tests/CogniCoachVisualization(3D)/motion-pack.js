@@ -783,7 +783,7 @@
     var isWritten = raw.length > 90 && /[a-z]\.\s+[a-z]/.test(raw);
     LEFTY.lastIndex = 0;
     // In a written drill "left-handed layup" is one step's; "I am a left-handed player", "as a southpaw" is the athlete's.
-    var athleteLeft = isWritten && /\b(i am|i'm|you are|you're|as an?|for an?|be an?)\s+(an?\s+)?(left[- ]?(handed|footed)|lefty|leftie|southpaw)\b|\bleft[- ]?(handed|footed|hander|footer) (player|athlete|batter|pitcher|golfer|boxer|kicker|hitter|shooter|swimmer|bowler|server)s?\b|\bsouthpaw\b|\blefty\b|\bleftie\b/.test(raw);
+    var athleteLeft = isWritten && LEFT_ATHLETE.test(raw);
     if ((!isWritten || athleteLeft) && LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").replace(/\b(i am|i'm|you are|you're) an? ?(player|athlete)?\s*\.\s*/g, "").replace(/\s+\./g, ".").trim();
       // a southpaw with no sport said is a boxer
       if (/southpaw/.test(raw) && !namedSports(rest).length && !/box|kick|mma|martial|karate|muay|fight|spar/.test(rest)) rest = "boxing " + rest;
@@ -986,7 +986,10 @@
     if (lines.length && lines.every(function (l) { return /\bside=left\b/.test(l); })) return "left";
     return chosen === "left" ? "left" : "right";
   }
-  root.CogniPack = { pack: pack, sideOf: sideOf, drillSport: drillSport, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
+  // The athlete is left-handed (not one step's move): "I am a left-handed player", "as a southpaw", "left-handed golf swing".
+  var LEFT_ATHLETE = /\b(i am|i'm|you are|you're|as an?|for an?|be an?)\s+(an?\s+)?(left[- ]?(handed|footed)|lefty|leftie|southpaw)\b|\bleft[- ]?(handed|footed|hander|footer) (player|athlete|batter|pitcher|golfer|boxer|kicker|hitter|shooter|swimmer|bowler|server)s?\b|\bsouthpaw\b|\blefty\b|\bleftie\b/;
+  function leftAthlete(text) { var t = normalizeText(text).text.toLowerCase(), written = t.length > 90 && /[a-z]\.\s+[a-z]/.test(t); LEFTY.lastIndex = 0; var any = LEFTY.test(t); LEFTY.lastIndex = 0; return written ? LEFT_ATHLETE.test(t) : any; }
+  root.CogniPack = { pack: pack, sideOf: sideOf, leftAthlete: leftAthlete, mirrored: mirrored, drillSport: drillSport, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
     bareSport: bareSport, swims: swims, dives: dives, inWater: inWater, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);

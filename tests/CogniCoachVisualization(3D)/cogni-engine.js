@@ -1289,6 +1289,10 @@
     else if (idle) note = " The AI planner returned only a stance";
     else if (lost.length && own && !missingSkills(words, own).length) note = " The planned motion had no \u201c" + lost[0] + "\u201d";
     else if (P.bareSport(words) && own && own !== plan.script) return { plan: Object.assign({}, plan, { script: own, title: words, compile: "client", frames: null }), note: " Only a sport was named: played its signature move." };
+    // The words made the athlete left-handed and the planner's script never says a side: mirror it (the planner
+    // answered "I am a left-handed player... layup" with a right-handed drill).
+    if (!note && plan.script && !idle && P.leftAthlete && P.leftAthlete(words) && !/side\s*=\s*left/.test(plan.script))
+      return { plan: Object.assign({}, plan, { script: P.mirrored(plan.script), compile: "client", frames: null }), note: " The words said left-handed: the plan was mirrored." };
     if (!note) return { plan: plan, note: "" };
     return own ? { plan: Object.assign({}, plan, { script: own, title: plan.title || words, compile: "client", frames: null }), note: note + "; used the library motion." } : { plan: plan, note: note + "." };
   }

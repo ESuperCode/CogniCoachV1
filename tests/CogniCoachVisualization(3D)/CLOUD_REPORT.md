@@ -303,3 +303,6 @@ flat on the snow, level and in a V in flight. Alpine and cross-country skis unch
 Still open: in a drill that both blocks and digs ("jump to block... dig the next ball to the setter"), the ball plan
 treats the dig as a return over the blocking net and flags "no return clears the net"; the planner needs to know which
 line each contact belongs to.
+- Live AI test (6 prompts, 9 s apart): boxing combo, keeper dive and throw, rowing stroke, ski jump right; the
+  planner returned a right-handed drill for "I am a left-handed player...". The page now mirrors a planner script that
+  names no side when the words make the athlete left-handed (`CogniPack.leftAthlete`, `choosePlan`). Tag 20261217i.
