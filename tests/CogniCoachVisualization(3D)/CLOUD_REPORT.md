@@ -289,3 +289,17 @@ Long written drills (several sentences, no sport named) through the local resolv
 - "left-handed" inside one step mirrors that step only.
 - "bodyweight squats" / "air squat" play `squat`, not the barbell `back_squat`; "jab step" brings no punching bag.
 - `test/run_tests.mjs` falls back to the unbundled sources when esbuild is not installed (CI still bundles).
+- A written drill for a left-handed athlete ("I am a left-handed player", "as a southpaw") plays left-handed throughout.
+- A goalkeeper's "set position" is the keeper's stance; "dive to your left" a keeper's side dive.
+- Gear for a written drill comes from the sport its words say ("backhand" in a hockey drill brought a tennis racket,
+  "pull up for a jump shot" a pull-up bar). The spelling fixer turned "shooter" into "snooker" (billiards in a keeper
+  drill): sports roles and everyday drill words are now protected, and routing.mjs checks that no drill word changes.
+- Headless lab runner: Edge GPU/renderer processes outlived the tree kill and held the CPU at 100% (which also made a
+  Unity build hang); every process with the run's profile folder is now stopped on exit.
+
+New Unity dev build (`BuildV2`, cache tag `?v=20261217h`) with the `rlevel`/`llevel` anchors; ski jumping watched on it:
+flat on the snow, level and in a V in flight. Alpine and cross-country skis unchanged.
+
+Still open: in a drill that both blocks and digs ("jump to block... dig the next ball to the setter"), the ball plan
+treats the dig as a return over the blocking net and flags "no return clears the net"; the planner needs to know which
+line each contact belongs to.

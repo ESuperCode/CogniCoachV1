@@ -49,6 +49,8 @@
     c.sway = function (fn) { var o = []; for (var t = 0; t <= last + DT; t += DT) o.push(num(fn(c.at(Math.min(t, last)), t))); side = o; }; c.swayed = function () { return side; };
     // When the lines whose moves match are played: [[from, to], ...]. Without line times: all the time.
     c.windows = function (re) { var ls = c.opts.lines || [], t0 = 0, out = []; ls.forEach(function (l, i) { var t1 = i === ls.length - 1 ? last : t0 + (+l.seconds || 0); if (Object.keys(l.parts || {}).some(function (k) { return re.test(l.parts[k]); })) { var p = out[out.length - 1]; if (p && Math.abs(p[1] - t0) < 0.01) p[1] = t1; else out.push([t0, t1]); } t0 = t1; }); return out.length ? out : [[0, last]]; };
+    // Only the lines that really play it (windows() falls back to the whole clip, which is wrong for "if it happens").
+    c.only = function (re) { var ls = c.opts.lines || []; if (!ls.length) return re.test(c.script || "") ? [[0, last]] : []; var w = c.windows(re); return ls.some(function (l) { return Object.keys(l.parts || {}).some(function (k) { return re.test(l.parts[k]); }); }) ? w : []; };
     // Keeps a point of the body (the hands on a bar, the hips on a seat) at one height, and the hands at one place.
     c.pin = function (k, y, re) {
       var w = c.windows(re), share = function (t) { var m = 0; w.forEach(function (a) { var v = Math.min(a[0] <= 0.01 ? 1 : clamp((t - a[0] + 0.25) / 0.3, 0, 1), a[1] >= last - 0.06 ? 1 : clamp((a[1] + 0.25 - t) / 0.3, 0, 1)); m = Math.max(m, v); }); return m * m * (3 - 2 * m); };
@@ -558,7 +560,25 @@
     climb_rope_line: function (c) { var w = c.wallTop || [4.6, c.max(function (q) { return c.hands(q)[2]; })]; c.add([node("belay", "world", [0, w[0] - 0.1, w[1] - 0.12]), link("pelvis", [0, 0.04, 0.14], "belay", [0, 0, 0], 0.007, BLUE)]); },
     tow_rope_ski: function (c) { towed(c); },
     // A speargun: 1.1 m barrel ahead of the right hand's grip, butt behind it, the spear along the top.
-    speargun: function (c) { var s = c.opts.left ? "l" : "r"; c.add([node("sg", s + "hand", [0, 0, 0], { r: [90, 0, 0] })], par([rod("", [[0, -0.16, 0], [0, 1.0, 0]], 0.014, DARK), rod("", [[0, -0.05, 0.02], [0, 1.25, 0.02]], 0.004, STEEL, { mt: 0.9 }), box("", [0, -0.02, -0.05], [0.025, 0.1, 0.03, 0.006], DARK)], "sg")); },
+    speargun: function (c) { var s = c.opts.left ? "l" : "r"; c.add([node("sg", s + "hand", [0, 0, 0])], par([rod("", [[0, 0.16, 0], [0, -1.0, 0]], 0.014, DARK), rod("", [[0, 0.05, 0.02], [0, -1.25, 0.02]], 0.004, STEEL, { mt: 0.9 }), box("", [0, 0.02, -0.05], [0.025, 0.1, 0.03, 0.006], DARK)], "sg")); },
+    // Ski jumping skis (2.4 m). The rig has no ankle pitch, so skis fixed to the foot stood at right angles to the shin
+    // and a lying-forward flight showed them pointing at the sky. They sit on the level sole anchor (the sole, turned
+    // only with the athlete): flat on the snow while a foot is down, and in the air tips up about 10 deg, opened in a V.
+    jumping_skis: function (c) {
+      c.raise(0.045); c.add(WEAR.ski_boots());
+      var low = c.min(function (q) { return Math.min(c.pt(q, "RightFoot")[1], c.pt(q, "LeftFoot")[1]); });
+      ["Right", "Left"].forEach(function (S) {
+        var s = S[0].toLowerCase(), k = s === "r" ? 1 : -1;
+        c.add([node("jski" + s, s + "level", [0, -0.03, 0], { track: c.track(function (q) {
+          var up = clamp((c.pt(q, S + "Foot")[1] - low - 0.06) / 0.3, 0, 1); up = up * up * (3 - 2 * up);
+          return [0, 0, 0, -10 * up, k * 12 * up, 0];
+        }) })], par([box("", [0, 0, 0.12], [0.11, 0.018, 2.24, 0.006], YEL), box("", [0, 0.02, 1.33], [0.104, 0.014, 0.18, 0.006], YEL, { r: [-18, 0, 0] }), box("", [0, 0.02, 0], [0.088, 0.022, 0.32, 0.008], BLK)], "jski" + s));
+      });
+    },
+    // A paintball marker cradled along the forearm while the hands are busy (crawling, reloading): a 30 cm body,
+    // 25 cm barrel out past the hand, the hopper on top and the air tank as the stock back along the arm.
+    paintball_marker: function (c) { var s = c.opts.left ? "l" : "r"; c.add([box(s + "fore", [0, -0.2, 0.07], [0.04, 0.3, 0.07, 0.012], DARK), rod(s + "fore", [[0, -0.33, 0.08], [0, -0.6, 0.08]], 0.011, BLK),
+      ball(s + "fore", [0, -0.17, 0.15], [0.09, 0.13, 0.09], "#2E7D32", { sm: 0.6 }), cone(s + "fore", [0, -0.04, 0.07], 0.03, 0.03, 0.2, STEEL)]); },
     // Dance heels (latin and ballroom): a closed shoe on a 6 cm heel; the strap round the ankle.
     dance_heels: function () { return both(function (s) { return [box(s + "foot", [0, 0.05, 0.05], [0.09, 0.05, 0.22, 0.03], "#C79A6B"), box(s + "foot", [0, 0.085, -0.02], [0.092, 0.035, 0.1, 0.015], "#C79A6B"), cone(s + "foot", [0, -0.01, -0.07], 0.009, 0.014, 0.06, DARK), torus(s + "foot", [0, 0.11, -0.03], 0.045, 0.005, "#C79A6B", { r: [90, 0, 0] })]; }); },
     // A rag tucked in at the back of the waistband (rag tag, a flag to pull): 30 cm hanging, 8 cm wide.
@@ -591,7 +611,7 @@
   function reg(map) { Object.keys(map).forEach(function (k) { GEAR[k] = function (c) { var r = map[k](c); if (Array.isArray(r) && r.length && r[0] && typeof r[0] === "object" && !Array.isArray(r[0])) c.add(r); }; }); }
   reg(WEAR); reg(SCENE); reg(HOLD);
   var RIDE = {
-    alpine_skis: skis(1.68, 0.075, RED, { poles: 1.12 }), race_skis: skis(1.6, 0.068, BLUE, { poles: 1.12 }), park_skis: skis(1.72, 0.09, YEL, { poles: 1.0, twin: true }), cross_country_skis: skis(1.95, 0.045, WHITE, { poles: 1.42 }), skate_skis: skis(1.85, 0.044, GRN, { poles: 1.5 }), jumping_skis: skis(2.4, 0.11, YEL, { flat: true, back: 0.12 }), roller_skis: skis(0.7, 0.05, STEEL, { poles: 1.42 }), water_ski: function (c) { c.raise(WATERLINE); skis(1.65, 0.16, ORG, { flat: true })(c); towed(c); },
+    alpine_skis: skis(1.68, 0.075, RED, { poles: 1.12 }), race_skis: skis(1.6, 0.068, BLUE, { poles: 1.12 }), park_skis: skis(1.72, 0.09, YEL, { poles: 1.0, twin: true }), cross_country_skis: skis(1.95, 0.045, WHITE, { poles: 1.42 }), skate_skis: skis(1.85, 0.044, GRN, { poles: 1.5 }), roller_skis: skis(0.7, 0.05, STEEL, { poles: 1.42 }), water_ski: function (c) { c.raise(WATERLINE); skis(1.65, 0.16, ORG, { flat: true })(c); towed(c); },
     figure_skates: skates("figure"), hockey_skates: skates("hockey"), speed_skates: skates("speed"), inline_skates: skates("inline"), roller_skates: skates("roller"),
     snowboard: deck(1.54, 0.27, 0.014, BLUE, { bind: true }), skateboard: deck(0.8, 0.205, 0.012, WOOD, { wheels: true, grip: true }), longboard: deck(1.02, 0.23, 0.014, WOOD, { wheels: true, grip: true }), mountainboard: deck(1.05, 0.24, 0.02, GRN, { wheels: true, bind: true }), sandboard: deck(1.4, 0.27, 0.014, ORG, { bind: true }),
     surfboard: deck(1.85, 0.5, 0.06, WHITE, { surf: true, float: WATERLINE - 0.03 }), bodyboard: deck(1.05, 0.54, 0.06, YEL, { surf: true, float: WATERLINE - 0.03 }), sup_board: deck(3.2, 0.78, 0.11, "#49B6B0", { surf: true, face: true, float: WATERLINE - 0.04, after: function (c) { single(c, 0.7, 0.19, 0.42, DARK); } }), windsurf_board: deck(2.5, 0.62, 0.11, YEL, { surf: true, float: WATERLINE - 0.04, after: sail }), kite_board: deck(1.4, 0.42, 0.02, ORG, { bind: true, float: WATERLINE, after: kite }), wake_board: deck(1.4, 0.42, 0.025, "#7A3FC0", { bind: true, float: WATERLINE, after: towed }), skim_board: deck(1.2, 0.5, 0.016, GRN, { surf: true, float: 0.01 }),
@@ -606,7 +626,7 @@
   function aloft(c, y) { var p = c.med(function (q) { return c.pt(q, "Pelvis"); }); c.raise(y - p[1]); return c.med(function (q) { return c.pt(q, "Pelvis"); }); }
   // Up in the air only while the flying moves last: a launch starts on the ground, a landing ends there.
   function flightOf(c, re, y) {
-    var w = c.windows(re); if (!w.length) return false;
+    var w = c.only(re); if (!w.length) return false;
     var p = c.med(function (q) { return c.pt(q, "Pelvis"); })[1];
     c.curve(function (t) { var m = 0; w.forEach(function (a) { m = Math.max(m, Math.min(a[0] <= 0.02 ? 1 : clamp((t - a[0]) / 1.2, 0, 1), a[1] >= c.last - 0.06 ? 1 : clamp((a[1] - t) / 1.2, 0, 1))); }); m = m * m * (3 - 2 * m); return (y - p) * m; });
     return true;
@@ -632,7 +652,7 @@
         rod("", [[0, top - 0.02, zc + 1.5], [0, top - 0.02, zc - 1.1]], 0.02, STEEL), rod("", [[-0.5, h[1], h[2]], [0.5, h[1], h[2]]], 0.014, BLK), rod("", [[0.5, h[1], h[2]], [0.05, top, zc + 0.1]], 0.016, STEEL), rod("", [[-0.5, h[1], h[2]], [-0.05, top, zc + 0.1]], 0.016, STEEL)], "hg"));
       c.add([node("hang", "world", [0, top, zc - 0.1]), link("pelvis", [0, 0.1, -0.12], "hang", [0, 0, 0], 0.008, BLK)]); packOn(c, DARK, [0.3, 0.7, 0.12, 0.05]);
     },
-    parachute_pack: function (c) { aloft(c, 2.6); var w = c.windows(/skydive_pull/); if (w.length) canopy(c, 5.4, 2.2, 4.4, BLUE, YEL, w[0][0] + 1.15); packOn(c, RED); },
+    parachute_pack: function (c) { aloft(c, 2.6); var w = c.only(/skydive_pull/); if (w.length) canopy(c, 5.4, 2.2, 4.4, BLUE, YEL, w[0][0] + 1.15); packOn(c, RED); },
     parachute: function (c) { aloft(c, 2.6); canopy(c, 5.4, 2.2, 4.4, BLUE, YEL); packOn(c, RED); },
     wingsuit: function (c) {
       aloft(c, 2.6); packOn(c, DARK);

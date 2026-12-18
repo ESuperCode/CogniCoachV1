@@ -115,7 +115,7 @@
     [/hurdle/, [{ prop: "hurdle", role: "station" }]],
     [/cone|slalom|weave|zig ?zag|t[- ]drill|5-10-5|pro agility/, [{ prop: "cone", role: "station" }]],
     [/agility ladder|ladder/, [{ prop: "agility_ladder", role: "station" }]],
-    [/pull[- ]?up|chin[- ]?up|dead hang|hanging|muscle[- ]?up|toes to bar/, [{ prop: "pullup_bar", role: "station" }]],
+    [/pull[- ]?up(?! (for|into|and) (a |the )?(quick |short )?(jump(er| shot)?|shot|jumper))|chin[- ]?up|dead hang|hanging|muscle[- ]?up|toes to bar/, [{ prop: "pullup_bar", role: "station" }]],
     [/heavy bag|punching bag|bag work/, [{ prop: "punching_bag", role: "station" }]],
     [/table tennis|ping[- ]?pong/, [{ prop: "table_tennis_paddle", role: "held" }, { prop: "table_tennis_ball", role: "struck", by: "table_tennis_paddle" }, { prop: "table_tennis_table", role: "station" }]],
     [/pickleball/, [{ prop: "pickleball_paddle", role: "held" }, { prop: "pickleball", role: "struck", by: "pickleball_paddle" }, { prop: "pickleball_net", role: "station" }]],
@@ -260,6 +260,9 @@
   function equipmentFor(text, script) {
     var out = [];
     var words = normalizeText(text).text.toLowerCase();
+    // A drill written out in sentences that never names its sport: the sport its words say ("puck, top of the circle")
+    // is named for the gear, so "backhand" brings no tennis racket and "the shooter strikes" no billiard cue.
+    if (words.length > 90 && /[a-z]\.\s+[a-z]/.test(words) && !namedSports(words).length) { var cue = cueSport(words); if (cue && cue[0]) words = cue[0] + " " + words; }
     // The sports registry (sport-kit.js) knows the gear of every sport beyond the ones the rules below were tuned for.
     var kit = root.CogniKit ? root.CogniKit.kitFor(words, script) : null;
     if (kit && !kit.core) {
@@ -429,6 +432,9 @@
     "reset resets recover recovers recovery jab jabs cross crosses hook hooks uppercut uppercuts guard guards " +
     "goblet kettlebell kettlebells dumbbell dumbbells barbell barbells " +
     "glass rebound rebounds miss misses kick-out drive drives " +
+    "shooter shooters striker strikers passer passers receiver receivers defender defenders attacker attackers " +
+    "server servers returner hitter batter batters fielder fielders catcher bowler bowlers runner runners jumper jumpers " +
+    "thrower throwers blocker blockers tackler goalie keeper keepers winger wingers center centre forward forwards guard " +
     // Real sports words the corrector must never "fix" (shoot is not shot, post is not pose).
     "shoot shoots shooting post posts far near line lines corner corners cone cones recover recovery approach drop drops " +
     "yard yards meter meters metre metres foot feet inch inches mile miles low high top bottom bins upper lower middle centre center " +

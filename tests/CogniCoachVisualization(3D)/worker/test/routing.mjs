@@ -213,6 +213,14 @@ for (const [i, must, fit] of [[0, ["running_lay_up"], /basketball/], [1, ["inste
   const alien = ns.filter((m) => !GENERAL_M.test(m) && !must.includes(m)).filter((m) => { const us = ctx.CogniKit.list().filter((x) => x.moves.some((mv) => P.motionNames(mv[1]).includes(m))); return us.length && !us.some((x) => fit.test(x.id)); });
   if (missing.length || alien.length) { bad++; console.log(`LONG ${i} ${LONG[i].slice(0, 50)}...: missing ${missing.join(",") || "-"}, other sports' ${alien.join(",") || "-"} (${s.replace(/\n/g, " / ")})`); }
 }
+// Their gear is their sport's: "backhand" brings no racket to a hockey drill, "pull up for a jump shot" no bar, and the
+// spelling fixer leaves drill English alone ("shooter" is not "snooker").
+for (const [i, want, not] of [[0, "basketball_hoop", /racket|pullup|punching/], [4, "punching_bag", /ball/], [12, "hockey_stick", /racket/], [16, "hockey_puck", /racket|tennis/],
+  [19, "basketball", /pullup/], [23, "cricket_ball", /baseball|bowling/], [32, "soccer_goal", /cue|billiard/], [15, "table_tennis_table", /tennis_net/]]) {
+  n++; const sc = P.resolveLocal(LONG[i]) || "", got = P.equipmentFor(LONG[i].toLowerCase(), sc).map((e) => e.prop);
+  if (!got.includes(want) || got.some((p) => not.test(p))) { bad++; console.log(`LONG GEAR ${i} ${LONG[i].slice(0, 40)}...: ${got.join(",")}, want ${want}`); }
+}
+for (const t of LONG) { const ch = P.normalizeText(t).changes.filter(([a, b]) => !/^(service|sprinter)$/i.test(a)); if (ch.length) { n++; bad++; console.log("SPELLING", ch.map((c) => c.join(" to ")).join(", ")); } }
 // "bodyweight squats" are not a barbell back squat.
 for (const [text, want] of [["bodyweight squats", "squat"], ["air squat", "squat"], ["barbell squat", "back_squat"], ["back squat", "back_squat"]]) {
   n++; const got = P.motionNames(P.resolveLocal(text) || "").join(" ");

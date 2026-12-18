@@ -4,7 +4,7 @@ import { createRequire } from "node:module"; import fs from "node:fs"; import vm
 import { track } from "../motions/probe.mjs"; import { SPORTS } from "../motions/all.mjs";
 const ctx = vm.createContext({ console }); ctx.self = ctx;
 for (const f of ["motion-phrases.js", "sport-kit.js", "gear.js"]) { const p = new URL("../../" + f, import.meta.url); if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, "utf8"), ctx); }
-const G = ctx.CogniGear, ON = new Set("world board hands ride seat chest pelvis head rski lski rblade lblade rfoot lfoot rhand lhand rfore lfore rshin lshin rthigh lthigh rupper lupper".split(" "));
+const G = ctx.CogniGear, ON = new Set("world board hands ride seat chest pelvis head rski lski rlevel llevel rblade lblade rfoot lfoot rhand lhand rfore lfore rshin lshin rthigh lthigh rupper lupper".split(" "));
 const bad = new Map(), say = (k, w) => { if (!bad.has(k)) bad.set(k, w); };
 const cache = new Map();
 function samples(script) {
