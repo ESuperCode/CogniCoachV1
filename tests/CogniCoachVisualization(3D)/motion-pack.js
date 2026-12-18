@@ -107,7 +107,7 @@
     [/swim|freestyle|backstroke|breaststroke|butterfly stroke|front crawl|tread(ing)? water|flip turn|swimming laps/, [{ prop: "pool", role: "station" }]],
     [/bench press|incline press|decline press|floor press/, [{ prop: "barbell", role: "held", hand: "both" }, { prop: "bench", role: "station" }]],
     [/preacher curl|seated .*press|step[- ]?up|bench dip|box squat/, [{ prop: "bench", role: "station" }]],
-    [/barbell|back squat|front squat|deadlift|clean|snatch|jerk|thruster|good morning|overhead squat/, [{ prop: "barbell", role: "held", hand: "both" }]],
+    [/barbell|back squat|front squat|deadlift|clean and jerk|(?<!\b(?:it|ball|catch|field|hit|strike|keep|kept) )\b(?:power |hang |squat |muscle |barbell )?cleans?\b(?! (?:fielding|catch|catches|contact|hit|hits|break|breaks|technique|mechanics|strike|release|entry|landing|sheet|pass|passes|take|takes|up|finish|swing|stroke))|\b(?:split |push |power )?jerk\b|\bsnatch(?:es)?\b(?! (?:the|a|it) ball)|thruster|good morning|overhead squat/, [{ prop: "barbell", role: "held", hand: "both" }]],
     [/dumbbell|\b(biceps?|hammer|preacher|concentration|db|arm|zottman|spider) curls?\b|^curls?\b|lateral raise|front raise|triceps extension|one arm row|renegade row|arnold press/, [{ prop: "dumbbell", role: "held", hand: "both" }]],
     [/kettlebell/, [{ prop: "kettlebell", role: "held", hand: "both" }]],
     [/medicine ball|med ball|wall ball|slam ball/, [{ prop: "medicine_ball", role: "thrown", hand: "both" }]],
@@ -147,7 +147,7 @@
     [/volleyball|spike|bump|set the ball|dig/, [{ prop: "volleyball", role: "struck", by: "right_hand" }, { prop: "volleyball_net", role: "station" }]],
     [/soccer|football \(soccer\)|futbol|futsal|goal ?keep|goalie|shooting drill|penalty|free kick|corner kick|crossing/, [{ prop: "soccer_ball", role: "kicked", by: "right_foot" }, { prop: "soccer_goal", role: "station" }]],
     [/dodgeball/, [{ prop: "dodgeball", role: "thrown" }]],
-    [/boxing|shadowbox|\bjab\b|uppercut|cross punch|hook punch/, [{ prop: "punching_bag", role: "station" }]]
+    [/boxing|shadowbox|\bjab\b(?! ?-?step)|uppercut|cross punch|hook punch/, [{ prop: "punching_bag", role: "station" }]]
   ];
 
   // Motion name -> equipment when the words don't say.
@@ -396,6 +396,39 @@
   VOCAB.forEach(function (w) { VOCAB_SET[w] = 1; });
   Object.keys(LIBRARY).forEach(function (n) { n.split("_").forEach(function (w) { if (w.length > 2) VOCAB_SET[w] = 1; }); });
   var COMMON = ("the and with for from into then their your this that a an of to on in at by is are was it its do does how " +
+    // Everyday English of a written drill: "come" is not "cone", "link" not "dink", "unrack" not "track".
+    "come comes coming came go goes going went get gets getting got make makes making made take takes taking took give gives " +
+    "keep keeps keeping kept let lets put puts set sets setting stay stays stand stands standing sit sits sitting lie lies lying " +
+    "link links linked linking unrack rack racks racked unracked lower lowers lowering lowered raise raises raised lift lifts lifted " +
+    "press presses pressed pull pulls pulled push pushes pushed hold holds holding held grip grips grab grabs reach reaches reached " +
+    "begin begins start starts started finish finishes finished end ends ended repeat repeats repeated rest rests reset resets " +
+    "bring brings brought turn turns turned twist twists rotate rotates rotation open opens close closes closed load loads loaded " +
+    "drive drives driving drove explode explodes rise rises rising gradually slowly quickly fully gently softly firmly smoothly " +
+    "read reads reading react reacts watch watches look looks looking face faces facing toward towards away behind beside between " +
+    "above below over under through around along across against after before during while until each every both either other " +
+    "same next last first second third half full whole quarter straight bent tight loose flat level square parallel steady " +
+    "right left forward backward backwards sideways inward outward upward downward upright downhill uphill upfield downfield " +
+    "shoulder shoulders elbow elbows wrist wrists hand hands finger fingers arm arms hip hips knee knees ankle ankles leg legs " +
+    "body chest back spine neck head chin eyes core waist thigh thighs shin shins heel heels toes sole palm palms " +
+    "partner coach feeder opponent teammate player players target targets marker markers spot spots mark wall floor ground " +
+    "gradual explosive explosively powerful powerfully strong strongly light lightly quick fast slow short long small big " +
+    "minute minutes second seconds round rounds rep reps set sets interval intervals pattern patterns sequence station " +
+    "receive receives catch catches tuck tucks hike hikes swing swings stride strides step steps hop hops bound bounds " +
+    "land lands landing lands soft balance control focus breathe breath breathing exhale inhale relax brace engage squeeze " +
+    "shadow shadows mirror mirrors read slip slips weave weaves angle angles pivot pivots plant plants shift shifts " +
+    "zone line lines lane lanes court field pitch ring mat bench bar plate cone cones tee pole poles skis blocks " +
+    "until without within once twice again also just only still even very much more less most least " +
+    "lead leads trail trails rear front side sides top bottom middle center centre corner edge base " +
+    "high highest low lowest far near close closer deep shallow wide narrow tall " +
+    "funnel funnels gather gathers absorb absorbs cushion cushions follow follows snap snaps whip whips flick flicks " +
+    "check checks scan scans call calls signal signals point points sprint sprints jog jogs walk walks skip skips " +
+    "glide glides kick kicks break breaks breakout dolphin flip glide off onto upon about " +
+    "slope slopes hill hills downhill gate gates turn turns stop stops " +
+    "intercept intercepts return returns away upfield tuck tucks " +
+    "dig digs setter hitter hitters spike block blocks blocker " +
+    "reset resets recover recovers recovery jab jabs cross crosses hook hooks uppercut uppercuts guard guards " +
+    "goblet kettlebell kettlebells dumbbell dumbbells barbell barbells " +
+    "glass rebound rebounds miss misses kick-out drive drives " +
     // Real sports words the corrector must never "fix" (shoot is not shot, post is not pose).
     "shoot shoots shooting post posts far near line lines corner corners cone cones recover recovery approach drop drops " +
     "yard yards meter meters metre metres foot feet inch inches mile miles low high top bottom bins upper lower middle centre center " +
@@ -482,6 +515,8 @@
   var INTENTS = [
     // specific drills first, so a broad sport word below cannot take them
     [/box jump/, [[/./, "box_jump"]]],
+    [/\bdive (to )?(your |the )?(left|right)\b|\bdiving save\b/, [[/./, "goalkeeper_set(hold=0.4)\nside_dive"]]],
+    [/\bsalute\b/, [[/fenc|en garde/, "fencing_salute"], [/./, "salute"]]], [/\bhalf turn\b|\bpivot turn\b/, [[/./, "pivot_turn"]]],
     [/fenc|en garde/, [[/en garde|guard|stance/, "en_garde"]]],
     [/hockey/, [[/slap/, "stance(width=wide, depth=0.5) + two_hand_ground_strike"]]],
     [/softball/, [[/pitch|windmill/, "windmill_throw"]]], [/windmill pitch/, [[/./, "windmill_throw"]]],
@@ -536,7 +571,9 @@
     [/frisbee|disc/, [[/./, "backhand_disc_throw"]]], [/archery|bow/, [[/./, "archery_shot"]]], [/dart/, [[/./, "dart_throw"]]],
     [/kick ?-?board/, [[/./, "kickboard_kick(times=4)"]]],
     [/flutter/, [[/./, "flutter_kick(times=2)"]]],
-    [/squat/, [[/./, "back_squat"]]], [/curl/, [[/./, "stand + biceps_curl(times=2)"]]], [/kettlebell/, [[/./, "kettlebell_swing(times=2)"]]],
+    [/\bintercept(s|ing|ion)?\b/, [[/./, "jump + two_hand_catch_high(delay=0.3)"]]],
+    [/\b(unrack|lower (the bar|it)[^.;]* to (your|the) chest|press (the bar|it) (back )?up)\b/, [[/./, "bench_press"]]],
+    [/squat/, [[/\b(back|barbell|bar|weighted|loaded|heavy|high bar|low bar)\b/, "back_squat"], [/./, "squat"]]], [/curl/, [[/./, "stand + biceps_curl(times=2)"]]], [/kettlebell/, [[/./, "kettlebell_swing(times=2)"]]],
     [/sprint/, [[/./, "run(pace=sprint, times=2)\nloop"]]], [/jog|run/, [[/./, "run(pace=jog, times=2)\nloop"]]]
   ];
   function fromIntents(t, list) {
@@ -736,7 +773,9 @@
   }
   function resolveLocal(text) {
     var raw = normalizeText(text).text.toLowerCase().trim();
-    if (LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").trim();
+    var isWritten = raw.length > 90 && /[a-z]\.\s+[a-z]/.test(raw);
+    LEFTY.lastIndex = 0;
+    if (!isWritten && LEFTY.test(raw)) { LEFTY.lastIndex = 0; var rest = raw.replace(LEFTY, " ").replace(/\s+/g, " ").trim();
       // a southpaw with no sport said is a boxer
       if (/southpaw/.test(raw) && !namedSports(rest).length && !/box|kick|mma|martial|karate|muay|fight|spar/.test(rest)) rest = "boxing " + rest;
       var r = rest && resolveSteps(rest); return r ? mirrored(r) : r; }
@@ -756,32 +795,145 @@
     // a name that starts with a number ("four square", "three point shot") is not a count
     if (h && h.text && t.indexOf(m[1] + " ") >= 0 && h.text.indexOf(m[1]) === 0) return t;
     return m ? t.replace(LEADING, "") + " " + m[1] + " times" : t; }
+  // "spike the ball with a high elbow and wrist snap": a with-clause of body cues says how, not what (it was an archery
+  // shot, "high elbow", and a center snap, "wrist snap"). The words before it decide when they name a move.
+  var CUE = /\b(elbows?|wrists?|snap|knees?|hips?|shoulders?|follow[- ]?through|arms?|hands?|fingers?|toes?|heels?|eyes|head|chin|core|chest|legs?|balance|control|power|speed|timing|form|technique|extension|rotation|weight)\b/;
+  var GEAR_WORD = /\b(ball|board|bat|racket|racquet|stick|club|bar|band|rope|ring|box|bench|kettlebell|dumbbell|barbell|weight plate|kickboard|paddle|ladder|cone|hurdle|partner|wall|net|glove|sled|ski|skates?)s?\b/;
+  function cueless(p) {
+    var m = /^(.+?)\s+(?:with|using|keeping|leading with)\s+(?:a |an |the |your |his |her |their |both |one )?(.+)$/.exec(p);
+    if (!m || !CUE.test(m[2]) || GEAR_WORD.test(m[2].replace(/\bball of the foot\b/, ""))) return p;
+    return resolveOne(countLast(m[1])) ? m[1] : p;
+  }
+  // "Reset and repeat 10 times", "rest 30 seconds": the clip loops, so these are not steps.
+  var REPEAT = /^(?:and )?(?:(?:reset|recover|rest|jog back|walk back)(?: [a-z0-9 ]{0,24})? and )?(?:repeat|rest|do (?:it|this) again|go again|switch sides and repeat)\b(?!.*\b(?:with|then)\b)/;
+  // A step that does the sport's main thing (kick, shoot, serve, swing...) may play its signature move.
+  var ACTION = /\b(kick|kicks|strike|strikes|shoot|shoots|shot|serve|serves|swing|swings|throw|throws|pass|passes|hit|hits|spike|smash|putt|drive|bowl|pitch|punch|dunk|lay ?-?up|header|volley|finish|score|fire|release|stroke|take the catch|draw the handle|drive with your legs|feather)\b/;
+  var PURPOSE = /^(?:this|it|these|that|which|great for|good for|develops?|builds?|improves?|trains?|helps?|works?|focus(?:es)? on|teaches|sharpens|reinforces|the (?:goal|aim|point|purpose))\b/;
+  // Each step's motions vote for the sports that use them; a motion many sports use counts for little. The sport must
+  // win clearly (and be voted for by two steps) or none is guessed.
+  var DRILL_FILL = /^(the|and|with|then|drill|drills|training|practice|basic|simple|full|double|single|two|three|four|five|six|one|left|right|side|fast|slow|long|short|easy|hard|quick|start|finish|hold|step|steps|run|jump|walk|turn|ready|stance|position|combo|time|times|back|front|forward|high|low|from|into|over|under|off|out|and)$/;
+  drillSport.set = function (s) { if (!s) return {}; if (!s._set) { s._set = {}; s.moves.forEach(function (m) { root.CogniKit.names(m[1]).forEach(function (n) { if (!/^(run|jump|stance|stand|ready_arms|walk|loop|sprint_start|shuffle|backpedal)$/.test(n)) s._set[n] = 1; }); }); } return s._set; };
+  // Words that say which sport a written drill is, when it never names it. [sport as the resolver knows it (or "" to
+  // only filter), the sports whose motions belong in it, the words]
+  var CUES = [["boxing", /^(boxing|kickboxing|muay_thai|mma)$/, /\b(fighting stance|guard|jab|uppercut|slip|bob and weave|southpaw|orthodox|heavy bag|mitts|rounds? of)\b/g],
+    ["golf", /^(golf)$/, /\b(club|tee|fairway|green|putt\w*|backswing|downswing|irons?|driver|wedge|hold your finish)\b/g],
+    ["alpine skiing", /ski/, /\b(skis?|ski poles?|slope|downhill|pole plant|plant your pole|parallel turns?|hockey stop|snowplough|piste)\b/g],
+    ["ice hockey", /hockey/, /\b(puck|stickhandl\w*|blue line|skate back|wrist shot|slap shot|one[- ]timer|on the ice|top of the circle|blocker side|glove side|crease)\b/g],
+    ["tennis", /tennis|padel|pickleball/, /\b(service line|approach shot|slice|baseline|deuce court|ad court|put away the volley|volley|groundstroke|feeds? a)\b/g],
+    ["water polo", /water_polo/, /\b(eggbeater|in the water|vertical position|on defence with your head up|treading)\b/g],
+    ["cricket", /cricket/, /\b(bowl|bowling|delivery|good length|batter|crease|run up|stumps|wicket|your mark|straight arm)\b/g],
+    ["rowing", /rowing/, /\b(the catch|blade|slide|feather|boat|handle|stroke side|bow side|oars?|recover(y)? slowly)\b/g],
+    ["wrestling", /wrestling|judo|bjj|mma/, /\b(takedown|double leg|single leg|on your knees on the mat|finish on top|sprawl|shoot a)\b/g],
+    ["badminton", /^(badminton)$/, /\b(shuttle\w*|clear high|back of the court|smash|drop shot|net kill|(?:to|at) base|base position)\b/g],
+    ["table tennis", /^(table_tennis)$/, /\b(table|loop|topspin loop|over the table|backhand block|chop)\b/g],
+    ["hurdles", /^(hurdles|sprinting)$/, /\b(blocks|hurdles?|lead leg|trail leg|set position|finish line|metres|meters)\b/g],
+    ["", /^(weightlifting|powerlifting|crossfit|calisthenics|bodybuilding)$/, /\b(kettlebell|bench|barbell|dumbbell|unrack|rack the bar|reps?|sets? of|goblet|deadlift|press it)\b/g],
+    ["american football", /^(american_football)$/, /\b(intercept|interception|snap|line of scrimmage|route|receiver|quarterback|three[- ]point stance|upfield|tuck it|blocking (pad|sled|dummy)|fire out|drive your feet|yards)\b/g],
+    ["volleyball", /volleyball/, /\b(hitter|setter|dig|block|10[- ]foot line|spike|attack line)\b/g],
+    ["swimming", /^(swimming)$/, /\b(wall|streamline|underwater|flip turn|strokes?|freestyle|lane|lengths?)\b/g],
+    ["basketball", /basketball/, /\b(top of the key|lane line|free throw|layup|lay[- ]up|glass|rebound|elbow|paint|crossover|drive to the basket|the basket|the rim|set point|jump shot|free throw line)\b/g],
+    ["gymnastics", /gymnastics|tumbling|trampoline|cheer/, /\b(beam|balance beam|cartwheel|forward roll|backward roll|round ?-?off|handstand|the judges|salute|vault|floor routine|bars)\b/g],
+    ["soccer", /^(soccer|futsal)$/, /\b(penalty spot|instep|laces|top corner|standing foot|kicking foot|goal|cones?|in the goal|in goal|goalkeeper|keeper|shooter|throw the ball out|18[- ]yard box|six[- ]yard box|penalty box|keeper|one touch|first touch|touch out of your feet)\b/g],
+    ["baseball", /^(baseball|softball)$/, /\b(batting stance|pitcher|first base|zone|infield|ground ball|crow hop|glove)\b/g]];
+  function K_TITLE(name) { return !!(root.CogniKit && root.CogniKit.list().some(function (x) { return x.title === name; })); }
+  function cueSport(t) {
+    var best = null, n = 0, second = 0;
+    CUES.forEach(function (c) { var k = (t.match(c[2]) || []).length; if (k > n) { second = n; n = k; best = c; } else if (k > second) second = k; });
+    return best && n >= 2 && n > second ? best : null;
+  }
+  // A step's motion that only other sports use ("instep_kick" in a basketball drill): -> true.
+  // Moves of every sport's training (they are never another sport's).
+  var GENERAL = /^(run|jump|stance|stand|ready_arms|arms_hang|walk|loop|sprint_start|shuffle|backpedal|squat|lunge|lateral_lunge|turn|split_step|cutting_step|high_knees|butt_kicks|push_up|burpee|plank|skip|carioca|jog|stride_step|catch|two_hand_catch_high|lie_on_back|lie_on_front|kneel|crouch|low_crouch|hold|point|wave|clap|stretch\w*|jumping_jack|mountain_climbers|v_step|backpedal|side_step|hop|single_leg_hop|broad_jump|tuck_jump|bear_crawl|crawl|roll|forward_roll|swing_finish|recover)$/;
+  function foreign(script, sportRe) {
+    if (!drillSport.uses) drillSport(["", ""]);
+    return motionNames(script).some(function (n) { var us = drillSport.uses[n] || []; return us.length > 0 && !GENERAL.test(n) && !us.some(function (x) { return sportRe.test(x.id); }); });
+  }
+  function drillSport(parts) {
+    var K = root.CogniKit; if (!K) return null;
+    if (!drillSport.uses) { drillSport.uses = {}; K.list().forEach(function (s) { var seen = {}; s.moves.forEach(function (m) { K.names(m[1]).forEach(function (n) { if (!seen[n]) { seen[n] = 1; (drillSport.uses[n] = drillSport.uses[n] || []).push(s); } }); }); }); }
+    // The words of the moves' names too ("spike", "net", "block", "laces", "goal"): a word few sports use says a lot.
+    if (!drillSport.words) { drillSport.words = {}; K.list().forEach(function (s) { var seen = {}; s.moves.concat([[s.title]]).forEach(function (m) { if (/^training /.test(m[0])) return; tokens(m[0]).forEach(function (w) { if (w.length > 2 && !seen[w] && !DRILL_FILL.test(w)) { seen[w] = 1; (drillSport.words[w] = drillSport.words[w] || []).push(s); } }); }); }); }
+    var score = {}, steps = {}, add = function (got) { Object.keys(got).forEach(function (id) { score[id] = (score[id] || 0) + got[id]; steps[id] = (steps[id] || 0) + 1; }); };
+    parts.forEach(function (p) {
+      var one = resolveOne(countLast(p)) || "", got = {}, said = {};
+      motionNames(one).forEach(function (n) { var us = drillSport.uses[n] || []; if (us.length && us.length <= 12) us.forEach(function (s) { got[s.id] = Math.max(got[s.id] || 0, 1 / us.length); }); });
+      tokens(p).forEach(function (w) { var us = drillSport.words[w] || []; if (us.length && us.length <= 8) us.forEach(function (s) { said[s.id] = Math.max(said[s.id] || 0, 0.7 / us.length); }); });
+      Object.keys(said).forEach(function (id) { got[id] = (got[id] || 0) + said[id]; });
+      add(got);
+    });
+    if (drillSport.debug) drillSport.debug(score, steps);
+    var ids = Object.keys(score).sort(function (a, b) { return score[b] - score[a]; }), by = function (id) { return K.list().filter(function (x) { return x.id === id; })[0]; };
+    if (!ids.length || steps[ids[0]] < 2) return null;
+    // Sister sports (beach volleyball, futsal) share the winner's moves: only a sport of another kind must be left behind.
+    var top = by(ids[0]), mine = drillSport.set(top), rival = ids.slice(1).filter(function (id) { var o = drillSport.set(by(id)), both = 0, n = 0; Object.keys(o).forEach(function (k) { n++; if (mine[k]) both++; }); return !n || both / n < 0.5; })[0];
+    if (rival && score[rival] > score[ids[0]] * 0.75) return null;
+    // Of sisters within reach, the main sport (its rules know the most).
+    var core = ids.slice(0, 4).map(by).filter(function (s) { return s && s.core && score[s.id] >= score[ids[0]] * 0.6 && (s === top || (function () { var o = drillSport.set(s), both = 0, n = 0; Object.keys(o).forEach(function (k) { n++; if (mine[k]) both++; }); return n && both / n >= 0.5; })()); })[0];
+    return (core || top).title;
+  }
   function resolveSteps(t) {
     if (COMBO.test(t)) t = (/box|thai/.test(t) ? "" : "boxing ") + t.replace(/ (combo|combination)$/, "").replace(/(jab|cross|hook|uppercut)(\s*,\s*|\s+and\s+|\s*-\s*|\s+)(?=\w)/g, "$1 then ");
     t = t.replace(/\bthree( ?-?point)(?! stance)/g, "3$1");
     // "rowing sculling", "sculling a single": sculling is the rowing kind (the swimmer's sculling says swim or pool).
     if (/\brow(ing|er)?\b|\bboat\b|\boars?\b|\bregatta\b/.test(t) && !/swim|pool/.test(t)) t = /\brow/.test(t) ? t.replace(/\s*\bsculling\b/g, "").trim() : t.replace(/\bsculling\b/g, "rowing");
     // A list of steps ("dribble, pass, then shoot"): the commas part steps too.
-    if (/\b(then|followed by|after that)\b/.test(t)) t = t.replace(/,\s*(?!(?:then|and then|followed by|after that)\b)(?=\w+(?: \w+){0,3}\s*(?:,|\bthen\b|\band then\b))/g, " then ");
+    var written = t.length > 90 && /[a-z]\.\s+[a-z]/.test(t);
+    if (/\b(then|followed by|after that)\b/.test(t) || written) t = t.replace(new RegExp(",\\s*(?!(?:then|and then|followed by|after that)\\b)(?=[\\w-]+(?: [\\w-]+){0," + (t.length > 90 ? 6 : 3) + "}\\s*(?:,|\\bthen\\b|\\band then\\b|\\bfinish))", "g"), " then ");
     // "field it and throw", "catch and shoot": a second action is a second step (but not inside a move's own name).
     var whole = tokens(t).join(" ");
     var mine = root.CogniKit && root.CogniKit.moveFor(t, tokens);
-    if (mine && mine.exact) return resolveOne(t);
+    if (mine && mine.exact && !written) return resolveOne(t);
     if (!phrases().some(function (p) { return p.k.join(" ") === whole; }))
       t = t.replace(/,?\s+and\s+(?=(throw|shoot|pass|kick|finish|spike|score|lay ?-?up|dunk|catch|sprint|jump|dribble)\w*\b)/g, " then ");
+    // A drill written out in sentences: each sentence is a step too, and the sentences that only say what the drill is
+    // for ("This improves lateral quickness") are not steps.
+    var long = t.length > 90 && /[a-z]\.\s+[a-z]/.test(t);
+    if (long) t = t.replace(/\.\s+(?=[a-z])/g, " ; ");
+    // Words of the field, not moves: "the 18-yard box", "the batter's box", "bow side", "on the snap, fire out".
+    if (long) t = t.replace(/\b(18|six|6|penalty|batter's|batters|coach's|the) ?-?(yard )?box\b/g, "the area").replace(/\b(bow|stroke) side\b/g, "side").replace(/\bon the (snap|whistle|signal|go|call|cue)\s*,?\s*/g, "");
     var parts = t.split(/\s*(?:,?\s*\b(?:and then|then|followed by|after that|finish(?:ing)? with)\b|;|->|→|\n)\s*/).filter(Boolean);
+    if (long) parts = parts.map(function (p) { return p.replace(/\.$/, "").trim(); }).filter(function (p) { return p && !PURPOSE.test(p); });
+    if (parts.length > 1) { var kept = parts.filter(function (p) { return !REPEAT.test(p); }); if (kept.length) parts = kept; }
+    parts = parts.map(cueless);
     if (parts.length > 1) {
       var sports = namedSports(t), lines = [], reg = root.CogniKit && root.CogniKit.named(t);
       if (reg && (!reg.sport.core || !sports.length)) sports = [reg.text];
+      // No sport named ("spike the ball", "jump shot from the elbow"): the sport whose own moves the steps use.
+      // The ball, racket or net its words bring decides first; then the sport whose moves the steps are.
+      if (!sports.length && parts.length > 2) {
+        var cue = cueSport(t), gear = !cue && ruleSport([null, equipmentFor(t, "")]), guess = cue ? cue[0] : gear ? ({ football: "american football", hockey: "ice hockey" })[gear] || gear.replace(/_/g, " ") : drillSport(parts);
+        if (guess) sports = [guess];
+      }
+      // A written drill whose words clearly say one sport ("fighting stance", "jab", "uppercut") is that sport, unless
+      // it names another outright ("hockey stop" is skiing, "jab" is not a sport's name).
+      var said = null;
+      if (long) { said = cueSport(t); if (said && said[0] && sports[0] !== said[0] && !(sports.length && new RegExp("\\b" + sports[0] + "\\b").test(t) && K_TITLE(sports[0]))) sports = [said[0]]; }
+      // Which sports' motions belong in this drill (a written drill only): the named or guessed sport and its sisters.
+      var fit = null;
+      if (long) { var cs = cueSport(t) || CUES.filter(function (c) { return c[0] && sports[0] && c[0] === sports[0]; })[0]; if (cs) fit = cs[1]; else if (sports.length) { var sid = sports[0].replace(/ /g, "_"); fit = new RegExp("^" + sid + "$|" + sid); } }
       parts.forEach(function (p) {
         p = countLast(p);
+        var lefty = new RegExp(LEFTY.source).test(p);
+        if (lefty) p = p.replace(LEFTY, " ").replace(/\s+/g, " ").trim(), LEFTY.lastIndex = 0;
+        var plain = p;
         if (sports.length && p.indexOf(sports[0]) < 0 && !namedSports(p).length && !RECOVER.test(p) && !(sports[0] === "swimming" && ON_LAND.test(p))) p = sports[0] + " " + p;
         var one = resolveOne(p);
-        if (one) lines.push(one.replace(/\n?loop\s*$/, ""));
+        // A step the sport's rules know nothing about ("slide to the lane line") came back as the sport's signature
+        // move: the step's own words say more.
+        if (long && one && p !== plain) {
+          var bare = resolveOne(sports[0]) || "", mine = resolveOne(plain), key = function (x) { return motionNames(x).filter(function (m, i, a) { return a.indexOf(m) === i; }).sort().join(" "); }, same = function (x) { return x && key(x) === key(bare); };
+          if (bare && same(one) && !ACTION.test(plain)) one = mine && !same(mine) ? mine : null;
+        }
+        // A motion of another sport is not this drill's: the step's plain words, or nothing.
+        if (fit && one && foreign(one, fit)) { var alone = p !== plain ? resolveOne(plain) : null; one = alone && !foreign(alone, fit) ? alone : null; }
+        if (one && lefty) one = mirrored(one);
+        if (one) lines.push(one.replace(/(^|\n)loop\s*$/, ""));
       });
+      // The same move written as three sentences ("take the catch", "drive with your legs", "draw the handle") is one.
+      if (long) lines = lines.filter(function (l, i) { return i === 0 || l !== lines[i - 1]; });
       if (lines.length) return lines.join("\n");
     }
-    return resolveOne(countLast(t));
+    return resolveOne(countLast(cueless(t)));
   }
   // A script that only stands (what a planner sends back when it could not plan): nothing in it moves.
   function isIdleScript(script) {
@@ -825,7 +977,7 @@
     if (lines.length && lines.every(function (l) { return /\bside=left\b/.test(l); })) return "left";
     return chosen === "left" ? "left" : "right";
   }
-  root.CogniPack = { pack: pack, sideOf: sideOf, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
+  root.CogniPack = { pack: pack, sideOf: sideOf, drillSport: drillSport, lineTimes: lineTimes, airSpeed: airSpeed, swingOf: swingOf, LIBRARY: LIBRARY, equipmentFor: equipmentFor, motionNames: motionNames, ballMotions: function () { var l = []; ["head", "kick", "feet", "hands", "catch", "play", "swing"].forEach(function (k) { l = l.concat(ACTS[k].source.replace(/[\^$()]/g, "").split("|")); }); return l; },
     bareSport: bareSport, swims: swims, dives: dives, inWater: inWater, STRIDE: STRIDE,
     normalizeText: normalizeText, resolveLocal: resolveLocal, isIdleScript: isIdleScript, editDistance: editDistance };
 })(typeof self !== "undefined" ? self : this);

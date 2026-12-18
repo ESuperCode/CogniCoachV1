@@ -1,15 +1,16 @@
 // Compares the JS port with the Python engine on test/reference.json (make it with
 // `python test/make_reference.py` from this folder's parent), and times the compiler.
 //   node test/run_tests.mjs
-import { build } from "esbuild";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, ".bundle.mjs");
-await build({ entryPoints: [path.join(here, "entry.mjs")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" });
-const E = await import(pathToFileURL(out).href + "?" + Date.now());
+// Bundled with esbuild where it is installed (CI); without it, the sources straight (run with --import ./motions/json_hook.mjs).
+let E;
+try { const { build } = await import("esbuild"); await build({ entryPoints: [path.join(here, "entry.mjs")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" }); E = await import(pathToFileURL(out).href + "?" + Date.now()); }
+catch (e) { if (e.code !== "ERR_MODULE_NOT_FOUND") throw e; console.log("(esbuild not installed: testing the sources unbundled)"); E = await import(pathToFileURL(path.join(here, "entry.mjs")).href); }
 
 const refPath = path.join(here, "reference.json");
 let failures = 0;

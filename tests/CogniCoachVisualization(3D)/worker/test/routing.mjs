@@ -190,6 +190,31 @@ for (const [text, chosen, want] of [["left handed golf swing", "right", "left"],
   n++; const got = P.sideOf(P.resolveLocal(text) || "", chosen);
   if (got !== want) { bad++; console.log(`HAND ${text} (${chosen}): ${got}, want ${want}`); }
 }
+// Written drills (several sentences, no sport named): every step's motion must be the drill's sport's (or every sport's),
+// and the moves that say what the drill is must be there. [drill line in long_drills_2.txt, motions that must appear,
+// sports whose motions may appear]
+const LONG = readFileSync(join(root, "worker", "test", "long_drills_2.txt"), "utf8").split(/\r?\n/).filter(Boolean);
+const GENERAL_M = /^(run|jump|stance|stand|ready_arms|walk|sprint_start|shuffle|backpedal|squat|lunge|lateral_lunge|turn|split_step|v_step|lie_on_back|swing_finish|point|two_hand_catch_high|guard)$/;
+for (const [i, must, fit] of [[0, ["running_lay_up"], /basketball/], [1, ["instep_kick"], /soccer|futsal/], [2, ["level_two_hand_swing"], /baseball|softball|cricket/],
+  [3, ["split_step", "punch_volley"], /tennis|padel|pickleball/], [4, ["jab", "cross", "uppercut"], /boxing|kickboxing|muay_thai|mma/], [5, ["flip_turn", "front_crawl"], /swim/],
+  [6, ["low_two_hand_swing"], /golf/], [7, ["sprint_start", "hurdle_step"], /hurdles|sprint/], [8, ["badminton_backhand_clear"], /badminton/], [9, ["bench_press"], /lift|crossfit|calisth/],
+  [11, ["ski_slalom_turns"], /ski/], [12, ["stickhandling", "wrist_shot"], /hockey/], [13, ["kettlebell_swing"], /lift|crossfit|kettlebell/], [14, ["arms_up_block"], /volleyball/],
+  [15, ["table_tennis_loop", "backhand_block"], /table_tennis/],
+  [16, ["wrist_shot"], /hockey/], [17, ["instep_kick"], /soccer|futsal/], [18, ["bunt"], /baseball|softball/], [19, ["hand_dribble"], /basketball/],
+  [20, ["slice_backhand", "split_step"], /tennis|padel|pickleball/], [21, ["water_polo_shot"], /water_polo|swim/], [22, ["three_point_stance", "push_block"], /american_football/],
+  [23, ["cricket_fast_bowl"], /cricket/], [24, ["wrestling_double_leg"], /wrestling|judo|mma/], [25, ["rowing_stroke"], /rowing/],
+  [26, ["one_hand_set_shot"], /basketball/], [27, ["push_up", "burpee"], /crossfit|calisth/], [28, ["long_arm_throw"], /javelin/], [29, ["drop_shot"], /badminton/],
+  [30, ["pull_up"], /calisth|crossfit|gymnastics/], [32, ["side_dive"], /soccer|futsal|handball/], [33, ["forward_roll", "cartwheel", "salute"], /gymnastics/]]) {
+  n++; const s = P.resolveLocal(LONG[i]) || "", ns = P.motionNames(s);
+  const missing = must.filter((m) => !ns.includes(m));
+  const alien = ns.filter((m) => !GENERAL_M.test(m) && !must.includes(m)).filter((m) => { const us = ctx.CogniKit.list().filter((x) => x.moves.some((mv) => P.motionNames(mv[1]).includes(m))); return us.length && !us.some((x) => fit.test(x.id)); });
+  if (missing.length || alien.length) { bad++; console.log(`LONG ${i} ${LONG[i].slice(0, 50)}...: missing ${missing.join(",") || "-"}, other sports' ${alien.join(",") || "-"} (${s.replace(/\n/g, " / ")})`); }
+}
+// "bodyweight squats" are not a barbell back squat.
+for (const [text, want] of [["bodyweight squats", "squat"], ["air squat", "squat"], ["barbell squat", "back_squat"], ["back squat", "back_squat"]]) {
+  n++; const got = P.motionNames(P.resolveLocal(text) || "").join(" ");
+  if (got !== want) { bad++; console.log(`SQUAT ${text}: ${got}, want ${want}`); }
+}
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");
 process.exit(bad || suffixBad ? 1 : 0);

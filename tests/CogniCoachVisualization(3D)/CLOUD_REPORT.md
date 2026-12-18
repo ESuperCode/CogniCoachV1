@@ -258,3 +258,34 @@ never led; now the bar hangs in front of the thighs and the elbows rise high and
   `kickboard_kick` motion (arms straight out in front holding the board, head up, flutter kick) plays for "kickboard"
   prompts and swimming's new "kickboard kick" and "kickboard drill" moves, and gets that prop.
 - **Needs Unity:** nothing found that the web side could not fix.
+
+## Local session (17 Dec 2026, evening): watched in the real 3D player, long drills
+Watched the whole "Needs to be watched" table in the Unity WebGL player (headless Edge with GPU WebGL driving
+`lab_grid.js`; contact sheets of 4 frames per prompt), right- and left-handed. Lunges lift the stepping foot about
+10 cm (no marching); skates and boards glide.
+
+Fixed from watching:
+- "walk" played `horse_walk` and "lunge" `fencing_lunge` (also wrong on `main`): a move name that sports play with
+  different motions is no longer owned by one sport, and plain words play the general move.
+- Left-handed golf met the ball at frame 1: the page took the hand from the Hand menu only. `CogniPack.sideOf` now
+  reads the hand from the script (all non-stance lines `side=left`), for `clip.mirror`, SwingPlan and the sandbox.
+- Skydiving: the canopy opened in every move (`c.only` replaces `c.windows` for "if it happens" gear).
+- Paintball: the marker was a 1.3 m shotgun; now a paintball marker (body, barrel, hopper, tank) along the forearm.
+- Speargun pointed at the sky; it now points along the aim.
+- Ski jumping: skis stood vertical in flight (the rig has no ankle pitch). New `rlevel`/`llevel` anchors in
+  `GearRig.cs` (the sole, turned only with the athlete); the skis sit on them, flat on the snow, tips up 10 deg and
+  opened in a V in the air. **Needs the new Unity build** (made in this session).
+
+Long written drills (several sentences, no sport named) through the local resolver, 26 of them in
+`worker/test/long_drills_2.txt`, checked in `test/routing.mjs` (each must play its key moves and no other sport's):
+- Sentences are steps; "this improves..." and "repeat/rest" sentences are dropped; body cues after "with/keeping"
+  are dropped when the step stands alone.
+- The sport is read from its words (`CUES`: "fighting stance, jab, uppercut" is boxing, "puck, top of the circle"
+  hockey, "blade, slide, feather" rowing, 18 sports), then from gear, then from the steps' own moves.
+- A step whose motion only other sports use is replaced by its plain words or dropped (`foreign`).
+- Field words are not moves: "18-yard box", "batter's box", "bow side", "on the snap".
+- Everyday drill English no longer gets "spell-corrected" ("come" became "cone", "link" "dink", "unrack" "track").
+- The same move written as several sentences plays once ("take the catch... drive... draw the handle").
+- "left-handed" inside one step mirrors that step only.
+- "bodyweight squats" / "air squat" play `squat`, not the barbell `back_squat`; "jab step" brings no punching bag.
+- `test/run_tests.mjs` falls back to the unbundled sources when esbuild is not installed (CI still bundles).
