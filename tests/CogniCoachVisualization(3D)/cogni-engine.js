@@ -1366,6 +1366,7 @@
     var two = !!o.swing, mode = ride ? "beside" : duel ? "duel" : stroke ? "rally" : M.FACING.test(o.asked) ? "facing" : "beside";
     var script = duel || stroke || mode === "facing" || o.partnerScript ? null : "same", sayd = String(o.partnerScript || "").trim();
     if (stroke) { script = feeds.map(function () { return stroke; }).join("\n") + "\nstance(depth=0.25) + ready_arms(hold=1)"; }
+    else if (sayd && duel && mode === "duel") script = M.agreed(sayd, o.script, duel.rules, lines);
     else if (sayd && mode !== "beside") script = sayd;
     else if (duel) script = M.answer(duel.rules, lines, o.script).join("\n");
     else if (sayd) script = sayd;

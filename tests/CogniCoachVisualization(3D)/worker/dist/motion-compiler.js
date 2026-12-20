@@ -1717,7 +1717,8 @@ Fill the fields in order:
 5. partner_script: "" unless a SECOND PERSON takes part (two people fencing, sparring with a partner, a rally,
    partner dance). Then: what that person does, in the same language and with the same number of lines, line k
    happening while line k of script does, as a real answer to it (a lunge is parried: fencing_parry_four; an
-   advance is given ground: fencing_retreat; a jab is slipped). script is always the first person's own part.
+   advance is given ground: fencing_retreat; a jab is slipped), never a copy of script. "One lunges and the other parries":
+   the lunge is in script, the parry in partner_script on the same line. script is always the first person's own part.
 6. camera_view (side for forward/back motion and swimming, front for side-to-side motion,
    three_quarter otherwise), trajectory (see below).
 7. what_happens: 2-5 short bullets describing what the animated athlete does, in order, in

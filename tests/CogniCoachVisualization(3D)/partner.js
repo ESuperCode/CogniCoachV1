@@ -59,6 +59,16 @@
     return out;
   }
 
+  // The planner's own idea of the partner is played, but nobody answers an attack with the same attack at the same moment
+  // (a copy of the athlete's script is the usual slip): those lines get the real answer. Another number of lines: all do.
+  var SAME_OK = /salute|en_garde|kamae|guard|stance|stand|clinch|grip|bounce|footwork|tachiai|tsuppari|shiko|arm_wrestle|ready_arms|step/;
+  function agreed(partner, script, rules, lines) {
+    var own = answer(rules, lines, script), a = String(script || "").split("\n").filter(function (l) { return l.trim() && l.trim() !== "loop"; }), b = String(partner || "").split("\n").filter(function (l) { return l.trim() && l.trim() !== "loop"; });
+    if (b.length !== own.length || a.length !== own.length) return own.join("\n");
+    function moves(l) { return (l.replace(/\([^)]*\)/g, "").match(/[a-z_][a-z0-9_]{2,}/g) || []).filter(function (m) { return !SAME_OK.test(m) && !/^hands?$/.test(m); }); }
+    return b.map(function (l, i) { var m = moves(a[i]); return moves(l).some(function (x) { return m.indexOf(x) >= 0; }) ? own[i] : l; }).join("\n");
+  }
+
   // ------------------------------------------------------------------------------------------------ the same clock
   var JOINTS = ["hip", "spine", "neck", "lefthip", "righthip", "leftknee", "rightknee", "leftshoulder", "rightshoulder", "leftelbow", "rightelbow"];
   function between(a, b, u) {
@@ -100,5 +110,5 @@
   var STROKE = [[/^table_tennis/, "table_tennis_loop"], [/^pickleball/, "pickleball_dink"], [/^(tennis|padel|platform|paddle|beach_tennis|real_tennis|wheelchair_tennis|badminton|crossminton)/, "forehand_swing"], [/volleyball|fistball|throwball/, "overhead_two_hand_set"]];
   function strokeFor(sport) { for (var i = 0; i < STROKE.length; i++) if (STROKE[i][0].test(sport || "")) return STROKE[i][1]; return null; }
   var FACING = /\b(facing|face to face|opposite|mirror|mirroring|waltz|salsa|tango|danc|hold(?:ing)? hands|high[- ]?five|clap|patty|partner (?:squat|sit|stretch))/;
-  root.CogniPartner = { wanted: wanted, duelFor: duelFor, answer: answer, warp: warp, lineClock: lineClock, strokeFor: strokeFor, FACING: FACING, NEUTRAL: NEUTRAL, rules: { fence: FENCE, strike: STRIKE, karate: KARATE, kendo: KENDO, grapple: GRAPPLE, sumo: SUMO, blade: BLADE } };
+  root.CogniPartner = { wanted: wanted, duelFor: duelFor, answer: answer, agreed: agreed, warp: warp, lineClock: lineClock, strokeFor: strokeFor, FACING: FACING, NEUTRAL: NEUTRAL, rules: { fence: FENCE, strike: STRIKE, karate: KARATE, kendo: KENDO, grapple: GRAPPLE, sumo: SUMO, blade: BLADE } };
 })(typeof self !== "undefined" ? self : this);

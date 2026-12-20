@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>CogniCoach Motion Lab</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=20261220d">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261220e">
   <style>
     /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
     #motion-controls {
@@ -133,15 +133,15 @@
       w.onmessage = function () { var now = q; q = []; now.forEach(function (x) { try { x.fn(performance.now()); } catch (e) { console.error(e); } }); };
     })();
     </script>
-    <script src="worker/dist/motion-compiler.js?v=20261220d"></script>
-    <script src="motion-phrases.js?v=20261220d"></script>
-    <script src="gear.js?v=20261220d"></script>
-    <script src="sport-kit.js?v=20261220d"></script>
-    <script src="hands.js?v=20261220d"></script>
-    <script src="partner.js?v=20261220d"></script>
-    <script src="motion-pack.js?v=20261220d"></script>
-    <script src="cogni-engine.js?v=20261220d"></script>
-    <script src="motion-client.js?v=20261220d"></script>
+    <script src="worker/dist/motion-compiler.js?v=20261220e"></script>
+    <script src="motion-phrases.js?v=20261220e"></script>
+    <script src="gear.js?v=20261220e"></script>
+    <script src="sport-kit.js?v=20261220e"></script>
+    <script src="hands.js?v=20261220e"></script>
+    <script src="partner.js?v=20261220e"></script>
+    <script src="motion-pack.js?v=20261220e"></script>
+    <script src="cogni-engine.js?v=20261220e"></script>
+    <script src="motion-client.js?v=20261220e"></script>
     <script>
     (function () {
       "use strict";
@@ -211,7 +211,7 @@
       // while the page is idle, so the wait is short when it does.
       canvas.style.width = "960px"; canvas.style.height = "600px";
       $("unity-canvas-frame").style.width = "960px"; $("unity-canvas-frame").style.height = "600px";
-      var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220d",
+      var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220e",
         onProgress: function (p) { $("unity-progress-bar-full").style.width = 100 * p + "%"; },
         onBanner: function (msg, type) {
           var w = $("unity-warning"), d = document.createElement("div");

@@ -45,6 +45,11 @@ const people = { "two people fencing": 2, "fencing with a partner": 2, "spar wit
 for (const w in people) ok(M.wanted(w) === people[w], `${w}: ${M.wanted(w)} people, not ${people[w]}`);
 for (const kind in M.rules) for (const [re, back] of M.rules[kind]) { const s = back.replace("$t", "2").replace("$h", "1.0"); try { C.compileScript(s); ok(true); } catch (e) { ok(false, `${kind} ${re} -> ${s}: ${e.message}`); } }
 for (const s of ["tennis", "table_tennis", "pickleball", "badminton", "volleyball"]) { const k = M.strokeFor(s); try { C.compileScript(k); ok(!!k); } catch (e) { ok(false, `${s}: ${k}: ${e.message}`); } }
+{ // the planner gave both the same script: the attack is answered, the rest of its idea stays
+  const p = C.compilePlan({ script: "en_garde(hold=0.5)\nfencing_lunge\nfencing_parry_four", title: "" }, "right"), R = M.duelFor("fencing", []).rules, g = (x) => M.agreed(x, p.script, R, p.plan.lines);
+  ok(g(p.script) === "en_garde(hold=0.5)\nfencing_parry_four\nfencing_lunge", "a copied partner: " + g(p.script));
+  ok(g("en_garde\nfencing_retreat\nfencing_fleche") === "en_garde\nfencing_retreat\nfencing_fleche", "the planner's own answer is kept"); ok(g("fencing_lunge").split("\n").length === 3, "a partner of another length");
+}
 { // the other one's clip lasts as long as the athlete's, line for line
   const mine = C.compilePlan({ script: "en_garde(hold=0.5)\nfencing_advance(times=2)\nfencing_lunge\nfencing_retreat(times=2)", title: "" }, "right"), duel = M.duelFor("fencing", []);
   const sc = M.answer(duel.rules, mine.plan.lines, mine.script).join("\n"), theirs = C.compilePlan({ script: sc, title: "" }, "right"), T = (mine.frames.length - 1) / mine.playback_fps;

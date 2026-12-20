@@ -442,5 +442,12 @@ Later the same night (watched in the dev build)
   `partner_script`; both clips are measured and they stand exactly as far apart as they reach. In net games the second
   player hits the ball the athlete receives. Otherwise they do the drill side by side, each with their own equipment.
 
+## Measured live (cognicoachai.com, real AI, development build)
+- Cold page to a playing two-person drill 7.2 s; later requests 1.6-3.3 s in all (the AI call 1.3-2.5 s).
+
+## Still open
+- Cones of a long weave drift sideways (about 1.8 m over five cuts).
+- A release build (smaller, faster) waits for the user's word.
+
 ## Checks added
-- `worker/test/hands_partner.mjs` (in `npm test`): 3,817 checks over every library motion.
+- `worker/test/hands_partner.mjs` (in `npm test`): 3,800 checks over every library motion.
