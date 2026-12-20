@@ -390,7 +390,7 @@ Later the same night (watched in the dev build)
 - More coach phrases: "pull up for a jumper" (a jump shot, not a pull-up), "spike the ball cross court", "backhand
   down the line" (direction words are aim, not moves), "dive to save a shot low to your left", "off the screen" /
   "off the catch" (where the ball comes from), "40 yard dash", "shoot first time"; "middle hitter" is volleyball, not
-  baseball. Cache tag 20261220a, then 20261220b.
+  baseball. Cache tag 20261220a, then 20261220b, then 20261220c.
 - Turning round is real now. A turn (`turn`, `pivot_turn`, `drag_back_turn`) leaves the body facing its new way for every
   line after it; before, the next line snapped the facing back, so "sprint back" kept running forward. The resolver
   writes the turn whenever the words go back ("sprint back", "to the cone and back", "return to the start"). After a
@@ -404,3 +404,5 @@ Later the same night (watched in the dev build)
   at most 0.25 s of follow-through after it, not 5% of a long drill. Drill words with no matching motion in the plan
   (weave, carioca, backpedal, shuffle, high knees, butt kicks, bear crawl, box jumps, burpees) make the lab use the
   library motion.
+- An AI plan whose words go back ("sprint back", "to the cone and back", "return to the start") but which never turns
+  is replaced by the library motion, which turns (checked live: the AI wrote run / touch_low / run).
