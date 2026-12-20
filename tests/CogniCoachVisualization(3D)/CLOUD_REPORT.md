@@ -445,6 +445,11 @@ Later the same night (watched in the dev build)
 ## Measured live (cognicoachai.com, real AI, development build)
 - Cold page to a playing two-person drill 7.2 s; later requests 1.6-3.3 s in all (the AI call 1.3-2.5 s).
 
+## Accessibility
+- axe: 0 violations on the lab (idle and with the frames box open). Both pages fit 320 px: the viewer takes the screen's
+  width at 960:600 shape. With reduced motion asked for, a new motion waits on its first frame until Play (lab and sandbox;
+  the sandbox's `ready` message says `paused`).
+
 ## Still open
 - Cones of a long weave drift sideways (about 1.8 m over five cuts).
 - A release build (smaller, faster) waits for the user's word.

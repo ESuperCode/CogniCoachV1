@@ -458,7 +458,7 @@
   // farthest back from the body along the throw), so a disc or ball does not leave while the arm is still going back.
   // Time a release or contact needs after it for a follow-through: 5% of a short clip, never more than a quarter second
   // (a long drill is not held to 5% of its whole length).
-  function followThrough(last) { return Math.min(0.25, last * 0.05); }
+  function followThrough(last) { return Math.min(0.12, last * 0.05); }   // the end of one move, however long the drill before it
   function releaseSample(pr, effector, launchDir, from, to) {
     var best = null, bestScore = -1e9, s = pr.samples, i0 = Math.floor(s.length * (from || 0.2)), i1 = Math.ceil(s.length * Math.min(0.97, to || 0.97));
     var dirF = norm(flat(launchDir)), back = i0, backD = 1e9;
@@ -1241,7 +1241,7 @@
         placed.push(stand);
         steps.push({ t: 0, op: "station", id: "partner", tag: "partner" + (placed.length > 1 ? placed.length : ""), p: stand, yaw: Math.atan2(-dir[0], -dir[2]) / DEG });
         (ctx.crew = ctx.crew || []).push({ p: stand, yaw: Math.atan2(-dir[0], -dir[2]) / DEG, arrive: f.t + best * f.dt, high: at[1] > 1.5, tag: "partner" + (placed.length > 1 ? placed.length : "") });
-        ctx.targets.push({ p: stand, half: 0.5, h: 1.8 });
+        ctx.targets.push({ p: stand, half: 1.4, h: 2.1 });   // a person, arms and all, kept clear of the picture's edge
       });
     });
   }
