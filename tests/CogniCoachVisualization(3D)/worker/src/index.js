@@ -165,12 +165,15 @@ async function generate(request, env, ctx, who) {
       return json({ detail: "The motion service reached today's limit of AI requests. Try again tomorrow, or use a known movement name." }, 429);
     }
     [raw, calls] = await planScript(env, movement, extra);
-    if (calls[0] && calls[0].stage.startsWith("script")) ctx.waitUntil(cachePut(env, cacheKey, raw));
+    if (calls[0] && calls[0].stage.startsWith("script")) ctx.waitUntil(Promise.resolve(raw.rest).then(() => cachePut(env, cacheKey, raw)));
   }
+  // The plan goes out the moment it is there; the cues, which the animation does not need, follow on a second line.
+  const late = raw.rest && body.stream === true ? raw.rest : null;
+  if (raw.rest && !late) await raw.rest;
   const total = (Date.now() - t0) / 1000;
   const source = cached ? "cache" : calls[0] ? calls[0].stage : "?";
   console.log(`[motion] ${JSON.stringify(movement.slice(0, 50))}: ${total.toFixed(1)} s via ${source} (${who.via})`);
-  return json({
+  const answer = {
     compile: "client",
     script: raw.script || "",
     title: raw.title || "",
@@ -179,13 +182,24 @@ async function generate(request, env, ctx, who) {
     coaching_cues: raw.what_happens || raw.coaching_cues || [],
     camera_view: VIEWS.includes(raw.camera_view) ? raw.camera_view : "three_quarter",
     trajectory: raw.trajectory && raw.trajectory.applies ? raw.trajectory : null,
+    partner_script: raw.partner_script || "",
     dominant_side: side,
     model: MODEL,
     llm_calls: calls,
     cached,
     engine_version: ENGINE_VERSION,
     timing: { total_seconds: Math.round(total * 100) / 100, planning_seconds: Math.round(total * 100) / 100, source },
-  });
+  };
+  if (!late) return json(answer);
+  const enc = new TextEncoder();
+  return new Response(new ReadableStream({
+    async start(c) {
+      c.enqueue(enc.encode(JSON.stringify(answer) + "\n"));
+      const full = await late;
+      c.enqueue(enc.encode(JSON.stringify({ coaching_cues: full.what_happens || [], llm_calls: calls }) + "\n"));
+      c.close();
+    },
+  }), { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache, no-transform" } });
 }
 
 async function validate(request) {

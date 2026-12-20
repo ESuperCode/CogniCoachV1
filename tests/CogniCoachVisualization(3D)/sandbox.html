@@ -70,12 +70,15 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261220c"></script>
-  <script src="motion-phrases.js?v=20261220c"></script>
-  <script src="gear.js?v=20261220c"></script>
-  <script src="sport-kit.js?v=20261220c"></script>
-  <script src="motion-pack.js?v=20261220c"></script>
-  <script src="cogni-engine.js?v=20261220c"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261220d"></script>
+  <script src="motion-phrases.js?v=20261220d"></script>
+  <script src="gear.js?v=20261220d"></script>
+  <script src="sport-kit.js?v=20261220d"></script>
+  <script src="hands.js?v=20261220d"></script>
+  <script src="partner.js?v=20261220d"></script>
+  <script src="motion-pack.js?v=20261220d"></script>
+  <script src="cogni-engine.js?v=20261220d"></script>
+  <script src="motion-client.js?v=20261220d"></script>
   <script>
   (function () {
     "use strict";
@@ -106,26 +109,21 @@
     };
 
     // ------------------------------------------------------------------ Unity loader
-    var buildUrl = "BuildV2";
-    var config = {
-      dataUrl: buildUrl + "/Builds.data?v=20261220c", frameworkUrl: buildUrl + "/Builds.framework.js?v=20261220c", codeUrl: buildUrl + "/Builds.wasm?v=20261220c",
-      streamingAssetsUrl: "StreamingAssets", companyName: "CogniCoach", productName: "Builds", productVersion: "2.0",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-    };
-    var loader = document.createElement("script");
-    loader.src = buildUrl + "/Builds.loader.js?v=20261220c";
-    loader.onload = function () {
-      createUnityInstance(canvas, config, function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; })
-        .then(function (instance) {
-          unity = instance;
-          $("loading").style.display = "none";
-          return CogniEngine.attach(instance);
-        })
-        .then(function () { ready = true; status("Ready."); post("unity-ready", {}); })
-        .catch(function (e) { status("The 3D viewer failed to load: " + e, true); post("error", { message: String(e) }); });
-    };
-    loader.onerror = function () { status("The 3D viewer could not be downloaded.", true); };
-    document.body.appendChild(loader);
+    // Here the yard is the point of the page, so it starts with it. Embedded in a drill, it waits for the drill.
+    var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220d",
+      onProgress: function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; } });
+    function startUnity() {
+      if (ready) return Promise.resolve();
+      $("loading").style.display = "";
+      return viewer.start().then(function (instance) {
+        if (ready) return;
+        unity = instance; $("loading").style.display = "none";
+        if (!EMBED) send("SetMode", "free");
+        ready = true; status("Ready."); post("unity-ready", {});
+      }, function (e) { status("The 3D viewer failed to load: " + (e.message || e), true); post("error", { message: String(e.message || e) }); throw e; });
+    }
+    if (EMBED) { $("loading").style.display = "none"; (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(function () { viewer.warm(); }, { timeout: 4000 }); }
+    else startUnity().catch(function () {});
 
     canvas.addEventListener("focus", function () { send("Focus", "1"); });
     canvas.addEventListener("blur", function () { send("Focus", "0"); });
@@ -135,6 +133,7 @@
     function compile(plan) { return window.CogniCoachMotion.compilePlan(plan, side); }
 
     function playPlan(plan, text) {
+      if (!ready) return startUnity().then(function () { return playPlan(plan, text); });
       var payload = compile(plan);
       var name = "prompt_" + (++clipSeq);
       var clip = CogniPack.pack(payload, name);
@@ -145,7 +144,7 @@
       clip.mirror = hand === "left";
       send("LoadLibrary", JSON.stringify({ clips: [clip] }));
       lastPlan = plan; lastText = text || plan.title || "";
-      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, hand, plan.trajectory || null, text || "").then(function () {
+      return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, hand, plan.trajectory || null, text || "", { partner: plan.partner_script }).then(function () {
         status(plan.title || "Playing");
         post("ready", { title: payload.title, cues: payload.coaching_cues || [], frames: payload.frames.length, fps: payload.playback_fps,
           duration: payload.duration_seconds, script: payload.script, timing: payload.timing || {}, side: hand, loop: payload.loop, plan: plan });
@@ -154,7 +153,7 @@
 
     // The Worker answers other hosts only with the dev code (saved by motion-lab.html in this browser).
     function devHeaders() {
-      var h = { "Content-Type": "application/json" }, c = "";
+      var h = {}, c = "";
       try { c = localStorage.getItem("cognicoach_motion_dev_code") || ""; } catch (e) {}
       if (c) h["X-Dev-Code"] = c;
       return h;
@@ -165,16 +164,9 @@
       description = CogniPack.normalizeText(description).text;
       status("Generating...");
       post("generating", {});
-      return fetch(MOTION_API_URL.replace(/\/$/, "") + "/generate", {
-        method: "POST", headers: devHeaders(),
-        body: JSON.stringify({ movement: String(description || "").slice(0, 2000), dominant_side: side })
-      }).then(function (r) {
-        return r.text().then(function (t) {
-          var plan = {}; try { plan = t ? JSON.parse(t) : {}; } catch (e) { throw new Error("The motion service returned an invalid answer."); }
-          if (!r.ok) throw new Error(plan.detail || ("Motion service error (HTTP " + r.status + ")."));
-          plan = CogniEngine.choosePlan(description, plan).plan;
-          return playPlan(plan, description);
-        });
+      startUnity().catch(function () {});
+      return CogniClient.plan(MOTION_API_URL, { movement: String(description || "").slice(0, 2000), dominant_side: side }, { headers: devHeaders(), onCues: function (c) { post("cues", { cues: c }); } }).then(function (plan) {
+        return playPlan(CogniEngine.choosePlan(description, plan).plan, description);
       }).catch(function (e) { status(e.message || String(e), true); post("error", { message: e.message || String(e) }); });
     }
 

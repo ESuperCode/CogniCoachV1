@@ -406,3 +406,41 @@ Later the same night (watched in the dev build)
   library motion.
 - An AI plan whose words go back ("sprint back", "to the cone and back", "return to the start") but which never turns
   is replaced by the library motion, which turns (checked live: the AI wrote run / touch_low / run).
+
+# 20 Dec 2026: lag, loading, fingers and wrists, two people
+
+## Lag while playing
+- Unity project moved from URP to the built-in renderer (same lights, materials and shadows), flat things built from plain
+  boxes, still equipment merged into one mesh, hands skinned as one mesh. Draw calls per frame 67-150 -> 29-53; page work
+  per frame 10-12 ms -> 7-8.5 ms; with the GPU 15.5-18.8 ms -> 11.5-14.5 ms (development build, 960x600).
+- `AdaptiveQuality.cs`: a slow computer draws fewer pixels (canvas 1 / .85 / .72 / .6) instead of dropping frames; screens
+  above 100 Hz are not chased; a paused scene redraws rarely. The page caps the pixel ratio at 1.5 and puts Unity to sleep
+  in a hidden tab or off the screen (`motion-client.js`).
+
+## Loading
+- Unity starts with the first motion (or the first letter typed), next to the AI request, and stays up for later ones.
+  Its files are prefetched while the page is idle. `motion-lab.html?load=1` starts it with the page (tests).
+- The yard, its props and the built-in clips are only built for the sandbox's free play; a drill builds what it uses.
+- `node worker/strip_names.mjs BuildV2/Builds.wasm` after every build: the debug names come out of the development wasm (49 -> 34 MB; about 9 MB compressed).
+
+## Generation
+- The model's answer is streamed: the plan goes to the page as soon as script, partner, camera and flight are written; the
+  cues follow on a second line (`stream: true`, NDJSON). `prompt_cache_key` keeps the instructions warm. The page keeps the
+  last 40 plans (repeat requests need no call). The sport's own form of a move ("fencing_lunge" for "lunge") no longer
+  triggers a second model call. The frames box is filled only when opened.
+
+## Fingers and wrists (`hands.js`)
+- 15 finger joints a hand and a real wrist, for every motion: snaps and follow-throughs on throws, shots and strikes,
+  planted palms flat on the floor, grips that close on what is held, open hands after a release.
+- By script: `hands(both=fist)`, `hands(right=point, left=relaxed)`, `hands(both=fist, times=4)`,
+  `hands(wrist=circle|snap|wave|back|bent|straight, times=3)`. By words: "make a fist", "spread your fingers", "point at
+  the target", "wrist circles", "thumbs up". The AI knows the syntax too.
+
+## Two people (`partner.js`, `secondPerson()` in cogni-engine.js)
+- "Two people fencing", "spar with a partner", "a tennis rally", "two people doing push ups" (up to four). In a duel the
+  second person answers line by line (lunge -> parry, jab -> parry, cross -> slip, advance -> retreat) or plays the AI's
+  `partner_script`; both clips are measured and they stand exactly as far apart as they reach. In net games the second
+  player hits the ball the athlete receives. Otherwise they do the drill side by side, each with their own equipment.
+
+## Checks added
+- `worker/test/hands_partner.mjs` (in `npm test`): 3,817 checks over every library motion.

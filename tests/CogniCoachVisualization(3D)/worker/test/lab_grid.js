@@ -20,7 +20,7 @@ window.LabGrid = (function () {
             // live: as a visitor sees it, from the start, never skipping a frame (a skipped one loses the steps between).
             if (o.live) { if (!k) document.getElementById("run-script-button").click(); var want = fr[k] * (one.frames - 1), till = performance.now() + 15000; if (!k) { await wait(250); while (+sl.value > want && performance.now() < till) await wait(10); } while (+sl.value < want && performance.now() < till) await wait(8); }
             else { sl.value = Math.round(fr[k] * (one.frames - 1)); sl.dispatchEvent(new Event("input")); await wait(k ? 60 : 250); await drawn(); }
-            await new Promise(function (q) { requestAnimationFrame(function () { var h = c.height * (o.crop || 1), w = Math.min(c.width, h * W / H); h = w * H / W; g.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, x0 + k * W, y0 + 13, W - 1, H); q(); }); });
+            await new Promise(function (q) { var tries = 0; requestAnimationFrame(function shot() { if (!self.probe) { self.probe = document.createElement("canvas"); self.probe.width = self.probe.height = 4; } var pg = self.probe.getContext("2d", { willReadFrequently: true }); pg.clearRect(0, 0, 4, 4); pg.drawImage(c, 0, 0, 4, 4); if (!pg.getImageData(1, 1, 1, 1).data[3] && tries++ < 60) { requestAnimationFrame(shot); return; } var h = c.height * (o.crop || 1), w = Math.min(c.width, h * W / H); h = w * H / W; g.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, x0 + k * W, y0 + 13, W - 1, H); q(); }); });
           }
           if (!o.live) sl.dispatchEvent(new Event("change"));
         }

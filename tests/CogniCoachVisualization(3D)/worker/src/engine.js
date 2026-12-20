@@ -15,9 +15,10 @@ const SCRIPT_SCHEMA = obj({
   canonical_name: { type: "string" },
   steps: { type: "array", items: { type: "string" } },
   title: { type: "string" },
-  what_happens: { type: "array", items: { type: "string" } },
-  camera_view: { type: "string", enum: VIEWS },
   script: { type: "string" },
+  // what a second person does, when there is one ("" otherwise)
+  partner_script: { type: "string" },
+  camera_view: { type: "string", enum: VIEWS },
   // Where and how the ball / projectile travels (the viewer plans the exact flight from it).
   trajectory: obj({
     applies: { type: "boolean" },
@@ -29,7 +30,10 @@ const SCRIPT_SCHEMA = obj({
     curve: { type: "number" },
     spin: { type: "string", enum: ["none", "topspin", "backspin", "sidespin", "knuckle"] },
   }),
+  // Last on purpose: the answer streams, and everything the animation needs is there before the cues are.
+  what_happens: { type: "array", items: { type: "string" } },
 });
+const PLAN_END = /,\s*"what_happens"\s*:/;
 
 // ---------------------------------------------------------------------------
 // Retrieval: recipes and the per-request catalog
@@ -134,12 +138,17 @@ Fill the fields in order:
 1. canonical_name: the core movement or drill in 2-6 words.
 2. steps: what the athlete does, in order, as 1-8 plain steps (e.g. "sprint forward", "touch the cone
    with the right hand", "backpedal to the start"). Drop story, setting and chatter.
-3. title, what_happens (2-5 short bullets describing what the animated athlete does, in order, in
-   present tense, e.g. "Drives out of a crouched start", "Accelerates into an upright sprint". Describe
-   the movement only: never instructions, form tips, effort levels or keep/stay/focus phrasing),
-   camera_view (side for forward/back motion and swimming, front for side-to-side motion,
-   three_quarter otherwise).
+3. title: the name of the drill in 2-6 words.
 4. script: the steps written in the motion language below.
+5. partner_script: "" unless a SECOND PERSON takes part (two people fencing, sparring with a partner, a rally,
+   partner dance). Then: what that person does, in the same language and with the same number of lines, line k
+   happening while line k of script does, as a real answer to it (a lunge is parried: fencing_parry_four; an
+   advance is given ground: fencing_retreat; a jab is slipped). script is always the first person's own part.
+6. camera_view (side for forward/back motion and swimming, front for side-to-side motion,
+   three_quarter otherwise), trajectory (see below).
+7. what_happens: 2-5 short bullets describing what the animated athlete does, in order, in
+   present tense, e.g. "Drives out of a crouched start", "Accelerates into an upright sprint". Describe
+   the movement only: never instructions, form tips, effort levels or keep/stay/focus phrasing.
 
 THE MOTION LANGUAGE
 - Each line lists motions from the CATALOG: name or name(param=value, ...). Use ONLY exact catalog
@@ -155,6 +164,10 @@ THE MOTION LANGUAGE
 - Every motion also accepts: side=left (mirror it: shuffle(side=left) moves left, jab is already the
   left hand), speed=0.5..2, times=N (repeat), hold=seconds (hold the end), delay=seconds (start later
   than the rest of its line - e.g. jump + shoot(delay=0.35)).
+- FINGERS AND WRISTS: every motion already moves them (grips, snaps, follow-throughs). Only when the request itself
+  asks for a hand shape or a wrist movement, join hands(...) to the line with +:
+  hands(both=fist|open|spread|flat|relaxed|point|thumbs_up|peace|ok|pinch|claw), hands(right=point, left=relaxed),
+  hands(both=fist, times=4) opens and closes, hands(wrist=circle|snap|wave|back|bent|straight, times=3).
 - Add " x3" at the end of a line to repeat the whole line. A final line "loop" makes the clip loop
   (continuous drills: running, swimming, skipping, shuffles).
 - The athlete is right-handed (the engine mirrors everything for left-handers).
@@ -182,7 +195,7 @@ THE MOTION LANGUAGE
   setup, coaching emphasis, why the drill helps). Animate ONE representative repetition: each distinct
   phase once, in the order described, with small counts (times=1-3). Never write out the full laps,
   sets, reps or rounds, never add rest or recovery holds over 1 second, never repeat the whole
-  sequence (the viewer loops the clip) and skip equipment setup, partners and the reasons it helps.
+  sequence (the viewer loops the clip) and skip equipment setup and the reasons it helps (what a partner does goes in partner_script).
   At most 8 lines and about 10 seconds.
 - Phases that differ only in coaching emphasis ("focus on the catch", then "focus on breathing") are
   the same motion: show that motion once, not once per emphasis.
@@ -324,7 +337,9 @@ export function localScript(movement) {
 // ---------------------------------------------------------------------------
 // The model call (OpenAI Responses API, structured output)
 // ---------------------------------------------------------------------------
-export async function callModel(env, instructions, input, { effort, schema, name, maxTokens, timeoutMs, model }) {
+// early: a pattern. The answer is streamed and comes back as soon as what stands before the match is complete; the
+// rest follows in meta.rest (a promise of the whole object).
+export async function callModel(env, instructions, input, { effort, schema, name, maxTokens, timeoutMs, model, early }) {
   if (!env.OPENAI_API_KEY) {
     const e = new Error("OPENAI_API_KEY is not configured for the motion service.");
     e.status = 503;
@@ -333,6 +348,7 @@ export async function callModel(env, instructions, input, { effort, schema, name
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), Math.max(500, timeoutMs));
   const t0 = Date.now();
+  let streaming = false;
   try {
     const resp = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -346,8 +362,28 @@ export async function callModel(env, instructions, input, { effort, schema, name
         store: false,
         text: { format: { type: "json_schema", name, strict: true, schema } },
         max_output_tokens: maxTokens,
+        // the same instructions go to the same machine, where they are already read
+        prompt_cache_key: `cognicoach-${name}`,
+        ...(early ? { stream: true } : {}),
       }),
     });
+    if (early && resp.ok && resp.body && /event-stream/.test(resp.headers.get("Content-Type") || "")) {
+      const took = () => Math.round((Date.now() - t0) / 100) / 10;
+      streaming = true;
+      let gotPart, failPart;
+      const part = new Promise((ok, no) => { gotPart = ok; failPart = no; });
+      const rest = readStream(resp.body, early, (o) => gotPart(o)).finally(() => clearTimeout(timer));
+      rest.then((r) => gotPart(r.object), failPart);
+      const first = await part;
+      const meta = { seconds: took(), input_tokens: null, output_tokens: null };
+      Object.defineProperty(meta, "rest", { enumerable: false, value: rest.then((r) => {
+        meta.full_seconds = took(); meta.input_tokens = r.usage.input_tokens ?? null; meta.output_tokens = r.usage.output_tokens ?? null;
+        meta.cached_tokens = (r.usage.input_tokens_details || {}).cached_tokens ?? null;
+        return r.object;
+      }) });
+      meta.rest.catch(() => {});
+      return [first, meta];
+    }
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(`OpenAI HTTP ${resp.status}: ${(data.error && data.error.message || "").slice(0, 160)}`);
     if (data.status === "incomplete") throw new Error(`Model output incomplete: ${JSON.stringify(data.incomplete_details)}`);
@@ -362,8 +398,41 @@ export async function callModel(env, instructions, input, { effort, schema, name
     return [JSON.parse(text.trim()), { seconds: Math.round((Date.now() - t0) / 100) / 10,
       input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null }];
   } finally {
-    clearTimeout(timer);
+    if (!streaming) clearTimeout(timer);
   }
+}
+
+/** Reads a streamed answer. onPart gets the object made of everything before the first match of `early`. */
+export async function readStream(body, early, onPart) {
+  const reader = body.getReader(), dec = new TextDecoder();
+  let buf = "", text = "", sent = false, usage = {}, done = false;
+  const handle = (line) => {
+    if (!line.startsWith("data:")) return;
+    const raw = line.slice(5).trim();
+    if (!raw || raw === "[DONE]") return;
+    const ev = JSON.parse(raw);
+    if (ev.type === "response.output_text.delta") {
+      text += ev.delta;
+      if (sent) return;
+      const m = early.exec(text);
+      if (!m) return;
+      let o = null;
+      try { o = JSON.parse(text.slice(0, m.index).trim() + "}"); } catch (e) { return; }
+      sent = true; onPart(o);
+    } else if (ev.type === "response.completed") { usage = ev.response && ev.response.usage || {}; done = true; }
+    else if (ev.type === "response.incomplete") throw new Error("Model output incomplete");
+    else if (ev.type === "response.failed" || ev.type === "error") throw new Error(`OpenAI stream: ${((ev.response && ev.response.error || ev).message || "failed").slice(0, 160)}`);
+  };
+  for (;;) {
+    const r = await reader.read();
+    if (r.done) break;
+    buf += dec.decode(r.value, { stream: true });
+    let at;
+    while ((at = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, at).replace(/\r$/, ""); buf = buf.slice(at + 1); handle(l); }
+  }
+  if (buf.trim()) handle(buf.trim());
+  if (!done && !text) throw new Error("the model's answer broke off");
+  return { object: JSON.parse(text.trim()), usage };
 }
 
 // Model scripts for long drill descriptions sometimes copy the plan's full counts (push_up(times=10),
@@ -1202,7 +1271,12 @@ export function attackJump(script, requestText) {
 }
 
 const scriptNames = (script) => new Set((script.match(/(?:^|\+)\s*([a-z_][a-z0-9_]*)/gm) || []).map((x) => x.replace(/[+\s]/g, "")));
-export const missingNamed = (script, must) => { const have = scriptNames(script); return must.filter((n) => !have.has(n)); };
+export const missingNamed = (script, must) => {
+  const have = scriptNames(script);
+  // the sport's own form of it counts: a fencing_lunge is the lunge that was asked for (unless it was asked for as well)
+  const own = (n) => [...have].some((x) => x.endsWith("_" + n) && !must.includes(x));
+  return must.filter((n) => !have.has(n) && !own(n));
+};
 
 // A run pumps its arms, a jump swings them and a hop uses them for balance: a held arm pose on the same line
 // ("run + arms_hang", "broad_jump + arms_out") freezes them, so it goes unless the request asks for it.
@@ -1625,7 +1699,41 @@ export function hurdleRhythm(script, requestText) {
 
 /** The clean-up chain after the script model. requestText = what the request says; guessText = the model's own
  * summary of it (only used to tell the sport when the request names none). */
+// hands(...) says what fingers and wrists do: no motion of its own, so the clean-up never sees it. It goes back on the
+// line that still has most of the motions it stood with.
+const HANDS_ITEM = /^\s*(hands?|wrists?|fingers)\s*\([^()]*\)\s*$/;
+function takeHands(script) {
+  const held = [];
+  const lines = String(script).split("\n").map((line) => {
+    const end = (line.match(/\s+[x*]\s*\d+\s*$/) || [""])[0], items = line.slice(0, line.length - end.length).split("+");
+    const mine = items.filter((i) => HANDS_ITEM.test(i)), rest = items.filter((i) => !HANDS_ITEM.test(i));
+    if (!mine.length) return line;
+    const left = rest.length ? rest.join("+").trim() : "stand + hands_up_ready(hold=1.5)";
+    held.push([(left.match(/[a-z_][a-z0-9_]*(?=\(|\s|$)/g) || []), mine.map((i) => i.trim())]);
+    return left + end;
+  });
+  return [lines.join("\n"), held];
+}
+function giveHands(script, held) {
+  if (!held.length) return script;
+  const lines = script.split("\n");
+  let from = 0;
+  for (const [names, items] of held) {
+    let best = -1, score = 0;
+    lines.forEach((l, i) => { const n = names.filter((x) => new RegExp(`\\b${x}\\b`).test(l)).length + (i >= from ? 0.5 : 0); if (l.trim() !== "loop" && n > score) { score = n; best = i; } });
+    if (best < 0) continue;
+    const end = (lines[best].match(/\s+[x*]\s*\d+\s*$/) || [""])[0];
+    lines[best] = `${lines[best].slice(0, lines[best].length - end.length)} + ${items.join(" + ")}${end}`;
+    from = best + 1;
+  }
+  return lines.join("\n");
+}
+
 export function cleanScript(script, requestText, guessText = "", must = namedMotions(requestText)) {
+  const [bare, held] = takeHands(script || "");
+  return giveHands(cleanMotions(bare, requestText, guessText, must), held);
+}
+function cleanMotions(script, requestText, guessText, must) {
   let s = resolveNames(tidyModelScript(script || ""));
   s = contextFilter(s, requestText);
   s = sportGate(s, requestText, guessText);
@@ -2677,6 +2785,14 @@ export async function distillDrill(env, movement, timeoutMs) {
   return { text, title: String(out.title || "").trim(), movements: moves, meta };
 }
 
+const SECOND_PERSON = /\b(two|2|both|pairs?|couple|three|four) (\w+ )?(people|players|athletes|fencers|boxers|fighters|wrestlers|dancers|partners|of)\b|\b(partner|opponent|sparring|spar|versus|vs|each other|one another|duel|bout|rally)\b/;
+/** The second person's lines: plain names that compile, or nothing (the viewer then works out the answer itself). */
+function cleanPartner(script) {
+  const s = String(script || "").trim();
+  if (!s) return "";
+  try { const t = resolveNames(tidyModelScript(s)); compileScript(t, { validateOnly: true }); return t; } catch (e) { return ""; }
+}
+
 /** Text -> motion script in ONE fast model call; a local database match answers when the model fails. */
 export async function planScript(env, movement, extra = "") {
   movement = deaccent(movement);
@@ -2712,6 +2828,7 @@ export async function planScript(env, movement, extra = "") {
   let request = (distilled && title ? `Drill name: ${title} (a name can be a nickname: animate what the athlete does)\n` : "") +
     `Request: ${subject}` + (extra.trim() ? `\nNotes: ${extra.trim()}` : "");
   if (must.length) request += `\nThe request names these motions; the script must use each of them: ${must.join(", ")}`;
+  if (distilled && SECOND_PERSON.test(movement.toLowerCase())) request += "\nA second person takes part (see partner_script).";
   if (nameHit) request += `\nStored script for "${nameHit.canonical_name}" (use it for that movement):\n${nameHit.script}`;
   const hints = relevantRecipes(subject + " " + extra);
   if (hints.length) request += "\n\nMost relevant recipes for this request (adapt them):\n" + hints.join("\n");
@@ -2722,8 +2839,10 @@ export async function planScript(env, movement, extra = "") {
     if (attempt && budget < 4) break;
     try {
       const [raw, meta] = await callModel(env, scriptInstructions(catalogFor), request, {
-        effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: budget * 1000,
+        effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: budget * 1000, early: PLAN_END,
       });
+      if (meta.rest) Object.defineProperty(raw, "rest", { enumerable: false, value: meta.rest.then((full) => { raw.what_happens = full.what_happens || []; return raw; }, () => raw) });
+      raw.partner_script = cleanPartner(raw.partner_script);
       raw.script = cleanScript(raw.script, original, subject, must);
       compileScript(raw.script, { validateOnly: true });   // lenient: only fails if nothing usable is left
       let stage = attempt ? "script-retry" : "script";
@@ -2737,6 +2856,7 @@ export async function planScript(env, movement, extra = "") {
           const [fixed, meta2] = await callModel(env, scriptInstructions(catalogFor), request + note, {
             effort: SCRIPT_EFFORT, schema: SCRIPT_SCHEMA, name: "motion_script", maxTokens: 3000, timeoutMs: (timeout - elapsed()) * 1000,
           });
+          fixed.partner_script = cleanPartner(fixed.partner_script);
           fixed.script = cleanScript(fixed.script, original, subject, must);
           compileScript(fixed.script, { validateOnly: true });
           if (missingNamed(fixed.script, must).length < missing.length) {

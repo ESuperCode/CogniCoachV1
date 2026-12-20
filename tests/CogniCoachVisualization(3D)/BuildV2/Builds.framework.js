@@ -1726,6 +1726,11 @@ function dbg(text) {
       }
     }
 
+  function _CogniScale(scale) {
+      if (!Module.cogniBaseRatio) Module.cogniBaseRatio = Module.devicePixelRatio || window.devicePixelRatio || 1;
+      Module.devicePixelRatio = Module.cogniBaseRatio * scale;
+    }
+
   function _GetJSLoadTimeInfo(loadTimePtr) {
     loadTimePtr = (loadTimePtr >> 2);
     HEAPU32[loadTimePtr] = Module.pageStartupTime || 0;
@@ -15133,6 +15138,7 @@ function checkIncomingModuleAPI() {
 }
 var wasmImports = {
   "CogniEmit": _CogniEmit,
+  "CogniScale": _CogniScale,
   "GetJSLoadTimeInfo": _GetJSLoadTimeInfo,
   "GetJSMemoryInfo": _GetJSMemoryInfo,
   "JS_Accelerometer_IsRunning": _JS_Accelerometer_IsRunning,

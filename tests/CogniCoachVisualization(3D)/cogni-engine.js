@@ -779,6 +779,7 @@
     if (!spec.distance) {
       if (has(/ huck| bomb| deep (pass|ball|throw)| long (pass|ball|throw|bomb)| hail mary| full[- ]field| over the top| switch (the )?play/)) spec.distance = has(/ hail mary/) ? 50 : 40;
       else if (has(/ dump| short pass| give[- ]and[- ]go| one[- ]two| wall pass| quick pass| drop pass/)) spec.distance = 6;
+      else if (has(/ (play|plays|playing) catch| catch with (a|your|my) /)) spec.distance = 12;
     }
     if (has(/ huck| bomb| hail mary/) && spec.arc === "normal") spec.arc = "high";
     return spec;
@@ -1333,6 +1334,140 @@
     });
     return out;
   }
+  // ---- Two people. The other one's motion answers the athlete's line by line (partner.js), they stand exactly as far
+  // apart as the two motions reach, and they carry and wear what the sport gives them too.
+  function at3(samples, t, key) {
+    var lo = 0, hi = samples.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (samples[m].t <= t) lo = m; else hi = m; }
+    var a = samples[lo], b = samples[hi], u = Math.max(0, Math.min(1, (t - a.t) / Math.max(1e-4, b.t - a.t))); if (!a[key] || !b[key]) return null;
+    return add(a[key], mul(sub(b[key], a[key]), u));
+  }
+  function secondPerson(o) {
+    var M = root.CogniPartner, C = root.CogniCoachMotion, P = root.CogniPack; if (!M || !C || !C.compilePlan || !P || !P.pack || !unity) return Promise.resolve(null);
+    var many = M.wanted(o.asked) || (o.partnerScript ? 2 : 0); if (!many) return Promise.resolve(null);
+    var plan = o.plan, ctx = o.ctx, pr = o.pr, names = P.motionNames(o.script || ""), sport = o.sport || "", lines = P.lineTimes && P.lineTimes[o.clip] || [];
+    if (plan.figures && plan.figures.length) return Promise.resolve(null);            // the receivers, the keeper or the defender are there already
+    if (o.wears.indexOf("grapple_partner") >= 0) return Promise.resolve(null);         // the one who is thrown
+    // Each has their own boat, bike or horse, with room for it.
+    var ride = o.wears.some(function (w) { return root.CogniGear.rides.indexOf(w) >= 0 && !/board$|skis$|skates$/.test(w); });
+    var duel = M.duelFor(sport, names), stroke = !duel && M.strokeFor(sport), last = pr.last, side = o.left ? "left" : "right";
+    var feeds = stroke ? plan.steps.filter(function (x) { return x.op === "fly" && (x.meet || x.keep) && x.path && x.path[2] > 1.5; }) : [];
+    // "Set with a partner": no feed, so the ball goes to the other one, who plays it back.
+    if (stroke && !feeds.length) {
+      var away = plan.steps.filter(function (x) { return x.op === "fly" && !x.meet && x.path && x.path.length > 30; })[0], got = -1;
+      if (away) for (var q = 3; q < away.path.length; q += 3) if (away.path[q + 1] < away.path[q - 2] && away.path[q + 1] < 2.15 && away.path[q + 2] - away.path[2] > 2.2) { got = q; break; }
+      if (got > 0 && /volleyball|fistball|throwball/.test(sport)) {
+        var from0 = [away.path[0], away.path[1], away.path[2]], there = away.path.slice(got, got + 3), tb = piecewisePath([there, from0], [1.15]);
+        away.path = away.path.slice(0, got + 3); away.landed = "partner";
+        feeds = [{ t: away.t + got / 3 * away.dt, path: there, prop: away.prop, back: true }];
+        plan.steps.push({ t: feeds[0].t, op: "fly", prop: away.prop, path: tb.path, dt: tb.dt, v: tb.v, w: [0, 0, 0], keep: true });
+        plan.steps = plan.steps.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return a[0].t - b[0].t || a[1] - b[1]; }).map(function (x) { return x[0]; });
+      } else stroke = null;
+    }
+    var two = !!o.swing, mode = ride ? "beside" : duel ? "duel" : stroke ? "rally" : M.FACING.test(o.asked) ? "facing" : "beside";
+    var script = duel || stroke || mode === "facing" || o.partnerScript ? null : "same", sayd = String(o.partnerScript || "").trim();
+    if (stroke) { script = feeds.map(function () { return stroke; }).join("\n") + "\nstance(depth=0.25) + ready_arms(hold=1)"; }
+    else if (sayd && mode !== "beside") script = sayd;
+    else if (duel) script = M.answer(duel.rules, lines, o.script).join("\n");
+    else if (sayd) script = sayd;
+    else if (mode === "facing") script = "mirror";
+    function place(name, smp) {
+      var T = Math.max(last, 0.1), figs = [], n = 60;
+      var fig = { clip: name, p: [0, 0], yaw: 0, top: o.dress && o.dress.top || "#C0262D", bottom: o.dress && o.dress.bottom || "#2B2F36", feet: o.dress && o.dress.feet || "", toes: o.dress && o.dress.toes || 0 };
+      if (o.impl && (mode !== "rally" || true)) { fig.prop = o.impl; fig.hand = two ? (o.left ? "both_left" : "both") : o.left ? "left" : "right"; }
+      if (/judo|bjj|jiu/.test(sport)) fig.top = fig.bottom = "#2B55A8"; else if (/boxing|mma|muay|savate/.test(sport)) fig.bottom = "#1F4FA0"; else if (/fencing|kendo|epee|sabre|foil/.test(sport)) { fig.top = fig.bottom = "#F2F4F6"; plan.top = plan.top || "#F2F4F6"; plan.bottom = plan.bottom || "#F2F4F6"; }
+      // Worn things only: the ring, the mat and the piste are already there.
+      if (o.wears.length) {
+        var w = root.CogniGear.fit(o.wears.filter(function (id) { return !root.CogniGear.SCENE[id]; }), smp, { lines: P.lineTimes[name] || null, words: o.words, script: script === "same" || script === "mirror" ? String(o.script) : script, left: o.left, floor: 0, board: null });
+        fig.gear = w.gear.filter(function (g) { return ride && root.CogniGear.rides.indexOf(g.id) >= 0 || !g.parts.some(function (d) { return d.on === "world"; }); });
+        if (w.lift) { fig.lift = w.lift; fig.liftDt = LIFT_DT; if (w.slide) fig.slide = w.slide; if (w.sway) fig.sway = w.sway; }
+      }
+      if (mode === "beside") {
+        // Side by side, clear of each other's arms.
+        var wide = 0, wl = 0; pr.samples.forEach(function (q) { ["RightHand", "LeftHand", "RightFoot", "LeftFoot", "Sweet"].forEach(function (k) { if (q[k]) { wide = Math.max(wide, q[k][0] - q.Pelvis[0]); wl = Math.max(wl, q.Pelvis[0] - q[k][0]); } }); });
+        var dx = Math.max(1.2, Math.min(3.2, wide + wl + 0.35)) + (ride ? /scull|boat|kayak|canoe|shell|raft|oar/.test(o.wears.join()) ? 4.6 : 1.4 : 0);
+        for (var i = 1; i < Math.min(many, 4); i++) figs.push(Object.assign({}, fig, { p: [(i % 2 ? 1 : -1) * dx * Math.ceil(i / 2), 0], top: ["#C0262D", "#E0A020", "#2E8B57"][i - 1] }));
+        plan.partner = { mode: mode, apart: dx };
+        ctx.checks.push({ ok: dx >= wide + wl, what: "the two athletes' arms cross" });
+        plan.shot = [0, Math.max(4.4, 3.4 + dx * (figs.length > 1 ? 1.6 : 0.9)), 0, figs.length === 2 ? 0 : dx / 2, 0];
+        if (!plan.askedView) plan.shot[0] = 150;
+        return figs;
+      }
+      if (mode === "rally") {
+        // Where the racket meets the ball is where the feed starts.
+        var sw = [], f0 = feeds[0];
+        feeds.forEach(function (f) { var q = at3(smp, f.t, o.impl ? "Sweet" : "RightHand"); if (q) sw.push([f, q]); });
+        if (!sw.length) return [];
+        fig.p = [f0.path[0] + sw[0][1][0], f0.path[2] + sw[0][1][2]]; fig.yaw = 180; figs.push(fig);
+        sw.forEach(function (x) {
+          // The ball leaves the other racket: the first part of its way is eased from there onto the planned path.
+          if (x[0].back) return;
+          var f = x[0], from = [fig.p[0] - x[1][0], x[1][1], fig.p[1] - x[1][2]], m = f.path.length / 3, d = sub(from, [f.path[0], f.path[1], f.path[2]]);
+          for (var i = 0; i < m; i++) { var u = Math.min(1, i / (m * 0.55)), e = 1 - u * u * (3 - 2 * u); f.path[i * 3] += d[0] * e; f.path[i * 3 + 1] = Math.max(f.path[i * 3 + 1] + d[1] * e, 0.02); f.path[i * 3 + 2] += d[2] * e; }
+          plan.steps.forEach(function (s) { if (s.op === "spawn" && s.tag === f.prop && s.p) s.p = from; });
+          // The ball before this one is the same ball: the athlete's last stroke carries it to the other's racket.
+          var k = feeds.indexOf(f); if (!k) return;
+          var out = plan.steps.filter(function (s) { return s.op === "fly" && s.prop === feeds[k - 1].prop && s.t > feeds[k - 1].t && s.t < f.t; }).pop();
+          if (!out) return;
+          var T = f.t - out.t, a = [out.path[0], out.path[1], out.path[2]]; if (T < 0.35) return;
+          var base = ctx.surface ? ctx.surface.y : 0, two1 = /^(tennis|table_tennis|pickleball|padel|platform|paddle|real_tennis)/.test(sport), bz = from[2] * 0.72 + a[2] * 0.28, bp = [a[0] * 0.3 + from[0] * 0.7, base + 0.035, /table/.test(sport) ? Math.min(from[2] - 0.35, bz) : bz];
+          var fp = two1 && T > 0.5 ? piecewisePath([a, bp, from], [T * 0.62, T * 0.38]) : piecewisePath([a, from], [T]);
+          out.path = fp.path; out.dt = fp.dt; out.v = fp.v; out.keep = true; out.landed = "rally";
+          plan.steps.push({ t: f.t, op: "remove", prop: out.prop });
+        });
+        plan.steps = plan.steps.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return a[0].t - b[0].t || (a[0].op === "remove" ? -1 : 0) - (b[0].op === "remove" ? -1 : 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+        plan.partner = { mode: mode, apart: fig.p[1] };
+        // A table or a small court fits both players; on a big one the view stays behind the athlete.
+        if (!plan.askedView && fig.p[1] < 9) { plan.look = null; plan.shot = [118, Math.max(4.6, fig.p[1] * 0.95 + 1.4), 0, 0, fig.p[1] / 2]; plan.lookLeft = o.left; }
+        // On a big court, over the athlete's shoulder, with the other player across the net.
+        else if (!plan.askedView) { plan.look = null; plan.shot = [14, 5.6, 0.1, 0, 0.8]; plan.lookLeft = o.left; }
+        else ctx.targets.push({ p: [fig.p[0], 0, fig.p[1]], half: 0.6, h: 1.9 });
+        return figs;
+      }
+      // Face to face: as close as the two motions reach, measured at every moment.
+      var D = 0.6, gap = duel ? duel.gap : 0.06, close = 1e9, when = 0;
+      function front(q) { return Math.max(q.Pelvis[2] + 0.12, q.Chest[2] + 0.13, q.Head[2] + 0.11); }
+      function tip(q) { var r = Math.max(q.RightHand[2], q.LeftHand[2]) + 0.06; ["RightFoot", "LeftFoot"].forEach(function (k) { r = Math.max(r, q[k][2] + 0.14); }); return q.Sweet ? Math.max(r, q.Sweet[2] + (o.pointed ? 0.02 : 0.1)) : r; }
+      function both(i) { var t = T * i / n, a = {}, b = {}; ["Pelvis", "Chest", "Head", "RightHand", "LeftHand", "RightFoot", "LeftFoot", "Sweet"].forEach(function (k) { var x = at3(pr.samples, t, k), y = at3(smp, t, k); if (x) a[k] = x; if (y) b[k] = y; }); return [a, b, t]; }
+      var rows = []; for (var j = 0; j <= n; j++) rows.push(both(j));
+      rows.forEach(function (r) { var need = Math.max(tip(r[0]) + front(r[1]), front(r[0]) + tip(r[1])) + gap, body = front(r[0]) + front(r[1]) + (duel && duel.name === "grapple" ? 0.05 : 0.2); if (Math.max(need, body) > D) { D = Math.max(need, body); when = r[2]; } });
+      rows.forEach(function (r) { close = Math.min(close, D - front(r[0]) - front(r[1])); });
+      fig.p = [0, D]; fig.yaw = 180; figs.push(fig);
+      plan.partner = { mode: mode, apart: D, at: when };
+      ctx.checks.push({ ok: close > 0, what: "the two athletes pass through each other" });
+      ctx.checks.push({ ok: D < 7, what: "the two athletes stand " + D.toFixed(1) + " m apart" });
+      // Seen from the side, both in the picture from first to last.
+      var zs = rows.map(function (r) { return r[0].Pelvis[2]; }).concat(rows.map(function (r) { return D - r[1].Pelvis[2]; })), z0 = Math.min.apply(null, zs), z1 = Math.max.apply(null, zs);
+      if (!plan.askedView) { plan.look = null; plan.shot = [100, Math.max(3.8, (z1 - z0 + 2.2) / 1.15), 0, 0, D / 2]; plan.lookLeft = o.left; }
+      return figs;
+    }
+    if (script === "same") return Promise.resolve(place(o.clip, pr.samples));
+    var p, own = side;
+    try { p = C.compilePlan({ script: script === "mirror" ? String(o.script) : script, title: "partner" }, script === "mirror" ? (o.left ? "right" : "left") : own); }
+    catch (e) { ctx.checks.push({ ok: false, what: "the partner's motion did not compile" }); return Promise.resolve(null); }
+    var fps = p.playback_fps || 30, name = "crew_" + (++crewSeq), theirs = p.plan && p.plan.lines || [], tEnd = last;
+    function load(frames) {
+      var clip = P.pack(Object.assign({}, p, { frames: frames, playback_fps: fps }), name); clip.loop = false; clip.swing = o.swing && script !== "mirror" ? P.swingOf(script, o.equip || []) : ""; clip.mirror = o.left;
+      send("LoadLibrary", JSON.stringify({ clips: [clip] }));
+      return probe(name, 0, [0, 0, 0], 72, { travel: true, prop: o.impl || "", left: o.left, twoHand: !!clip.swing });
+    }
+    if (mode !== "rally") {
+      var clock = theirs.length === lines.length && lines.length ? M.lineClock(lines, theirs, duel ? 0.12 : 0) : [[0, 0], [tEnd, (p.frames.length - 1) / fps]];
+      return load(M.warp(p.frames, fps, clock, tEnd)).then(function (q) { return place(name, q.samples); });
+    }
+    // A rally: their strokes are timed so that the racket meets each ball as its flight begins.
+    return load(p.frames).then(function (q) {
+      var a = 0, pairs = [];
+      feeds.forEach(function (f, i) {
+        var d = +(theirs[i] || {}).seconds || 1, best = null, bs = -1e9, key = q.samples[0].Sweet ? "Sweet" : "RightHand";
+        q.samples.forEach(function (s) { if (s.t < a + 0.1 || s.t > a + d || !s[key + "V"]) return; var v = s[key + "V"][2] - Math.abs(s[key + "V"][0]) * 0.2; if (v > bs) { bs = v; best = s.t; } });
+        if (best != null) pairs.push([f.t, best]); a += d;
+      });
+      if (!pairs.length) return [];
+      name = "crew_" + (++crewSeq);
+      return load(M.warp(p.frames, fps, pairs, tEnd)).then(function (q2) { return place(name, q2.samples); });
+    });
+  }
+
   // A flight cut where it comes closest to a mark (a board, a stake, a frame), if it comes within d of it.
   function pathUntil(path, at, d) {
     var best = 1e9, k = 0, n = path.length / 3;
@@ -1429,6 +1564,14 @@
   // Which script to play for the words typed: the planner's, unless it could not plan, only stands, leaves out the skill
   // that was named, or had nothing but the name of a sport to go on. Then the library's own motion. -> { plan, note }
   function choosePlan(words, plan) {
+    var c = planFor(words, plan), H = root.CogniHands;
+    if (!H || !H.fromWords || !c.plan.script) return c;
+    var s = H.fromWords(words, c.plan.script, null), own = s !== c.plan.script && root.CogniPack.resolveLocal(words);
+    // Words about nothing but the hands ("make a fist, then spread your fingers") are exactly that.
+    if (s !== c.plan.script) c.plan = Object.assign({}, c.plan, { script: own && /^(stand[^\n]*\+ )?hands\(/.test(own) && own.split("\n").every(function (l) { return /hands\(/.test(l); }) ? own : s, compile: "client", frames: null });
+    return c;
+  }
+  function planFor(words, plan) {
     var P = root.CogniPack, calls = plan.llm_calls || [], fell = calls[0] && /fallback/.test(calls[0].stage || ""), idle = !plan.script || P.isIdleScript(plan.script);
     var own = P.resolveLocal(words), lost = plan.script ? missingSkills(words, plan.script) : [], note = "";
     if (fell) note = " The AI planner did not answer in time" + (calls[0].reason ? " (" + calls[0].reason + ")" : "");
@@ -1452,7 +1595,8 @@
     if (script && t.indexOf(script) >= 0) t = t.split(script).join(" ");
     return t.replace(/\b[a-z]+(?:_[a-z0-9]+)+\b(?:\([^)]*\))?|\([^)]*=[^)]*\)|\s\+\s/gi, " ").replace(/\s+/g, " ").trim();
   }
-  function demo(clip, text, script, side, aiTrajectory, asked) {
+  function demo(clip, text, script, side, aiTrajectory, asked, more) {
+    more = more || {};
     text = wordsOnly(text, script) || text; asked = wordsOnly(asked, script);
     asked = String(asked || "").trim() ? asked : text;
     expected = {};
@@ -1487,7 +1631,7 @@
       if (wears.some(function (w) { return root.CogniGear.rides.indexOf(w) >= 0 || /^(high_bar|parallel_bars|pommel|beam|climb_rope)$/.test(w); })) app = { wear: [], drop: [] };
       // A heavy bag hangs in a gym, a bout is in a ring: never both.
       if (equip.some(function (e) { return e.prop === "punching_bag"; })) {
-        if (/shadow|\bspar|\bring\b|\bbout\b|opponent/.test(String(text || "").toLowerCase())) equip = equip.filter(function (e) { return e.prop !== "punching_bag"; });
+        if (/shadow|\bspar|\bring\b|\bbout\b|opponent/.test(String(text || "").toLowerCase()) || root.CogniPartner && root.CogniPartner.wanted(asked) && !/\bbag\b/.test(String(asked).toLowerCase())) equip = equip.filter(function (e) { return e.prop !== "punching_bag"; });
         else wears = wears.filter(function (w) { return !/_ring$|cage|octagon/.test(w); });
       }
       app.wear.forEach(function (w) { if (wears.indexOf(w) < 0) wears.push(w); });
@@ -2085,6 +2229,12 @@
         if (netAt) { var np = (STATION_PLACE[netAt.prop] || { p: [0, 0, 6] }).p, nq = pr.samples[0].Pelvis; plan.look = [np[0], np[2], Math.min(1.6, COURTS[netAt.prop].net.h), COURTS[netAt.prop].net.h, nq[0], nq[2], nq[0], nq[2], nq[0], nq[2]]; plan.lookLeft = left; }
         else if (sh) { plan.shot = sh[1]; plan.lookLeft = left; }
       }
+      // Nothing moves but the hands: seen from close by.
+      if (!plan.askedView && !plan.look && String(script).split("\n").every(function (l) { return !l.trim() || /^\s*(stand\b[^+]*\+\s*)?((ready_arms|hands_up_ready|point)\b[^+]*\+\s*)?hands?\(/.test(l); })) plan.shot = [178, 1.6, 0.3];
+      return secondPerson({ asked: String(asked || text || "").toLowerCase(), partnerScript: more.partner, plan: plan, ctx: ctx, pr: pr, script: script, clip: clip, sport: kit && kit.sport || "", wears: wears, words: String(text || "").toLowerCase(), left: left, impl: impl, swing: swing, equip: equip, dress: dress, pointed: /foil|epee|sabre|sword/.test(impl || "") })
+        .catch(function (e) { console.warn("[CogniEngine] second person:", e); return null; }).then(function (figs) {
+      if (figs && figs.length) { plan.figures = figs; steps = plan.steps; }
+      if (root.CogniTestShot) { plan.look = null; plan.shot = root.CogniTestShot; }   // close-ups for the photo tests
       var report = validate(plan, ctx);
       report.ground = ctx.ground || null;
       if (worn) worn.missing.forEach(function (m) { report.issues.push("no gear for " + m); });
@@ -2102,6 +2252,7 @@
       emit("planned", { plan: plan, validation: report, twoHanded: two, trajectory: spec });
       emit("validation", report);
       return exec(plan);
+      });
     });
   }
 

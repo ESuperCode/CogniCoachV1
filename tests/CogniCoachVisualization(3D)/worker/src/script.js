@@ -351,7 +351,13 @@ export function parse(script) {
       }
       items.push([mm[1].toLowerCase(), args]);
     }
-    if (items.length) lines.push({ items, repeat: Math.max(1, Math.min(10, repeat)), no });
+    // hands(left=fist, right=point, wrist=snap): what the wrists and fingers do while the line plays (see hands.js on the page).
+    const hands = items.filter((it) => it[0] === "hands" || it[0] === "hand" || it[0] === "wrist" || it[0] === "wrists" || it[0] === "fingers").map((it) => it[1]);
+    if (hands.length) {
+      for (let k = items.length - 1; k >= 0; k--) if (hands.includes(items[k][1])) items.splice(k, 1);
+      if (!items.length) items.push(["stand", { hold: Math.max(0.6, Math.min(MAX_HOLD, Number(hands[0].hold) || 0.7 * (Number(hands[0].times) || 1) + 0.6)) }], ["hands_up_ready", {}]);
+    }
+    if (items.length) lines.push({ items, repeat: Math.max(1, Math.min(10, repeat)), no, hands });
   });
   if (!lines.length) errors.push("the script has no motions");
   return { lines, loop, errors };
@@ -542,7 +548,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
           }
         }
       }
-      built.push({ tracks, repeat: line.repeat, no: line.no, owners });
+      built.push({ tracks, repeat: line.repeat, no: line.no, owners, hands: line.hands });
     }
   }
   if (errors.length) throw new ScriptError(errors.join("\n"));
@@ -589,7 +595,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
   // Where the athlete faces: a turn (turn, pivot_turn, a drag-back) leaves the body facing its new way, and every line
   // after it is done facing that way (a shuttle runs back after the turn instead of snapping round to the start).
   let heading = 0;
-  for (const { tracks, repeat, no, owners } of built) {
+  for (const { tracks, repeat, no, owners, hands } of built) {
     const L = lineLength(tracks);
     const bodyOwner = owners.get("body"), turns = !!(bodyOwner && HEADING_TURNS.test(bodyOwner[0].name));
     const face = (p) => { if (heading && owners.has("body")) p.body = { ...p.body, turn: p.body.turn + heading }; return p; };
@@ -636,7 +642,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
     }
     const parts = {};
     for (const [p, [tr]] of owners) parts[p] = tr.name;
-    lineInfo.push({ line: no, seconds: me.pyRound(L * repeat + eased, 2), parts });
+    lineInfo.push({ line: no, seconds: me.pyRound(L * repeat + eased, 2), parts, ...(hands && hands.length ? { hands } : {}) });
   }
   if (!loop) {
     const held = samples.length ? samples[samples.length - 1][1].grip : null;

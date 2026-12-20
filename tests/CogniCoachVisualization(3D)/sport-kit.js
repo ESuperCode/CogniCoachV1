@@ -30,7 +30,14 @@
   }
   // The sport a text names -> { sport, at, text } or null
   // script: of several sports the words could mean, one that has the moves of this script comes first.
+  // "two boxers", "fencers": the people of a sport name it as well as one of them does. Sparring with no sport said is boxing.
   function named(text, script) {
+    var hit = namedAs(text, script); if (hit) return hit;
+    var one = String(text || "").toLowerCase().replace(/\b([a-z]{2,}[^s\W])s\b/g, "$1");
+    if (/\bspar(?:s|ring)?\b/.test(one)) one += " boxing";
+    return one !== String(text || "").toLowerCase() ? namedAs(one, script) : null;
+  }
+  function namedAs(text, script) {
     // The page adds the motion's own name to the words ("quad race motocross_standing script"): that is not the sport.
     var full = String(text || "").toLowerCase(), t = full.replace(/\b[a-z0-9]*_\w*\b/g, " ").replace(/ script\s*$/, " "); if (!/[a-z]/.test(t)) t = full;
     var best = null, ns = script ? names(script).filter(function (n) { return !NEUTRAL.test(n); }) : [];

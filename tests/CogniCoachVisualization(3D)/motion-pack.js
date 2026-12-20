@@ -35,6 +35,14 @@
     var frames = payload.frames || [];
     // How long each line of the script lasts in this clip: the engine looks for every stroke inside its own line.
     lineTimes[name || payload.title || "clip"] = payload.plan && payload.plan.lines || null;
+    // Wrists and fingers, worked out from the finished frames (hands.js).
+    var hands = null;
+    if (root.CogniHands && frames.length > 1) {
+      try {
+        hands = root.CogniHands.track(frames, payload.playback_fps || 24, payload.plan && payload.plan.lines || [], { loop: !!payload.loop });
+        frames = hands.frames;
+      } catch (e) { console.warn("[CogniHands]", e); }
+    }
     var data = new Array(frames.length * STRIDE);
     for (var f = 0; f < frames.length; f++) {
       var fr = frames[f] || {}, o = f * STRIDE;
@@ -51,7 +59,7 @@
     return {
       name: name || payload.title || "clip", title: payload.title || name || "",
       fps: payload.playback_fps || 24, loop: !!payload.loop, count: frames.length, data: data,
-      camera: payload.camera_view || "three_quarter", speed: 1, equipment: extra.equipment || []
+      hands: hands ? hands.data : null, camera: payload.camera_view || "three_quarter", speed: 1, equipment: extra.equipment || []
     };
   }
 
@@ -277,6 +285,7 @@
   }
 
   function equipmentFor(text, script) {
+    text = courtWords(text);
     var out = [];
     var words = normalizeText(text).text.toLowerCase();
     // A drill written out in sentences that never names its sport: the sport its words say ("puck, top of the circle")
@@ -474,7 +483,7 @@
   // Everyday English ("past", "though", "list", "year"): real words, never "corrected" into a move word ("shot past the
   // goalie" became "pass the goalie", a passing drill with no goal). routing.mjs checks every one stays as typed.
   var ENGLISH = (
-    "past fast last cast mast vast east west north south post most host lost cost hold fold told bold cold gold " +
+    "cutter cutters handler handlers rusher rushers tosser sweeper slot slots tandem punter punters remise flunge past fast last cast mast vast east west north south post most host lost cost hold fold told bold cold gold " +
     "mold fall wall tall hall call small bush rush side wide ride hide tide line fine mine nine pine wine burn " +
     "earn learn spun span slip slap snap stomp stamp tip tap tag bag big dig fig jig rig wig pit sit hit kit fit " +
     "lit wit bit pat cat fat hat mat rat sat vat bet get jet let met net pet set wet yet bed fed led red wed lead " +
@@ -687,6 +696,15 @@
     }
     return null;
   }
+  // A run to a place (the cone, the line, the far end): running at the pace said, never out of sprint blocks; as many
+  // strides as the distance said (a stride cycle covers about 1.9 m at speed), 3 when none is said.
+  var TO_PLACE = /^(?:then |and )?(sprint|run|jog|dash|race|hustle)s?(?: hard| fast| flat out)?(?: (?:out|up|down|forward))?(?: (\d+(?:\.\d+)?) ?(yards?|yds?|meters?|metres?|m)\b)?(?: (?:to|towards?|up to) (?:the |a |your )?(?:cone|line|marker|wall|baseline|end ?line|sideline|half ?way line|halfway line|far end|other end|net|hoop|post|goal|ball|partner|coach|flag|corner)s?\b(?: (?:\d+ (?:yards?|meters?|m) )?(?:away|out))?)$/;
+  function toPlaceScript(t) {
+    var m = TO_PLACE.exec(t); if (!m || !m[2] && !/ to | towards? /.test(" " + t + " ")) return null;
+    var pace = /jog/.test(m[1]) ? "jog" : /run/.test(m[1]) ? "run" : "sprint", d = m[2] ? +m[2] * (/^y/.test(m[3]) ? 0.9144 : 1) : null;
+    var dm = /(\d+(?:\.\d+)?) ?(yards?|meters?|m)\b (?:away|out)/.exec(t); if (!d && dm) d = +dm[1] * (/^y/.test(dm[2]) ? 0.9144 : 1);
+    return "run(pace=" + pace + ", times=" + (d ? Math.max(2, Math.min(12, Math.round(d / 1.9))) : 3) + ")";
+  }
   // A cone weave: one cut at each cone, as many cones as the words say (4 when they do not say), left and right in turn.
   var COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   function weaveScript(t) {
@@ -728,6 +746,7 @@
     // A pull-up jumper is a jump shot off the dribble, not a pull-up on a bar.
     [/\bpull[- ]?ups? (?:for (?:a |the )?)?(?:jumper|jump shot|j|three|3)\b|\bpull[- ]?up (?:jumper|jump shot|three)\b/, [[/./, "jump + one_hand_set_shot(delay=0.35)"]]],
     // A dash is a sprint over that distance.
+    [TO_PLACE, [[/./, toPlaceScript]]],
     [/\b(?:\d+|forty|fifty|sixty|hundred)[- ]?(?:yard|yd|y|m|meter|metre)s?[- ]dash\b|^(?:run |do )?(?:a |the )?dash$/, [[/./, "sprint_start\nrun(pace=sprint, times=3)"]]],
     // A keeper's save: set, then dive to the side said.
     [/\b(?:dive|diving|dives) to (?:save|stop)\b|\bsave (?:a|the) (?:shot|ball|penalty)\b|\bmake (?:a|the) save\b/, [[/\bleft\b/, "goalkeeper_set(hold=0.4)\nside_dive(side=left)"], [/./, "goalkeeper_set(hold=0.4)\nside_dive"]]],
@@ -742,7 +761,7 @@
     [/pick ?-?off/, [[/./, "stride_step + overhand_throw(delay=0.15)"]]],
     [/yorker|bouncer|\bfast bowl|pace bowl/, [[/./, "run(pace=run, times=2)\ncricket_fast_bowl"]]],
     [/(breaststroke|butterfly|\bfly) turn|open turn|touch turn/, [[/./, "breaststroke(times=1)\nopen_turn"]]],
-    [/^(?!.*\b(hit|hits|hitting|swing|bat|batting|catch)\b).*(curve ?ball|knuckle ?ball|change ?-?up|fast ?ball|sinker|splitter|cutter|two seam|four seam)/, [[/rise ?ball|drop ?ball|softball/, "stance(depth=0.3) + windmill_throw"], [/slider/, "baseball_pitch_slider"], [/./, "stride_step + overhand_throw(delay=0.25)"]]],
+    [/^(?!.*\b(hit|hits|hitting|swing|bat|batting|catch)\b).*(curve ?ball|knuckle ?ball|change ?-?up|fast ?ball|sinker|splitter|(?<!\b(?:to|for|hits?|find|lead|leads) (?:a |the )?(?:streaking )?)cutter|two seam|four seam)/, [[/rise ?ball|drop ?ball|softball/, "stance(depth=0.3) + windmill_throw"], [/slider/, "baseball_pitch_slider"], [/./, "stride_step + overhand_throw(delay=0.25)"]]],
     [/softball/, [[/rise ?ball|drop ?ball/, "stance(depth=0.3) + windmill_throw"]]],
     [/^(?!.*kickball).*\bbunt/, [[/./, "stance(width=wide, depth=0.4) + bunt"]]],
     [/first base\w* stretch|stretch for the (throw|ball)/, [[/./, "long_stretch_reach(hold=1)"]]],
@@ -845,6 +864,9 @@
   var APPROACH = /^(?!bowling|tenpin|golf)(?:\w+ ){0,2}(?:approach(?: steps?| run)?|run ?-?up)$/;
   function resolveOne(t) {
     if (RECOVER.test(t)) return "stance(width=wide, depth=0.4) + ready_arms";
+    // A run to a place, also with a sport's name in front ("soccer sprint to the cone"): running, never sprint blocks.
+    var vAt = t.search(/\b(?:sprint|run|jog|dash|race|hustle)s?\b/), pre = vAt > 0 ? t.slice(0, vAt).trim() : "";
+    if (vAt >= 0 && (!pre || namedSports(pre).length && namedSports(pre).join(" ").split(" ").length >= pre.split(" ").length - 1)) { var tp = toPlaceScript(t.slice(vAt)); if (tp) return tp; }
     var mine = root.CogniKit && root.CogniKit.moveFor(t, tokens);
     if (APPROACH.test(t) && !(mine && mine.exact)) return "run(pace=jog, times=1)";
     var c = counted(t);
@@ -896,7 +918,36 @@
       });
     }).join("\n");
   }
+  // What the words ask of fingers and wrists is added to whatever movement they ask for (hands.js).
   function resolveLocal(text) {
+    var H = root.CogniHands, s = null;
+    // How many people do it is the scene's business (partner.js), not a count of repetitions: "four people doing burpees".
+    var whole = String(text || ""), bare = whole.replace(/\b(?:two|three|four|2|3|4|both|a (?:pair|couple|trio) of) (?:people|persons|friends|athletes|guys|girls|boys|kids|men|women|teammates|partners|players|buddies)(?: (?:are|is|who|that))?(?: (?:doing|do|perform(?:ing)?|playing|practi[cs]ing))?\b/gi, " ")
+      .replace(/\bplay(?:ing|s)? catch\b|\bcatch with (?=(?:a|your|my) (?:friend|partner|buddy|teammate))/gi, "throw ").replace(/\s+/g, " ").trim();
+    if (bare !== whole && /[a-z]{3}/i.test(bare.replace(/\b(?:with|against|and|a|an|the|each|other|one|another|together|at|in|on|to)\b/gi, ""))) { s = resolveLocal(bare); if (s) return s; s = null; }
+    if (H && H.fromWords && /finger|fist|wrist|\bhands?\b|\bpalms?\b|thumb|\bpoint|\b(peace|victory|ok|okay) sign/i.test(String(text))) { s = H.fromWords(normalizeText(text).text, "", resolveMoves); if (s) return s; }
+    s = resolveMoves(text);
+    return s && H && H.fromWords ? H.fromWords(normalizeText(text).text, s, resolveMoves) : s;
+  }
+  // Places on a basketball court are where a dribble goes, not a move ("dribble to the elbow"); pulling up off one is a jump shot.
+  var PULL_UP = /\bpull(?:s|ing)?[- ]?up (?:(?:and|then|to) (?:shoot|fire|take)s?\b(?: (?:a|an|the))?(?: (?:jumper|jump ?shot|shot|three|3|ball))?|jumper|jump ?shot|three|3)/gi;
+  var DRIBBLE_TO = /\b((?:dribbl|driv)(?:e|es|ing))(?: hard)? (?:to|into|toward|towards) (?:the |your )?(?:left |right )?(?:elbow|wing|corner|paint|block|lane|key|top of the key|free throw line|foul line|baseline|three point line)\b/gi;
+  function courtWords(t) { return String(t).replace(DRIBBLE_TO, "dribble").replace(PULL_UP, function (m, i, all) { return (/\bdribble,?\s*$/i.test(all.slice(0, i)) ? "then " : "") + "jump shot"; }); }
+  // "cut left", "shuffle right, shuffle left": each goes the way its own step says.
+  var WAYS = [[/\b(?:cut|cuts|cutting)(?: hard| sharply)?(?: to)?(?: the| your)? (left|right)\b/g, /\bcutting_step\b(?!_)(\(([^)]*)\))?/], [/\b(?:shuffl(?:e|es|ing)|slid(?:e|es|ing)|side shuffle)(?: hard)?(?: to)?(?: the| your)? (left|right)\b/g, /\bshuffle\b(?!_)(\(([^)]*)\))?/]];
+  function resolveMoves(text) {
+    var script = movesOf(courtWords(text)), low = String(text || "").toLowerCase();
+    if (!script || /side\s*=/.test(script)) return script;
+    WAYS.forEach(function (w) {
+      var said = [], m; w[0].lastIndex = 0; while ((m = w[0].exec(low))) said.push(m[1]);
+      var lines = script.split("\n"), at = lines.map(function (l, i) { return w[1].test(l) ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (!said.length || said.length !== at.length) return;
+      at.forEach(function (i, k) { if (said[k] === "left") lines[i] = lines[i].replace(w[1], function (x, a, b) { return x.replace(/\(.*$/, "") + "(" + (b ? b + ", " : "") + "side=left)"; }); });
+      script = lines.join("\n");
+    });
+    return script;
+  }
+  function movesOf(text) {
     var raw = normalizeText(text).text.toLowerCase().trim();
     // "to the cone and back", "to the line, and back", "to the cone, backpedal back": the way back is its own step.
     raw = raw.replace(/(\b(?:sprint|run|jog|dash|race|walk|go|skate|hustle)s?\b[^,.;]*?)(?:,\s*|\s+)and back\b/g, "$1 then back").replace(/,\s*(backpedal|back ?pedal|jog back|run back|sprint back|walk back)\b/g, " then $1");
