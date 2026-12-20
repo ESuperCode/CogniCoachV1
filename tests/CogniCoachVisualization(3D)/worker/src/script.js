@@ -407,6 +407,7 @@ const smooth = (u) => u * u * (3 - 2 * u);
  * part on one line play one after the other, over-long clips are trimmed (all listed in
  * report.warnings). strict=true turns them into errors. validateOnly=true stops before animating.
  */
+const HEADING_TURNS = /^(turn|pivot_turn|drag_back_turn)$/;
 export function compileScript(script, { dominantSide = "right", fps = FPS, strict = false, validateOnly = false, raw = false } = {}) {
   const parsed = parse(script);
   const { lines, loop } = parsed;
@@ -585,8 +586,13 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
   const samples = [];
   const lineInfo = [];
   let first = true;
+  // Where the athlete faces: a turn (turn, pivot_turn, a drag-back) leaves the body facing its new way, and every line
+  // after it is done facing that way (a shuttle runs back after the turn instead of snapping round to the start).
+  let heading = 0;
   for (const { tracks, repeat, no, owners } of built) {
     const L = lineLength(tracks);
+    const bodyOwner = owners.get("body"), turns = !!(bodyOwner && HEADING_TURNS.test(bodyOwner[0].name));
+    const face = (p) => { if (heading && owners.has("body")) p.body = { ...p.body, turn: p.body.turn + heading }; return p; };
     // a line on its feet (both legs owned, the body not) is upright: a tilt, height or air left from a lying,
     // bent-over or airborne line before it goes (warrior three, then eagle pose; a crab walk, then stand)
     const upright = !owners.has("body") && owners.has("right_leg") && owners.has("left_leg");
@@ -600,6 +606,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
       }
       const opening = copyPose(startPose);
       for (const [part, [tr]] of owners) opening[part] = tr.sample(0)[part];
+      face(opening);
       const ease = first ? 0 : easeSeconds(blendFrom, opening, samples[Math.max(0, samples.length - 4)][0]), wait = me.pyRound(ease * fps);
       eased += wait / fps;
       // a line shorter than its blend (a held pose with no time given) lasts until the blend is done: cut short, the
@@ -610,6 +617,7 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         const cur = copyPose(startPose);
         const sampled = new Map(tracks.map((tr) => [tr, tr.sample(t)]));
         for (const [part, [tr]] of owners) cur[part] = sampled.get(tr)[part];
+        face(cur);
         const w = first ? 1 : smooth(Math.min(1, i / fps / (BLEND_SECONDS + ease)));
         const legs = owners.get("right_leg") || owners.get("left_leg");
         const ra = owners.get("right_arm"), la = owners.get("left_arm"), held = ra && la && ra[0] === la[0] && ra[0].motion.grip;
@@ -621,6 +629,8 @@ export function compileScript(script, { dominantSide = "right", fps = FPS, stric
         if (!endSamples.has(tr)) endSamples.set(tr, tr.sample(L - 1e-6));
         last[part] = endSamples.get(tr)[part];
       }
+      face(last);
+      if (turns) heading = wrap180(last.body.turn);
       pose = last;
       first = false;
     }

@@ -390,4 +390,17 @@ Later the same night (watched in the dev build)
 - More coach phrases: "pull up for a jumper" (a jump shot, not a pull-up), "spike the ball cross court", "backhand
   down the line" (direction words are aim, not moves), "dive to save a shot low to your left", "off the screen" /
   "off the catch" (where the ball comes from), "40 yard dash", "shoot first time"; "middle hitter" is volleyball, not
-  baseball. Cache tag 20261220a.
+  baseball. Cache tag 20261220a, then 20261220b.
+- Turning round is real now. A turn (`turn`, `pivot_turn`, `drag_back_turn`) leaves the body facing its new way for every
+  line after it; before, the next line snapped the facing back, so "sprint back" kept running forward. The resolver
+  writes the turn whenever the words go back ("sprint back", "to the cone and back", "return to the start"). After a
+  touch the turn is part of the touch (`shuttle_touch + turn(deg=180)`). A cone stands at every turn-back and one at
+  every cut of a weave. "Weave through 5 cones" now means 5 cones and 5 cuts, with a stride between them.
+  `worker/dist/motion-compiler.js` was edited to match `src/script.js` (no esbuild here), and its frames were checked
+  to be identical.
+- Live AI scripts are checked like library ones. A throw's release is looked for inside the script line that throws,
+  never in a run-up before it. A distance throw (a huck) is the flattest one a player can make (at most 1.7 times the
+  implement's normal speed, 30 m/s at most), not a 40 m/s line drive. Flights may last 6 s. A release or contact needs
+  at most 0.25 s of follow-through after it, not 5% of a long drill. Drill words with no matching motion in the plan
+  (weave, carioca, backpedal, shuffle, high knees, butt kicks, bear crawl, box jumps, burpees) make the lab use the
+  library motion.

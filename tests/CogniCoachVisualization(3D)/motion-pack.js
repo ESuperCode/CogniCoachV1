@@ -683,9 +683,18 @@
     for (var i = 0; i < list.length; i++) {
       if (!list[i][0].test(t)) continue;
       var opts = list[i][1];
-      for (var j = 0; j < opts.length; j++) if (opts[j][0].test(t)) return opts[j][1];
+      for (var j = 0; j < opts.length; j++) if (opts[j][0].test(t)) return typeof opts[j][1] === "function" ? opts[j][1](t) : opts[j][1];
     }
     return null;
+  }
+  // A cone weave: one cut at each cone, as many cones as the words say (4 when they do not say), left and right in turn.
+  var COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  function weaveScript(t) {
+    var m = /\b(\d+|two|three|four|five|six|seven|eight|nine|ten) cones?\b/.exec(t), n = m ? (COUNT_WORDS[m[1]] || +m[1]) : 4;
+    n = Math.max(2, Math.min(10, n || 4));
+    var out = ["run(pace=run, times=1)"];
+    for (var i = 0; i < n; i++) { if (i) out.push("run(pace=run, times=1)"); out.push(i % 2 ? "cutting_step" : "cutting_step(side=left)"); }   // a stride between cones
+    return out.join("\n");
   }
   // Skills whose script was tuned with the ball, the run-up or the net: these win over the database's phrases.
   var TUNED = [
@@ -715,7 +724,7 @@
     // (these few come before a sport's own moves: see FIRST)
     [/\b(in (the )?goal|goalkeeper|goalie|keeper)\b[^.;]*\b(set|ready) position\b|\b(set|ready) position\b[^.;]*\b(in (the )?goal|goalkeeper|goalie|keeper)\b/, [[/./, "goalkeeper_set(hold=1)"]]],
     // Weaving through a line of cones: running, cutting one way then the other (the cones are put at the cuts).
-    [/\b(weave|zig ?zag|slalom)\b.*\bcones?\b|\bcone (weave|slalom|zig ?zag)\b|\bweave (through|between|around)\b/, [[/^(?!.*\b(ski|canoe|kayak|water)\b)/, "run(pace=run, times=1)\ncutting_step(side=left)\ncutting_step\ncutting_step(side=left)\ncutting_step"]]],
+    [/\b(weave|zig ?zag|slalom)\b.*\bcones?\b|\bcone (weave|slalom|zig ?zag)\b|\bweave (through|between|around)\b/, [[/^(?!.*\b(ski|canoe|kayak|water)\b)/, weaveScript]]],
     // A pull-up jumper is a jump shot off the dribble, not a pull-up on a bar.
     [/\bpull[- ]?ups? (?:for (?:a |the )?)?(?:jumper|jump shot|j|three|3)\b|\bpull[- ]?up (?:jumper|jump shot|three)\b/, [[/./, "jump + one_hand_set_shot(delay=0.35)"]]],
     // A dash is a sprint over that distance.
@@ -889,6 +898,8 @@
   }
   function resolveLocal(text) {
     var raw = normalizeText(text).text.toLowerCase().trim();
+    // "to the cone and back", "to the line, and back", "to the cone, backpedal back": the way back is its own step.
+    raw = raw.replace(/(\b(?:sprint|run|jog|dash|race|walk|go|skate|hustle)s?\b[^,.;]*?)(?:,\s*|\s+)and back\b/g, "$1 then back").replace(/,\s*(backpedal|back ?pedal|jog back|run back|sprint back|walk back)\b/g, " then $1");
     var isWritten = raw.length > 90 && /[a-z]\.\s+[a-z]/.test(raw);
     LEFTY.lastIndex = 0;
     // In a written drill "left-handed layup" is one step's; "I am a left-handed player", "as a southpaw" is the athlete's.
@@ -1066,6 +1077,7 @@
     if (p.sport && !namedSports(r).length) r = p.sport + " " + r;
     return r.replace(/\b(from|on|at|of|in) (?=,|$|\bthen\b)/g, " ").replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
   }
+  var GO_BACK = /^(?:and |then |, )?(?:(?:sprint|run|jog|race|dash|go|come|head|hustle)s? back\b|back$|return to (?:the )?(?:start|starting (?:line|point|cone)|line|cone|baseline|end ?line|marker)\b|turn (?:and|around and) (?:sprint|run|jog)\b)/;
   function resolveSteps(t, plain) {
     if (!plain) { var says0 = saysSport(t); if (says0) t = says0 + " " + t; }
     t = t.replace(/\bserve receive\b/g, "pass the serve");
@@ -1143,6 +1155,14 @@
         // A motion of another sport is not this drill's: the step's plain words, or nothing.
         if (fit && one && foreign(one, fit)) { var alone = p !== plain ? resolveOne(plain) : null; one = alone && !foreign(alone, fit) ? alone : null; }
         if (one && lefty) one = mirrored(one);
+        // Going back the way they came ("sprint back", "and back", "return"): the athlete turns round first, on the
+        // touch when there is one, so the run back really goes back (the compiler carries the new facing).
+        if (lines.length && GO_BACK.test(plain) && !/backpedal|back ?pedal|backward/.test(plain)) {
+          var prevL = lines[lines.length - 1].split("\n"), endL = prevL[prevL.length - 1];
+          if (/^shuttle_touch\b/.test(endL) && !/\bturn\(/.test(endL)) { prevL[prevL.length - 1] = endL + " + turn(deg=180)"; lines[lines.length - 1] = prevL.join("\n"); }
+          else if (!/\b(turn|pivot_turn)\b/.test(endL)) lines.push("pivot_turn");
+          if (!one || /^(?:and |then )?back$/.test(plain) || !/\b(run|walk|backpedal|shuffle|carioca|skip|bound|hop|crawl|skate|swim)\w*\(/.test(one)) { var outRun = lines.filter(function (l) { return /^(sprint_start\n)?run\(/.test(l); }).pop(); one = outRun ? outRun.replace(/^sprint_start\n/, "") : "run(pace=run, times=3)"; }
+        }
         if (one) lines.push(one.replace(/(^|\n)loop\s*$/, ""));
       });
       // The same move written as three sentences ("take the catch", "drive with your legs", "draw the handle") is one.

@@ -342,7 +342,7 @@
   // A shot that drops in: the lowest launch angle whose entry is at least minEntry degrees.
   // Every launched prop is animated along its planned flight; physics only takes over once it has landed.
   function flyStep(t, prop, from, v, id, w, done) {
-    var f = flight(from, v, id, w, done || function () { return false; }, done ? 4 : 3);
+    var f = flight(from, v, id, w, done || function () { return false; }, 6);   // a 60 m huck floats for 4 s and more
     if (done && done.net) netCatch(f, id);
     return { t: t, op: "fly", prop: prop, path: f.path, dt: f.dt, v: f.v, w: w };
   }
@@ -456,8 +456,11 @@
   // Release: the moment the hand moves most along the launch direction (after the wind-up).
   // The moment a throw lets go: the hand fastest along the launch, and never before the wind-up ends (the hand at its
   // farthest back from the body along the throw), so a disc or ball does not leave while the arm is still going back.
-  function releaseSample(pr, effector, launchDir, from) {
-    var best = null, bestScore = -1e9, s = pr.samples, i0 = Math.floor(s.length * (from || 0.2)), i1 = Math.ceil(s.length * 0.97);
+  // Time a release or contact needs after it for a follow-through: 5% of a short clip, never more than a quarter second
+  // (a long drill is not held to 5% of its whole length).
+  function followThrough(last) { return Math.min(0.25, last * 0.05); }
+  function releaseSample(pr, effector, launchDir, from, to) {
+    var best = null, bestScore = -1e9, s = pr.samples, i0 = Math.floor(s.length * (from || 0.2)), i1 = Math.ceil(s.length * Math.min(0.97, to || 0.97));
     var dirF = norm(flat(launchDir)), back = i0, backD = 1e9;
     if (len(flat(launchDir)) > 0.2) for (var j = i0; j < i1; j++) { var dj = dot(flat(sub(s[j][effector], s[j].Pelvis)), dirF); if (dj < backD) { backD = dj; back = j; } }
     // only a real wind-up (the hand well behind where it starts) moves the window
@@ -1077,6 +1080,15 @@
   //   Outcome: a dunk is pushed down through the rim from above by the hand, a layup is let go beside the basket.
   var WATER = 1.4, BLOCK = 1.9, LIFT_DT = 0.04;
   var DIVES = /^start_dive$/, BLOCKS = /^on_the_blocks$/, UNDERWATER = /^(breaststroke_pullout|dolphin_kick|duck_dive|streamline)$/;
+  // The script line that throws (the last line with a throw, pass, shot or serve in it): { from, to } seconds, or null.
+  // A run-up, a dribble or a catch before it must never be taken for the release, however fast the arms swing there.
+  var THROW_NAMES = /throw|toss|pass|shot|shoot|flick|scoober|hammer|pitch|bowl|hook|lay_?up|dunk|put|hurl|lob|inbound|serve|release|fling|launch|sling|chuck|heave|floater|jumper/;
+  function throwSpan(clip) {
+    var ls = root.CogniPack && root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || [], t0 = 0, span = null;
+    ls.forEach(function (l) { var d = +l.seconds || 0, names = Object.keys(l.parts || {}).map(function (k) { return l.parts[k]; });
+      if (names.some(function (n) { return THROW_NAMES.test(n) && !/dribbl|catch|receive/.test(n); })) span = { from: t0, to: t0 + d }; t0 += d; });
+    return ls.length > 1 ? span : null;
+  }
   // Which motions the clip is doing at time t ([] when the timing is unknown).
   function partsAt(clip, t) {
     var ls = root.CogniPack && root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip], t0 = 0;
@@ -1249,6 +1261,37 @@
     }
     return out;
   }
+  // Where the cones stand: one at every cut the script makes (on the inside of the cut, as the athlete plants), so a
+  // weave through 5 cones has 5 cones however much each cut turns; then one at every other sharp turn (a shuttle's
+  // turn-back) that is not already marked.
+  var TURN_BACKS = /^(shuttle_touch|pivot_turn|turn|drag_back_turn)$/;
+  var CUTS = /cutting_step|_cut$|^cut_|crossover_step|plant_and_cut|speed_cut|sidestep_cut/;
+  function conePoints(pr, clip) {
+    var ls = root.CogniPack && root.CogniPack.lineTimes && root.CogniPack.lineTimes[clip] || [], t0 = 0, out = [], cutLines = [], backs = [];
+    ls.forEach(function (l) { var d = +l.seconds || 0, names = Object.keys(l.parts || {}).map(function (k) { return l.parts[k]; });
+      if (names.some(function (n) { return CUTS.test(n); })) cutLines.push([t0, t0 + d]);
+      if (names.some(function (n) { return TURN_BACKS.test(n); })) backs.push([t0, t0 + d]); t0 += d; });
+    // A turn-back (a touch, a pivot): the cone is where they turn, just past the body the way they were running.
+    backs.forEach(function (w) {
+      var m = sampleNear(pr, (w[0] + w[1]) / 2).Pelvis, a = sampleNear(pr, Math.max(0, w[0] - 0.3)).Pelvis, d = flat(sub(m, a));
+      var p = len(d) > 0.05 ? add([m[0], 0, m[2]], mul(norm(d), 0.5)) : [m[0], 0, m[2]]; p[1] = 0;
+      if (!out.some(function (q) { return len(sub(q, p)) < 1.0; })) out.push(p);
+    });
+    var turnsBack = out.slice(); out = [];
+    cutLines.forEach(function (w) {
+      var tp = w[0] + 0.45 * (w[1] - w[0]), a = sampleNear(pr, tp - 0.3).Pelvis, b = sampleNear(pr, tp).Pelvis, c = sampleNear(pr, Math.min(w[1] + 0.15, tp + 0.4)).Pelvis;
+      var d1 = flat(sub(b, a)), d2 = flat(sub(c, b));
+      if (len(d1) < 1e-3 || len(d2) < 1e-3) return;
+      var inside = norm(sub(norm(d2), norm(d1)));
+      if (len(sub(norm(d2), norm(d1))) < 0.05) inside = norm(cross([0, 1, 0], norm(d1)));
+      var p = add([b[0], 0, b[2]], mul(inside, 0.5)); p[1] = 0;
+      if (!out.some(function (q) { return len(sub(q, p)) < 0.6; })) out.push(p);
+    });
+    if (out.length < 2) out = [];
+    out = turnsBack.concat(out);
+    turnPoints(pr).forEach(function (p) { if (out.length < 10 && !out.some(function (q) { return len(sub(q, p)) < 2.5; })) out.push(p); });
+    return out;
+  }
   var crewSeq = 0;
   // A keeper set in the goal mouth who dives as the shot arrives (to the side it goes, a little late: the shot beats
   // them); a defender a couple of metres in front, in a defensive stance, shuffling with the athlete. Opponents wear
@@ -1371,7 +1414,8 @@
     return out;
   }
   // The words say one skill, the script plays another: the skill words that have a motion of their own.
-  var SKILLS = [[/\bflutter kick (drill|swim)|kick ?board/, /flutter_kick$|dolphin_kick|kickboard_kick/], [/\b(slam ?)?dunk/, /^(dunk|alley_oop_catch)$/], [/\blay ?-?up/, /lay_up/], [/\bheader\b|head the ball/, /head_strike/], [/bicycle kick|overhead kick/, /bicycle_kick/],
+  var SKILLS = [[/\b(weave|weaving|zig ?-?zag|slalom) (through|between|around|in and out of) (the |\d+ |five |four |six )?cones?/, /cutting_step|crossover_step|_cut$|weave|slalom|zig_?zag/], [/\b(carioca|grapevine)\b/, /carioca|grapevine/], [/\bbackpedal/, /backpedal/], [/\b(lateral |side ?)?shuffle\b/, /shuffle/], [/\bhigh knees\b/, /high_knee/], [/\bbutt kicks?\b/, /butt_kick/], [/\bbear crawl/, /bear_crawl/], [/\bbox jumps?\b/, /box_jump|jump/], [/\bburpees?\b/, /burpee/],
+    [/\bflutter kick (drill|swim)|kick ?board/, /flutter_kick$|dolphin_kick|kickboard_kick/], [/\b(slam ?)?dunk/, /^(dunk|alley_oop_catch)$/], [/\blay ?-?up/, /lay_up/], [/\bheader\b|head the ball/, /head_strike/], [/bicycle kick|overhead kick/, /bicycle_kick/],
     [/front crawl|freestyle (swim|stroke)|swim\w* freestyle/, /front_crawl|freestyle/], [/backstroke/, /back_crawl|backstroke/], [/breaststroke/, /breaststroke/], [/butterfly (stroke|swim)/, /butterfly_stroke/],
     [/\bforehand/, /forehand|volley|overhead|drop_shot|lob_shot|dink|flick/], [/\bbackhand/, /backhand|volley|drop_shot|lob_shot|slice/], [/\bbunt/, /bunt/], [/\bputt(ing)?\b/, /putt/], [/\bpunt/, /punt/],
     [/hook shot/, /hook_shot/], [/chest pass/, /chest_pass/], [/bounce pass/, /bounce_pass/], [/javelin/, /long_arm_throw|javelin/], [/discus/, /discus/], [/slap ?shot/, /two_hand_ground_strike|slap_shot|one_timer/]];
@@ -1493,7 +1537,7 @@
       equip.forEach(function (e) {
         if (e.role !== "station") return;
         // Cones stand where the athlete turns (inside a cut, just past a turn-back), so the drill runs round them.
-        if (e.prop === "cone") { var turns = turnPoints(pr); if (turns.length) { turns.forEach(function (c, k) { steps.push({ t: 0, op: "station", id: "cone", tag: "cone" + (k || ""), p: c, yaw: 0 }); }); ctx.cones = turns; return; } }
+        if (e.prop === "cone") { var turns = conePoints(pr, clip); if (turns.length) { turns.forEach(function (c, k) { steps.push({ t: 0, op: "station", id: "cone", tag: "cone" + (k || ""), p: c, yaw: 0 }); }); ctx.cones = turns; return; } }
         var at = STATION_PLACE[e.prop] || { p: [0, 0, 2.5], yaw: 180 };
         if (/^(hockey|lacrosse)_goal$/.test(e.prop) && strikeDir !== fwd) at = { p: mul(strikeDir, 9), yaw: Math.atan2(-strikeDir[0], -strikeDir[2]) / DEG };
         if (e.prop === "pool") {
@@ -1622,7 +1666,8 @@
             var dir = target ? norm(flat(sub(target, [0, 0, 0]))) : fwd;
             var launchDir = add(mul(dir, Math.cos(angle * DEG)), [0, Math.sin(angle * DEG), 0]);
             var eff = hand === "left" ? "LeftHand" : "RightHand";
-            var rel = releaseSample(pr, eff, launchDir, got ? (got.q.t + 0.25) / last : 0.2);
+            var tSpan = got ? null : throwSpan(clip);
+            var rel = releaseSample(pr, eff, launchDir, got ? (got.q.t + 0.25) / last : tSpan && tSpan.from > 0 ? tSpan.from / last : 0.2, tSpan ? tSpan.to / last + 0.02 : null);
             // Let go as the arm comes through: the hand moving along the throw at least half as fast as it ever does.
             if (hand !== "both" && rel) { var fwdV = function (q) { return dot(q[eff + "V"], norm(launchDir)); }, peakV = pr.samples.reduce(function (m, q) { return Math.max(m, fwdV(q)); }, 0);
               ctx.checks.push({ ok: peakV < 1 || fwdV(rel) >= 0.5 * peakV, what: "the " + e.prop.replace(/_/g, " ") + " leaves the hand before the throwing arm comes through" }); }
@@ -1662,7 +1707,11 @@
               if (e.prop === "cricket_ball") catchAt = [0, 0.45, 20.1];
               if (catchAt) { for (var ca = -2; ca <= 14 && !v; ca += 2) { var cv = solveAimed(from, catchAt, ca, e.prop, [0, 0, 0]); if (cv && len(cv) < 45) v = cv; } if (v) w = [0, 0, 0]; }
               if (!v && spec.distance) { var dv = null, dTo = add(from, [(spec.side || 0) * spec.distance * 0.15, 1.2 - from[1], spec.distance]);   // a receiver's hands
-                for (var da = 8; da <= 40 && !dv; da += 4) dv = solveAimed(from, dTo, da, e.prop, [0, 0, 0]); if (dv) v = dv; }
+                // The flattest throw a player can really make (never a 40 m/s line drive, never a needless moon ball);
+                // if none is that fast, the easiest one that gets there.
+                var vMax = Math.min(30, h.speed * 1.7), easiest = null;
+                for (var da = spec.arc === "flat" ? 4 : 8; da <= 44 && !dv; da += 4) { var dc = solveAimed(from, dTo, da, e.prop, [0, 0, 0]); if (!dc) continue; if (len(dc) <= vMax) dv = dc; else if (!easiest || len(dc) < len(easiest)) easiest = dc; }
+                dv = dv || easiest; if (dv) v = dv; }
               if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
             if (/dribbl/.test(String(script)) && e.prop === "basketball") dribbleSteps(pr, tag, e.prop, dribbleEnd(clip, target || passTo ? rel.t - 0.12 : last * 0.95)).forEach(function (d) { steps.push(d); });
@@ -1674,7 +1723,7 @@
               for (var q = 0; q < fs.path.length / 3; q++) { var pp = pathPoint(fs.path, q); if (pp[1] <= rim[1] + 0.05 && pp[1] >= rim[1] - 0.2) dRim = Math.min(dRim, len(flat(sub(pp, rim)))); }
               ctx.checks.push({ ok: dRim < 0.12, what: e.prop + " misses the rim centre by " + (dRim * 100).toFixed(0) + " cm" });
             }
-            ctx.checks.push({ ok: rel.t < last * 0.95, what: e.prop + " is released after the throw has finished" });
+            ctx.checks.push({ ok: last - rel.t > followThrough(last), what: e.prop + " is released after the throw has finished" });
           }
         } else if (e.role === "kicked") {
           // The kicking foot is whichever foot the motion swings through fastest (scripts can kick with either).
@@ -1799,7 +1848,7 @@
           }
           if (passK && rollK) steps.push({ t: hit.t, op: "fly", prop: tag, path: rollK, dt: FLY_DT, v: vk, w: [0, 0, 0], by: foot });
           else steps.push(Object.assign(flyStep(hit.t, tag, at, vk, e.prop, wk, goal && !passK ? overLine(goal) : null), { by: foot, landed: netK ? "court" : goal && !passK ? "goal" : posts && vk ? "posts" : "" }));
-          ctx.checks.push({ ok: hit.t > last * 0.08 && hit.t < last * 0.95, what: "the kick's contact is outside the motion" });
+          ctx.checks.push({ ok: hit.t > last * 0.08 && last - hit.t > followThrough(last), what: "the kick's contact is outside the motion" });
           });
         } else if (e.role === "at_feet") {
           var restF = (physDefs[e.prop] || { rest: 0.11 }).rest || 0.11, rF = (physDefs[e.prop] || { radius: 0.11 }).radius || 0.11;
@@ -1979,7 +2028,7 @@
             var fo = flight(contact, vOut, e.prop, ws, frontWall ? function (p) { return p[2] > frontWall - 0.1; } : never, 3, ctx.surface ? [ctx.surface] : []);
             steps.push({ t: sh.t, op: "fly", prop: tag, path: fo.path, dt: fo.dt, v: fo.v, w: ws, by: striker, landed: frontWall ? "wall" : "" });
           }
-          ctx.checks.push({ ok: sh.t > last * 0.04 && sh.t < last * 0.95, what: "the strike's contact is outside the swing" });
+          ctx.checks.push({ ok: sh.t > last * 0.04 && last - sh.t > followThrough(last), what: "the strike's contact is outside the swing" });
           });
         }
       });
