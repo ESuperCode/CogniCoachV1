@@ -112,6 +112,10 @@
     keeper_gloves: function () { return both(function (s) { return [box(s + "hand", [0, -0.05, 0], [0.12, 0.19, 0.06, 0.028], GRN), box(s + "fore", [0, -0.25, 0], [0.09, 0.06, 0.09, 0.03], WHITE)]; }); },
     fielding_glove: function (c) { var s = c.opts.left ? "r" : "l"; return [ball(s + "hand", [0, -0.07, 0.02], [0.12, 0.15, 0.05], LEATHER, { sm: 0.3 }), ball(s + "hand", [s === "r" ? -0.1 : 0.1, -0.04, 0.03], [0.04, 0.09, 0.035], LEATHER, { sm: 0.3 })]; },
     batting_pads: function () { return both(function (s) { return [box(s + "shin", [0, -0.2, 0.065], [0.15, 0.5, 0.06, 0.03], WHITE, { sm: 0.3 })].concat([-0.35, -0.2, -0.05].map(function (y) { return box(s + "shin", [0, y, 0.06], [0.158, 0.012, 0.075, 0.005], "#C9CED4"); }), [box(s + "thigh", [0, -0.38, 0.06], [0.15, 0.13, 0.06, 0.03], WHITE)]); }); },
+    // Studs under the shoe: front and heel, as on a molded football boot.
+    cleats: function () { return both(function (s) { return [[-0.03, 0.1], [0.03, 0.1], [-0.035, 0.05], [0.035, 0.05], [0, 0.075], [-0.028, -0.07], [0.028, -0.07]].map(function (q) { return cone(s + "foot", [q[0], -0.012, q[1]], 0.005, 0.008, 0.013, "#1A1C20"); }); }); },
+    // Sprint spikes: a stiff plate with pins under the forefoot only.
+    track_spikes: function () { return both(function (s) { return [[-0.03, 0.09], [0.03, 0.09], [-0.035, 0.045], [0.035, 0.045], [0, 0.12], [0, 0.03]].map(function (q) { return cone(s + "foot", [q[0], -0.01, q[1]], 0.0015, 0.004, 0.01, STEEL); }); }); },
     shin_guards: function () { return both(function (s) { return [box(s + "shin", [0, -0.22, 0.05], [0.1, 0.28, 0.04, 0.02], WHITE)]; }); },
     knee_pads: function () { return both(function (s) { return [box(s + "shin", [0, 0, 0.045], [0.13, 0.15, 0.08, 0.035], BLK), box(s + "fore", [0, 0, -0.03], [0.1, 0.12, 0.07, 0.03], BLK)]; }); },
     flag_belt: function () { return [torus("pelvis", [0, 0.07, 0], 0.172, 0.014, BLK), box("pelvis", [0.185, -0.1, 0], [0.012, 0.34, 0.05, 0.004], YEL), box("pelvis", [-0.185, -0.1, 0], [0.012, 0.34, 0.05, 0.004], YEL), box("pelvis", [0, -0.1, -0.15], [0.05, 0.34, 0.012, 0.004], YEL)]; },
@@ -1102,7 +1106,27 @@
     racquetball: function (f) { room(f, 3.05, 12.2, 6.1, HALL); f.line(0, 6.1, 6.1, 0.05, RED).line(0, 4.57, 6.1, 0.05, RED); both1(function (k) { f.line(k * 2.6, 5.33, 0.05, 1.52, RED); }); },
     paddleball: function (f) { f.pad(0, 5.2, 12, 14, "#6E7B86", 0.003); wall(f, 3.05, 4.88, "#C9D2DA"); f.rect(-3.05, 3.05, 0.1, 10.4).line(0, 4.88, 6.1, 0.05); },
     pelota: function (f) { f.pad(0, 14, 14, 30, "#8C949B", 0.003); [4, 7, 10, 14].forEach(function (v) { f.line(0, v, 10, 0.06); }); f.line(-5, 14, 0.08, 28, RED).line(5, 14, 0.08, 28, RED); },
-    soccer: function (f) { f.grass(44, -4, 38, 5.5).line(0, 0, 44, 0.12).rect(-16, 16, 0, 16.5, 0.12).rect(-7, 7, 0, 5.5, 0.12).spot(0, 11, 0.12).arc(0, 11, 9.15, -53, 53, 0.12); },
+    // The whole pitch (105 x 68), both ends marked: a shot from anywhere said stands on it.
+    soccer: function (f) {
+      f.grass(80, -6, 111, 5.25).rect(-34, 34, 0, 105, 0.12).line(0, 52.5, 68, 0.12).ring(0, 52.5, 9.15, 0.12).spot(0, 52.5, 0.15);
+      [[0, 1], [105, -1]].forEach(function (e) { var v = e[0], d = e[1];
+        f.rect(-20.16, 20.16, Math.min(v, v + d * 16.5), Math.max(v, v + d * 16.5), 0.12).rect(-9.16, 9.16, Math.min(v, v + d * 5.5), Math.max(v, v + d * 5.5), 0.12).spot(0, v + d * 11, 0.12)
+          .arc(0, v + d * 11, 9.15, d > 0 ? -53 : 127, d > 0 ? 53 : 233, 0.12);
+        both1(function (k) { f.arc(k * 34, v, 1, d > 0 ? (k > 0 ? -90 : 0) : (k > 0 ? 180 : 90), d > 0 ? (k > 0 ? 0 : 90) : (k > 0 ? 270 : 180), 0.12); }); });
+    },
+    // Ultimate: 37 x 100 with 18 m end zones and the brick marks; the athlete stands in the central zone, attacking +v.
+    ultimate: function (f) { f.grass(45, -4, 104, 5).rect(-18.5, 18.5, 0, 100, 0.1).line(0, 18, 37, 0.1).line(0, 82, 37, 0.1).spot(0, 36, 0.15).spot(0, 64, 0.15); },
+    // A park or playing field for games played on any grass.
+    park: function (f) { f.grass(44, -16, 40, 5); },
+    archery: function (f) { f.grass(30, -8, 76, 5).line(0, 0, 26, 0.08).line(0, -3, 26, 0.05, "#C9D2DA"); [-9, -3, 3, 9].forEach(function (u) { f.line(u, 35, 0.04, 70); }); f.line(0, 70, 26, 0.08); },
+    disc_golf: function (f) { f.grass(30, -8, 70, 6).pad(0, 0.5, 1.5, 4, "#8C949B", 0.0065); },
+    croquet: function (f) { f.grass(34, -14, 30, 4).pad(0, 0, 25.6, 32, "#5FA05A", 0.0045, { sm: 0.05 }).rect(-12.8, 12.8, -16, 16, 0.06); },
+    lawn_bowls: function (f) { f.pad(0, 14, 40, 44, "#5FA05A", 0.003, { sm: 0.05 }); [-6, -1, 4, 9].forEach(function (u) { f.line(u - 2.5, 14, 0.03, 40); }); f.pad(0, 0, 0.6, 0.36, RUBBER, 0.0055); },
+    polo: function (f) { f.grass(150, -20, 150, 8).rect(-73, 73, -10, 140, 0.15); },
+    kabaddi: function (f) { f.pad(0, 0, 16, 14, "#C2573B", 0.002).pad(0, 0, 13, 10, "#D9B26A", 0.0045).rect(-6.5, 6.5, -5, 5).line(0, 0, 13, 0.05).line(0, 3.75, 13, 0.05).line(0, -3.75, 13, 0.05); },
+    kho_kho: function (f) { f.pad(0, 0, 33, 19, "#C2573B", 0.002).pad(0, 0, 29, 16, "#D9B26A", 0.0045).rect(-14.5, 14.5, -8, 8).line(0, 0, 23.5, 0.3); both1(function (k) { f.add([cone("world", f.at(k * 11.75, 0, 0), 0.05, 0.05, 1.2, WOOD)]); }); },
+    cornhole: function (f) { f.grass(14, -4, 14, 4); [0, 8.2].forEach(function (v) { f.add([box("world", f.at(0, v + 0.6, 0.15), [0.61, 0.04, 1.22, 0.01], WOOD, { r: [-10, f.yaw, 0] })]); }); },
+    horseshoes: function (f) { f.grass(12, -4, 18, 4); [0, 12.2].forEach(function (v) { f.pad(0, v, 1.1, 1.8, SAND, 0.0055).add([cone("world", f.at(0, v, 0), 0.013, 0.013, 0.38, STEEL)]); }); },
     futsal: function (f) { f.pad(0, 9, 24, 26, "#2F6D8F", 0.002).pad(0, 10, 20, 20, HALL, 0.0045).line(0, 0, 20, 0.08).line(10, 10, 0.08, 20).line(-10, 10, 0.08, 20).line(0, 20, 20, 0.08).spot(0, 6, 0.06).spot(0, 10, 0.06).line(0, 6, 5, 0.08).arc(2.5, 0, 6, 0, 90, 0.08).arc(-2.5, 0, 6, 0, -90, 0.08).ring(0, 20, 3, 0.08); },
     blind_football: function (f) { f.pad(0, 9, 24, 26, TURF2, 0.002).pad(0, 10, 20, 20, TURF, 0.0045).line(0, 0, 20, 0.08).spot(0, 6, 0.06).line(0, 6, 5, 0.08).arc(2.5, 0, 6, 0, 90, 0.08).arc(-2.5, 0, 6, 0, -90, 0.08); both1(function (k) { f.add([box("world", f.at(k * 10, 10, 0.5), [0.06, 1, 20, 0.02], "#E8EDF2", { r: [0, f.yaw, 0] })]); }); },
     beach_soccer: function (f) { f.pad(0, 12, 28, 34, SAND, 0.003).line(0, 0, 26, 0.08, HARD); },
@@ -1123,7 +1147,7 @@
     shinty: function (f) { f.grass(44, -4, 34, 5.5).line(0, 0, 44, 0.1).rect(-9.1, 9.1, 0, 9.14, 0.1); },
     lacrosse: function (f) { f.grass(44, -14, 30, 5.5).ring(0, 0, 2.74, 0.06).line(0, 0, 1.83, 0.06).rect(-12, 12, -13, 18, 0.1); },
     floorball: function (f) { f.pad(0, 7, 20, 26, HARD, 0.003).rect(-2, 2, -0.65, 3.35, 0.05).rect(-1.25, 1.25, 0, 1, 0.05); f.add([box("world", f.at(0, -3.5, 0.25), [20, 0.5, 0.04, 0.02], WHITE, { r: [0, f.yaw, 0] })]); },
-    quadball: function (f) { f.grass(36, -8, 30, 5.5).line(0, 0, 30, 0.08).line(0, 11, 30, 0.08); },
+    quadball: function (f) { f.grass(36, -14, 30, 5.5).line(0, 0, 30, 0.08).line(0, 11, 30, 0.08); },
     // Home plate sits under the ball where the bat meets it; the field opens up where the ball is hit.
     home_plate: function (f, o) { var s = o.box || 1; f.grass(60, -9, 46, 5.5).spot(0, 0.5, 4, CLAY, 0.0065); infield(f, o.bases || 27.43); f.plate(0, 0); both1(function (k) { f.rect(Math.min(k * 0.37, k * (0.37 + 1.22 * s)), Math.max(k * 0.37, k * (0.37 + 1.22 * s)), -0.91, 0.91, 0.06); }); },
     mound: function (f, o) { f.grass(60, -24, o.far + 6, 5.5); f.spot(0, 0, 2.74, CLAY, 0.0065).spot(0, o.far, 4, CLAY, 0.0065).line(0, -0.05, 0.61, 0.15).plate(0, o.far); both1(function (k) { f.rect(Math.min(k * 0.37, k * 1.59), Math.max(k * 0.37, k * 1.59), o.far - 0.91, o.far + 0.91, 0.06); }); },
@@ -1161,6 +1185,8 @@
   }
   // What lies under each sport; "from" says which piece of the equipment its lines are measured from.
   var SPORT_GROUND = {
+    ultimate: "ultimate", disc_golf: "disc_golf", archery: "archery", compound_archery: "archery", croquet: "croquet", lawn_bowls: "lawn_bowls", polo: "polo", kabaddi: "kabaddi", kho_kho: "kho_kho", cornhole: "cornhole", horseshoes: "horseshoes",
+    roundnet: "park", molkky: "park", boomerang: "park", kite_flying: "park", tag_games: "park", tug_of_war: "park", highland_games: "park", tai_chi: "park", slacklining: "park", lumberjack: "park", tetherball: "park", tamburello: "park", footgolf: "park", paintball: "park", clay_shooting: "park",
     tennis: "tennis", soft_tennis: "tennis", wheelchair_tennis: "tennis", pickleball: "pickleball", platform_tennis: "platform_tennis", badminton: "badminton", para_badminton: "badminton", volleyball: "volleyball", sitting_volleyball: "sitting_volleyball",
     sepak_takraw: "sepak_takraw", fistball: "fistball", beach_tennis: "beach_tennis", beach_volleyball: "beach_volleyball", footvolley: "beach_volleyball", teqball: "teqball", table_tennis: "table_tennis", para_table_tennis: "table_tennis", squash: "squash", racquetball: "racquetball",
     paddleball: "paddleball", american_handball: "paddleball", pelota: "pelota", soccer: "soccer", futsal: "futsal", blind_football: "blind_football", beach_soccer: "beach_soccer", basketball: "basketball", basketball_3x3: "basketball", wheelchair_basketball: "basketball", netball: "netball",
@@ -1173,6 +1199,11 @@
   var STATION_GROUND = { tennis_net: "tennis", pickleball_net: "pickleball", badminton_net: "badminton", volleyball_net: "volleyball", sitting_net: "sitting_volleyball", sepak_net: "sepak_takraw", table_tennis_table: "table_tennis", soccer_goal: "soccer", basketball_hoop: "basketball", netball_post: "netball", korfball_post: "korfball",
     tchoukball_frame: "tchoukball", handball_goal: "handball", rugby_posts: "rugby", field_goal_posts: "american_football", afl_posts: "australian_football", gaelic_goal: "gaelic", lacrosse_goal: "lacrosse", cricket_stumps: "cricket", golf_mat: "tee", dartboard: "darts", axe_target: "axe_throwing", bowling_lane: "bowling", billiards_table: "billiards", yoga_mat: "studio" };
   var GROUND_SCENES = /^(sky|snow|ice|rink|oval|curling_sheet|water|lake|road|race_track|velodrome|dirt|trail|sand|tatami|wrestling_mat|boxing_ring|octagon|dohyo|piste|street|dojo|stage|floor_mat|track_lanes|lawn|parquet|arena|ski_jump|court|hall|springboard)$/;
+  // How far the net stands from a player on the baseline, by court.
+  var NET_FAR = { tennis: 11.9, pickleball: 6.7, platform_tennis: 6.7, badminton: 6.7, volleyball: 6, sitting_volleyball: 2.6, sepak_takraw: 3.4, fistball: 5, beach_tennis: 6, beach_volleyball: 5, teqball: 3.2, table_tennis: 2.1, billiards: 1.2 };
+  function netFar(sport) { var k = SPORT_GROUND[sport]; return k && NET_FAR[k] || 0; }
+  // Fields laid from the athlete: the field's origin this far behind them, its +v the way they face.
+  var BEHIND = { ultimate: 40, park: 0, archery: 0, disc_golf: 0, croquet: 0, lawn_bowls: 0, polo: 60, kabaddi: 0, kho_kho: 0, cornhole: 0, horseshoes: 0 };
   // at: where each station stands { prop: { p, yaw } }; hit: where bat or club meets the ball and which way it goes.
   function playedOn(sport, wears, at, o) {
     var ids = Object.keys(at), kind = SPORT_GROUND[sport], own = wears.filter(function (w) { return GROUND_SCENES.test(w) && !/^(lawn|street|parquet|sand|hall|court)$/.test(w); });
@@ -1181,11 +1212,12 @@
     if (!kind && !sport) ids.forEach(function (id) { kind = kind || STATION_GROUND[id]; });
     if (!kind) return null;
     var net = ids.filter(function (id) { return /_net$|_table$|fistball_line/.test(id); })[0], aim = ids.filter(function (id) { return /_goal$|_hoop$|_post|_posts$|_hoops$|_frame$|_wall$|fronton|dartboard|axe_target|bowling_lane/.test(id); })[0];
-    var s0 = o.samples[0], me = s0.Pelvis, s9 = o.samples[o.samples.length - 1].Pelvis, x = 0, z = 0, yaw = 0, info = {}, A = at[net] || at[aim], far = { tennis: 11.9, pickleball: 6.7, platform_tennis: 6.7, badminton: 6.7, volleyball: 6, sitting_volleyball: 2.6, sepak_takraw: 3.4, fistball: 5, beach_tennis: 6, beach_volleyball: 5, teqball: 3.2, table_tennis: 2.1, billiards: 1.2 };
+    var s0 = o.samples[0], me = s0.Pelvis, s9 = o.samples[o.samples.length - 1].Pelvis, x = 0, z = 0, yaw = 0, info = {}, A = at[net] || at[aim], far = NET_FAR;
     if (A) { x = A.p[0]; z = A.p[2]; yaw = aim === "bowling_lane" || net ? 0 : A.yaw; }
     else if (far[kind]) z = far[kind];
     else if (kind === "throws" && o.ring) { x = o.ring[0]; z = o.ring[1]; }
     else if (kind === "goalball") { x = 0; z = 0; }
+    else if (BEHIND[kind] != null) { x = me[0] * (kind === "ultimate" ? 0.4 : 1); z = me[2] - BEHIND[kind]; yaw = 0; }
     else if (/^(gym|platform|studio|course|dodgeball|range|ice|mat)$/.test(kind)) { x = me[0]; z = kind === "course" ? me[2] : (me[2] + s9[2]) / 2; }
     else { x = me[0]; z = me[2] + (kind === "american_football" ? -6 : /soccer|handball|futsal|floorball|lacrosse/.test(kind) ? 13 : 9); yaw = kind === "american_football" ? 0 : 180; }
     if (/squash|racquetball|paddleball/.test(kind)) z -= 0.13;
@@ -1283,5 +1315,24 @@
   ].map(function (s) { s.parts.forEach(function (d) { delete d.on; }); return s; });
   PROPS.forEach(function (p) { p.parts.forEach(function (d) { delete d.on; }); });
 
-  root.CogniGear = { fit: fit, GEAR: GEAR, SCENE: SCENE, PROPS: PROPS, STATIONS: STATIONS, WATERLINE: WATERLINE, rides: Object.keys(RIDE).concat("chess_table", "foosball_table", "gaming_desk", "curling_stick", "stair_flight", "drone_set", "flown_kite", "lance", "yo_yo", "juggling_balls", "rescue_tube"), scenes: Object.keys(SCENE), apparatus: apparatus, gym: Object.keys(GYM), playedOn: playedOn, grounds: SPORT_GROUND };
+  // What the athlete wears for the sport (the kit is dressed in Unity; studs and caps are gear). -> { feet, top, bottom,
+  // toes (degrees pointed in the air), wear: gear ids to add }
+  var BAREFOOT = /^(judo|jujitsu|bjj|karate|taekwondo|sumo|kung_fu|capoeira|sambo|self_defence|naginata|kendo|gymnastics|artistic_gymnastics|trampolining|acrobatic_gymnastics|rhythmic_gymnastics|tumbling|tricking|yoga|pilates|beach_volleyball|footvolley|beach_soccer|beach_handball|beach_tennis|kabaddi|kho_kho|surfing|bodyboarding|skimboarding|body_surfing|slacklining|tai_chi|dance|breaking|aerial_silks|pole_dancing)$/;
+  var POINTED = /^(gymnastics|artistic_gymnastics|trampolining|acrobatic_gymnastics|rhythmic_gymnastics|tumbling|diving|ballet|cheerleading|aerial_silks|pole_dancing|artistic_swimming|figure_skating|ice_dance)$/;
+  var STUDDED = /^(soccer|american_football|rugby_union|rugby_sevens|rugby_league|lacrosse|field_hockey|baseball|softball|ultimate|gaelic_football|hurling|camogie|australian_football|cricket|shinty|quadball|kickball|flag_football|touch_rugby|polo|footgolf|tag_games)$/;
+  var SPIKED = /^(sprinting|relay|hurdles|steeplechase|long_jump|triple_jump|high_jump|pole_vault|javelin|decathlon|heptathlon)$/;
+  function outfit(sport, o) {
+    o = o || {}; var out = { feet: "", top: "", bottom: "", toes: 0, wear: [] }, sp = sport || "";
+    var wet = o.pool || /^(swimming|open_water_swimming|finswimming|freediving|water_polo|diving|artistic_swimming|underwater_hockey|underwater_rugby|synchronized_swimming)$/.test(sp) || (o.swims && !o.boat);
+    if (wet) { out.feet = "bare"; out.top = sp === "water_polo" ? "#1E3F7A" : "#16335E"; out.bottom = out.top; out.toes = 70; if (!/diving|artistic/.test(sp) && (o.wears || []).indexOf("swim_cap") < 0) out.wear.push("swim_cap"); return out; }
+    if (BAREFOOT.test(sp)) out.feet = "bare";
+    if (POINTED.test(sp)) out.toes = 55;
+    if (STUDDED.test(sp)) out.wear.push("cleats");
+    if (SPIKED.test(sp)) out.wear.push("track_spikes");
+    if (/^(judo|jujitsu|bjj|sambo|karate|taekwondo|kung_fu|self_defence)$/.test(sp)) { out.top = "#F4F6F8"; out.bottom = "#F4F6F8"; }
+    if (sp === "sumo") { out.top = "skin"; out.bottom = "#2B2F36"; }
+    if (/^(boxing|kickboxing|muay_thai|mma|savate)$/.test(sp)) { out.top = "skin"; out.bottom = sp === "mma" ? "#16181C" : "#C0262D"; }
+    return out;
+  }
+  root.CogniGear = { netFar: netFar, outfit: outfit, fit: fit, GEAR: GEAR, SCENE: SCENE, PROPS: PROPS, STATIONS: STATIONS, WATERLINE: WATERLINE, rides: Object.keys(RIDE).concat("chess_table", "foosball_table", "gaming_desk", "curling_stick", "stair_flight", "drone_set", "flown_kite", "lance", "yo_yo", "juggling_balls", "rescue_tube"), scenes: Object.keys(SCENE), apparatus: apparatus, gym: Object.keys(GYM), playedOn: playedOn, grounds: SPORT_GROUND };
 })(typeof self !== "undefined" ? self : this);

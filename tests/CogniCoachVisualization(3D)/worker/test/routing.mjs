@@ -129,6 +129,18 @@ for (const w of "fade draw hook slice curl curve bend bins shelf lob loft dink c
   const got = P.normalizeText("golf " + w).text.toLowerCase();
   if (got !== "golf " + w) { bad++; console.log(`SPELL  ${w} became ${got}`); }
 }
+// Everyday English is never "corrected" into a move word ("shot past the goalie" was "pass the goalie").
+for (const w of P.ENGLISH || []) {
+  n++;
+  const got = P.normalizeText("drill " + w + " now").text.toLowerCase();
+  if (got !== "drill " + w + " now") { bad++; console.log(`ENGLISH  ${w} became ${got}`); }
+}
+// Typos still get fixed.
+for (const [typo, want] of [["dribbel", "dribble"], ["forhand", "forehand"], ["volly", "volley"], ["backand", "backhand"]]) {
+  n++;
+  const got = P.normalizeText(typo).text.toLowerCase();
+  if (got !== want) { bad++; console.log(`TYPO  ${typo} became ${got}, want ${want}`); }
+}
 // Every recipe of the database, said with its sport, reaches a motion of that recipe.
 const recipes = ctx.CogniPhrases.recipes;
 let miss = 0;
@@ -231,6 +243,30 @@ for (const [t, want] of [["I am a left-handed player. Start in an athletic stanc
 for (const [text, want] of [["bodyweight squats", "squat"], ["air squat", "squat"], ["barbell squat", "back_squat"], ["back squat", "back_squat"]]) {
   n++; const got = P.motionNames(P.resolveLocal(text) || "").join(" ");
   if (got !== want) { bad++; console.log(`SQUAT ${text}: ${got}, want ${want}`); }
+}
+// Short lists and prompts that say their sport without naming it: every step plays, in order, with the sport's gear.
+for (const [text, moves, gear] of [
+  ["dribble, pass, shoot", "hand_dribble chest_pass one_hand_set_shot", "basketball_hoop"],
+  ["dribble, pass, then shoot", "hand_dribble chest_pass one_hand_set_shot", "basketball_hoop"],
+  ["pass, set, spike", "forearm_platform overhead_two_hand_set overhead_arm_strike", "volleyball_net"],
+  ["squat, lunge and push up", "squat lunge push_up", ""],
+  ["jab, cross, hook", "jab cross hook", "punching_bag"],
+  ["block at the net then dig the tip", "arms_up_block forearm_platform", "volleyball_net"],
+  ["block at the net", "arms_up_block", "volleyball_net"],
+  ["serve receive then transition to hit", "forearm_platform overhead_arm_strike", "volleyball_net"],
+  ["middle blocker slide and block", "arms_up_block", "volleyball_net"],
+  ["pass", "chest_pass", ""], ["ballet passe", "passe", ""],
+  // a place said is not a move; a movement verb names no sport; a sport said by its words alone
+  ["shoot from 40 meters from the goal on the left side", "instep_kick", "soccer_ball"], ["take a shot from the edge of the box on the right", "instep_kick", "soccer_ball"],
+  ["curl it into the top corner from the left wing", "instep_kick", "soccer_goal"], ["cross the ball from the right wing into the box", "instep_kick", ""],
+  ["header from a corner kick", "head_strike", ""], ["tennis volley 5 yards from the net", "punch_volley", "tennis_net"],
+  ["pass to a teammate 15 yards away then sprint to the cone", "inside_foot_kick run", ""], ["layup from the right side then sprint back on defense", "running_lay_up run", ""],
+  ["forehand flick to a cutter 20 yards downfield", "sidearm_flick_throw", "frisbee"], ["serve wide from the deuce court then volley at the net", "jumping_overhead_serve punch_volley", ""],
+  ["weave through 6 cones then shoot", "cutting_step one_hand_set_shot", ""], ["penalty shot in hockey", "wrist_shot", ""], ["karate low block", "karate_low_block", ""],
+  ["pogo one foot", "pogo_one_foot", ""], ["crossover dribble then pull up for a jumper", "crossover_dribble one_hand_set_shot", ""], ["spike the ball cross court from the outside", "overhead_arm_strike", ""], ["run a 40 yard dash", "sprint_start run", ""], ["backhand down the line", "two_hand_backhand", "tennis_racket"], ["dive to save a shot low to your left", "goalkeeper_set side_dive", ""], ["shoot a three from the corner off the catch", "one_hand_set_shot", ""], ["set the ball to the middle hitter then block at the net", "overhead_two_hand_set arms_up_block", ""], ["receive a pass from a teammate and shoot first time", "inside_foot_kick instep_kick", ""], ["hockey wrist shot past the goalie", "wrist_shot", "hockey_goal"], ["sprint to the cone, touch it, and sprint back", "run shuttle_touch run", ""], ["sprint to the cone, touch it, and sprint back then shoot", "shuttle_touch one_hand_set_shot", ""], ["bodyweight squats", "squat", ""], ["dribble with your left foot", "foot_dribble", ""]]) {
+  n++; const sc = P.resolveLocal(text) || "", names = P.motionNames(sc), eq = P.equipmentFor(text + " " + sc, sc).map((e) => e.prop);
+  let at = -1; const inOrder = moves.split(" ").every((m) => { const i = names.indexOf(m, at + 1); if (i < 0) return false; at = i; return true; });
+  if (!inOrder || (gear && !eq.includes(gear))) { bad++; console.log(`LIST ${text}: ${names.join(" ")} [${eq.join(",")}], want ${moves} [${gear}]`); }
 }
 console.log(`${n - bad}/${n} routes and balls right; ${recipes.length - miss}/${recipes.length} database recipes reached`);
 console.log(suffixBad ? `${suffixBad} sports change when the motion's name follows the words` : "the sport stays the same with the motion's name behind the words");

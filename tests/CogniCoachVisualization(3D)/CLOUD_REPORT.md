@@ -309,3 +309,85 @@ line each contact belongs to.
 - Volleyball block and dig: the dig in a blocking drill is planned as a pass up to the setter (no net to clear); a
   block contact is taken near the top of the jump; "block and dig" now jumps for the block. Still open: in the short
   "volleyball block and dig" the fed ball reaches the floor before the dig and ends at the hip (feed timing). Tag 20261217j.
+
+## Session of 2026-12-19/20: the scene, places, venues, outfits, people
+
+Asked: think big; every example the user gave stands for a class to be fixed with a system.
+
+Places and distances (`CogniPack.placement`, `withoutPlace`; engine `PLACE`, `goalPoint`, `shiftCourt`)
+- One reader for where the athlete is: numbers with units ("40 meters from the goal", "from 25 yards out", "5 yards from
+  the net", word numbers), sides ("on the left side", "from the right wing", "tight angle"), and named spots with their
+  sport ("edge of the box", "penalty spot", "top of the key", "corner three", "elbow", "halfway line", "at the net").
+  Travel distances are not places ("sprint 40 yards", "swim 50 meters", "breaststroke for 25 meters", "a 20 yard pass").
+- The engine sets the goal, hoop, posts or net that far from the shot and turns it so the athlete stands off its centre
+  line by the angle said. Every goal shot (kicked, thrown, headed) now aims on the goal's own axes (`goalPoint`), so a
+  turned goal is aimed at as it stands. Long shots that no flat kick reaches go higher and harder.
+- Check: "the X is N m away, not the M m said".
+- The place words are taken out of the move ("block at the net" was a lineman's block); "from a corner kick", "off a
+  cross" say where the ball comes from, not the move.
+
+Sports said by their words (`SAYS_SPORT`)
+- Short prompts that never name the sport: volleyball ("dig the tip", "middle blocker", "serve receive", "pass, set,
+  spike"), soccer ("top corner", "cross the ball", "into the box", "header", "dribble with your feet"), ultimate
+  ("huck", "flick", "cutter"), American football ("spiral", "receiver", "line of scrimmage"), tennis ("deuce court").
+- A movement verb in one step ("then sprint back on defense") no longer names the sport of the whole drill (the pass
+  and the layup had become sprints).
+- A named sport's request that resolved to another sport's skill ("penalty shot in hockey" was a soccer kick) plays the
+  sport's own move for the action; gym training moves count for every sport.
+- Short lists ("dribble, pass, shoot", "squat, lunge and push up") play every item; a bare "pass" is a ball pass.
+
+Venues (`gear.js` PLAYED_ON, engine check)
+- Full 105 x 68 soccer pitch, both ends marked. New: ultimate (37 x 100, end zones, brick marks), archery range, disc
+  golf, croquet lawn, bowling green, polo field, kabaddi and kho-kho courts, cornhole, horseshoes, and a park field for
+  the other lawn games. A sport over a borrowed net (platform tennis over a tennis net) gets its own court distance.
+- Check: "the athlete stands off the X" / "the target stands off the X" for every laid court or pitch. Sweep of all 306
+  sports: 8 issues, all fixed (platform tennis court, quadball field, bowling lane check, goalball and crossminton
+  receivers, naginata has no ball).
+
+Loop reset (Unity `Stations.Own`, `Executor`)
+- Cones, hurdles, tyres, sleds and dummies were spawned as loose props that did not belong to their station, so every
+  loop left another set. Everything a station spawns now belongs to it; the clear step and every loop restart also put
+  the yard's props back and remove loose balls.
+- Cones stand where the athlete turns (`turnPoints`): inside a cut, just past a turn-back. "Weave through cones" is a
+  run with alternating cuts.
+
+Throws: a release never comes before the wind-up ends (the hand farthest back along the throw); check "the X leaves
+the hand before the throwing arm comes through". Serves: the athlete's own toss only when the move is a serve.
+
+Swimming: the swimmer travels at the stroke's pace (`swimSlide`), resetting each loop.
+
+Outfits (`CogniGear.outfit`, Unity `AthleteBody.Dress`)
+- In the water: bare feet, a swimsuit, cap, toes pointed 70 degrees. Barefoot: martial arts, gymnastics, beach and sand
+  sports, kabaddi, kho-kho. Studs under the shoes for field sports, spikes for track. Pointed toes in the air for
+  gymnastics, trampoline, diving, ballet, figure skating. A gi for judo/karate/BJJ, bare top for boxing and sumo.
+
+People (Unity `FigureDto`, engine `crewFigures`)
+- A pass's receiver is a second full athlete that waits ready and catches as the ball arrives (was a static dummy).
+  Every figure restarts with the loop.
+
+Later the same night (watched in the dev build)
+- Opponents from the words: a keeper (yellow) set in the goal a shot is aimed at, diving to the side the shot goes and
+  a beat late; a defender (white) two metres in front in a defensive stance. Every extra person now runs on the
+  drill's clock, so pausing, scrubbing and looping keep them in step.
+- Long flights (over 25 m: a huck, a deep pass, a long kick; not a rally stroke) get a camera that swings behind the
+  thrower and travels with the ball to the catch, then returns; a drag by the user takes the camera back at once.
+- Distance words: a huck, a bomb or a long pass goes 40 m, a hail mary 50 m, a dump or a give-and-go 6 m.
+- Wrists: a wrist bone on each forearm, driven by the forearm's own acceleration (the hand lags on the way through and
+  snaps after), held nearly firm on a two-handed grip.
+- The spelling fixer turned 40 everyday words into move words ("shot past the goalie" became "pass the goalie", a
+  passing drill with no goal; "though" became "touch", "list" "lift", "tips" "dips", "year" "bear"). It now knows 1,300
+  everyday English words and leaves them alone; routing.mjs checks all of them and that real typos are still fixed.
+- The planner read the motion script as part of the words when a page passed it as the title ("hand_dribble" picked the
+  relay kit: a running track and no ball for "dribble then shoot"). Script syntax is taken out of the words first.
+- "touch it" / "touch the cone" after a sprint is a touch at the turn, not a ball touch; a guessed sport with no ball
+  skill (sprinting) no longer turns "then shoot" into a sprint start; a "shuttle run" is not badminton.
+- A planner exception made the page alert(), which froze headless test runs for good; the runner now catches alerts and
+  reports page errors.
+- Sweep of all 306 sports: 1 issue (bowling pins counted as off the laid floor: the lane is its own surface), fixed.
+- A drill's loop now lasts until its last ball lands and is caught (`CogniPack.extendClip`): a 60 m huck flies longer
+  than the throw takes, so the catch used to be cut off by the loop. The added time eases the athlete back to the
+  opening stance, which also smooths the loop seam. After a long chase the camera cuts back to the athlete.
+- More coach phrases: "pull up for a jumper" (a jump shot, not a pull-up), "spike the ball cross court", "backhand
+  down the line" (direction words are aim, not moves), "dive to save a shot low to your left", "off the screen" /
+  "off the catch" (where the ball comes from), "40 yard dash", "shoot first time"; "middle hitter" is volleyball, not
+  baseball. Cache tag 20261220a.
