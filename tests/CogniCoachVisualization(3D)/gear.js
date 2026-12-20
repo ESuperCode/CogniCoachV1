@@ -1140,7 +1140,7 @@
     dodgeball: function (f) { f.pad(0, 4, 14, 22, "#2F6D8F", 0.002).pad(0, 4.4, 9, 18, HALL, 0.0045).rect(-4.5, 4.5, -4.6, 13.4).line(0, 4.4, 9, 0.06, RED).line(0, 1.4, 9, 0.04).line(0, 7.4, 9, 0.04); },
     rugby: function (f) { f.grass(44, -8, 34, 5.5).line(0, 0, 44, 0.12).line(0, 22, 44, 0.1); for (var u = -20; u <= 20; u += 4) f.line(u, 5, 2, 0.1).line(u, 10, 1.2, 0.1); both1(function (k) { f.line(k * 5, 12, 0.1, 1.2).line(k * 15, 12, 0.1, 1.2); }); },
     rugby_league: function (f) { f.grass(44, -8, 34, 5); [0, 10, 20, 30].forEach(function (v) { f.line(0, v, 44, 0.12); }); for (var u = -20; u <= 20; u += 4) f.line(u, 5, 0.6, 0.1); },
-    american_football: function (f, o) { var g = o && o.posts ? 9.14 : 0; f.grass(50, -4, 42, 4.572); if (g) f.pad(0, g / 2, 48.8, g, HARD, 0.0055).line(0, 0, 48.8, 0.15); for (var i = 0; i < 8; i++) { f.line(0, g + i * 4.572 - (g ? 0 : 2), 48.8, 0.1); for (var j = 1; j < 5; j++) both1(function (k) { f.line(k * 2.82, g + i * 4.572 - (g ? 0 : 2) + j * 0.914, 0.6, 0.08); }); } },
+    american_football: function (f, o) { var g = o && o.posts ? 9.14 : 0, L = Math.max(42, o && o.len || 0), nL = Math.ceil((L - g + 2) / 4.572); f.grass(50, -4, L, 4.572); if (g) f.pad(0, g / 2, 48.8, g, HARD, 0.0055).line(0, 0, 48.8, 0.15); for (var i = 0; i < nL; i++) { f.line(0, g + i * 4.572 - (g ? 0 : 2), 48.8, 0.1); for (var j = 1; j < 5; j++) both1(function (k) { f.line(k * 2.82, g + i * 4.572 - (g ? 0 : 2) + j * 0.914, 0.6, 0.08); }); } },
     australian_football: function (f) { f.grass(60, -6, 44, 6).line(0, 0, 60, 0.12).rect(-3.2, 3.2, 0, 9, 0.12).arc(0, 0, 40, -48, 48, 0.12); },
     gaelic: function (f) { f.grass(48, -5, 38, 5.5).line(0, 0, 48, 0.12).rect(-7, 7, 0, 4.5, 0.12).rect(-9.5, 9.5, 0, 13, 0.12).line(0, 13, 48, 0.1).line(0, 20, 48, 0.1).arc(0, 20, 13, -90, 90, 0.1).spot(0, 11, 0.1); },
     field_hockey: function (f) { f.pad(0, 14, 44, 42, "#2F6FB0", 0.002).pad(0, 14, 48, 46, TURF, 0.0005).line(0, 0, 44, 0.075).line(0, 14.63, 3.66, 0.075).arc(1.83, 0, 14.63, 0, 90, 0.075).arc(-1.83, 0, 14.63, 0, -90, 0.075).spot(0, 6.475, 0.075); },
@@ -1217,12 +1217,15 @@
     else if (far[kind]) z = far[kind];
     else if (kind === "throws" && o.ring) { x = o.ring[0]; z = o.ring[1]; }
     else if (kind === "goalball") { x = 0; z = 0; }
-    else if (BEHIND[kind] != null) { x = me[0] * (kind === "ultimate" ? 0.4 : 1); z = me[2] - BEHIND[kind]; yaw = 0; }
+    // A long throw starts further back, so that its catch is still on the field (a full-field huck from the end zone).
+    else if (BEHIND[kind] != null) { var back = BEHIND[kind]; if (kind === "ultimate" && o.reach) back = Math.max(10, Math.min(back, 96 - (o.reach - me[2]))); x = me[0] * (kind === "ultimate" ? 0.4 : 1); z = me[2] - back; yaw = 0; }
     else if (/^(gym|platform|studio|course|dodgeball|range|ice|mat)$/.test(kind)) { x = me[0]; z = kind === "course" ? me[2] : (me[2] + s9[2]) / 2; }
-    else { x = me[0]; z = me[2] + (kind === "american_football" ? -6 : /soccer|handball|futsal|floorball|lacrosse/.test(kind) ? 13 : 9); yaw = kind === "american_football" ? 0 : 180; }
+    else { x = me[0]; z = me[2] + (kind === "american_football" ? -6 : /soccer|handball|futsal|floorball|lacrosse/.test(kind) ? 13 : 9); yaw = kind === "american_football" ? 0 : 180;
+      // No goal to face and a long pass: the goal line goes beyond the receiver, who then stands on the field.
+      if (kind !== "american_football" && o.reach && o.reach + 6 > z) z = o.reach + 6; }
     if (/squash|racquetball|paddleball/.test(kind)) z -= 0.13;
     if (kind === "basketball" && sport === "basketball_3x3") info.street = true;
-    if (kind === "american_football") info.posts = !!at.field_goal_posts;
+    if (kind === "american_football") { info.posts = !!at.field_goal_posts; if (o.reach) info.len = Math.min(110, o.reach - z + 8); }   // long enough for the longest pass
     if (/^(home_plate|tee|cricket)$/.test(kind)) {
       var h = o.hit, soft = /softball|wiffle/.test(sport), reach = soft ? 13.1 : sport === "kickball" ? 12.8 : 18.44;
       if (kind === "cricket") { if (h) { x = h.p[0]; z = h.p[1] - 1.6; yaw = 0; info.batting = true; } else { x = A ? A.p[0] : me[0] - 0.3; z = A ? A.p[2] - 20.12 : me[2] - 1; yaw = 0; } }

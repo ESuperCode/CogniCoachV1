@@ -1228,11 +1228,11 @@
         for (i = 1; i < n; i++) {
           var p = pathPoint(f.path, i), d = len(flat(sub(p, a)));
           if (d < 2.5) continue;
-          if (rolls ? d >= 11 || i === n - 1 : p[1] < pathPoint(f.path, i - 1)[1] && p[1] <= 1.4) { best = i; break; }
+          if (rolls ? d >= (ctx.passDist > 2 ? ctx.passDist : 11) - 0.3 || i === n - 1 : p[1] < pathPoint(f.path, i - 1)[1] && p[1] <= 1.4) { best = i; break; }
         }
         if (best < 0) return;
         var at = pathPoint(f.path, best), dir = norm(flat(sub(at, pathPoint(f.path, Math.max(0, best - 3)))));
-        if (len(flat(sub(at, a))) > 60) return;
+        if (len(flat(sub(at, a))) > 85) return;   // past the longest real throws (a 70 m huck, a 60 m hail mary)
         // The ball is taken there and drops at the receiver's feet.
         f.path = f.path.slice(0, (best + 1) * 3); f.v = mul(dir, -0.4); f.w = [0, 0, 0]; f.landed = "partner";
         var stand = add(at, mul(dir, 0.34 + r)); stand[1] = 0;
@@ -1241,7 +1241,7 @@
         placed.push(stand);
         steps.push({ t: 0, op: "station", id: "partner", tag: "partner" + (placed.length > 1 ? placed.length : ""), p: stand, yaw: Math.atan2(-dir[0], -dir[2]) / DEG });
         (ctx.crew = ctx.crew || []).push({ p: stand, yaw: Math.atan2(-dir[0], -dir[2]) / DEG, arrive: f.t + best * f.dt, high: at[1] > 1.5, tag: "partner" + (placed.length > 1 ? placed.length : "") });
-        ctx.targets.push({ p: stand, half: 1.4, h: 2.1 });   // a person, arms and all, kept clear of the picture's edge
+        ctx.targets.push({ p: stand, half: 1.4, h: 2.1, person: true });   // a person, arms and all, kept clear of the picture's edge
       });
     });
   }
@@ -1546,7 +1546,7 @@
         if (trunkGap(q, q[key]) - r < -0.07) { out.push(id + " is carried through the body at " + q.t.toFixed(2) + " s"); break; }
       }
     });
-    if (ctx.targets.length && !plan.look) out.push("the target is not framed");
+    if (ctx.targets.length && !plan.look && !plan.downfield) out.push("the target is not framed");
     return out;
   }
   // The words say one skill, the script plays another: the skill words that have a motion of their own.
@@ -1651,7 +1651,7 @@
       }
       addHands(pr);
       var blocking = /arms_up_block/.test(String(script));
-      var ctx = { last: last, ids: {}, checks: [], surface: null, targets: [], water: inPool, dive: start, ballless: ballless };
+      var ctx = { last: last, ids: {}, checks: [], surface: null, targets: [], water: inPool, dive: start, ballless: ballless, passDist: spec.distance };   // passDist: where a ground pass's receiver stands
       // A kicked soccer ball that is not a pass is a shot: it has a goal, whatever the words matched.
       // Where the person said the athlete is ("40 m from the goal on the left side", "5 yards from the net").
       var PLACE = root.CogniPack.placement ? root.CogniPack.placement(asked) : null, placedAt = null, courtShift = 0;
@@ -1856,7 +1856,7 @@
                 // The flattest throw a player can really make (never a 40 m/s line drive, never a needless moon ball);
                 // if none is that fast, the easiest one that gets there.
                 var vMax = Math.min(30, h.speed * 1.7), easiest = null;
-                for (var da = spec.arc === "flat" ? 4 : 8; da <= 44 && !dv; da += 4) { var dc = solveAimed(from, dTo, da, e.prop, [0, 0, 0]); if (!dc) continue; if (len(dc) <= vMax) dv = dc; else if (!easiest || len(dc) < len(easiest)) easiest = dc; }
+                for (var da = spec.arc === "flat" ? 4 : 8; da <= 44 && !dv; da += 4) { var dc = solveAimed(from, dTo, da, e.prop, w); if (!dc) continue; if (len(dc) <= vMax) dv = dc; else if (!easiest || len(dc) < len(easiest)) easiest = dc; }
                 dv = dv || easiest; if (dv) v = dv; }
               if (!v) { var ta = (spec.arc === "lob" ? h.angle + 12 : spec.arc === "flat" ? Math.max(3, h.angle - 15) : h.angle) * DEG; v = mul(add(mul(fwd, Math.cos(ta)), [0, Math.sin(ta), 0]), h.speed * SPEED_CAP[spec.speed || "medium"] / 0.85); }
             }
@@ -2194,7 +2194,7 @@
       if (root.CogniGear && !inPool) {
         var stood = {}, c0 = pr.contacts && pr.contacts.length && pr.contacts[0], q0 = c0 && sampleNear(pr, c0), hitP = q0 && q0.Sweet || kit && kit.sport === "kickball" && shotQ && shotQ.RightFoot;
         steps.forEach(function (s) { if (s.op === "station") stood[s.tag] = { p: s.p, yaw: s.yaw }; });
-        var laid = root.CogniGear.playedOn(kit && kit.sport || "", wears, stood, { samples: pr.samples, script: String(script), words: String(text || "").toLowerCase(), ring: worn && worn.ring, hit: hitP ? { p: [hitP[0], hitP[2]], dir: q0 && swing ? [strikeDir[0], strikeDir[2]] : [0, 1] } : null });
+        var laid = root.CogniGear.playedOn(kit && kit.sport || "", wears, stood, { samples: pr.samples, script: String(script), words: String(text || "").toLowerCase(), ring: worn && worn.ring, reach: ctx.targets.reduce(function (m, t) { return Math.max(m, t.p[2]); }, 0), hit: hitP ? { p: [hitP[0], hitP[2]], dir: q0 && swing ? [strikeDir[0], strikeDir[2]] : [0, 1] } : null });
         if (laid) { plan.gear = (plan.gear || []).filter(function (g) { return !/^(lawn|street|parquet|sand|hall|court|wheel_court)$/.test(g.id); }).concat({ id: laid.id, parts: laid.parts }); plan.home = true; ctx.ground = laid.kind;
           // The athlete (start, shot, end) and the target stand on the court or pitch laid for them, never off its edge.
           var pads = laid.parts.filter(function (d) { return d.sh === "box" && d.on === "world" && Math.min(d.s[0], d.s[2]) > 0.8 && Math.max(d.s[0], d.s[2]) > 2 && d.s[1] <= 0.05; });
@@ -2217,8 +2217,12 @@
         var b0 = pr.samples[0].Pelvis, b1 = pr.samples[pr.samples.length - 1].Pelvis;
         // Posts 22 m away look the same size as posts half as far and half as big: framing those keeps the kicker large.
         var tx = tg.p[0] - b1[0], tz = tg.p[2] - b1[2], near = Math.min(1, 11 / Math.max(1, Math.hypot(tx, tz)));
-        plan.look = [b1[0] + tx * near, b1[2] + tz * near, tg.half * near, tg.h * near, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
+        plan.look = [b1[0] + tx * near, b1[2] + tz * near, tg.person ? Math.max(1.1, tg.half * near) : tg.half * near, tg.h * near, bz[0], bz[2], b0[0], b0[2], b1[0], b1[2]]; plan.lookLeft = left;
         plan.askedView = viewAsked;
+        // A receiver far down the field is only in the picture seen from behind the athlete: from the side, the far end of
+        // the throw lies outside the view however the near end is framed.
+        var farP = ctx.targets.filter(function (t) { return t.person; }).reduce(function (m, t) { return Math.max(m, Math.hypot(t.p[0] - b1[0], t.p[2] - b1[2])); }, 0);
+        if (farP > 16 && !viewAsked) { plan.look = null; plan.shot = [10, 5.2, 0.2, 0, 1.2]; plan.downfield = true; }
       }
       // On a wall the climber is only seen from behind.
       else if (kit && kit.wear.indexOf("climbing_wall") >= 0 && !/\b(front|side|back|rear|behind) (view|angle|on)\b|from (the )?(front|side|back|behind)/.test(lowT)) {

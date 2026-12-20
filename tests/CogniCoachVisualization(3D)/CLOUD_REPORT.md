@@ -450,6 +450,13 @@ Later the same night (watched in the dev build)
   width at 960:600 shape. With reduced motion asked for, a new motion waits on its first frame until Play (lab and sandbox;
   the sandbox's `ready` message says `paused`).
 
+## Passes and throws at the asked distance
+- The distance a coach or the AI asks for is now kept for every kind of pass: a ground pass's receiver stands where it was
+  asked (every ground pass used to stop at 11 m), a spinning disc is aimed with its spin (a 60 m huck flew 69 m), and the
+  field is laid so the receiver stands on it (a long huck starts from further back, a football field grows to the pass,
+  a pitch with no goal in the drill is turned so the pass stays on it). Receivers further than 16 m are seen over the
+  athlete's shoulder; nearer ones are framed with room for their arms.
+
 ## Still open
 - Cones of a long weave drift sideways (about 1.8 m over five cuts).
 - A release build (smaller, faster) waits for the user's word.

@@ -70,15 +70,15 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261220f"></script>
-  <script src="motion-phrases.js?v=20261220f"></script>
-  <script src="gear.js?v=20261220f"></script>
-  <script src="sport-kit.js?v=20261220f"></script>
-  <script src="hands.js?v=20261220f"></script>
-  <script src="partner.js?v=20261220f"></script>
-  <script src="motion-pack.js?v=20261220f"></script>
-  <script src="cogni-engine.js?v=20261220f"></script>
-  <script src="motion-client.js?v=20261220f"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261220g"></script>
+  <script src="motion-phrases.js?v=20261220g"></script>
+  <script src="gear.js?v=20261220g"></script>
+  <script src="sport-kit.js?v=20261220g"></script>
+  <script src="hands.js?v=20261220g"></script>
+  <script src="partner.js?v=20261220g"></script>
+  <script src="motion-pack.js?v=20261220g"></script>
+  <script src="cogni-engine.js?v=20261220g"></script>
+  <script src="motion-client.js?v=20261220g"></script>
   <script>
   (function () {
     "use strict";
@@ -110,7 +110,7 @@
 
     // ------------------------------------------------------------------ Unity loader
     // Here the yard is the point of the page, so it starts with it. Embedded in a drill, it waits for the drill.
-    var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220f",
+    var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220g",
       onProgress: function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; } });
     function startUnity() {
       if (ready) return Promise.resolve();
