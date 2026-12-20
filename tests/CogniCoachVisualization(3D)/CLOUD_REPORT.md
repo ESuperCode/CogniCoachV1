@@ -447,8 +447,8 @@ Later the same night (watched in the dev build)
 
 ## Accessibility
 - axe: 0 violations on the lab (idle and with the frames box open). Both pages fit 320 px: the viewer takes the screen's
-  width at 960:600 shape. With reduced motion asked for, a new motion waits on its first frame until Play (lab and sandbox;
-  the sandbox's `ready` message says `paused`).
+  width at 960:600 shape. A motion plays even with reduced motion set (Windows sets it whenever its
+  animation effects are off, and a paused start looked broken); Pause stops it at any time.
 
 ## Passes and throws at the asked distance
 - The distance a coach or the AI asks for is now kept for every kind of pass: a ground pass's receiver stands where it was

@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>CogniCoach Motion Lab</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=20261220g">
+    <link rel="stylesheet" href="TemplateData/style.css?v=20261220h">
   <style>
     /* Same testing panel as the first viewer (RagdollTest_AI.html), driving the new engine. */
     #motion-controls {
@@ -135,15 +135,15 @@
       w.onmessage = function () { var now = q; q = []; now.forEach(function (x) { try { x.fn(performance.now()); } catch (e) { console.error(e); } }); };
     })();
     </script>
-    <script src="worker/dist/motion-compiler.js?v=20261220g"></script>
-    <script src="motion-phrases.js?v=20261220g"></script>
-    <script src="gear.js?v=20261220g"></script>
-    <script src="sport-kit.js?v=20261220g"></script>
-    <script src="hands.js?v=20261220g"></script>
-    <script src="partner.js?v=20261220g"></script>
-    <script src="motion-pack.js?v=20261220g"></script>
-    <script src="cogni-engine.js?v=20261220g"></script>
-    <script src="motion-client.js?v=20261220g"></script>
+    <script src="worker/dist/motion-compiler.js?v=20261220h"></script>
+    <script src="motion-phrases.js?v=20261220h"></script>
+    <script src="gear.js?v=20261220h"></script>
+    <script src="sport-kit.js?v=20261220h"></script>
+    <script src="hands.js?v=20261220h"></script>
+    <script src="partner.js?v=20261220h"></script>
+    <script src="motion-pack.js?v=20261220h"></script>
+    <script src="cogni-engine.js?v=20261220h"></script>
+    <script src="motion-client.js?v=20261220h"></script>
     <script>
     (function () {
       "use strict";
@@ -152,8 +152,7 @@
       var canvas = $("unity-canvas"), unity = null, ready = false;
       var payload = null, promptText = "", clipSeq = 0, total = 0, position = 0, playing = true, scrubbing = false;
 
-      var held = false;   // a motion paused for reduced motion; the status line says so until Play is pressed
-      function status(msg, isError) { var s = $("motion-status"); s.textContent = (msg || "") + (held && !isError ? " Paused on the first frame because your system asks for reduced motion: press Play to watch." : ""); s.className = isError ? "error" : ""; }
+      function status(msg, isError) { var s = $("motion-status"); s.textContent = msg || ""; s.className = isError ? "error" : ""; }
       function send(method, arg) { if (unity) unity.SendMessage("CogniBridge", method, arg == null ? "" : String(arg)); }
       function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -219,9 +218,9 @@
         $("unity-canvas-frame").style.width = w + "px"; $("unity-canvas-frame").style.height = h + "px";
       }
       fitViewer(); window.addEventListener("resize", fitViewer);
-      // Reduced motion: a new motion waits on its first frame until Play is pressed.
-      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-      var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220g",
+      // The motion is what was asked for, so it plays even with reduced motion set (Windows sets it whenever its own animation
+      // effects are off); Pause stops it at any time.
+      var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220h",
         onProgress: function (p) { $("unity-progress-bar-full").style.width = 100 * p + "%"; },
         onBanner: function (msg, type) {
           var w = $("unity-warning"), d = document.createElement("div");
@@ -298,8 +297,7 @@
         send("LoadLibrary", JSON.stringify({ clips: [clip] }));
         return CogniEngine.demo(name, promptText + " " + (p.title || ""), p.script || "", hand, p.trajectory || null, asked, { partner: p.partner_script }).then(function (plan) {
           playing = true; total = clip.count; position = 0;
-          held = false;
-          if (still && still.matches) { send("Pause"); playing = false; held = true; status($("motion-status").textContent); }
+          
           updateFrameControls();
           // A drill aimed at something keeps the view that shows the target, unless the words ask for another.
           if (p.camera_view && !(plan && (plan.look || plan.shot) && !plan.askedView)) send("SetView", p.camera_view);
@@ -417,7 +415,7 @@
       };
 
       $("play-motion-button").onclick = function () {
-        if (playing) { send("Pause"); playing = false; } else { send("Play"); playing = true; if (held) { held = false; status(""); } }
+        if (playing) { send("Pause"); playing = false; } else { send("Play"); playing = true; }
         updateFrameControls();
       };
       $("prev-frame-button").onclick = function () { seek(Math.round(position) - 1); };

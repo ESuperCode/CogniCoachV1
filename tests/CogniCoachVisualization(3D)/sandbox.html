@@ -70,15 +70,15 @@
     <div id="log" aria-label="Event log"></div>
   </section>
 
-  <script src="worker/dist/motion-compiler.js?v=20261220g"></script>
-  <script src="motion-phrases.js?v=20261220g"></script>
-  <script src="gear.js?v=20261220g"></script>
-  <script src="sport-kit.js?v=20261220g"></script>
-  <script src="hands.js?v=20261220g"></script>
-  <script src="partner.js?v=20261220g"></script>
-  <script src="motion-pack.js?v=20261220g"></script>
-  <script src="cogni-engine.js?v=20261220g"></script>
-  <script src="motion-client.js?v=20261220g"></script>
+  <script src="worker/dist/motion-compiler.js?v=20261220h"></script>
+  <script src="motion-phrases.js?v=20261220h"></script>
+  <script src="gear.js?v=20261220h"></script>
+  <script src="sport-kit.js?v=20261220h"></script>
+  <script src="hands.js?v=20261220h"></script>
+  <script src="partner.js?v=20261220h"></script>
+  <script src="motion-pack.js?v=20261220h"></script>
+  <script src="cogni-engine.js?v=20261220h"></script>
+  <script src="motion-client.js?v=20261220h"></script>
   <script>
   (function () {
     "use strict";
@@ -110,7 +110,7 @@
 
     // ------------------------------------------------------------------ Unity loader
     // Here the yard is the point of the page, so it starts with it. Embedded in a drill, it waits for the drill.
-    var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220g",
+    var viewer = CogniClient.viewer({ canvas: canvas, build: "BuildV2", version: "?v=20261220h",
       onProgress: function (p) { $("loading").textContent = "Loading the 3D viewer... " + Math.round(p * 100) + "%"; } });
     function startUnity() {
       if (ready) return Promise.resolve();
@@ -145,11 +145,8 @@
       send("LoadLibrary", JSON.stringify({ clips: [clip] }));
       lastPlan = plan; lastText = text || plan.title || "";
       return CogniEngine.demo(name, lastText + " " + (plan.title || ""), plan.script, hand, plan.trajectory || null, text || "", { partner: plan.partner_script }).then(function () {
-        // Reduced motion: the drill waits on its first frame until Play (here or from the host page).
-        var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (still) send("Pause");
-        status((plan.title || "Playing") + (still ? ". Paused because your system asks for reduced motion: press Play to watch." : ""));
-        post("ready", { paused: !!still, title: payload.title, cues: payload.coaching_cues || [], frames: payload.frames.length, fps: payload.playback_fps,
+        status(plan.title || "Playing");
+        post("ready", { title: payload.title, cues: payload.coaching_cues || [], frames: payload.frames.length, fps: payload.playback_fps,
           duration: payload.duration_seconds, script: payload.script, timing: payload.timing || {}, side: hand, loop: payload.loop, plan: plan });
       });
     }
